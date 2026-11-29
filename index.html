@@ -23571,5 +23571,119 @@ try{ window.engReportOpen=engReportOpen; }catch(e){}
   if(typeof RB_PAGES!=="undefined"&&Array.isArray(RB_PAGES)) RB_PAGES.push([["تقرير الاعمال الهندسية","المغايرات","البنود المستحدثة","التعديلات التصميمية"],function(){ engReportOpen(); },"تقرير الأعمال الهندسية"]);
 }catch(e){} })();
 </script>
+<style id="simCss">.sim .hb-head{margin-bottom:16px}
+.sim-up{display:flex;align-items:center;gap:16px;padding:22px 24px;border:1.5px dashed #C9D6CD;border-radius:14px;background:#FAFBF9;cursor:pointer;transition:border-color .2s,background .2s}
+.sim-up:hover,.sim-up.dg{border-color:#1E6B45;background:#F2F7F3}.sim-up.has{border-style:solid;border-color:#D9E5DD;background:#fff}
+.sim-ic{flex:none;width:52px;height:52px;border-radius:12px;background:#E8F1EC;color:#1E6B45;display:grid;place-items:center}
+.sim-ut{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.sim-ut b{font-size:15.5px;color:#0E3B27}.sim-ut em{font-style:normal;font-size:12.5px;color:#7D8A82}
+.sim-ch{font-size:12.5px;font-weight:700;color:#1E6B45;border:1px solid #D9E7DD;border-radius:8px;padding:6px 12px;background:#F2F7F3}
+.sim-msg{margin:8px 0 0;font-size:13px}.sim-wait{color:#5E6C62}.sim-bad{color:#9A4E42}
+.sim-kp{display:flex;flex-wrap:wrap;gap:0;margin:16px 0 0;border:1px solid #E3E9E4;border-radius:12px;background:#fff}
+.sim-kp div{flex:1;min-width:110px;display:flex;flex-direction:column;gap:2px;padding:12px 18px}.sim-kp div+div{border-inline-start:1px solid #EEF1EE}
+.sim-kp b{font-size:22px;font-weight:800;color:#0E3B27}.sim-kp span{font-size:12px;font-weight:700;color:#7D8A82}
+.sim-lbl{margin:22px 0 10px;font-size:14px;font-weight:800;color:#0E3B27}
+.sim-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.sim-types button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;padding:14px 16px 14px 36px;border:1px solid #E1E8E3;border-radius:12px;background:#fff;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.sim-types button:hover{border-color:#1E6B45;box-shadow:0 8px 20px -14px rgba(14,59,39,.5)}
+.sim-types b{font-size:14.5px;color:#0E3B27}.sim-types em{font-style:normal;font-size:12px;color:#7D8A82;line-height:1.6}
+.sim-types i{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal;color:#B99A4E;font-weight:800}
+.sim-end{margin-top:14px;font:inherit;font-size:13px;font-weight:700;color:#9A4E42;background:#F8ECE9;border:1px solid #EBCFC8;border-radius:10px;padding:9px 16px;cursor:pointer}
+.sim-safe{margin-top:20px;display:flex;flex-direction:column;gap:4px;padding:12px 16px;border-radius:12px;background:#F4F7F5;border:1px solid #E1E8E3;font-size:12.5px;line-height:1.8;color:#46574D}.sim-safe b{color:#1E6B45;font-size:13px}
+#simBar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100004;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border-radius:40px;background:#3B2F12;color:#F6EBD0;font-size:13px;box-shadow:0 14px 34px -12px rgba(0,0,0,.5);border:1px solid rgba(214,178,94,.55);max-width:calc(100vw - 32px)}
+#simBar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#simBar b{color:#FFD98A}
+#simBar button{flex:none;font:inherit;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:20px;padding:5px 12px;cursor:pointer}
+#simBar button.x{background:#F6EBD0;color:#3B2F12;border-color:#F6EBD0}
+.sim-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#FFC24A;box-shadow:0 0 0 0 rgba(255,194,74,.6);animation:simP 1.8s infinite}
+@keyframes simP{0%{box-shadow:0 0 0 0 rgba(255,194,74,.55)}70%{box-shadow:0 0 0 9px rgba(255,194,74,0)}100%{box-shadow:0 0 0 0 rgba(255,194,74,0)}}
+@media (max-width:700px){ #simBar{left:16px;right:16px;transform:none;border-radius:16px;flex-wrap:wrap} #simBar span{flex:1 1 100%;white-space:normal} }
+body[data-theme="dark"] .sim-up{background:#14222A;border-color:rgba(205,228,217,.18)}body[data-theme="dark"] .sim-up.has,body[data-theme="dark"] .sim-kp,body[data-theme="dark"] .sim-types button{background:#14222A;border-color:rgba(205,228,217,.1)}
+body[data-theme="dark"] .sim-ut b,body[data-theme="dark"] .sim-kp b,body[data-theme="dark"] .sim-types b,body[data-theme="dark"] .sim-lbl{color:#E4ECE7}
+body[data-theme="dark"] .sim-ic,body[data-theme="dark"] .sim-ch{background:#182A33;color:#8ED2AE;border-color:rgba(205,228,217,.12)}
+body[data-theme="dark"] .sim-kp div+div{border-color:rgba(205,228,217,.08)}
+body[data-theme="dark"] .sim-safe{background:#182A33;border-color:rgba(205,228,217,.1);color:#A3B5AC}body[data-theme="dark"] .sim-safe b{color:#8ED2AE}
+body[data-theme="dark"] .sim-end{background:rgba(185,106,91,.14);border-color:rgba(185,106,91,.35);color:#E7B7AD}
+</style>
+<script id="simJs">/* ================= المحاكاة: ارفع محفظة واطلع منها أي تقرير دون أن يتغير شيء في المنصة =================
+   أثناء المحاكاة: تُستبدل البيانات في الذاكرة فقط، ويُمنع أي حفظ على الجهاز أو رفع للخادم أو تعديل يدوي.
+   الإنهاء (أو إعادة تحميل الصفحة) يعيد بيانات المنصة كما كانت. */
+var SIM={on:false,rec:null,real:null,stg:null,pay:null};
+var SIM_KEEP=/^(reef_theme_v2|reef_sb_mini|reef_rb_sz|reef_rx|reef_dev|reef_share_key|reef_brf_spot|askreef_title)$/;
+var SIM_TYPES=[
+  ["portfolio","تقرير برنامج ريف","التقرير الرسمي للمحفظة كاملة","rp"],
+  ["eng","تقرير الأعمال الهندسية","المغايرات والبنود المستحدثة والتعديلات التصميمية","rp"],
+  ["mgr","تقرير مدير الإدارة","تقرير رسمي من خمس شرائح","fn"],
+  ["general","تقرير عام بالمؤشرات","ملخص المؤشرات والتوزيع والمتابعة","rp"],
+  ["dash","اللوحة العامة","لوحة الأداء العامة للمحفظة","fn"],
+  ["fin","لوحة الأداء المالية","الصرف والمستخلصات والميزانية","fn"],
+  ["list","قائمة المشاريع","جدول بكل بيانات المشاريع","rp"],
+  ["pd","لوحات المشاريع","صفحة أفقية لكل مشروع","rp"],
+  ["cards","بطاقات المشاريع","بطاقة لكل مشروع بالصور والمؤشرات","rp"],
+  ["weekly","التقرير الأسبوعي","تقرير المتابعة الأسبوعي","rp"],
+  ["more","تقرير مخصّص","اختر النطاق (مجموعة أو مشروع واحد) ونوع التقرير","more"]];
+function _simEsc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function simOpen(){ try{ setNavActive("sim"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
+  if(typeof SHARE!=="undefined"&&SHARE.token){ show('<div class="hb-page sim"><div class="hb-empty">المحاكاة غير متاحة في روابط العرض.</div></div>'); return; }
+  var R=SIM.rec, M=_dxM;
+  var head='<div class="hb-head"><div><div class="hb-kick">الأدوات</div><h1>المحاكاة</h1><div class="hb-sub">ارفع محفظة Excel واطلع منها أي تقرير — دون أن يتغير أي شيء في بيانات المنصة</div></div></div>';
+  var up='<label class="sim-up'+(R?' has':'')+'" ondragover="event.preventDefault();this.classList.add(\'dg\')" ondragleave="this.classList.remove(\'dg\')" ondrop="event.preventDefault();this.classList.remove(\'dg\');simFile(event.dataTransfer.files[0])">'
+    +'<input type="file" accept=".xlsx,.xlsm,.xls" hidden onchange="simFile(this.files[0]);this.value=\'\'">'
+    +'<span class="sim-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6M9 14l3-3 3 3"/></svg></span>'
+    +(R?'<span class="sim-ut"><b>'+_simEsc(R.name)+'</b><em>'+_simEsc(R.sheet||"")+' · '+_arPrj(R.data.length)+' · '+M(R.data.reduce(function(a,p){ return a+_dxBase(p); },0))+'</em></span><span class="sim-ch">تغيير الملف</span>'
+       :'<span class="sim-ut"><b>اسحب ملف المحفظة هنا أو اضغط للاختيار</b><em>نفس صيغة ملف «تحديث المحفظة» · ‎.xlsx ‎.xlsm</em></span>')+'</label><div id="simMsg" class="sim-msg"></div>';
+  var safe='<div class="sim-safe"><b>آمنة تماماً</b><span>البيانات المرفوعة تبقى في هذه الصفحة فقط: لا تُحفظ على الجهاز، ولا تُرفع لروابط العرض، ولا تُعدَّل بها المحفظة الحالية. اضغط «إنهاء المحاكاة» أو أعد تحميل الصفحة لتعود البيانات كما كانت.</span></div>';
+  var types=R?'<div class="sim-lbl">اختر نوع التقرير</div><div class="sim-types">'+SIM_TYPES.map(function(t){ return '<button onclick="simGo(\''+t[0]+'\')"><b>'+t[1]+'</b><em>'+t[2]+'</em><i>←</i></button>'; }).join("")+'</div>'
+    +(SIM.on?'<button class="sim-end" onclick="simEnd()">✕ إنهاء المحاكاة والعودة لبيانات المنصة</button>':''):'';
+  var info=R?_simInfo(R):'';
+  show('<div class="hb-page sim">'+head+up+info+types+safe+'</div>'); }
+function _simInfo(R){ var D=R.data, st={tender:0,award:0,run:0,done:0}; D.forEach(function(p){ try{ st[_geoNowSt(p)]++; }catch(e){} });
+  var x=[["المشاريع",ar(D.length)],["في الطرح",ar(st.tender)],["الترسية",ar(st.award)],["قيد التنفيذ",ar(st.run)],["منتهية",ar(st.done)]];
+  if(SIM.pay&&SIM.pay.rows) x.push(["مستخلصات",ar(SIM.pay.rows.length)]); if(R.cancelSheet&&R.cancelSheet.length) x.push(["ملغاة",ar(R.cancelSheet.length)]);
+  return '<div class="sim-kp">'+x.map(function(k){ return '<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'; }).join("")+'</div>'; }
+function simFile(f){ if(!f) return; var m=document.getElementById("simMsg"); if(m) m.innerHTML='<span class="sim-wait">● جارٍ قراءة الملف…</span>';
+  var oS=window._STG_PENDING, oP=window._PAY_PENDING;
+  _pfParse(f).then(function(r){ r=_pfSuggest(r); if(!r||!r.data||!r.data.length) throw new Error("لم أجد مشاريع في الملف");
+    SIM.stg=window._STG_PENDING||null; SIM.pay=window._PAY_PENDING||null; window._STG_PENDING=oS; window._PAY_PENDING=oP;
+    SIM.rec=r; if(SIM.on) _simApply(); simOpen(); })
+  .catch(function(e){ window._STG_PENDING=oS; window._PAY_PENDING=oP; if(m) m.innerHTML='<span class="sim-bad">⚠ '+_simEsc((e&&e.message)||"تعذّر قراءة الملف")+'</span>'; }); }
+function _simApply(){ var R=SIM.rec; if(!R) return;
+  if(!SIM.on){ SIM.real={DATA:DATA,PF:(typeof PF!=="undefined"?PF:null),stg:STG.data,stgSrc:STG.src,pay:PAY.data,paySrc:PAY.src}; SIM.on=true; _simGuard(true); }
+  PF={name:R.name,sheet:R.sheet,at:new Date().toISOString(),data:R.data,cancelled:(R.cancelSheet||[]).slice(),capBudget:R.capBudget||(SIM.real.PF&&SIM.real.PF.capBudget)||null,_sim:1};
+  DATA=capPlannedData(R.data.map(function(x){ return Object.assign({},x); }));
+  if(SIM.stg){ STG.data=SIM.stg; STG.src="excel"; } if(SIM.pay){ PAY.data=SIM.pay; PAY.src="excel"; }
+  _simBar(); }
+function simGo(t){ if(!SIM.rec) return; _simApply(); var T=SIM_TYPES.filter(function(x){ return x[0]===t; })[0]; if(!T) return;
+  try{ if(T[3]==="rp"){ RP2.scope="all"; RP.f={}; RP2.type=t; reportPrepOpen(true); }
+    else if(T[3]==="more"){ RP2.type=""; reportPrepOpen(false); }
+    else { try{ RP3.on=false; RP3.until=0; }catch(e){} }
+    if(t==="mgr") mgrReportOpen(); else if(t==="dash"){ DASH_FILTER={region:"",sector:"",ptype:"",cat:""}; execDashboard(); } else if(t==="fin") finDashOpen(); }catch(e){ console.error(e); }
+  try{ window.scrollTo(0,0); }catch(e){} }
+function simEnd(){ if(!SIM.on){ simOpen(); return; } var r=SIM.real; DATA=r.DATA; PF=r.PF; STG.data=r.stg; STG.src=r.stgSrc; PAY.data=r.pay; PAY.src=r.paySrc;
+  SIM.on=false; SIM.real=null; _simGuard(false); var b=document.getElementById("simBar"); if(b) b.remove(); document.documentElement.classList.remove("sim-on");
+  try{ navHome(); }catch(e){} }
+function _simBar(){ var b=document.getElementById("simBar"); if(!b){ b=document.createElement("div"); b.id="simBar"; b.className="noprint"; document.body.appendChild(b); }
+  document.documentElement.classList.add("sim-on");
+  b.innerHTML='<i class="sim-dot"></i><span><b>وضع المحاكاة</b> · '+_simEsc(SIM.rec.name)+' · '+_arPrj(SIM.rec.data.length)+' — لا يُحفظ أي تغيير</span><button onclick="simOpen()">تقرير آخر</button><button class="x" onclick="simEnd()">إنهاء المحاكاة</button>'; }
+/* حماية: منع أي حفظ أو رفع أو تعديل طوال المحاكاة */
+var _SIMG={};
+function _simGuard(on){
+  if(on){
+    try{ var LS=Storage.prototype; _SIMG.set=LS.setItem; _SIMG.rm=LS.removeItem;
+      LS.setItem=function(k,v){ if(SIM.on&&this===window.localStorage&&/^reef_|^askreef/.test(String(k))&&!SIM_KEEP.test(String(k))) return; return _SIMG.set.apply(this,arguments); };
+      LS.removeItem=function(k){ if(SIM.on&&this===window.localStorage&&/^reef_/.test(String(k))&&!SIM_KEEP.test(String(k))) return; return _SIMG.rm.apply(this,arguments); }; }catch(e){}
+    ["_shareApi","_pfPush","_pePush","_pmPush","_peSave","_pfSrvPull","_pfPull","_pePull","refreshData","pfApply","_chgRun","_pfFileSave","_stgSave","_paySave"].forEach(function(n){ try{ var o=window[n]; if(typeof o!=="function") return; _SIMG[n]=o;
+      var w=function(b){ if(!SIM.on) return o.apply(this,arguments);
+        if(n==="_shareApi"){ var a=b&&b.action; if(/_put$|^create$|^extend$|^revoke$|^restore$|^rename$|^delete$/.test(a||"")) return Promise.resolve({ok:false,sim:true,error:"غير متاح في وضع المحاكاة"}); if(/^pf_get$|^pe_get$/.test(a||"")) return Promise.resolve({ok:true,none:true}); return o.apply(this,arguments); }
+        if(n==="_peSave"||n==="pfApply"){ try{ alert("أنت في وضع المحاكاة — لا يمكن تعديل البيانات أو اعتماد محفظة الآن. اضغط «إنهاء المحاكاة» أولاً."); }catch(e){} return; }
+        if(n==="refreshData") return Promise.resolve(); return; };
+      window[n]=w; try{ eval(n+"=w"); }catch(e){} }catch(e){} });
+  } else {
+    try{ if(_SIMG.set){ Storage.prototype.setItem=_SIMG.set; Storage.prototype.removeItem=_SIMG.rm; } }catch(e){}
+    Object.keys(_SIMG).forEach(function(n){ if(n==="set"||n==="rm") return; try{ window[n]=_SIMG[n]; eval(n+"=_SIMG[n]"); }catch(e){} }); _SIMG={}; } }
+try{ window.simOpen=simOpen; window.simFile=simFile; window.simGo=simGo; window.simEnd=simEnd; }catch(e){}
+/* زر في قائمة الأدوات */
+(function(){ try{ var g=document.getElementById("grpTools"); if(!g||g.querySelector('[data-nav="sim"]')) return; var b=document.createElement("button"); b.className="navitem"; b.setAttribute("data-nav","sim"); b.setAttribute("onclick","navPick(this);simOpen()");
+  b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3"/><path d="M7 15h10"/></svg><span>المحاكاة</span>';
+  g.insertBefore(b,g.firstChild); }catch(e){} })();
+</script>
 </body>
 </html>
