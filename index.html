@@ -16067,10 +16067,16 @@ function _shList(h){ var e=document.getElementById("shList"); if(e) e.innerHTML=
 function _shDur(ms){ var m=Math.round((ms||0)/60000); if(m<1) return "أقل من دقيقة"; if(m<60) return ar(m)+" دقيقة"; var h=Math.floor(m/60), r=m%60; return ar(h)+" ساعة"+(r?" و"+ar(r)+" دقيقة":""); }
 function _shK(){ var i=document.getElementById("shKey"); return (i&&i.value.trim())||_shKey(); }
 function shLoad(){ try{ shSyncCheck(); }catch(e){} _shList('<div class="hb-empty">● جارٍ تحميل الروابط…</div>');
-  _shareApi({action:"list",key:_shK()}).then(function(j){ if(j.error) throw new Error(j.error); SHM.links=j.links||[]; _shRender(); }).catch(function(e){ _shList('<div class="lc-bad">⚠ '+esc(e.message)+'</div>'); }); }
-function _shRender(){ var L=SHM.links; if(!L.length){ _shList('<div class="hb-empty">لا توجد روابط بعد — أنشئ أول رابط من الأعلى.</div>'); return; }
+  _shareApi({action:"list",key:_shK()}).then(function(j){ if(j.error) throw new Error(j.error); SHM.links=j.links||[]; SHM.at=Date.now(); _shRender(); _shAuto(); }).catch(function(e){ _shList('<div class="lc-bad">⚠ '+esc(e.message)+'</div>'); }); }
+/* تحديث جدول الروابط تلقائياً كل دقيقة طالما الصفحة مفتوحة وظاهرة (بدون إعادة تحميل) */
+function shRefresh(btn){ if(SHM.rf) return; SHM.rf=1; if(btn) btn.classList.add("on");
+  _shareApi({action:"list",key:_shK()}).then(function(j){ SHM.rf=0; if(j&&j.links){ SHM.links=j.links; SHM.at=Date.now(); if(document.getElementById("shList")) _shRender(); } })
+    .catch(function(){ SHM.rf=0; var b=document.querySelector(".sh-rf"); if(b) b.classList.remove("on"); }); }
+function _shAuto(){ clearInterval(SHM.tm); SHM.tm=setInterval(function(){ if(!document.getElementById("shList")){ clearInterval(SHM.tm); return; } if(document.visibilityState==="visible") shRefresh(); },60000); }
+function _shRender(){ var L=SHM.links; var _rb='<div class="sh-rfb noprint"><span>آخر تحديث للجدول: '+esc(SHM.at?new Date(SHM.at).toLocaleTimeString("ar-u-nu-latn",{hour:"numeric",minute:"2-digit"}):"—")+' · يتحدّث تلقائياً كل دقيقة</span><button class="sh-rf" onclick="shRefresh(this)">↻ تحديث</button></div>';
+  if(!L.length){ _shList('<div class="hb-empty">لا توجد روابط بعد — أنشئ أول رابط من الأعلى.</div>'); return; }
   var st={active:["نشط","ok"],expired:["منتهي","exp"],revoked:["موقوف","off"]};
-  _shList('<div class="hb-tw"><table class="hb-t sh-t"><thead><tr><th>الرابط</th><th>الحالة</th><th>صالح حتى</th><th>المشاهدات</th><th>الأجهزة</th><th>آخر فتح</th><th class="noprint">إجراءات</th></tr></thead><tbody>'
+  _shList(_rb+'<div class="hb-tw"><table class="hb-t sh-t"><thead><tr><th>الرابط</th><th>الحالة</th><th>صالح حتى</th><th>المشاهدات</th><th>الأجهزة</th><th>آخر فتح</th><th class="noprint">إجراءات</th></tr></thead><tbody>'
     +L.map(function(l){ var s=st[l.status]||["—",""], t=esc(l.token);
       return '<tr><td class="nm"><b>'+esc(l.label)+'</b><em class="sh-sc">'+esc(_dxScopeTitle(l.scope))+'</em><small><bdi dir="ltr" class="sh-url">'+esc(_shareUrl(l.token))+'</bdi> · أُنشئ '+esc(_shDate(l.created))+'</small></td>'
         +'<td><span class="sh-st '+s[1]+'">'+s[0]+'</span></td><td class="n">'+esc(_shDate(l.exp))+'</td><td class="n">'+ar(l.views||0)+'</td><td class="n sh-dv">'+(l.devices==null?'<span class="sh-na" title="يبدأ العدّ من أول فتح بعد هذا التحديث">—</span>':'<b>'+ar(l.devices)+'</b><small>'+(l.devices===1?'جهاز':'أجهزة')+'</small>'+(l.devList&&l.devList.length?'<div class="sh-dl">'+l.devList.map(function(x){ return '<span>'+esc(x.ua||"جهاز")+'<em>'+ar(x.n||1)+' مرة · '+esc(_shDate(x.last))+'</em></span>'; }).join("")+'</div>':''))+'</td><td class="n">'+(_shLast(l)?esc(_shDate(_shLast(l))):'—')+(function(){ var S0=_shSessions(l)[0], L=l.lastSess; if(S0&&(!L||S0.end>(L.last||0)+60000)) L={start:S0.start,last:Math.max(S0.end,(L&&L.last)||0),ua:S0.ua}; return L?'<small class="sh-ls">لمدة '+_shDur(L.last-L.start)+(L.ua?' · '+esc(L.ua):'')+'</small>':''; })()+'</td>'
@@ -23702,5 +23708,11 @@ function finDashOpen(keep){ try{ setNavActive("findash"); }catch(e){} try{ _init
     +'<div class="fd-rb">'+tbl+geo+'</div>'
     +'</div></div>'); }
 </script>
+<style id="shRfCss">
+.sh-rfb{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 8px;font-size:12px;color:#7D8A82;font-weight:600}
+.sh-rf{font:inherit;font-size:12px;font-weight:700;color:#1E6B45;background:#F2F7F3;border:1px solid #D9E7DD;border-radius:8px;padding:4px 12px;cursor:pointer}
+.sh-rf.on{opacity:.6;pointer-events:none}
+body[data-theme="dark"] .sh-rf{background:#182A33;border-color:rgba(205,228,217,.12);color:#8ED2AE}body[data-theme="dark"] .sh-rfb{color:#94A79C}
+</style>
 </body>
 </html>
