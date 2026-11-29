@@ -29,7 +29,7 @@ function view(r, a) { const now = Date.now(); a = a || {}; const ss = a.s || r.s
   devices: r.devs ? Object.keys(r.devs).length : null, devList: r.devs ? Object.values(r.devs).sort((a, b) => b.last - a.last).slice(0, 12).map(x => ({ ua: x.ua, last: x.last, n: x.n })) : [],
   lastSess: ss ? { start: ss.start, last: Math.max(ss.last || 0, (a.v && a.v.at && a.v.sid === ss.sid) ? a.v.at : 0), ua: ss.ua || "" } : null,
   pages: pv.pages ? Object.keys(pv.pages).map(k => ({ p: k, n: pv.pages[k].n, last: pv.pages[k].last })).sort((x, y) => y.last - x.last).slice(0, 40) : [],
-  trail: (pv.trail || []).slice(-30).reverse(),
+  trail: (pv.trail || []).slice(-60).reverse(),
   status: r.revoked ? "revoked" : (r.exp < now ? "expired" : "active") }; }
 
 export default async (req) => {
