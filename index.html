@@ -16088,7 +16088,7 @@ function shPagesTog(t){ window.SH_OPEN=window.SH_OPEN||{}; SH_OPEN[t]=!SH_OPEN[t
 /* تسجيل الشاشات في وضع رابط المشاركة */
 var SH_VIS={last:"",at:0};
 function _shVisit(label){ try{ if(!(typeof SHARE!=="undefined"&&SHARE&&SHARE.token)) return; label=String(label||"").replace(/\s+/g," ").trim(); if(!label) return; var now=Date.now(); if(label===SH_VIS.last&&now-SH_VIS.at<30000) return; SH_VIS.last=label; SH_VIS.at=now;
-  _shareApi({action:"visit",token:SHARE.token,page:label.slice(0,90),dev:_shDev(),ua:_shUA()}).catch(function(){}); }catch(e){} }
+  _shareApi({action:"visit",token:SHARE.token,sid:SH_SID,page:label.slice(0,90),dev:_shDev(),ua:_shUA()}).catch(function(){}); }catch(e){} }
 function _shNavLabel(k){ var M={home:"الرئيسية",dashboard:"لوحة الأداء العامة",findash:"لوحة الأداء المالية",pdash:"لوحة المشروع",live:"شاشة العرض المباشر",report:"التقارير",payreg:"سجل المستخلصات",projreg:"سجل المشاريع",stages:"تتبع المراحل",cancelled:"المشاريع الملغاة"};
   var b=document.querySelector('[data-nav="'+k+'"]'); var t=b?(b.innerText||b.textContent||"").trim():""; return t||M[k]||k; }
 function shCreate(){ if(SHM.busy) return; var g=function(id){ return ((document.getElementById(id)||{}).value||"").trim(); };

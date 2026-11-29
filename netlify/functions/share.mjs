@@ -7,6 +7,8 @@ import zlib from "node:zlib";
 
 const J = (code, obj) => new Response(JSON.stringify(obj), { status: code, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const store = () => globalThis.__REEF_SHARE_STORE || getStore({ name: "reef-shares", consistency: "strong" });
+// نشاط الزوار (الجلسة الحالية + الشاشات) في متجر مستقل: لا يكتب فوق سجل الرابط فلا تضيع المشاهدات عند تزامن الطلبات
+const actStore = () => globalThis.__REEF_ACT_STORE || getStore({ name: "reef-share-act", consistency: "strong" });
 const pfStore = () => globalThis.__REEF_PF_STORE || getStore({ name: "reef-portfolio", consistency: "strong" });
 const DAY = 864e5;
 const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n || 120);
@@ -21,11 +23,13 @@ function cleanScope(s) { if (!s || typeof s !== "object") return null; const v =
   const o = { v }; if (v === "pd") { o.code = clean(s.code, 30); if (!o.code) return null; o.name = clean(s.name, 160); }
   if (v === "dash" && s.f && typeof s.f === "object") { o.f = {}; ["region", "sector", "ptype", "cat"].forEach(k => { const x = s.f[k]; if (Array.isArray(x)) o.f[k] = x.slice(0, 20).map(y => clean(y, 60)).filter(Boolean); else if (x) o.f[k] = clean(x, 60); }); }
   return o; }
-function view(r) { const now = Date.now(); return { token: r.token, label: r.label, created: r.created, exp: r.exp, revoked: !!r.revoked, views: r.views || 0, lastView: r.lastView || null, scope: r.scope || null,
+async function viewA(tok, r) { const A = actStore(); const [ss, v] = await Promise.all([A.get("s_" + tok, { type: "json" }).catch(() => null), A.get("v_" + tok, { type: "json" }).catch(() => null)]); return view(r, { s: ss, v }); }
+function view(r, a) { const now = Date.now(); a = a || {}; const ss = a.s || r.sess, pv = a.v || { pages: r.pages, trail: r.trail };
+  return { token: r.token, label: r.label, created: r.created, exp: r.exp, revoked: !!r.revoked, views: r.views || 0, lastView: r.lastView || null, scope: r.scope || null,
   devices: r.devs ? Object.keys(r.devs).length : null, devList: r.devs ? Object.values(r.devs).sort((a, b) => b.last - a.last).slice(0, 12).map(x => ({ ua: x.ua, last: x.last, n: x.n })) : [],
-  lastSess: r.sess ? { start: r.sess.start, last: r.sess.last, ua: r.sess.ua || "" } : null,
-  pages: r.pages ? Object.keys(r.pages).map(k => ({ p: k, n: r.pages[k].n, last: r.pages[k].last })).sort((a, b) => b.last - a.last).slice(0, 40) : [],
-  trail: (r.trail || []).slice(-30).reverse(),
+  lastSess: ss ? { start: ss.start, last: Math.max(ss.last || 0, (a.v && a.v.at && a.v.sid === ss.sid) ? a.v.at : 0), ua: ss.ua || "" } : null,
+  pages: pv.pages ? Object.keys(pv.pages).map(k => ({ p: k, n: pv.pages[k].n, last: pv.pages[k].last })).sort((x, y) => y.last - x.last).slice(0, 40) : [],
+  trail: (pv.trail || []).slice(-30).reverse(),
   status: r.revoked ? "revoked" : (r.exp < now ? "expired" : "active") }; }
 
 export default async (req) => {
@@ -45,28 +49,29 @@ export default async (req) => {
         const dev = clean(d.dev, 40), ua = clean(d.ua, 60), sid = clean(d.sid, 40);
         if (/^[A-Za-z0-9_-]{8,40}$/.test(dev)) { r.devs = r.devs || {}; const o = r.devs[dev] || { first: now, n: 0 }; o.ua = ua || o.ua || ""; o.last = now; o.n = (o.n || 0) + 1; r.devs[dev] = o;
           const ks = Object.keys(r.devs); if (ks.length > 60) { ks.sort((a, b) => r.devs[a].last - r.devs[b].last).slice(0, ks.length - 60).forEach(k => delete r.devs[k]); } }
-        if (/^[A-Za-z0-9_-]{8,40}$/.test(sid)) r.sess = { sid, start: now, last: now, ua: ua || "" };
-        await S.setJSON(tok, r); }
+        await S.setJSON(tok, r);
+        if (/^[A-Za-z0-9_-]{8,40}$/.test(sid)) await actStore().setJSON("s_" + tok, { sid, start: now, last: now, ua: ua || "", dev }); }
       return J(200, { ok: true, exp: r.exp, label: r.label, scope: r.scope || null });
     }
     // ===== نبض الجلسة: يحدّث مدة آخر فتح للرابط =====
     if (d.action === "beat") {
       if (!/^[A-Za-z0-9_-]{16,64}$/.test(tok)) return J(200, { ok: false });
       const r = await S.get(tok, { type: "json" }); if (!r || r.revoked || r.exp < Date.now()) return J(200, { ok: false });
-      const sid = clean(d.sid, 40), dev = clean(d.dev, 40), now = Date.now();
-      if (r.sess && r.sess.sid === sid) { r.sess.last = now; if (r.devs && r.devs[dev]) r.devs[dev].last = now; await S.setJSON(tok, r); }
+      const sid = clean(d.sid, 40), now = Date.now(), A = actStore(), ss = await A.get("s_" + tok, { type: "json" });
+      if (ss && ss.sid === sid) { ss.last = now; await A.setJSON("s_" + tok, ss); }
       return J(200, { ok: true });
     }
     // ===== الشاشات التي فتحها الزائر: عدد مرات فتح كل شاشة + آخر الزيارات =====
     if (d.action === "visit") {
       if (!/^[A-Za-z0-9_-]{16,64}$/.test(tok)) return J(200, { ok: false });
       const r = await S.get(tok, { type: "json" }); if (!r || r.revoked || r.exp < Date.now()) return J(200, { ok: false });
-      const p = clean(d.page, 90), ua = clean(d.ua, 60), dev = clean(d.dev, 40), now = Date.now(); if (!p) return J(200, { ok: false });
-      r.pages = r.pages || {}; const o = r.pages[p] || { n: 0 }; o.n++; o.last = now; r.pages[p] = o;
-      const ks = Object.keys(r.pages); if (ks.length > 80) ks.sort((a, b) => r.pages[a].last - r.pages[b].last).slice(0, ks.length - 80).forEach(k => delete r.pages[k]);
-      r.trail = (r.trail || []).concat([{ p, at: now, ua: ua || ((r.devs && r.devs[dev] && r.devs[dev].ua) || "") }]).slice(-60);
-      if (r.sess && r.devs && r.devs[dev]) { r.sess.last = now; r.devs[dev].last = now; }
-      await S.setJSON(tok, r); return J(200, { ok: true });
+      const p = clean(d.page, 90), ua = clean(d.ua, 60), sid = clean(d.sid, 40), now = Date.now(); if (!p) return J(200, { ok: false });
+      const A = actStore(), v = (await A.get("v_" + tok, { type: "json" })) || { pages: r.pages || {}, trail: r.trail || [] };
+      v.pages = v.pages || {}; const o = v.pages[p] || { n: 0 }; o.n++; o.last = now; v.pages[p] = o;
+      const ks = Object.keys(v.pages); if (ks.length > 80) ks.sort((a, b) => v.pages[a].last - v.pages[b].last).slice(0, ks.length - 80).forEach(k => delete v.pages[k]);
+      v.trail = (v.trail || []).concat([{ p, at: now, ua }]).slice(-60); v.at = now; v.sid = sid;
+      await A.setJSON("v_" + tok, v);
+      return J(200, { ok: true });
     }
     // ===== آخر نسخة من المحفظة المرفوعة: يقرؤها الزائر برابط صالح (أو المسؤول بالمفتاح) =====
     if (d.action === "pf_get") {
@@ -138,16 +143,19 @@ export default async (req) => {
     }
     if (d.action === "list") {
       const { blobs } = await S.list();
-      const all = (await Promise.all((blobs || []).map(b => S.get(b.key, { type: "json" })))).filter(Boolean).map(view).sort((a, b) => b.created - a.created);
+      const A = actStore();
+      const all = (await Promise.all((blobs || []).map(async b => { const r = await S.get(b.key, { type: "json" }); if (!r) return null;
+        const [ss, v] = await Promise.all([A.get("s_" + b.key, { type: "json" }).catch(() => null), A.get("v_" + b.key, { type: "json" }).catch(() => null)]);
+        return view(r, { s: ss, v }); }))).filter(Boolean).sort((a, b) => b.created - a.created);
       return J(200, { ok: true, links: all });
     }
     const r = tok ? await S.get(tok, { type: "json" }) : null;
     if (!r) return J(404, { error: "الرابط غير موجود" });
-    if (d.action === "extend") { r.exp = d.until ? expiryFrom(d) : expiryFrom(d, Math.max(Date.now(), r.exp)); r.revoked = false; await S.setJSON(tok, r); return J(200, { ok: true, link: view(r) }); }
-    if (d.action === "revoke") { r.revoked = true; r.revokedAt = Date.now(); await S.setJSON(tok, r); return J(200, { ok: true, link: view(r) }); }
-    if (d.action === "restore") { r.revoked = false; await S.setJSON(tok, r); return J(200, { ok: true, link: view(r) }); }
-    if (d.action === "rename") { r.label = clean(d.label) || r.label; await S.setJSON(tok, r); return J(200, { ok: true, link: view(r) }); }
-    if (d.action === "delete") { await S.delete(tok); return J(200, { ok: true }); }
+    if (d.action === "extend") { r.exp = d.until ? expiryFrom(d) : expiryFrom(d, Math.max(Date.now(), r.exp)); r.revoked = false; await S.setJSON(tok, r); return J(200, { ok: true, link: await viewA(tok, r) }); }
+    if (d.action === "revoke") { r.revoked = true; r.revokedAt = Date.now(); await S.setJSON(tok, r); return J(200, { ok: true, link: await viewA(tok, r) }); }
+    if (d.action === "restore") { r.revoked = false; await S.setJSON(tok, r); return J(200, { ok: true, link: await viewA(tok, r) }); }
+    if (d.action === "rename") { r.label = clean(d.label) || r.label; await S.setJSON(tok, r); return J(200, { ok: true, link: await viewA(tok, r) }); }
+    if (d.action === "delete") { await S.delete(tok); try { await actStore().delete("s_" + tok); await actStore().delete("v_" + tok); } catch (e) {} return J(200, { ok: true }); }
     return J(400, { error: "إجراء غير معروف" });
   } catch (err) {
     return J(500, { error: "تعذّر الوصول لمخزن الروابط: " + String(err && err.message || err).slice(0, 200) });
