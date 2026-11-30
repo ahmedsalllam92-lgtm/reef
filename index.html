@@ -24055,6 +24055,69 @@ try{ window.stpReportOpen=stpReportOpen; }catch(e){}
   if(typeof SIM_TYPES!=="undefined"&&!SIM_TYPES.some(function(x){ return x[0]==="stp"; })) SIM_TYPES.splice(3,0,["stp","الموقوفة والإلغاء والسحب","شريحة لكل تصنيف","rp"]);
 }catch(e){} })();
 </script>
+<style id="ppxCss"></style>
+<script id="ppxJs">/* ================= تحويل شرائح التقارير (1280×720) إلى PowerPoint قابل للتعديل بنفس الشكل =================
+   يقرأ كل عنصر كما هو معروض: الخلفيات والحدود والزوايا والخطوط الزخرفية (::before/::after) والنصوص بأحجامها وأوزانها
+   والأيقونات (SVG ← PNG) والشعارات، ويرسمها أشكالاً ونصوصاً حقيقية قابلة للتعديل. الخط: Loew Next Arabic. */
+var PPX_FONT="Loew Next Arabic";
+function _ppxCol(c){ if(!c) return null; var q=String(c).match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\)/);
+  if(q){ var al=q[4]==null?1:(/%$/.test(q[4])?parseFloat(q[4])/100:parseFloat(q[4])); if(!(al>0.02)) return null; return {hex:[q[1],q[2],q[3]].map(function(v){ return ("0"+Math.round(Math.max(0,Math.min(1,parseFloat(v)))*255).toString(16)).slice(-2); }).join("").toUpperCase(),t:Math.round((1-al)*100)}; }
+  var m=String(c).match(/rgba?\(([^)]+)\)/); if(!m) return null; var p=m[1].split(/[ ,/]+/).filter(Boolean).map(parseFloat), a=p.length>3?p[3]:1; if(!(a>0.02)) return null;
+  return {hex:p.slice(0,3).map(function(v){ return ("0"+Math.round(v).toString(16)).slice(-2); }).join("").toUpperCase(),t:Math.round((1-a)*100)}; }
+function _ppxGrad(bi){ var m=String(bi||"").match(/linear-gradient\([^,]+,\s*(rgba?\([^)]+\)|#[0-9a-f]{3,8})/i); if(!m) return null; var c=m[1]; if(c[0]==="#"){ var h=c.slice(1); if(h.length===3) h=h.split("").map(function(x){ return x+x; }).join(""); return {hex:h.slice(0,6).toUpperCase(),t:0}; } return _ppxCol(c); }
+function _ppxSvgPng(svg,color,w,h){ return new Promise(function(res){ try{ var c=svg.cloneNode(true); c.setAttribute("xmlns","http://www.w3.org/2000/svg"); c.setAttribute("width",w); c.setAttribute("height",h);
+    var s=new XMLSerializer().serializeToString(c).replace(/currentColor/g,color); var img=new Image(); img.onload=function(){ var cv=document.createElement("canvas"); cv.width=Math.max(1,Math.round(w*3)); cv.height=Math.max(1,Math.round(h*3)); var x=cv.getContext("2d"); x.drawImage(img,0,0,cv.width,cv.height); res(cv.toDataURL("image/png")); };
+    img.onerror=function(){ res(null); }; img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s); }catch(e){ res(null); } }); }
+function _ppxImg(el,cs,w,h){ return new Promise(function(res){ try{ var f=cs.filter&&cs.filter!=="none"?cs.filter:""; if(!f){ res(el.src); return; }
+    var img=new Image(); img.onload=function(){ var cv=document.createElement("canvas"); cv.width=Math.max(1,img.naturalWidth); cv.height=Math.max(1,img.naturalHeight); var x=cv.getContext("2d"); x.filter=f; x.drawImage(img,0,0); res(cv.toDataURL("image/png")); }; img.onerror=function(){ res(el.src); }; img.src=el.src; }catch(e){ res(el.src); } }); }
+function _ppxSlide(p,sec){ var S=sec.getBoundingClientRect(), k=S.width/1280, IN=13.333/1280, ops=[], jobs=[];
+  var X=function(v){ return (v-S.left)/k*IN; }, Y=function(v){ return (v-S.top)/k*IN; }, L=function(v){ return v/k*IN; };
+  var vis=function(cs){ return cs.display!=="none"&&cs.visibility!=="hidden"&&parseFloat(cs.opacity)>0.02; };
+  var box=function(r,cs,isRoot){ var fill=_ppxCol(cs.backgroundColor)||_ppxGrad(cs.backgroundImage), bw=["Top","Right","Bottom","Left"].map(function(s){ return parseFloat(cs["border"+s+"Width"])||0; }), bc=["Top","Right","Bottom","Left"].map(function(s){ return _ppxCol(cs["border"+s+"Color"]); });
+    var rad=parseFloat(cs.borderTopLeftRadius)||0, same=bw[0]>0&&bw.every(function(w,i){ return w===bw[0]&&bc[i]&&bc[0]&&bc[i].hex===bc[0].hex; });
+    if(isRoot){ if(fill) ops.push({bg:fill}); }
+    else if(fill||same){ ops.push({shape:rad>0.5?"roundRect":"rect",x:X(r.left),y:Y(r.top),w:L(r.width),h:L(r.height),fill:fill,line:same?{c:bc[0],w:bw[0]}:null,rad:rad>0.5?Math.min(L(rad),Math.min(L(r.width),L(r.height))/2):0}); }
+    if(!same) bw.forEach(function(w,i){ if(!(w>0)||!bc[i]) return; var o={shape:"rect",fill:bc[i],line:null,rad:0};
+      if(i===0){ o.x=X(r.left);o.y=Y(r.top);o.w=L(r.width);o.h=L(w); } else if(i===2){ o.x=X(r.left);o.y=Y(r.bottom-w);o.w=L(r.width);o.h=L(w); } else if(i===1){ o.x=X(r.right-w);o.y=Y(r.top);o.w=L(w);o.h=L(r.height); } else { o.x=X(r.left);o.y=Y(r.top);o.w=L(w);o.h=L(r.height); }
+      ops.push(o); }); };
+  var pseudo=function(el,r,cs,which){ var ps=getComputedStyle(el,which); if(!ps||ps.content==="none"||ps.content==="normal"||ps.display==="none"||ps.position!=="absolute") return;
+    var px=function(v){ return v==="auto"||v===""?null:parseFloat(v); }, bl=parseFloat(cs.borderLeftWidth)||0, bt=parseFloat(cs.borderTopWidth)||0, br=parseFloat(cs.borderRightWidth)||0, bb=parseFloat(cs.borderBottomWidth)||0;
+    var B={l:r.left+bl*k,t:r.top+bt*k,r:r.right-br*k,b:r.bottom-bb*k}, l=px(ps.left), rr=px(ps.right), t=px(ps.top), b=px(ps.bottom), w=px(ps.width), h=px(ps.height);
+    var x0,x1,y0,y1; if(l!=null&&rr!=null&&(w==null||!w)){ x0=B.l+l*k; x1=B.r-rr*k; } else if(l!=null){ x0=B.l+l*k; x1=x0+(w||0)*k; } else if(rr!=null){ x1=B.r-rr*k; x0=x1-(w||0)*k; } else return;
+    if(t!=null&&b!=null&&(h==null||!h)){ y0=B.t+t*k; y1=B.b-b*k; } else if(t!=null){ y0=B.t+t*k; y1=y0+(h||0)*k; } else if(b!=null){ y1=B.b-b*k; y0=y1-(h||0)*k; } else return;
+    if(x1-x0<0.3||y1-y0<0.3) return; box({left:x0,top:y0,width:x1-x0,height:y1-y0,right:x1,bottom:y1},ps,false); };
+  var all=[sec].concat(Array.prototype.slice.call(sec.querySelectorAll("*")));
+  all.forEach(function(el){ if(el.closest(".noprint")&&el!==sec) return; var cs=getComputedStyle(el); if(!vis(cs)) return; var r=el.getBoundingClientRect(); if(el!==sec&&(r.width<0.5||r.height<0.5)) return;
+    if(r.bottom<S.top||r.top>S.bottom||r.right<S.left||r.left>S.right) return;
+    var tag=el.tagName.toLowerCase(); if(el.closest("svg")&&tag!=="svg") return;
+    if(tag==="svg"){ var col=cs.color, w=r.width/k, h=r.height/k; jobs.push(_ppxSvgPng(el,col,w,h).then(function(d){ if(d) ops.push({img:d,x:X(r.left),y:Y(r.top),w:L(r.width),h:L(r.height)}); })); return; }
+    if(tag==="img"){ jobs.push(_ppxImg(el,cs).then(function(d){ ops.push({img:d,x:X(r.left),y:Y(r.top),w:L(r.width),h:L(r.height),contain:true,nw:el.naturalWidth,nh:el.naturalHeight}); })); return; }
+    box(r,cs,el===sec); pseudo(el,r,cs,"::before"); pseudo(el,r,cs,"::after");
+    Array.prototype.forEach.call(el.childNodes,function(n){ if(n.nodeType!==3) return; var t=n.nodeValue.replace(/\s+/g," ").trim(); if(!t) return;
+      var rg=document.createRange(); rg.selectNodeContents(n); var rs=Array.prototype.filter.call(rg.getClientRects(),function(q){ return q.width>0.5; }); if(!rs.length) return;
+      var x0=Math.min.apply(null,rs.map(function(q){ return q.left; })), x1=Math.max.apply(null,rs.map(function(q){ return q.right; })), y0=Math.min.apply(null,rs.map(function(q){ return q.top; })), y1=Math.max.apply(null,rs.map(function(q){ return q.bottom; }));
+      var lines={}; rs.forEach(function(q){ lines[Math.round(q.top/k/4)]=1; }); var multi=Object.keys(lines).length>1, c=_ppxCol(cs.color)||{hex:"1B2A22"};
+      var fw=parseInt(cs.fontWeight,10)||400, fs=parseFloat(cs.fontSize)*0.75, ar=/[؀-ۿ]/.test(t);
+      var pad=multi?(x1-x0)*0.06:Math.max((x1-x0)*(fs>=24?0.3:0.16),6*k);
+      ops.push({text:t,x:X(multi?x0-pad:x0-pad),y:Y(y0),w:L((x1-x0)+(multi?pad:pad*2)),h:L(y1-y0),fs:fs,color:c,bold:fw>=600,align:multi?"right":"center",multi:multi,rtl:ar,lh:parseFloat(cs.lineHeight)||0}); }); });
+  return Promise.all(jobs).then(function(){ var s=p.addSlide(); s.background={color:"FFFFFF"};
+    /* الترتيب: الأشكال ثم الصور ثم النصوص (بنفس ترتيب الصفحة داخل كل نوع) */
+    ops.filter(function(o){ return o.bg; }).forEach(function(o){ s.background={color:o.bg.hex}; });
+    ops.filter(function(o){ return o.shape; }).forEach(function(o){ var op={x:o.x,y:o.y,w:Math.max(o.w,0.005),h:Math.max(o.h,0.005),fill:o.fill?{color:o.fill.hex,transparency:o.fill.t}:{type:"none"},line:o.line?{color:o.line.c.hex,width:Math.max(0.25,o.line.w*0.75),transparency:o.line.c.t}:{type:"none"}};
+      if(o.shape==="roundRect") op.rectRadius=o.rad; s.addShape(o.shape==="roundRect"?p.ShapeType.roundRect:p.ShapeType.rect,op); });
+    ops.filter(function(o){ return o.img; }).forEach(function(o){ try{ var op={data:o.img,x:o.x,y:o.y,w:o.w,h:o.h}; if(o.contain&&o.nw&&o.nh) op.sizing={type:"contain",w:o.w,h:o.h}; s.addImage(op); }catch(e){} });
+    ops.filter(function(o){ return o.text; }).forEach(function(o){ var t=o.rtl&&typeof swapBidiParens==="function"?swapBidiParens(o.text):o.text;
+      var op={x:o.x,y:o.y,w:o.w,h:Math.max(o.h,0.05),fontFace:PPX_FONT,fontSize:Math.max(5,Math.round(o.fs*10)/10),color:o.color.hex,bold:o.bold,align:o.align,valign:"middle",margin:0,rtlMode:o.rtl,wrap:o.multi,fit:"none",isTextBox:true};
+      if(o.multi&&o.lh) op.lineSpacing=o.lh*0.75; if(o.color.t) op.transparency=o.color.t; s.addText(t,op); }); }); }
+/* تصدير كل شرائح التقرير المعروض */
+function ppxExport(name,btn){ var R=document.querySelector("#wkReport"); if(!R) return; var old=btn?btn.innerHTML:""; if(btn){ btn.innerHTML="جارٍ التجهيز…"; btn.disabled=true; }
+  var z=R.style.getPropertyValue("--mgz"); R.style.setProperty("--mgz","1"); R.classList.add("ppx-on");
+  var done=function(e){ R.style.setProperty("--mgz",z); R.classList.remove("ppx-on"); try{ _mgrFit(); }catch(x){} if(btn){ btn.innerHTML=old; btn.disabled=false; } if(e){ try{ console.error(e); }catch(x){} alert("تعذّر تجهيز PowerPoint: "+((e&&e.message)||"تأكد من الاتصال بالإنترنت وحاول مجددًا.")); } };
+  loadPptx().then(function(){ var p=pptxBase(); p.title=name||"تقرير ريف"; var S=Array.prototype.slice.call(R.querySelectorAll(".mgs")), i=0;
+      return (function next(){ if(i>=S.length) return Promise.resolve(); return _ppxSlide(p,S[i++]).then(next); })().then(function(){ return p.writeFile({fileName:(name||"تقرير ريف")+".pptx"}); }); })
+    .then(function(){ done(); }).catch(done); }
+try{ window.ppxExport=ppxExport; }catch(e){}
+</script>
 <style id="aipCss">.aip-ov.n2{grid-template-columns:repeat(2,1fr)}.aip-ov.n4{grid-template-columns:repeat(4,1fr)}
 .aip-ov .stp-oh span{font-size:13.5px;line-height:1.35}
 .stp-kps.n2{grid-template-columns:repeat(2,1fr)}.stp-kps.n3{grid-template-columns:repeat(3,1fr)}.stp-kps.n1{grid-template-columns:1fr}
@@ -24069,6 +24132,10 @@ try{ window.stpReportOpen=stpReportOpen; }catch(e){}
 html body[data-theme="dark"] #wkReport.mgr .aip-note{background:#182A33!important;border-color:rgba(205,228,217,.1)!important;color:#B9C8C0!important}
 html body[data-theme="dark"] #wkReport.mgr .aip-pill{background:rgba(142,210,174,.12);color:#8ED2AE}
 body[data-theme="dark"] .aip-msg>b{color:#F1F6F3}body[data-theme="dark"] .aip-msg>span,body[data-theme="dark"] .aip-msg li{color:#C9D6D0}
+
+/* تقارير الذكاء الاصطناعي: بدون الخطوط الجانبية بجوار الكروت */
+#wkReport.aipr .stp-kp:before,#wkReport.aipr .aip-note:before,#wkReport.aipr .stp-oc:before{display:none!important}
+#wkReport.aipr .aip-note{padding-inline-start:16px}
 </style>
 <script id="aipJs">/* ================= مساعد ريف (AI): «تقرير جاهز» بثيم المنصة =================
    الذكاء الاصطناعي يحدد الشرائح (العنوان · المشاريع · الأعمدة · المؤشرات · ملاحظة)، والمنصة تملأ كل الأرقام من بياناتها
@@ -24147,7 +24214,7 @@ function aipOpen(){ var R=AIP.spec; if(!R) return; try{ setNavActive("report"); 
   IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE=R.title; PRINT_NAME=REPORT_TITLE+" - "+REPORT_DATE; RERENDER=function(){ aipOpen(); }; RERENDER._inplace=true;
   var bar='<div class="rp-ready noprint mg-bar"><button onclick="navHome()">→ الرئيسية</button><span>✦ '+esc(REPORT_TITLE)+' — من مساعد ريف</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>'
     +'<div class="rfilter noprint eng-ctl">'+reportBrandControls()+'</div>';
-  show(bar+'<div class="report mgr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+_aipSlides(R)+'</div>'); setTimeout(_mgrFit,30); }
+  show(bar+'<div class="report mgr aipr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+_aipSlides(R)+'</div>'); setTimeout(_mgrFit,30); }
 function aipFrom(spec){ var R=_aipNorm(spec||{}); if(!R.slides.length) return null; AIP.spec=R; return R; }
 try{ window.aipOpen=aipOpen; window.aipFrom=aipFrom; }catch(e){}
 /* ربط بوضع الذكاء الاصطناعي: طلبات التقرير/العرض تُرسل بوضع report */
@@ -24166,69 +24233,6 @@ try{ window.aipOpen=aipOpen; window.aipFrom=aipFrom; }catch(e){}
         setTimeout(aipOpen,350); })
       .catch(function(e){ done('<span class="ai-err">⚠ '+esc((e&&e.message)||"تعذّر الاتصال")+'</span>'); }); };
   w._rp=1; _aiSend=w; try{ window._aiSend=w; }catch(e){} })();
-</script>
-<style id="ppxCss"></style>
-<script id="ppxJs">/* ================= تحويل شرائح التقارير (1280×720) إلى PowerPoint قابل للتعديل بنفس الشكل =================
-   يقرأ كل عنصر كما هو معروض: الخلفيات والحدود والزوايا والخطوط الزخرفية (::before/::after) والنصوص بأحجامها وأوزانها
-   والأيقونات (SVG ← PNG) والشعارات، ويرسمها أشكالاً ونصوصاً حقيقية قابلة للتعديل. الخط: Loew Next Arabic. */
-var PPX_FONT="Loew Next Arabic";
-function _ppxCol(c){ if(!c) return null; var q=String(c).match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\)/);
-  if(q){ var al=q[4]==null?1:(/%$/.test(q[4])?parseFloat(q[4])/100:parseFloat(q[4])); if(!(al>0.02)) return null; return {hex:[q[1],q[2],q[3]].map(function(v){ return ("0"+Math.round(Math.max(0,Math.min(1,parseFloat(v)))*255).toString(16)).slice(-2); }).join("").toUpperCase(),t:Math.round((1-al)*100)}; }
-  var m=String(c).match(/rgba?\(([^)]+)\)/); if(!m) return null; var p=m[1].split(/[ ,/]+/).filter(Boolean).map(parseFloat), a=p.length>3?p[3]:1; if(!(a>0.02)) return null;
-  return {hex:p.slice(0,3).map(function(v){ return ("0"+Math.round(v).toString(16)).slice(-2); }).join("").toUpperCase(),t:Math.round((1-a)*100)}; }
-function _ppxGrad(bi){ var m=String(bi||"").match(/linear-gradient\([^,]+,\s*(rgba?\([^)]+\)|#[0-9a-f]{3,8})/i); if(!m) return null; var c=m[1]; if(c[0]==="#"){ var h=c.slice(1); if(h.length===3) h=h.split("").map(function(x){ return x+x; }).join(""); return {hex:h.slice(0,6).toUpperCase(),t:0}; } return _ppxCol(c); }
-function _ppxSvgPng(svg,color,w,h){ return new Promise(function(res){ try{ var c=svg.cloneNode(true); c.setAttribute("xmlns","http://www.w3.org/2000/svg"); c.setAttribute("width",w); c.setAttribute("height",h);
-    var s=new XMLSerializer().serializeToString(c).replace(/currentColor/g,color); var img=new Image(); img.onload=function(){ var cv=document.createElement("canvas"); cv.width=Math.max(1,Math.round(w*3)); cv.height=Math.max(1,Math.round(h*3)); var x=cv.getContext("2d"); x.drawImage(img,0,0,cv.width,cv.height); res(cv.toDataURL("image/png")); };
-    img.onerror=function(){ res(null); }; img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s); }catch(e){ res(null); } }); }
-function _ppxImg(el,cs,w,h){ return new Promise(function(res){ try{ var f=cs.filter&&cs.filter!=="none"?cs.filter:""; if(!f){ res(el.src); return; }
-    var img=new Image(); img.onload=function(){ var cv=document.createElement("canvas"); cv.width=Math.max(1,img.naturalWidth); cv.height=Math.max(1,img.naturalHeight); var x=cv.getContext("2d"); x.filter=f; x.drawImage(img,0,0); res(cv.toDataURL("image/png")); }; img.onerror=function(){ res(el.src); }; img.src=el.src; }catch(e){ res(el.src); } }); }
-function _ppxSlide(p,sec){ var S=sec.getBoundingClientRect(), k=S.width/1280, IN=13.333/1280, ops=[], jobs=[];
-  var X=function(v){ return (v-S.left)/k*IN; }, Y=function(v){ return (v-S.top)/k*IN; }, L=function(v){ return v/k*IN; };
-  var vis=function(cs){ return cs.display!=="none"&&cs.visibility!=="hidden"&&parseFloat(cs.opacity)>0.02; };
-  var box=function(r,cs,isRoot){ var fill=_ppxCol(cs.backgroundColor)||_ppxGrad(cs.backgroundImage), bw=["Top","Right","Bottom","Left"].map(function(s){ return parseFloat(cs["border"+s+"Width"])||0; }), bc=["Top","Right","Bottom","Left"].map(function(s){ return _ppxCol(cs["border"+s+"Color"]); });
-    var rad=parseFloat(cs.borderTopLeftRadius)||0, same=bw[0]>0&&bw.every(function(w,i){ return w===bw[0]&&bc[i]&&bc[0]&&bc[i].hex===bc[0].hex; });
-    if(isRoot){ if(fill) ops.push({bg:fill}); }
-    else if(fill||same){ ops.push({shape:rad>0.5?"roundRect":"rect",x:X(r.left),y:Y(r.top),w:L(r.width),h:L(r.height),fill:fill,line:same?{c:bc[0],w:bw[0]}:null,rad:rad>0.5?Math.min(L(rad),Math.min(L(r.width),L(r.height))/2):0}); }
-    if(!same) bw.forEach(function(w,i){ if(!(w>0)||!bc[i]) return; var o={shape:"rect",fill:bc[i],line:null,rad:0};
-      if(i===0){ o.x=X(r.left);o.y=Y(r.top);o.w=L(r.width);o.h=L(w); } else if(i===2){ o.x=X(r.left);o.y=Y(r.bottom-w);o.w=L(r.width);o.h=L(w); } else if(i===1){ o.x=X(r.right-w);o.y=Y(r.top);o.w=L(w);o.h=L(r.height); } else { o.x=X(r.left);o.y=Y(r.top);o.w=L(w);o.h=L(r.height); }
-      ops.push(o); }); };
-  var pseudo=function(el,r,cs,which){ var ps=getComputedStyle(el,which); if(!ps||ps.content==="none"||ps.content==="normal"||ps.display==="none"||ps.position!=="absolute") return;
-    var px=function(v){ return v==="auto"||v===""?null:parseFloat(v); }, bl=parseFloat(cs.borderLeftWidth)||0, bt=parseFloat(cs.borderTopWidth)||0, br=parseFloat(cs.borderRightWidth)||0, bb=parseFloat(cs.borderBottomWidth)||0;
-    var B={l:r.left+bl*k,t:r.top+bt*k,r:r.right-br*k,b:r.bottom-bb*k}, l=px(ps.left), rr=px(ps.right), t=px(ps.top), b=px(ps.bottom), w=px(ps.width), h=px(ps.height);
-    var x0,x1,y0,y1; if(l!=null&&rr!=null&&(w==null||!w)){ x0=B.l+l*k; x1=B.r-rr*k; } else if(l!=null){ x0=B.l+l*k; x1=x0+(w||0)*k; } else if(rr!=null){ x1=B.r-rr*k; x0=x1-(w||0)*k; } else return;
-    if(t!=null&&b!=null&&(h==null||!h)){ y0=B.t+t*k; y1=B.b-b*k; } else if(t!=null){ y0=B.t+t*k; y1=y0+(h||0)*k; } else if(b!=null){ y1=B.b-b*k; y0=y1-(h||0)*k; } else return;
-    if(x1-x0<0.3||y1-y0<0.3) return; box({left:x0,top:y0,width:x1-x0,height:y1-y0,right:x1,bottom:y1},ps,false); };
-  var all=[sec].concat(Array.prototype.slice.call(sec.querySelectorAll("*")));
-  all.forEach(function(el){ if(el.closest(".noprint")&&el!==sec) return; var cs=getComputedStyle(el); if(!vis(cs)) return; var r=el.getBoundingClientRect(); if(el!==sec&&(r.width<0.5||r.height<0.5)) return;
-    if(r.bottom<S.top||r.top>S.bottom||r.right<S.left||r.left>S.right) return;
-    var tag=el.tagName.toLowerCase(); if(el.closest("svg")&&tag!=="svg") return;
-    if(tag==="svg"){ var col=cs.color, w=r.width/k, h=r.height/k; jobs.push(_ppxSvgPng(el,col,w,h).then(function(d){ if(d) ops.push({img:d,x:X(r.left),y:Y(r.top),w:L(r.width),h:L(r.height)}); })); return; }
-    if(tag==="img"){ jobs.push(_ppxImg(el,cs).then(function(d){ ops.push({img:d,x:X(r.left),y:Y(r.top),w:L(r.width),h:L(r.height),contain:true,nw:el.naturalWidth,nh:el.naturalHeight}); })); return; }
-    box(r,cs,el===sec); pseudo(el,r,cs,"::before"); pseudo(el,r,cs,"::after");
-    Array.prototype.forEach.call(el.childNodes,function(n){ if(n.nodeType!==3) return; var t=n.nodeValue.replace(/\s+/g," ").trim(); if(!t) return;
-      var rg=document.createRange(); rg.selectNodeContents(n); var rs=Array.prototype.filter.call(rg.getClientRects(),function(q){ return q.width>0.5; }); if(!rs.length) return;
-      var x0=Math.min.apply(null,rs.map(function(q){ return q.left; })), x1=Math.max.apply(null,rs.map(function(q){ return q.right; })), y0=Math.min.apply(null,rs.map(function(q){ return q.top; })), y1=Math.max.apply(null,rs.map(function(q){ return q.bottom; }));
-      var lines={}; rs.forEach(function(q){ lines[Math.round(q.top/k/4)]=1; }); var multi=Object.keys(lines).length>1, c=_ppxCol(cs.color)||{hex:"1B2A22"};
-      var fw=parseInt(cs.fontWeight,10)||400, fs=parseFloat(cs.fontSize)*0.75, ar=/[؀-ۿ]/.test(t);
-      var pad=multi?(x1-x0)*0.06:Math.max((x1-x0)*(fs>=24?0.3:0.16),6*k);
-      ops.push({text:t,x:X(multi?x0-pad:x0-pad),y:Y(y0),w:L((x1-x0)+(multi?pad:pad*2)),h:L(y1-y0),fs:fs,color:c,bold:fw>=600,align:multi?"right":"center",multi:multi,rtl:ar,lh:parseFloat(cs.lineHeight)||0}); }); });
-  return Promise.all(jobs).then(function(){ var s=p.addSlide(); s.background={color:"FFFFFF"};
-    /* الترتيب: الأشكال ثم الصور ثم النصوص (بنفس ترتيب الصفحة داخل كل نوع) */
-    ops.filter(function(o){ return o.bg; }).forEach(function(o){ s.background={color:o.bg.hex}; });
-    ops.filter(function(o){ return o.shape; }).forEach(function(o){ var op={x:o.x,y:o.y,w:Math.max(o.w,0.005),h:Math.max(o.h,0.005),fill:o.fill?{color:o.fill.hex,transparency:o.fill.t}:{type:"none"},line:o.line?{color:o.line.c.hex,width:Math.max(0.25,o.line.w*0.75),transparency:o.line.c.t}:{type:"none"}};
-      if(o.shape==="roundRect") op.rectRadius=o.rad; s.addShape(o.shape==="roundRect"?p.ShapeType.roundRect:p.ShapeType.rect,op); });
-    ops.filter(function(o){ return o.img; }).forEach(function(o){ try{ var op={data:o.img,x:o.x,y:o.y,w:o.w,h:o.h}; if(o.contain&&o.nw&&o.nh) op.sizing={type:"contain",w:o.w,h:o.h}; s.addImage(op); }catch(e){} });
-    ops.filter(function(o){ return o.text; }).forEach(function(o){ var t=o.rtl&&typeof swapBidiParens==="function"?swapBidiParens(o.text):o.text;
-      var op={x:o.x,y:o.y,w:o.w,h:Math.max(o.h,0.05),fontFace:PPX_FONT,fontSize:Math.max(5,Math.round(o.fs*10)/10),color:o.color.hex,bold:o.bold,align:o.align,valign:"middle",margin:0,rtlMode:o.rtl,wrap:o.multi,fit:"none",isTextBox:true};
-      if(o.multi&&o.lh) op.lineSpacing=o.lh*0.75; if(o.color.t) op.transparency=o.color.t; s.addText(t,op); }); }); }
-/* تصدير كل شرائح التقرير المعروض */
-function ppxExport(name,btn){ var R=document.querySelector("#wkReport"); if(!R) return; var old=btn?btn.innerHTML:""; if(btn){ btn.innerHTML="جارٍ التجهيز…"; btn.disabled=true; }
-  var z=R.style.getPropertyValue("--mgz"); R.style.setProperty("--mgz","1"); R.classList.add("ppx-on");
-  var done=function(e){ R.style.setProperty("--mgz",z); R.classList.remove("ppx-on"); try{ _mgrFit(); }catch(x){} if(btn){ btn.innerHTML=old; btn.disabled=false; } if(e){ try{ console.error(e); }catch(x){} alert("تعذّر تجهيز PowerPoint: "+((e&&e.message)||"تأكد من الاتصال بالإنترنت وحاول مجددًا.")); } };
-  loadPptx().then(function(){ var p=pptxBase(); p.title=name||"تقرير ريف"; var S=Array.prototype.slice.call(R.querySelectorAll(".mgs")), i=0;
-      return (function next(){ if(i>=S.length) return Promise.resolve(); return _ppxSlide(p,S[i++]).then(next); })().then(function(){ return p.writeFile({fileName:(name||"تقرير ريف")+".pptx"}); }); })
-    .then(function(){ done(); }).catch(done); }
-try{ window.ppxExport=ppxExport; }catch(e){}
 </script>
 </body>
 </html>
