@@ -23826,5 +23826,82 @@ try{ window.snwTog=snwTog; window.snwDone=snwDone; window.snwGo=snwGo; }catch(e)
 (function(){ if(!(typeof SHARE!=="undefined"&&SHARE.token)) return;
   var t=0; SNW.tm=setInterval(function(){ t++; _snwCheck(); if(t>40){ clearInterval(SNW.tm); SNW.tm=setInterval(_snwCheck,60000); } },3000); })();
 </script>
+<style id="aiCss">#rbAi{flex:none;display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 10px;border-radius:10px;border:1px solid #DCE5DF;background:#F5F8F6;color:#46574D;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .2s}
+#rbAi span{font-size:14px;color:#B99A4E}
+#rbAi.on{background:linear-gradient(120deg,#0E3B27,#1F5C3D);border-color:#C9A961;color:#fff;box-shadow:0 0 0 3px rgba(201,169,97,.22)}#rbAi.on span{color:#FFD98A}
+#rbWin.ai-on .rb-in{box-shadow:inset 0 2px 0 #C9A961}
+#rbWin.ai-on #rbQ{background:#FFFCF4}
+.ai-tag{display:inline-block;font-size:11px;font-weight:800;color:#8A6420;background:#F8EEDB;border-radius:20px;padding:2px 9px;margin:0 0 6px}
+.ai-tag.u{background:transparent;padding:0 4px 0 0;margin:0;color:#B99A4E}
+.ai-a{display:flex;flex-direction:column;gap:6px;line-height:1.8}.ai-a p{margin:0}.ai-a ul,.ai-a ol{margin:0;padding-inline-start:18px}.ai-a li{margin:2px 0}
+.ai-h{display:block;color:#0E3B27;margin-top:4px}
+.ai-tw{overflow:auto;max-width:100%}.ai-t{border-collapse:collapse;font-size:12px;min-width:100%}.ai-t th,.ai-t td{border:1px solid #E3E9E4;padding:5px 7px;text-align:start;white-space:nowrap}.ai-t th{background:#F4F7F5;color:#0E3B27}
+.ai-cd{font:inherit;font-size:11.5px;font-weight:800;direction:ltr;color:#1E6B45;background:#EAF3EE;border:1px solid #CFE3D7;border-radius:6px;padding:0 6px;cursor:pointer}
+.ai-a code{background:#F2F4F1;border-radius:4px;padding:0 4px;font-size:.92em}
+.ai-wait{display:inline-flex;align-items:center;gap:4px;color:#7D8A82}.ai-wait i{width:6px;height:6px;border-radius:50%;background:#C9A961;animation:aiB 1s infinite}.ai-wait i:nth-child(2){animation-delay:.15s}.ai-wait i:nth-child(3){animation-delay:.3s;margin-inline-end:6px}
+@keyframes aiB{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.ai-err{color:#9A4E42}
+body[data-theme="dark"] #rbAi{background:#182A33;border-color:rgba(205,228,217,.14);color:#C9D6D0}
+body[data-theme="dark"] #rbWin.ai-on #rbQ{background:#1A2A22}
+body[data-theme="dark"] .ai-tag{background:rgba(201,169,97,.15);color:#E7CD8E}body[data-theme="dark"] .ai-h{color:#8ED2AE}
+body[data-theme="dark"] .ai-t th,body[data-theme="dark"] .ai-t td{border-color:rgba(205,228,217,.12)}body[data-theme="dark"] .ai-t th{background:#182A33;color:#E4ECE7}
+body[data-theme="dark"] .ai-cd{background:rgba(142,210,174,.12);border-color:rgba(142,210,174,.3);color:#8ED2AE}
+#rbAi em{font-style:normal;direction:ltr}
+.ai-a b{font-weight:800;color:#0E3B27}body[data-theme="dark"] .ai-a b{color:#F1F6F3}
+</style>
+<script id="aiJs">/* ================= مساعد ريف: وضع «الذكاء الاصطناعي» (اختياري) =================
+   زر في نافذة المساعد يحوّل الأسئلة إلى OpenAI (نفس مفتاح الاجتماعات وفحص الصور على الخادم)
+   مع ملخص مضغوط للمحفظة وسياق الصفحة. عند إيقافه يعمل المساعد كما هو تماماً. لا يظهر في روابط العرض. */
+var RBAI={on:false,hist:[],busy:false};
+try{ RBAI.on=sessionStorage.getItem("reef_rbai")==="1"; }catch(e){}
+function _aiShare(){ return typeof SHARE!=="undefined"&&SHARE&&SHARE.token; }
+function _aiData(){ var N=_dxN, H=["code","name","sector","region","st","a","pl","dev","value","disbursed","under_proc","contractor","start","end","stop","variations","new_items","value_change"];
+  var R=(DATA||[]).map(function(p){ var a=pct(p.actual), pl=pct(p.planned), dv=null; try{ dv=_dxDev(p); }catch(e){} var st=""; try{ st=_geoNowSt(p); }catch(e){}
+    var e=""; try{ e=endDateOf(p)||""; }catch(x){}
+    return [p.code,String(p.alias||p.name||"").slice(0,80),p.sector||"",String(p.region||"").slice(0,40),st,a==null?null:Math.round(a*100),pl==null?null:Math.round(pl*100),dv==null?null:Math.round(dv*100),Math.round(_dxBase(p)),Math.round(N(p.disbursed)),Math.round(N(p.under_proc)),String(clean(p.contractor)||"").slice(0,50),String(p.start_date||"").slice(0,10),String(e).slice(0,10),_isStopped(p)?1:0,String(p.variations||"").slice(0,40),String(p.new_items||"").slice(0,40),Math.round(toNum(p.value_change)||0)]; });
+  return JSON.stringify({cols:H,rows:R}); }
+function _aiPage(){ var o=[]; try{ var P=_rbPageProj&&_rbPageProj(); if(P) o.push("المستخدم يفتح الآن مشروع: "+P.code+" — "+(P.name||"")+" · المقاول "+clean(P.contractor)+" · آخر ملاحظة: "+String(P.last_note||"").slice(0,300)); }catch(e){}
+  try{ var t=(document.getElementById("rbTitle")||document.getElementById("rtbTitle")||{}).textContent; if(t) o.push("الصفحة المفتوحة: "+t); }catch(e){}
+  try{ if(typeof DASH_FILTER!=="undefined"){ var f=Object.keys(DASH_FILTER).filter(function(k){ return DASH_FILTER[k]&&DASH_FILTER[k].length&&k!=="codes"; }).map(function(k){ return k+"="+[].concat(DASH_FILTER[k]).join("،"); }); if(f.length) o.push("فلاتر اللوحة: "+f.join(" · ")); } }catch(e){}
+  return o.join("\n"); }
+/* تحويل Markdown بسيط لـ HTML آمن + روابط أكواد المشاريع */
+function _aiMd(t){ var codes={}; (DATA||[]).forEach(function(p){ codes[String(p.code)]=1; });
+  var lk=function(s){ return s.replace(/\b([A-Z]{2,3}-\d{1,3})\b/g,function(m){ return codes[m]?'<button class="ai-cd" onclick="aiOpen(\''+m+'\')">'+m+'</button>':m; }); };
+  var inl=function(s){ return lk(esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>")).replace(/&lt;b&gt;|&lt;\/b&gt;/g,""); };
+  var L=String(t||"").split(/\r?\n/), out=[], i=0;
+  while(i<L.length){ var l=L[i];
+    if(/^\s*\|.*\|\s*$/.test(l)){ var tb=[]; while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){ tb.push(L[i]); i++; }
+      var rows=tb.filter(function(r){ return !/^\s*\|[\s:|-]+\|\s*$/.test(r); }).map(function(r){ return r.trim().replace(/^\||\|$/g,"").split("|").map(function(c){ return c.trim(); }); });
+      out.push('<div class="ai-tw"><table class="ai-t">'+rows.map(function(r,k){ return '<tr>'+r.map(function(c){ return k===0?'<th>'+inl(c)+'</th>':'<td>'+inl(c)+'</td>'; }).join("")+'</tr>'; }).join("")+'</table></div>'); continue; }
+    if(/^\s*[-•*]\s+/.test(l)){ var ul=[]; while(i<L.length&&/^\s*[-•*]\s+/.test(L[i])){ ul.push('<li>'+inl(L[i].replace(/^\s*[-•*]\s+/,""))+'</li>'); i++; } out.push('<ul>'+ul.join("")+'</ul>'); continue; }
+    if(/^\s*\d+[.)]\s+/.test(l)){ var ol=[]; while(i<L.length&&/^\s*\d+[.)]\s+/.test(L[i])){ ol.push('<li>'+inl(L[i].replace(/^\s*\d+[.)]\s+/,""))+'</li>'); i++; } out.push('<ol>'+ol.join("")+'</ol>'); continue; }
+    if(/^\s*#{1,4}\s+/.test(l)){ out.push('<b class="ai-h">'+inl(l.replace(/^\s*#{1,4}\s+/,""))+'</b>'); i++; continue; }
+    if(l.trim()) out.push('<p>'+inl(l)+'</p>'); i++; }
+  return '<div class="ai-a">'+out.join("")+'</div>'; }
+function aiOpen(code){ try{ projDash(code); }catch(e){ try{ projCard(code); }catch(e2){} } }
+function aiToggle(v){ RBAI.on=v==null?!RBAI.on:!!v; try{ sessionStorage.setItem("reef_rbai",RBAI.on?"1":"0"); }catch(e){} _aiUi();
+  if(RBAI.on&&!RBAI.hi){ RBAI.hi=1; _rbPush("b",'<span class="ai-tag">✦ الذكاء الاصطناعي</span> شغّال الآن: اسألني أي سؤال مفتوح عن المحفظة — تحليل، مقارنة، صياغة، توصيات — وأجاوب من بيانات المنصة. اضغط الزر مرة أخرى للرجوع للمساعد العادي.'); } }
+function _aiUi(){ var w=document.getElementById("rbWin"); if(!w) return; if(_aiShare()){ var b0=document.getElementById("rbAi"); if(b0) b0.remove(); return; }
+  var b=document.getElementById("rbAi"); if(!b){ var inn=w.querySelector(".rb-in"); if(!inn) return; b=document.createElement("button"); b.id="rbAi"; b.type="button"; b.title="الذكاء الاصطناعي (OpenAI)"; b.onclick=function(){ aiToggle(); }; inn.insertBefore(b,inn.firstChild); }
+  b.innerHTML='<span>✦</span><em>AI</em>'; b.title=RBAI.on?"الذكاء الاصطناعي مفعّل — اضغط للرجوع للمساعد العادي":"تشغيل الذكاء الاصطناعي (OpenAI)"; b.classList.toggle("on",RBAI.on); w.classList.toggle("ai-on",RBAI.on);
+  var q=document.getElementById("rbQ"); if(q) q.placeholder=RBAI.on?"اسأل الذكاء الاصطناعي أي سؤال عن المحفظة…":"مثال: كام الحيود لمزاد الرايس؟"; }
+function _aiSend(t){ if(RBAI.busy) return; RBAI.busy=true; RB.busy=true; _rbPush("u",'<span class="ai-tag u">✦</span>'+esc(t)); _rbPush("b",'<span class="ai-wait"><i></i><i></i><i></i> يحلّل بيانات المحفظة…</span>');
+  var done=function(h){ RB.msgs[RB.msgs.length-1]={w:"b",h:h}; try{ _rbSave(); }catch(e){} _rbPaint(); RBAI.busy=false; RB.busy=false; if(RB.speak) try{ _rbSay(h); }catch(e){} };
+  if(location.protocol==="file:"){ done('<span class="ai-err">وضع الذكاء الاصطناعي يعمل على الموقع المنشور فقط.</span>'); return; }
+  var body={q:t,data:_aiData(),page:_aiPage(),asOf:(typeof PF!=="undefined"&&PF&&PF.at)?String(PF.at).slice(0,10):"",history:RBAI.hist.slice(-6)};
+  fetch("/.netlify/functions/ask-ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){ return r.json().catch(function(){ throw new Error("رد غير صالح من الخادم ("+r.status+")"); }); })
+    .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر الحصول على إجابة"); RBAI.hist.push({r:"u",t:t},{r:"a",t:j.text}); RBAI.hist=RBAI.hist.slice(-12);
+      done('<span class="ai-tag">✦ الذكاء الاصطناعي</span>'+_aiMd(j.text)); })
+    .catch(function(e){ done('<span class="ai-err">⚠ '+esc((e&&e.message)||"تعذّر الاتصال")+'</span>'); }); }
+/* ربط: rbSend يمر على وضع الذكاء الاصطناعي إن كان مفعّلاً */
+(function(){ var o=window.rbSend; if(typeof o!=="function"||o._ai) return;
+  var w=function(){ if(RBAI.on&&!_aiShare()){ var i=document.getElementById("rbQ"); var t=(i&&i.value||"").trim(); if(!t||RB.busy) return; i.value=""; _aiSend(t); return; } return o.apply(this,arguments); };
+  w._ai=1; window.rbSend=w; try{ rbSend=w; }catch(e){}
+  var m=window.rbMount; if(typeof m==="function"&&!m._ai){ var mw=function(){ var r=m.apply(this,arguments); try{ _aiUi(); }catch(e){} return r; }; mw._ai=1; window.rbMount=mw; try{ rbMount=mw; }catch(e){} }
+  var c=window.rbClear; if(typeof c==="function"&&!c._ai){ var cw=function(){ RBAI.hist=[]; RBAI.hi=0; return c.apply(this,arguments); }; cw._ai=1; window.rbClear=cw; try{ rbClear=cw; }catch(e){} }
+  setTimeout(function(){ try{ _aiUi(); }catch(e){} },900); })();
+try{ window.aiToggle=aiToggle; window.aiOpen=aiOpen; }catch(e){}
+</script>
 </body>
 </html>
