@@ -17,7 +17,9 @@ function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L 
     purpose: L(v.purpose, 80), attendees: T(v.attendees, 600), observed: Math.max(0, Math.min(100, +v.observed || 0)) || null, works: T(v.works, 2500), notes: T(v.notes, 2500), quality: L(v.quality, 30),
     safety: L(v.safety, 30), safetyNote: T(v.safetyNote, 1200), issues: T(v.issues, 2000), rating: L(v.rating, 30), weather: L(v.weather, 40), workers: Math.max(0, Math.min(5000, parseInt(v.workers, 10) || 0)) || null,
     recs: (Array.isArray(v.recs) ? v.recs : []).slice(0, 15).map(r => ({ a: T(r && r.a, 400), who: L(r && r.who, 80), when: L(r && r.when, 40) })).filter(r => r.a),
-    photos: (Array.isArray(v.photos) ? v.photos : []).slice(0, 30).map(p => ({ u: _url(p && p.u), c: T(p && p.c, 400) })).filter(p => p.u) };
+    photos: (Array.isArray(v.photos) ? v.photos : []).slice(0, 30).map(p => ({ u: _url(p && p.u), c: T(p && p.c, 400) })).filter(p => p.u),
+    visitors: (Array.isArray(v.visitors) ? v.visitors : []).slice(0, 12).map(x => ({ n: L(x && x.n, 80), r: L(x && x.r, 80) })).filter(x => x.n) };
+  if (o.visitors.length) { o.by = o.visitors.map(x => x.n).join("، "); if (!o.role) o.role = o.visitors[0].r || ""; }
   if (!o.code && !o.name) return null; return Object.assign({}, prev || {}, o); }
 const pfStore = () => globalThis.__REEF_PF_STORE || getStore({ name: "reef-portfolio", consistency: "strong" });
 const DAY = 864e5;
@@ -85,12 +87,15 @@ export default async (req) => {
       return J(200, { ok: true });
     }
     // ===== الزيارات الميدانية: حفظ (المسؤول بالمفتاح أو رابط زيارة صالح) · قائمة (المسؤول أو أي رابط صالح) =====
-    if (d.action === "fv_put" || d.action === "fv_list") {
+    if (d.action === "fv_put" || d.action === "fv_list" || d.action === "fv_names" || d.action === "fv_name_add") {
       let who = null, link = null;
       if (process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY)) who = "admin";
       else if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now()) { link = r; who = (r.scope && r.scope.v === "visit") ? "visit" : "view"; } }
       if (!who) return J(403, { ok: false, error: "الرابط غير صالح أو منتهي" });
       const F = fvStore();
+      if (d.action === "fv_names") { const n = (await F.get("names", { type: "json" })) || []; return J(200, { ok: true, names: n }); }
+      if (d.action === "fv_name_add") { if (who === "view") return J(403, { ok: false, error: "غير مصرح" }); const nm = clean(d.name, 80).replace(/\s+/g, " "); if (nm.length < 3) return J(400, { error: "اكتب الاسم كاملاً" });
+        const n = (await F.get("names", { type: "json" })) || []; if (!n.some(x => x === nm)) { n.push(nm); if (n.length > 300) n.shift(); await F.setJSON("names", n); } return J(200, { ok: true, names: n }); }
       if (d.action === "fv_list") { if (who === "visit") return J(403, { ok: false, error: "غير مصرح" });
         const { blobs } = await F.list({ prefix: "fv_" }); const all = (await Promise.all((blobs || []).map(b => F.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
         return J(200, { ok: true, visits: all }); }
