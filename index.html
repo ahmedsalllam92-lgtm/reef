@@ -24020,122 +24020,6 @@ function ppxExport(name,btn){ var R=document.querySelector("#wkReport"); if(!R) 
     .then(function(){ done(); }).catch(done); }
 try{ window.ppxExport=ppxExport; }catch(e){}
 </script>
-<style id="aipCss">.aip-ov.n2{grid-template-columns:repeat(2,1fr)}.aip-ov.n4{grid-template-columns:repeat(4,1fr)}
-.aip-ov .stp-oh span{font-size:13.5px;line-height:1.35}
-.stp-kps.n2{grid-template-columns:repeat(2,1fr)}.stp-kps.n3{grid-template-columns:repeat(3,1fr)}.stp-kps.n1{grid-template-columns:1fr}
-.aip-note{flex:none;position:relative;padding:10px 16px 10px 14px;border-radius:10px;background:#F7F9F7;border:1px solid #E4E9E5;font-size:13px;line-height:1.75;color:#3E4D44;font-weight:600}
-.aip-note:before{content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--c)}
-.aip-pill{display:inline-block;padding:2px 10px;border-radius:20px;background:#EEF3EF;color:#2E5A43;font-size:11.5px;font-weight:800;white-space:nowrap}.aip-pill.s{background:#F8EEDB;color:#8A6420}
-.aip-bad{color:#9C443B!important;font-weight:800}
-.aip-msg{display:flex;flex-direction:column;gap:6px}.aip-msg>b{font-size:14px;color:#0E3B27}.aip-msg>span{font-size:12.5px;color:#46574D}
-.aip-msg ul{margin:2px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}.aip-msg li{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#1B2A22}.aip-msg li i{width:9px;height:9px;border-radius:2px}.aip-msg li em{font-style:normal;margin-inline-start:auto;color:#7D8A82}
-.aip-go{align-self:flex-start;margin-top:4px;font:inherit;font-size:13px;font-weight:800;color:#fff;background:#0E3B27;border:0;border-radius:10px;padding:8px 16px;cursor:pointer}
-.aip-msg small{font-size:11px;color:#8A948D}
-html body[data-theme="dark"] #wkReport.mgr .aip-note{background:#182A33!important;border-color:rgba(205,228,217,.1)!important;color:#B9C8C0!important}
-html body[data-theme="dark"] #wkReport.mgr .aip-pill{background:rgba(142,210,174,.12);color:#8ED2AE}
-body[data-theme="dark"] .aip-msg>b{color:#F1F6F3}body[data-theme="dark"] .aip-msg>span,body[data-theme="dark"] .aip-msg li{color:#C9D6D0}
-
-/* تقارير الذكاء الاصطناعي: بدون الخطوط الجانبية بجوار الكروت */
-#wkReport.aipr .stp-kp:before,#wkReport.aipr .aip-note:before,#wkReport.aipr .stp-oc:before{display:none!important}
-#wkReport.aipr .aip-note{padding-inline-start:16px}
-</style>
-<script id="aipJs">/* ================= مساعد ريف (AI): «تقرير جاهز» بثيم المنصة =================
-   الذكاء الاصطناعي يحدد الشرائح (العنوان · المشاريع · الأعمدة · المؤشرات · ملاحظة)، والمنصة تملأ كل الأرقام من بياناتها
-   وتعرضه بنفس كروت وجداول التقارير، مع PDF و PowerPoint وتعديل الغلاف واللوجو. */
-var AIP={spec:null}, AIP_PAL=["#1F6B47","#C9A961","#B96A5B","#4A5651","#3F6A82","#7A5C99","#2F8F83","#9C7A3C"];
-var AIP_STN={tender:"في الطرح",award:"في الترسية",run:"قيد التنفيذ",done:"منتهٍ"};
-function _aipX(p){ var a=pct(p.actual), pl=pct(p.planned), dv=null, st="", e="", sd=_dxDt(p.stop_date); try{ dv=_dxDev(p); }catch(x){} try{ st=_geoNowSt(p); }catch(x){} try{ e=endDateOf(p)||""; }catch(x){}
-  var cat=""; try{ cat=_dxCatOf(analyzeProject(p)); }catch(x){}
-  return {p:p,a:a,pl:pl,dv:dv,st:st,e:e,v:_dxBase(p),c:toNum(p.contract)||_dxOrig(p),d:_dxN(p.disbursed),u:_dxN(p.under_proc),stop:_isStopped(p),sd:sd,days:_isStopped(p)&&sd?Math.max(0,Math.round((new Date()-sd)/864e5)):null,cat:cat}; }
-var AIP_COL={
-  name:["المشروع","nm",function(x){ return '<b>'+esc(x.p.name||"")+'</b><small><em class="ltr">'+esc(x.p.code)+'</em> · '+esc(x.p.region||"—")+'</small>'; }],
-  code:["الكود","c",function(x){ return '<span class="ltr">'+esc(x.p.code)+'</span>'; }],
-  sector:["القطاع","",function(x){ return esc(x.p.sector||"—"); }],
-  region:["المنطقة","",function(x){ return esc(x.p.region||"—"); }],
-  stage:["المرحلة","c",function(x){ return '<span class="aip-pill">'+esc(AIP_STN[x.st]||"—")+'</span>'+(x.stop?' <span class="aip-pill s">متوقف</span>':''); }],
-  status:["الحالة","c",function(x){ return '<span class="aip-pill">'+esc(String(x.p.status||"—").trim())+'</span>'; }],
-  progress:["الإنجاز","c",function(x){ return x.a==null?'<span class="stp-z">—</span>':'<span class="stp-pg"><u><i style="width:'+Math.round(x.a*100)+'%"></i></u>'+_dxPct(x.a)+'</span>'; }],
-  planned:["المخطط","c",function(x){ return x.pl==null?'—':_dxPct(x.pl); }],
-  dev:["الحيود","c",function(x){ return x.dv==null?'—':'<b class="'+(x.dv>0.25?'aip-bad':'')+'">'+ar(Math.round(x.dv*100))+' نقطة</b>'; }],
-  cat:["التصنيف","c",function(x){ return x.st==="run"&&x.cat?_mgrPill(x.cat):'<span class="stp-z">—</span>'; }],
-  value:["القيمة","v",function(x){ return ar(Math.round(x.v)); }],
-  contract:["القيمة التعاقدية","v",function(x){ return x.c?ar(Math.round(x.c)):'<span class="stp-z">—</span>'; }],
-  disbursed:["المنصرف","v",function(x){ return x.d?ar(Math.round(x.d)):'<span class="stp-z">—</span>'; }],
-  under_proc:["تحت الصرف","v",function(x){ return x.u?ar(Math.round(x.u)):'<span class="stp-z">—</span>'; }],
-  contractor:["المقاول","rs",function(x){ return esc(clean(x.p.contractor)||"—"); }],
-  start:["البداية","c",function(x){ return esc(fmtDateTxt(x.p.start_date)||"—"); }],
-  end:["تاريخ الانتهاء","c",function(x){ return esc(fmtDateTxt(x.e)||"—"); }],
-  left:["الموقف الزمني","c",function(x){ var d=_dxDt(x.e); if(!d||x.st==="done") return '—'; var n=Math.round((d-new Date())/864e5); return n<0?'<b class="aip-bad">متجاوز '+ar(-n)+' يوم</b>':'متبقٍ '+ar(n)+' يوم'; }],
-  stop_date:["متوقف منذ","c",function(x){ return x.sd?esc(fmtDateTxt(x.p.stop_date)):'—'; }],
-  stop_days:["مدة التوقف","c",function(x){ return x.days!=null?'<b class="stp-d">'+_durMD(x.days)+'</b>':'—'; }],
-  stop_reason:["سبب الإيقاف","rs",function(x){ var t=String(x.p.stop_reason||"").trim(); return t?esc(t):'<span class="stp-z">—</span>'; }],
-  withdraw_reason:["سبب السحب","rs",function(x){ var t=String(x.p.withdraw_reason||"").trim(); return t?esc(t):'<span class="stp-z">—</span>'; }],
-  variations:["المغايرات","c",function(x){ var t=String(x.p.variations||"").trim(); return t&&t!=="لا يوجد"?esc(t.slice(0,30)):'—'; }],
-  new_items:["البنود المستحدثة","c",function(x){ var t=String(x.p.new_items||"").trim(); return t&&t!=="لا يوجد"?esc(t.slice(0,30)):'—'; }],
-  last_note:["آخر ملاحظة","rs",function(x){ return esc(String(x.p.last_note||"—").replace(/\s+/g," ").slice(0,110)); }]};
-var AIP_KPI={
-  count:["عدد المشاريع",function(L){ return ar(L.length); }],
-  value:["القيمة",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.v; },0)); }],
-  contract:["القيمة التعاقدية",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.c; },0)); }],
-  disbursed:["المنصرف",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.d; },0)); }],
-  under_proc:["تحت إجراءات الصرف",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.u; },0)); }],
-  spend:["نسبة الصرف",function(L){ var v=L.reduce(function(a,x){ return a+x.v; },0); return _mgrPct(L.reduce(function(a,x){ return a+x.d; },0),v); }],
-  avg_progress:["متوسط الإنجاز",function(L){ var A=L.filter(function(x){ return x.a!=null; }); return A.length?_dxPct(A.reduce(function(a,x){ return a+x.a; },0)/A.length):"—"; }],
-  avg_dev:["متوسط الحيود",function(L){ var A=L.filter(function(x){ return x.dv!=null; }); return A.length?ar(Math.round(A.reduce(function(a,x){ return a+x.dv; },0)/A.length*100))+" نقطة":"—"; }],
-  stopped:["المتوقفة",function(L){ return ar(L.filter(function(x){ return x.stop; }).length); }],
-  overdue:["متجاوزة تاريخ النهاية",function(L){ return ar(L.filter(function(x){ try{ return _overdue(x.p); }catch(e){ return false; } }).length); }],
-  avg_stop:["متوسط مدة التوقف",function(L){ var A=L.filter(function(x){ return x.days!=null; }); return A.length?_durMDh(Math.round(A.reduce(function(a,x){ return a+x.days; },0)/A.length)):"—"; }]};
-var AIP_SORT={value:function(a,b){ return b.v-a.v; },contract:function(a,b){ return b.c-a.c; },progress:function(a,b){ return (b.a||0)-(a.a||0); },dev:function(a,b){ return (b.dv||0)-(a.dv||0); },stop_days:function(a,b){ return (b.days||0)-(a.days||0); },end:function(a,b){ return String(a.e).localeCompare(String(b.e)); },code:function(a,b){ return String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }};
-function _aipNorm(spec){ var by={}; (DATA||[]).forEach(function(p){ by[String(p.code).toUpperCase()]=p; });
-  var S=(spec.slides||[]).slice(0,8).map(function(s,i){ var seen={}, L=(s.codes||[]).map(function(c){ return by[String(c).trim().toUpperCase()]; }).filter(function(p){ if(!p||seen[p.code]) return false; seen[p.code]=1; return true; }).map(_aipX);
-    if(AIP_SORT[s.sort]) L.sort(AIP_SORT[s.sort]);
-    var cols=(s.columns||[]).filter(function(k){ return AIP_COL[k]; }); if(cols.indexOf("name")<0) cols.unshift("name"); cols=cols.slice(0,8); if(cols.length<3) cols=["name","sector","value","progress"];
-    var kp=(s.kpis||[]).filter(function(k){ return AIP_KPI[k]; }).slice(0,4); if(!kp.length) kp=["count","value"]; if(kp.indexOf("count")<0&&kp.length<4) kp.unshift("count");
-    return {title:String(s.title||"شريحة").slice(0,70),note:String(s.note||"").slice(0,220),cols:cols,kp:kp,L:L,c:AIP_PAL[i%AIP_PAL.length]}; }).filter(function(s){ return s.L.length; });
-  return {title:String(spec.title||"تقرير مساعد ريف").slice(0,80),sub:String(spec.subtitle||"").slice(0,140),slides:S}; }
-function _aipSlides(R){ var pages=[], PER=8, ALLc={}, ALL=[]; R.slides.forEach(function(s){ s.L.forEach(function(x){ if(!ALLc[x.p.code]){ ALLc[x.p.code]=1; ALL.push(x); } }); });
-  var TV=ALL.reduce(function(a,x){ return a+x.v; },0)||1;
-  if(R.slides.length>1){ var cards='<div class="stp-ov3 aip-ov n'+Math.min(4,R.slides.length)+'">'+R.slides.map(function(s){ var v=s.L.reduce(function(a,x){ return a+x.v; },0); return '<div class="stp-oc" style="--c:'+s.c+'"><div class="stp-oh"><span>'+esc(s.title)+'</span></div><b>'+ar(s.L.length)+'<small>'+(s.L.length===1?'مشروع':(s.L.length===2?'مشروعان':(s.L.length<11?'مشاريع':'مشروعاً')))+'</small></b><div class="stp-ov"><span>'+_m5Val(_dxM(v))+'</span><em>'+_mgrPct(v,TV)+' من القيمة</em></div><u><i style="width:'+(v/TV*100).toFixed(1)+'%"></i></u></div>'; }).join("")+'</div>';
-    var bar='<div class="stp-bar">'+R.slides.map(function(s){ var v=s.L.reduce(function(a,x){ return a+x.v; },0); return v?'<i style="flex:'+v+';background:'+s.c+'"></i>':''; }).join("")+'</div>';
-    var tb='<div class="stp-card stp-sec"><div class="stp-ch"><b>ملخص الشرائح</b><span>'+ar(ALL.length)+' مشروعاً · '+_dxM(TV)+'</span></div><table class="stp-tb"><thead><tr><th>الشريحة</th><th class="c">المشاريع</th><th>القيمة</th><th class="c">متوسط الإنجاز</th><th>المنصرف</th></tr></thead><tbody>'
-      +R.slides.map(function(s){ return '<tr><td class="nm"><b><i class="stp-dot" style="background:'+s.c+'"></i>'+esc(s.title)+'</b></td><td class="c n">'+ar(s.L.length)+'</td><td class="v">'+_dxM(s.L.reduce(function(a,x){ return a+x.v; },0))+'</td><td class="c">'+AIP_KPI.avg_progress[1](s.L)+'</td><td class="v">'+_dxM(s.L.reduce(function(a,x){ return a+x.d; },0))+'</td></tr>'; }).join("")+'</tbody></table></div>';
-    if(R.slides.length<=6) pages.push(["نظرة عامة",(R.slides.length<=4?cards:'')+bar+tb]); }
-  R.slides.forEach(function(s){ var np=Math.ceil(s.L.length/PER), per=Math.ceil(s.L.length/np);
-    for(var i=0;i<np;i++){ var ch=s.L.slice(i*per,i*per+per);
-      var kp=i===0?'<div class="stp-kps n'+s.kp.length+'" style="--c:'+s.c+'">'+s.kp.map(function(k){ return '<div class="stp-kp"><span>'+AIP_KPI[k][0]+'</span><b>'+_m5Val(AIP_KPI[k][1](s.L))+'</b></div>'; }).join("")+'</div>':'';
-      var note=i===0&&s.note?'<div class="aip-note" style="--c:'+s.c+'">'+esc(s.note)+'</div>':'';
-      var tb='<div class="stp-card" style="--c:'+s.c+'"><div class="stp-ch"><b>'+esc(s.title)+'</b><span>'+ar(s.L.length)+' '+(s.L.length===1?'مشروع':(s.L.length===2?'مشروعان':(s.L.length<11?'مشاريع':'مشروعاً')))+(np>1?' · '+ar(i+1)+' من '+ar(np):'')+'</span></div><table class="stp-tb'+(ch.length<=5?' md':'')+'"><thead><tr><th>#</th>'+s.cols.map(function(k){ return '<th class="'+(AIP_COL[k][1]==="c"?'c':'')+'">'+AIP_COL[k][0]+'</th>'; }).join("")+'</tr></thead><tbody>'
-        +ch.map(function(x,j){ return '<tr><td class="i">'+ar(i*per+j+1)+'</td>'+s.cols.map(function(k){ return '<td class="'+AIP_COL[k][1]+'">'+AIP_COL[k][2](x)+'</td>'; }).join("")+'</tr>'; }).join("")+'</tbody></table></div>';
-      pages.push([esc(s.title)+(np>1?' <em>('+ar(i+1)+' من '+ar(np)+')</em>':''),kp+note+tb]); } });
-  var tot=pages.length+1;
-  var cover='<section class="mgs m5 gcv eng-cv stp-cv"><div class="gcv-in">'+(typeof _engLogos==="function"?_engLogos():'<img class="gcv-lg" src="'+LOGO_W+'" alt="ريف">')+'<span class="gcv-k">مكتب إدارة المشاريع · برنامج ريف</span><h1>'+esc(REPORT_TITLE)+'</h1>'+(R.sub?'<h2>'+esc(R.sub)+'</h2>':'')
-    +'<div class="gcv-kp"><div><b>'+ar(ALL.length)+'</b><span>مشروعاً</span></div><div><b>'+_dxM(TV)+'</b><span>القيمة</span></div>'+R.slides.slice(0,3).map(function(s){ return '<div><b style="color:'+(s.c==="#4A5651"?"#C9D1CD":s.c)+'">'+ar(s.L.length)+'</b><span>'+esc(s.title.slice(0,28))+'</span></div>'; }).join("")+'</div></div>'
-    +'<div class="gcv-ft"><span class="eng-cd">'+esc(REPORT_DATE||MONTHLBL)+'</span><span>ريف السعودية · وزارة البيئة والمياه والزراعة</span><b>'+ar(1)+' / '+ar(tot)+'</b></div></section>';
-  return cover+pages.map(function(pg,i){ return _stpShell(i+2,pg[0],pg[1],tot); }).join(""); }
-function aipOpen(){ var R=AIP.spec; if(!R) return; try{ setNavActive("report"); }catch(e){} initReportSettings("aip:"+R.title,R.title,MONTHLBL);
-  IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE=R.title; PRINT_NAME=REPORT_TITLE+" - "+REPORT_DATE; RERENDER=function(){ aipOpen(); }; RERENDER._inplace=true;
-  var bar='<div class="rp-ready noprint mg-bar"><button onclick="navHome()">→ الرئيسية</button><span>✦ '+esc(REPORT_TITLE)+' — من مساعد ريف</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>'
-    +'<div class="rfilter noprint eng-ctl">'+reportBrandControls()+'</div>';
-  show(bar+'<div class="report mgr aipr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+_aipSlides(R)+'</div>'); setTimeout(_mgrFit,30); }
-function aipFrom(spec){ var R=_aipNorm(spec||{}); if(!R.slides.length) return null; AIP.spec=R; return R; }
-try{ window.aipOpen=aipOpen; window.aipFrom=aipFrom; }catch(e){}
-/* ربط بوضع الذكاء الاصطناعي: طلبات التقرير/العرض تُرسل بوضع report */
-(function(){ if(typeof _aiSend!=="function"||_aiSend._rp) return; var o=_aiSend;
-  var w=function(t){ if(!/تقرير|عرض تقديمي|شرائح|شريحة|سلايد|باوربوينت|بوربوينت|powerpoint|pptx|presentation/i.test(t)) return o.apply(this,arguments);
-    if(RBAI.busy) return; RBAI.busy=true; RB.busy=true; _rbPush("u",'<span class="ai-tag u">✦</span>'+esc(t)); _rbPush("b",'<span class="ai-wait"><i></i><i></i><i></i> يجهّز التقرير بثيم المنصة…</span>');
-    var done=function(h){ RB.msgs[RB.msgs.length-1]={w:"b",h:h}; try{ _rbSave(); }catch(e){} _rbPaint(); RBAI.busy=false; RB.busy=false; };
-    if(location.protocol==="file:"){ done('<span class="ai-err">وضع الذكاء الاصطناعي يعمل على الموقع المنشور فقط.</span>'); return; }
-    fetch("/.netlify/functions/ask-ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({mode:"report",q:t,data:_aiData(),page:_aiPage(),asOf:(typeof PF!=="undefined"&&PF&&PF.at)?String(PF.at).slice(0,10):"",history:RBAI.hist.slice(-4)})})
-      .then(function(r){ return r.json().catch(function(){ throw new Error("رد غير صالح من الخادم ("+r.status+")"); }); })
-      .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر تجهيز التقرير"); var R=j.report?aipFrom(j.report):null;
-        if(!R){ done('<span class="ai-tag">✦ الذكاء الاصطناعي</span>'+_aiMd(j.text||"لم أجد مشاريع مطابقة لتجهيز التقرير.")); return; }
-        RBAI.hist.push({r:"u",t:t},{r:"a",t:"جهزت تقرير «"+R.title+"»: "+R.slides.map(function(s){ return s.title+" ("+s.L.length+")"; }).join("، ")}); RBAI.hist=RBAI.hist.slice(-12);
-        var n=R.slides.reduce(function(a,s){ return a+s.L.length; },0);
-        done('<span class="ai-tag">✦ تقرير جاهز</span><div class="aip-msg"><b>'+esc(R.title)+'</b><span>'+esc(j.text||"")+'</span><ul>'+R.slides.map(function(s){ return '<li><i style="background:'+s.c+'"></i>'+esc(s.title)+' <em>'+ar(s.L.length)+'</em></li>'; }).join("")+'</ul><button class="aip-go" onclick="aipOpen()">افتح التقرير ←</button><small>'+ar(n)+' مشروعاً · الأرقام محسوبة من بيانات المنصة · PDF و PowerPoint من داخل التقرير</small></div>');
-        setTimeout(aipOpen,350); })
-      .catch(function(e){ done('<span class="ai-err">⚠ '+esc((e&&e.message)||"تعذّر الاتصال")+'</span>'); }); };
-  w._rp=1; _aiSend=w; try{ window._aiSend=w; }catch(e){} })();
-</script>
 <style id="aiCss">#rbAi{flex:none;display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 10px;border-radius:10px;border:1px solid #DCE5DF;background:#F5F8F6;color:#46574D;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .2s}
 #rbAi span{font-size:14px;color:#B99A4E}
 #rbAi.on{background:linear-gradient(120deg,#0E3B27,#1F5C3D);border-color:#C9A961;color:#fff;box-shadow:0 0 0 3px rgba(201,169,97,.22)}#rbAi.on span{color:#FFD98A}
@@ -24235,6 +24119,162 @@ function _aiSend(t){ if(RBAI.busy) return; RBAI.busy=true; RB.busy=true; _rbPush
   var c=window.rbClear; if(typeof c==="function"&&!c._ai){ var cw=function(){ RBAI.hist=[]; RBAI.hi=0; return c.apply(this,arguments); }; cw._ai=1; window.rbClear=cw; try{ rbClear=cw; }catch(e){} }
   setTimeout(function(){ try{ _aiUi(); }catch(e){} },900); })();
 try{ window.aiToggle=aiToggle; window.aiOpen=aiOpen; }catch(e){}
+</script>
+<style id="aipCss">.aip-ov.n2{grid-template-columns:repeat(2,1fr)}.aip-ov.n4{grid-template-columns:repeat(4,1fr)}
+.aip-ov .stp-oh span{font-size:13.5px;line-height:1.35}
+.stp-kps.n2{grid-template-columns:repeat(2,1fr)}.stp-kps.n3{grid-template-columns:repeat(3,1fr)}.stp-kps.n1{grid-template-columns:1fr}
+.aip-note{flex:none;position:relative;padding:10px 16px 10px 14px;border-radius:10px;background:#F7F9F7;border:1px solid #E4E9E5;font-size:13px;line-height:1.75;color:#3E4D44;font-weight:600}
+.aip-note:before{content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--c)}
+.aip-pill{display:inline-block;padding:2px 10px;border-radius:20px;background:#EEF3EF;color:#2E5A43;font-size:11.5px;font-weight:800;white-space:nowrap}.aip-pill.s{background:#F8EEDB;color:#8A6420}
+.aip-bad{color:#9C443B!important;font-weight:800}
+.aip-msg{display:flex;flex-direction:column;gap:6px}.aip-msg>b{font-size:14px;color:#0E3B27}.aip-msg>span{font-size:12.5px;color:#46574D}
+.aip-msg ul{margin:2px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}.aip-msg li{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#1B2A22}.aip-msg li i{width:9px;height:9px;border-radius:2px}.aip-msg li em{font-style:normal;margin-inline-start:auto;color:#7D8A82}
+.aip-go{align-self:flex-start;margin-top:4px;font:inherit;font-size:13px;font-weight:800;color:#fff;background:#0E3B27;border:0;border-radius:10px;padding:8px 16px;cursor:pointer}
+.aip-msg small{font-size:11px;color:#8A948D}
+html body[data-theme="dark"] #wkReport.mgr .aip-note{background:#182A33!important;border-color:rgba(205,228,217,.1)!important;color:#B9C8C0!important}
+html body[data-theme="dark"] #wkReport.mgr .aip-pill{background:rgba(142,210,174,.12);color:#8ED2AE}
+body[data-theme="dark"] .aip-msg>b{color:#F1F6F3}body[data-theme="dark"] .aip-msg>span,body[data-theme="dark"] .aip-msg li{color:#C9D6D0}
+
+/* تقارير الذكاء الاصطناعي: بدون الخطوط الجانبية بجوار الكروت */
+#wkReport.aipr .stp-kp:before,#wkReport.aipr .aip-note:before,#wkReport.aipr .stp-oc:before{display:none!important}
+#wkReport.aipr .aip-note{padding-inline-start:16px}
+.aip-gb{display:block;height:5px;border-radius:3px;background:#EEF1EE;text-decoration:none;overflow:hidden;margin-top:4px;max-width:220px}.aip-gb i{display:block;height:100%;border-radius:3px}
+.aip-big{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.aip-big.n2{grid-template-columns:repeat(2,1fr)}.aip-big.n3{grid-template-columns:repeat(3,1fr)}.aip-big.n5{grid-template-columns:repeat(5,1fr)}
+.aip-big div{display:flex;flex-direction:column;gap:6px;padding:22px 22px;border:1px solid #E4E7E2;border-radius:12px;background:#fff}.aip-big span{font-size:13.5px;font-weight:700;color:#5E6C62}.aip-big b{font-size:34px;font-weight:800;color:#0E3B27;line-height:1.15;white-space:nowrap}.aip-big b small{font-size:15px;font-weight:700;color:#5E6C62;margin-inline-start:5px}
+.aip-stg{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-content:center;padding:8px 0}
+.aip-stg div{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:10px;background:#FAFBF9;border:1px solid #EEF1EE}.aip-stg i{width:28px;height:6px;border-radius:3px}.aip-stg span{font-size:13px;font-weight:700;color:#5E6C62}.aip-stg b{font-size:30px;font-weight:800;color:#0E3B27}.aip-stg em{font-style:normal;font-size:13px;font-weight:700;color:#7D8A82}
+html body[data-theme="dark"] #wkReport.mgr .aip-big div,html body[data-theme="dark"] #wkReport.mgr .aip-stg div{background:#14222A!important;border-color:rgba(205,228,217,.09)!important}
+html body[data-theme="dark"] #wkReport.mgr .aip-big b,html body[data-theme="dark"] #wkReport.mgr .aip-stg b{color:#F1F6F3!important}html body[data-theme="dark"] #wkReport.mgr .aip-big span,html body[data-theme="dark"] #wkReport.mgr .aip-stg span{color:#A3B5AC!important}
+html body[data-theme="dark"] #wkReport.mgr .aip-gb{background:rgba(205,228,217,.08)}
+.stp-tb.t10 td{padding:5px 10px}.stp-tb.t10 td.nm b{font-size:12px;line-height:1.3}.stp-tb.t10 td.nm small{font-size:10.5px}
+.stp-kps.sm .stp-kp{padding:8px 16px;gap:1px}.stp-kps.sm .stp-kp b{font-size:20px}.stp-kps.sm .stp-kp span{font-size:11.5px}
+.stp-tb.t10 th{padding:6px 10px}
+</style>
+<script id="aipJs">/* ================= مساعد ريف (AI): «تقرير جاهز» بثيم المنصة =================
+   الذكاء الاصطناعي يحدد الشرائح (العنوان · المشاريع · الأعمدة · المؤشرات · ملاحظة)، والمنصة تملأ كل الأرقام من بياناتها
+   وتعرضه بنفس كروت وجداول التقارير، مع PDF و PowerPoint وتعديل الغلاف واللوجو. */
+var AIP={spec:null}, AIP_PAL=["#1F6B47","#C9A961","#B96A5B","#4A5651","#3F6A82","#7A5C99","#2F8F83","#9C7A3C"];
+var AIP_STN={tender:"في الطرح",award:"في الترسية",run:"قيد التنفيذ",done:"منتهٍ"};
+function _aipX(p){ var a=pct(p.actual), pl=pct(p.planned), dv=null, st="", e="", sd=_dxDt(p.stop_date); try{ dv=_dxDev(p); }catch(x){} try{ st=_geoNowSt(p); }catch(x){} try{ e=endDateOf(p)||""; }catch(x){}
+  var cat=""; try{ cat=_dxCatOf(analyzeProject(p)); }catch(x){}
+  return {p:p,a:a,pl:pl,dv:dv,st:st,e:e,v:_dxBase(p),c:toNum(p.contract)||_dxOrig(p),d:_dxN(p.disbursed),u:_dxN(p.under_proc),stop:_isStopped(p),sd:sd,days:_isStopped(p)&&sd?Math.max(0,Math.round((new Date()-sd)/864e5)):null,cat:cat}; }
+var AIP_COL={
+  name:["المشروع","nm",function(x){ return '<b>'+esc(x.p.name||"")+'</b><small><em class="ltr">'+esc(x.p.code)+'</em> · '+esc(x.p.region||"—")+'</small>'; }],
+  code:["الكود","c",function(x){ return '<span class="ltr">'+esc(x.p.code)+'</span>'; }],
+  sector:["القطاع","",function(x){ return esc(x.p.sector||"—"); }],
+  region:["المنطقة","",function(x){ return esc(x.p.region||"—"); }],
+  stage:["المرحلة","c",function(x){ return '<span class="aip-pill">'+esc(AIP_STN[x.st]||"—")+'</span>'+(x.stop?' <span class="aip-pill s">متوقف</span>':''); }],
+  status:["الحالة","c",function(x){ return '<span class="aip-pill">'+esc(String(x.p.status||"—").trim())+'</span>'; }],
+  progress:["الإنجاز","c",function(x){ return x.a==null?'<span class="stp-z">—</span>':'<span class="stp-pg"><u><i style="width:'+Math.round(x.a*100)+'%"></i></u>'+_dxPct(x.a)+'</span>'; }],
+  planned:["المخطط","c",function(x){ return x.pl==null?'—':_dxPct(x.pl); }],
+  dev:["الحيود","c",function(x){ return x.dv==null?'—':'<b class="'+(x.dv>0.25?'aip-bad':'')+'">'+ar(Math.round(x.dv*100))+' نقطة</b>'; }],
+  cat:["التصنيف","c",function(x){ return x.st==="run"&&x.cat?_mgrPill(x.cat):'<span class="stp-z">—</span>'; }],
+  value:["القيمة","v",function(x){ return ar(Math.round(x.v)); }],
+  contract:["القيمة التعاقدية","v",function(x){ return x.c?ar(Math.round(x.c)):'<span class="stp-z">—</span>'; }],
+  disbursed:["المنصرف","v",function(x){ return x.d?ar(Math.round(x.d)):'<span class="stp-z">—</span>'; }],
+  under_proc:["تحت الصرف","v",function(x){ return x.u?ar(Math.round(x.u)):'<span class="stp-z">—</span>'; }],
+  contractor:["المقاول","rs",function(x){ return esc(clean(x.p.contractor)||"—"); }],
+  start:["البداية","c",function(x){ return esc(fmtDateTxt(x.p.start_date)||"—"); }],
+  end:["تاريخ الانتهاء","c",function(x){ return esc(fmtDateTxt(x.e)||"—"); }],
+  left:["الموقف الزمني","c",function(x){ var d=_dxDt(x.e); if(!d||x.st==="done") return '—'; var n=Math.round((d-new Date())/864e5); return n<0?'<b class="aip-bad">متجاوز '+ar(-n)+' يوم</b>':'متبقٍ '+ar(n)+' يوم'; }],
+  stop_date:["متوقف منذ","c",function(x){ return x.sd?esc(fmtDateTxt(x.p.stop_date)):'—'; }],
+  stop_days:["مدة التوقف","c",function(x){ return x.days!=null?'<b class="stp-d">'+_durMD(x.days)+'</b>':'—'; }],
+  stop_reason:["سبب الإيقاف","rs",function(x){ var t=String(x.p.stop_reason||"").trim(); return t?esc(t):'<span class="stp-z">—</span>'; }],
+  withdraw_reason:["سبب السحب","rs",function(x){ var t=String(x.p.withdraw_reason||"").trim(); return t?esc(t):'<span class="stp-z">—</span>'; }],
+  variations:["المغايرات","c",function(x){ var t=String(x.p.variations||"").trim(); return t&&t!=="لا يوجد"?esc(t.slice(0,30)):'—'; }],
+  new_items:["البنود المستحدثة","c",function(x){ var t=String(x.p.new_items||"").trim(); return t&&t!=="لا يوجد"?esc(t.slice(0,30)):'—'; }],
+  last_note:["آخر ملاحظة","rs",function(x){ return esc(String(x.p.last_note||"—").replace(/\s+/g," ").slice(0,110)); }]};
+var AIP_KPI={
+  count:["عدد المشاريع",function(L){ return ar(L.length); }],
+  value:["القيمة",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.v; },0)); }],
+  contract:["القيمة التعاقدية",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.c; },0)); }],
+  disbursed:["المنصرف",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.d; },0)); }],
+  under_proc:["تحت إجراءات الصرف",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.u; },0)); }],
+  spend:["نسبة الصرف",function(L){ var v=L.reduce(function(a,x){ return a+x.v; },0); return _mgrPct(L.reduce(function(a,x){ return a+x.d; },0),v); }],
+  avg_progress:["متوسط الإنجاز",function(L){ var A=L.filter(function(x){ return x.a!=null; }); return A.length?_dxPct(A.reduce(function(a,x){ return a+x.a; },0)/A.length):"—"; }],
+  avg_dev:["متوسط الحيود",function(L){ var A=L.filter(function(x){ return x.dv!=null; }); return A.length?ar(Math.round(A.reduce(function(a,x){ return a+x.dv; },0)/A.length*100))+" نقطة":"—"; }],
+  stopped:["المتوقفة",function(L){ return ar(L.filter(function(x){ return x.stop; }).length); }],
+  overdue:["متجاوزة تاريخ النهاية",function(L){ return ar(L.filter(function(x){ try{ return _overdue(x.p); }catch(e){ return false; } }).length); }],
+  avg_stop:["متوسط مدة التوقف",function(L){ var A=L.filter(function(x){ return x.days!=null; }); return A.length?_durMDh(Math.round(A.reduce(function(a,x){ return a+x.days; },0)/A.length)):"—"; }]};
+var AIP_SORT={disbursed:function(a,b){ return b.d-a.d; },under_proc:function(a,b){ return b.u-a.u; },value:function(a,b){ return b.v-a.v; },contract:function(a,b){ return b.c-a.c; },progress:function(a,b){ return (b.a||0)-(a.a||0); },dev:function(a,b){ return (b.dv||0)-(a.dv||0); },stop_days:function(a,b){ return (b.days||0)-(a.days||0); },end:function(a,b){ return String(a.e).localeCompare(String(b.e)); },code:function(a,b){ return String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }};
+var AIP_GRP={sector:["القطاع",function(x){ return x.p.sector||"—"; }],region:["المنطقة",function(x){ return String(x.p.region||"—").trim(); }],stage:["المرحلة",function(x){ return AIP_STN[x.st]||"—"; }],contractor:["المقاول",function(x){ return clean(x.p.contractor)||"—"; }],cat:["التصنيف",function(x){ return x.st==="run"&&DX_CAT[x.cat]?DX_CAT[x.cat].l:"غير مصنّف"; }]};
+var AIP_MET={count:["المشاريع","c n",function(L){ return ar(L.length); }],value:["القيمة","v",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.v; },0)); }],contract:["القيمة التعاقدية","v",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.c; },0)); }],
+  disbursed:["المنصرف","v",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.d; },0)); }],under_proc:["تحت الصرف","v",function(L){ return _dxM(L.reduce(function(a,x){ return a+x.u; },0)); }],
+  spend:["نسبة الصرف","c",function(L){ return AIP_KPI.spend[1](L); }],avg_progress:["متوسط الإنجاز","c",function(L){ return AIP_KPI.avg_progress[1](L); }],avg_dev:["متوسط الحيود","c",function(L){ return AIP_KPI.avg_dev[1](L); }],
+  stopped:["متوقفة","c",function(L){ return AIP_KPI.stopped[1](L); }],overdue:["متجاوزة النهاية","c",function(L){ return AIP_KPI.overdue[1](L); }]};
+function _aipFilter(f){ f=f&&typeof f==="object"?f:{}; var A=function(v){ return v==null?null:[].concat(v).map(function(x){ return String(x).trim(); }).filter(Boolean); };
+  var st=A(f.stage), se=A(f.sector), rg=A(f.region), ct=A(f.cat);
+  return (DATA||[]).map(_aipX).filter(function(x){ if(st&&st.length&&st.indexOf(x.st)<0) return false; if(se&&se.length&&se.indexOf(String(x.p.sector||"").trim())<0) return false;
+    if(rg&&rg.length&&!rg.some(function(r){ try{ return _regionHas(x.p.region,r); }catch(e){ return String(x.p.region||"").indexOf(r)>-1; } })) return false;
+    if(ct&&ct.length&&(x.st!=="run"||ct.indexOf(x.cat)<0)) return false; if(f.stopped===true&&!x.stop) return false; if(f.stopped===false&&x.stop) return false;
+    if(f.withdraw===true){ var w=false; try{ w=_mgrWD(x.p); }catch(e){} if(!w) return false; } if(f.overdue===true){ var o=false; try{ o=_overdue(x.p); }catch(e){} if(!o) return false; } return true; }); }
+function _aipNorm(spec){ var by={}; (DATA||[]).forEach(function(p){ by[String(p.code).toUpperCase()]=p; });
+  var S=(spec.slides||[]).slice(0,8).map(function(s,i){ s=s||{}; var L;
+    if(Array.isArray(s.codes)&&s.codes.length){ var seen={}; L=s.codes.map(function(c){ return by[String(c).trim().toUpperCase()]; }).filter(function(p){ if(!p||seen[p.code]) return false; seen[p.code]=1; return true; }).map(_aipX); }
+    else L=_aipFilter(s.filter);
+    if(AIP_SORT[s.sort]) L.sort(AIP_SORT[s.sort]);
+    var top=parseInt(s.top,10), grp=AIP_GRP[s.group]?s.group:null;
+    var cols=(s.columns||[]).filter(function(k){ return AIP_COL[k]; }); if(cols.indexOf("name")<0) cols.unshift("name"); cols=cols.slice(0,8); if(cols.length<3) cols=["name","sector","value","progress"];
+    var mets=(s.metrics||[]).filter(function(k){ return AIP_MET[k]; }).slice(0,7); if(!mets.length) mets=["count","value","disbursed","spend","avg_progress"];
+    var kp=(s.kpis||[]).filter(function(k){ return AIP_KPI[k]; }).slice(0,5); if(!kp.length) kp=["count","value"]; if(kp.indexOf("count")<0&&kp.length<4) kp.unshift("count");
+    var kind=grp?"group":((!s.columns||!s.columns.length)&&!(s.codes&&s.codes.length)&&!top&&s.kpis&&s.kpis.length?"kpi":"list");
+    return {title:String(s.title||"شريحة").slice(0,70),note:String(s.note||"").slice(0,220),cols:cols,kp:kp,L:L,all:L,top:top>0?top:0,grp:grp,mets:mets,kind:kind,c:AIP_PAL[i%AIP_PAL.length]}; }).filter(function(s){ return s.L.length; });
+  return {title:String(spec.title||"تقرير مساعد ريف").slice(0,80),sub:String(spec.subtitle||"").slice(0,140),slides:S}; }
+function _aipSlides(R){ var pages=[], PER=8, ALLc={}, ALL=[]; R.slides.forEach(function(s){ s.L.forEach(function(x){ if(!ALLc[x.p.code]){ ALLc[x.p.code]=1; ALL.push(x); } }); });
+  var TV=ALL.reduce(function(a,x){ return a+x.v; },0)||1;
+  if(R.slides.length>1&&R.slides.every(function(s){ return s.kind==="list"; })){ var cards='<div class="stp-ov3 aip-ov n'+Math.min(4,R.slides.length)+'">'+R.slides.map(function(s){ var v=s.L.reduce(function(a,x){ return a+x.v; },0); return '<div class="stp-oc" style="--c:'+s.c+'"><div class="stp-oh"><span>'+esc(s.title)+'</span></div><b>'+ar(s.L.length)+'<small>'+(s.L.length===1?'مشروع':(s.L.length===2?'مشروعان':(s.L.length<11?'مشاريع':'مشروعاً')))+'</small></b><div class="stp-ov"><span>'+_m5Val(_dxM(v))+'</span><em>'+_mgrPct(v,TV)+' من القيمة</em></div><u><i style="width:'+(v/TV*100).toFixed(1)+'%"></i></u></div>'; }).join("")+'</div>';
+    var bar='<div class="stp-bar">'+R.slides.map(function(s){ var v=s.L.reduce(function(a,x){ return a+x.v; },0); return v?'<i style="flex:'+v+';background:'+s.c+'"></i>':''; }).join("")+'</div>';
+    var tb='<div class="stp-card stp-sec"><div class="stp-ch"><b>ملخص الشرائح</b><span>'+ar(ALL.length)+' مشروعاً · '+_dxM(TV)+'</span></div><table class="stp-tb"><thead><tr><th>الشريحة</th><th class="c">المشاريع</th><th>القيمة</th><th class="c">متوسط الإنجاز</th><th>المنصرف</th></tr></thead><tbody>'
+      +R.slides.map(function(s){ return '<tr><td class="nm"><b><i class="stp-dot" style="background:'+s.c+'"></i>'+esc(s.title)+'</b></td><td class="c n">'+ar(s.L.length)+'</td><td class="v">'+_dxM(s.L.reduce(function(a,x){ return a+x.v; },0))+'</td><td class="c">'+AIP_KPI.avg_progress[1](s.L)+'</td><td class="v">'+_dxM(s.L.reduce(function(a,x){ return a+x.d; },0))+'</td></tr>'; }).join("")+'</tbody></table></div>';
+    if(R.slides.length<=6) pages.push(["نظرة عامة",(R.slides.length<=4?cards:'')+bar+tb]); }
+  R.slides.forEach(function(s){
+    var kpH='<div class="stp-kps n'+s.kp.length+'" style="--c:'+s.c+'">'+s.kp.map(function(k){ return '<div class="stp-kp"><span>'+AIP_KPI[k][0]+'</span><b>'+_m5Val(AIP_KPI[k][1](s.L))+'</b></div>'; }).join("")+'</div>', ntH=s.note?'<div class="aip-note" style="--c:'+s.c+'">'+esc(s.note)+'</div>':'';
+    if(s.kind==="group"){ var G={}, ord=[]; s.L.forEach(function(x){ var k=AIP_GRP[s.grp][1](x); if(!G[k]){ G[k]=[]; ord.push(k); } G[k].push(x); }); ord.sort(function(a,b){ return G[b].reduce(function(t,x){ return t+x.v; },0)-G[a].reduce(function(t,x){ return t+x.v; },0); }); ord=ord.slice(0,12);
+      var mx=Math.max.apply(null,ord.map(function(k){ return G[k].reduce(function(t,x){ return t+x.v; },0); }).concat([1]));
+      var tb='<div class="stp-card aip-grp" style="--c:'+s.c+'"><div class="stp-ch"><b>'+esc(s.title)+'</b><span>حسب '+AIP_GRP[s.grp][0]+' · '+ar(s.L.length)+' مشروعاً</span></div><table class="stp-tb'+(ord.length<=6?' md':'')+'"><thead><tr><th>'+AIP_GRP[s.grp][0]+'</th>'+s.mets.map(function(m){ return '<th class="'+(AIP_MET[m][1].indexOf("c")===0?'c':'')+'">'+AIP_MET[m][0]+'</th>'; }).join("")+'</tr></thead><tbody>'
+        +ord.map(function(k){ var L=G[k], v=L.reduce(function(t,x){ return t+x.v; },0); return '<tr><td class="nm"><b>'+esc(k)+'</b><u class="aip-gb"><i style="width:'+(v/mx*100).toFixed(1)+'%;background:'+s.c+'"></i></u></td>'+s.mets.map(function(m){ return '<td class="'+AIP_MET[m][1]+'">'+AIP_MET[m][2](L)+'</td>'; }).join("")+'</tr>'; }).join("")
+        +'<tr class="tt"><td class="nm"><b>الإجمالي</b></td>'+s.mets.map(function(m){ return '<td class="'+AIP_MET[m][1]+'">'+AIP_MET[m][2](s.L)+'</td>'; }).join("")+'</tr></tbody></table></div>';
+      pages.push([esc(s.title),(ord.length<=8?kpH:'')+ntH+tb]); return; }
+    if(s.kind==="kpi"){ var big='<div class="aip-big n'+s.kp.length+'">'+s.kp.map(function(k){ return '<div><span>'+AIP_KPI[k][0]+'</span><b>'+_m5Val(AIP_KPI[k][1](s.L))+'</b></div>'; }).join("")+'</div>';
+      var st={tender:0,award:0,run:0,done:0}; s.L.forEach(function(x){ if(st[x.st]!=null) st[x.st]++; });
+      var stg='<div class="stp-card" style="--c:'+s.c+'"><div class="stp-ch"><b>توزيع المشاريع حسب المرحلة</b><span>'+ar(s.L.length)+' مشروعاً</span></div><div class="aip-stg">'+["tender","award","run","done"].map(function(k,ix){ var L=s.L.filter(function(x){ return x.st===k; }), v=L.reduce(function(t,x){ return t+x.v; },0); return '<div><i style="background:'+["#C9A961","#8FA9B5","#2F7D57","#0E3B27"][ix]+'"></i><span>'+AIP_STN[k]+'</span><b>'+ar(L.length)+'</b><em>'+_dxM(v)+'</em></div>'; }).join("")+'</div></div>';
+      pages.push([esc(s.title),big+ntH+stg]); return; }
+    if(s.top) s.L=s.L.slice(0,s.top);
+    var PP=s.L.length<=10?10:PER, np=Math.ceil(s.L.length/PP), per=Math.ceil(s.L.length/np);
+    for(var i=0;i<np;i++){ var ch=s.L.slice(i*per,i*per+per);
+      var kp=i===0?'<div class="stp-kps n'+s.kp.length+(ch.length>8?' sm':'')+'" style="--c:'+s.c+'">'+s.kp.map(function(k){ return '<div class="stp-kp"><span>'+AIP_KPI[k][0]+'</span><b>'+_m5Val(AIP_KPI[k][1](s.L))+'</b></div>'; }).join("")+'</div>':'';
+      var note=i===0&&s.note?'<div class="aip-note" style="--c:'+s.c+'">'+esc(s.note)+'</div>':'';
+      var tb='<div class="stp-card" style="--c:'+s.c+'"><div class="stp-ch"><b>'+esc(s.title)+'</b><span>'+ar(s.L.length)+' '+(s.L.length===1?'مشروع':(s.L.length===2?'مشروعان':(s.L.length<11?'مشاريع':'مشروعاً')))+(np>1?' · '+ar(i+1)+' من '+ar(np):'')+'</span></div><table class="stp-tb'+(ch.length<=5?' md':(ch.length>8?' t10':''))+'"><thead><tr><th>#</th>'+s.cols.map(function(k){ return '<th class="'+(AIP_COL[k][1]==="c"?'c':'')+'">'+AIP_COL[k][0]+'</th>'; }).join("")+'</tr></thead><tbody>'
+        +ch.map(function(x,j){ return '<tr><td class="i">'+ar(i*per+j+1)+'</td>'+s.cols.map(function(k){ return '<td class="'+AIP_COL[k][1]+'">'+AIP_COL[k][2](x)+'</td>'; }).join("")+'</tr>'; }).join("")+'</tbody></table></div>';
+      pages.push([esc(s.title)+(np>1?' <em>('+ar(i+1)+' من '+ar(np)+')</em>':''),kp+note+tb]); } });
+  var tot=pages.length+1;
+  var cover='<section class="mgs m5 gcv eng-cv stp-cv"><div class="gcv-in">'+(typeof _engLogos==="function"?_engLogos():'<img class="gcv-lg" src="'+LOGO_W+'" alt="ريف">')+'<span class="gcv-k">مكتب إدارة المشاريع · برنامج ريف</span><h1>'+esc(REPORT_TITLE)+'</h1>'+(R.sub?'<h2>'+esc(R.sub)+'</h2>':'')
+    +'<div class="gcv-kp"><div><b>'+ar(ALL.length)+'</b><span>مشروعاً</span></div><div><b>'+_dxM(TV)+'</b><span>القيمة</span></div>'+R.slides.slice(0,3).map(function(s){ return '<div><b style="color:'+(s.c==="#4A5651"?"#C9D1CD":s.c)+'">'+ar(s.L.length)+'</b><span>'+esc(s.title.slice(0,28))+'</span></div>'; }).join("")+'</div></div>'
+    +'<div class="gcv-ft"><span class="eng-cd">'+esc(REPORT_DATE||MONTHLBL)+'</span><span>ريف السعودية · وزارة البيئة والمياه والزراعة</span><b>'+ar(1)+' / '+ar(tot)+'</b></div></section>';
+  return cover+pages.map(function(pg,i){ return _stpShell(i+2,pg[0],pg[1],tot); }).join(""); }
+function aipOpen(){ var R=AIP.spec; if(!R) return; try{ setNavActive("report"); }catch(e){} initReportSettings("aip:"+R.title,R.title,MONTHLBL);
+  IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE=R.title; PRINT_NAME=REPORT_TITLE+" - "+REPORT_DATE; RERENDER=function(){ aipOpen(); }; RERENDER._inplace=true;
+  var bar='<div class="rp-ready noprint mg-bar"><button onclick="navHome()">→ الرئيسية</button><span>✦ '+esc(REPORT_TITLE)+' — من مساعد ريف</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>'
+    +'<div class="rfilter noprint eng-ctl">'+reportBrandControls()+'</div>';
+  show(bar+'<div class="report mgr aipr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+_aipSlides(R)+'</div>'); setTimeout(_mgrFit,30); }
+function aipFrom(spec){ var R=_aipNorm(spec||{}); if(!R.slides.length) return null; AIP.spec=R; return R; }
+try{ window.aipOpen=aipOpen; window.aipFrom=aipFrom; }catch(e){}
+/* ربط بوضع الذكاء الاصطناعي: طلبات التقرير/العرض تُرسل بوضع report */
+(function(){ if(typeof _aiSend!=="function"||_aiSend._rp) return; var o=_aiSend;
+  var w=function(t){ if(!/تقرير|عرض تقديمي|شرائح|شريحة|سلايد|باوربوينت|بوربوينت|powerpoint|pptx|presentation/i.test(t)) return o.apply(this,arguments);
+    if(RBAI.busy) return; RBAI.busy=true; RB.busy=true; _rbPush("u",'<span class="ai-tag u">✦</span>'+esc(t)); _rbPush("b",'<span class="ai-wait"><i></i><i></i><i></i> يجهّز التقرير بثيم المنصة…</span>');
+    var done=function(h){ RB.msgs[RB.msgs.length-1]={w:"b",h:h}; try{ _rbSave(); }catch(e){} _rbPaint(); RBAI.busy=false; RB.busy=false; };
+    if(location.protocol==="file:"){ done('<span class="ai-err">وضع الذكاء الاصطناعي يعمل على الموقع المنشور فقط.</span>'); return; }
+    fetch("/.netlify/functions/ask-ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({mode:"report",q:t,data:_aiData(),page:_aiPage(),asOf:(typeof PF!=="undefined"&&PF&&PF.at)?String(PF.at).slice(0,10):"",history:RBAI.hist.slice(-4)})})
+      .then(function(r){ return r.json().catch(function(){ throw new Error("رد غير صالح من الخادم ("+r.status+")"); }); })
+      .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر تجهيز التقرير"); var R=j.report?aipFrom(j.report):null;
+        if(!R){ done('<span class="ai-tag">✦ الذكاء الاصطناعي</span>'+(j.report?'<p>لم أجد مشاريع في المحفظة تطابق شرائح هذا التقرير. جرّب تحديد القطاع أو الحالة أو المرحلة المطلوبة.</p>':_aiMd(j.text||"تعذّر تجهيز التقرير."))); return; }
+        RBAI.hist.push({r:"u",t:t},{r:"a",t:"جهزت تقرير «"+R.title+"»: "+R.slides.map(function(s){ return s.title+" ("+s.L.length+")"; }).join("، ")}); RBAI.hist=RBAI.hist.slice(-12);
+        var n=R.slides.reduce(function(a,s){ return a+s.L.length; },0);
+        done('<span class="ai-tag">✦ تقرير جاهز</span><div class="aip-msg"><b>'+esc(R.title)+'</b><span>'+esc(j.text||"")+'</span><ul>'+R.slides.map(function(s){ return '<li><i style="background:'+s.c+'"></i>'+esc(s.title)+' <em>'+ar(s.top?Math.min(s.top,s.L.length):s.L.length)+'</em></li>'; }).join("")+'</ul><button class="aip-go" onclick="aipOpen()">افتح التقرير ←</button><small>'+ar(n)+' مشروعاً · الأرقام محسوبة من بيانات المنصة · PDF و PowerPoint من داخل التقرير</small></div>');
+        setTimeout(aipOpen,350); })
+      .catch(function(e){ done('<span class="ai-err">⚠ '+esc((e&&e.message)||"تعذّر الاتصال")+'</span>'); }); };
+  w._rp=1; _aiSend=w; try{ window._aiSend=w; }catch(e){} })();
 </script>
 </body>
 </html>

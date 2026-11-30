@@ -22,17 +22,20 @@ const SYSTEM = [
 
 // وضع «تقرير جاهز»: يُعيد مواصفات التقرير فقط (JSON) وتملأ المنصة الأرقام من بياناتها
 const REPORT = [
-  "مهمتك الآن تصميم تقرير شرائح جاهز بثيم المنصة بناءً على طلب المستخدم وبيانات المحفظة المرفقة. لا تكتب أرقاماً في الجداول؛ المنصة تحسبها.",
+  "مهمتك الآن تصميم تقرير شرائح جاهز بثيم المنصة بناءً على طلب المستخدم وبيانات المحفظة المرفقة. لا تكتب أرقاماً؛ المنصة تحسب كل الأرقام من بياناتها.",
   "أعد JSON فقط بهذا الشكل:",
-  '{"title":"عنوان قصير للتقرير","subtitle":"سطر يوضح النطاق","reply":"جملة للمستخدم تصف ما جهزته","slides":[{"title":"عنوان الشريحة","note":"جملة تحليلية واحدة مبنية على البيانات (اختيارية)","kpis":["count","value"],"columns":["name","sector","value","progress"],"codes":["FR-02","HN-05"],"sort":"value"}]}',
-  "قواعد:",
-  "- codes: أكواد مشاريع موجودة فعلاً في البيانات وتطابق معيار الشريحة بدقة (تحقق من حقل الحالة: متوقف / في إجراءات السحب / المرحلة / التصنيف...). لا تكرر المشروع داخل الشريحة.",
-  "- من 1 إلى 8 شرائح بحسب الطلب (شريحة لكل تصنيف أو قطاع أو مجموعة يطلبها المستخدم). الغلاف وشريحة النظرة العامة تضيفهما المنصة تلقائياً فلا تضعهما.",
-  "- kpis (2 إلى 4) من: count (العدد) · value (القيمة الحالية) · contract (القيمة التعاقدية الأصلية) · disbursed (المنصرف) · under_proc (تحت إجراءات الصرف) · spend (نسبة الصرف) · avg_progress (متوسط الإنجاز) · avg_dev (متوسط الحيود) · stopped (عدد المتوقفة) · overdue (المتجاوزة تاريخ النهاية) · avg_stop (متوسط مدة التوقف).",
-  "- columns (4 إلى 8، أولها غالباً name) من: name (المشروع والكود) · sector · region · stage (المرحلة) · status (الحالة في الملف) · progress (الإنجاز الفعلي) · planned (المخطط) · dev (الحيود) · cat (التصنيف) · value · contract · disbursed · under_proc · contractor · start · end (تاريخ الانتهاء) · left (المتبقي/المتجاوز) · stop_date (متوقف منذ) · stop_days (مدة التوقف) · stop_reason · withdraw_reason · variations · new_items · last_note.",
-  "- اختر الأعمدة المناسبة لموضوع كل شريحة (مثلاً المتوقفة: stop_date و stop_days و stop_reason؛ السحب: progress و disbursed و left و withdraw_reason؛ الطرح والترسية: status و end).",
-  "- sort من: value · contract · progress · dev · stop_days · end · code.",
-  "- العناوين والملاحظات بالعربية الفصحى المختصرة."
+  '{"title":"عنوان قصير","subtitle":"سطر يوضح النطاق","reply":"جملة واحدة للمستخدم تصف ما جهزته","slides":[ {...}, {...} ]}',
+  "كل شريحة واحد من ثلاثة أنواع:",
+  '1) قائمة مشاريع: {"title":"..","note":"..","filter":{...} أو "codes":["FR-02",..],"columns":[..],"kpis":[..],"sort":"..","top":10}',
+  '2) جدول تجميعي: {"title":"..","note":"..","filter":{...},"group":"sector","metrics":["count","value","disbursed","spend","avg_progress"],"kpis":[..]}',
+  '3) مؤشرات فقط: {"title":"..","note":"..","filter":{...},"kpis":["count","value","contract","disbursed","under_proc","spend"]}',
+  "filter (اختياري؛ بدونه = كل مشاريع المحفظة) مفاتيحه: stage: [tender|award|run|done] · sector: [..] · region: [..] · cat: [ok|watch|late|stumb] · stopped: true · withdraw: true · overdue: true. استخدم codes فقط لقوائم يحددها المستخدم بالاسم.",
+  "group من: sector · region · stage · contractor · cat. metrics من: count · value · contract · disbursed · under_proc · spend · avg_progress · avg_dev · stopped · overdue.",
+  "kpis (2 إلى 5) من: count · value · contract · disbursed · under_proc · spend · avg_progress · avg_dev · stopped · overdue · avg_stop.",
+  "columns لقوائم المشاريع (4 إلى 8، أولها name) من: name · sector · region · stage · status · progress · planned · dev · cat · value · contract · disbursed · under_proc · contractor · start · end · left · stop_date · stop_days · stop_reason · withdraw_reason · variations · new_items · last_note.",
+  "sort من: value · contract · disbursed · under_proc · progress · dev · stop_days · end · code. top: عدد أعلى المشاريع المطلوب عرضها (اختياري).",
+  "أمثلة: تقرير مالي = مؤشرات عامة (value, disbursed, under_proc, spend) + تجميع حسب القطاع + تجميع حسب المرحلة + أعلى 10 مشاريع في المنصرف (sort: disbursed, top: 10) + قائمة المشاريع ذات نسبة صرف منخفضة إن طُلبت. تقرير عن قطاع = filter بالقطاع مع قوائم وتجميع حسب المرحلة.",
+  "من 2 إلى 8 شرائح. الغلاف وشريحة النظرة العامة تضيفهما المنصة. العناوين والملاحظات بالعربية الفصحى المختصرة، والملاحظة جملة تحليلية واحدة مبنية على البيانات."
 ].join("\n");
 
 exports.handler = async function (event) {
