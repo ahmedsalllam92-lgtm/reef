@@ -23855,11 +23855,32 @@ body[data-theme="dark"] .ai-cd{background:rgba(142,210,174,.12);border-color:rgb
 var RBAI={on:false,hist:[],busy:false};
 try{ RBAI.on=sessionStorage.getItem("reef_rbai")==="1"; }catch(e){}
 function _aiShare(){ return typeof SHARE!=="undefined"&&SHARE&&SHARE.token; }
-function _aiData(){ var N=_dxN, H=["code","name","sector","region","st","a","pl","dev","value","disbursed","under_proc","contractor","start","end","stop","variations","new_items","value_change"];
-  var R=(DATA||[]).map(function(p){ var a=pct(p.actual), pl=pct(p.planned), dv=null; try{ dv=_dxDev(p); }catch(e){} var st=""; try{ st=_geoNowSt(p); }catch(e){}
-    var e=""; try{ e=endDateOf(p)||""; }catch(x){}
-    return [p.code,String(p.alias||p.name||"").slice(0,80),p.sector||"",String(p.region||"").slice(0,40),st,a==null?null:Math.round(a*100),pl==null?null:Math.round(pl*100),dv==null?null:Math.round(dv*100),Math.round(_dxBase(p)),Math.round(N(p.disbursed)),Math.round(N(p.under_proc)),String(clean(p.contractor)||"").slice(0,50),String(p.start_date||"").slice(0,10),String(e).slice(0,10),_isStopped(p)?1:0,String(p.variations||"").slice(0,40),String(p.new_items||"").slice(0,40),Math.round(toNum(p.value_change)||0)]; });
-  return JSON.stringify({cols:H,rows:R}); }
+function _aiData(){ var N=_dxN, M=function(v){ try{ return _dxM(v); }catch(e){ return String(Math.round(v)); } }, STN={tender:"في الطرح",award:"في إجراءات الترسية",run:"قيد التنفيذ",done:"منتهٍ"};
+  var cnt={}, stopL=[], wdL=[], lateL=[], odL=[], lines=[];
+  (DATA||[]).forEach(function(p){ var a=pct(p.actual), pl=pct(p.planned), dv=null, st="", cat="", e="", wd=false, od=false;
+    try{ dv=_dxDev(p); }catch(x){} try{ st=_geoNowSt(p); }catch(x){} try{ cat=DX_CAT[_dxCatOf(analyzeProject(p))].l; }catch(x){} try{ e=endDateOf(p)||""; }catch(x){} try{ wd=_mgrWD(p); }catch(x){} try{ od=_overdue(p); }catch(x){}
+    var stop=_isStopped(p), tags=[STN[st]||st];
+    if(stop){ tags.push("متوقف"); stopL.push(p.code); } if(wd){ tags.push("في إجراءات السحب"); wdL.push(p.code); } if(od) { tags.push("متجاوز تاريخ النهاية"); odL.push(p.code); }
+    if(st==="run"&&!stop&&(cat==="متأخر"||cat==="متعثّر")) lateL.push(p.code+" ("+cat+")");
+    tags.forEach(function(t){ cnt[t]=(cnt[t]||0)+1; });
+    var f=[p.code, String(p.alias||p.name||"").slice(0,90), "القطاع: "+(p.sector||"—"), "المنطقة: "+String(p.region||"—").slice(0,40), "الحالة: "+tags.join(" · ")+(p.status?" (في الملف: "+String(p.status).trim()+")":"")];
+    if(st==="run"||st==="done"){ f.push("الإنجاز الفعلي "+(a==null?"—":Math.round(a*100)+"%")+" · المخطط "+(pl==null?"—":Math.round(pl*100)+"%")+(dv==null?"":" · الحيود "+Math.round(dv*100)+" نقطة")+(cat&&st==="run"?" · التصنيف: "+cat:"")); }
+    f.push("القيمة "+M(_dxBase(p))); if(N(p.disbursed)) f.push("المنصرف "+M(N(p.disbursed))); if(N(p.under_proc)) f.push("تحت إجراءات الصرف "+M(N(p.under_proc)));
+    if(clean(p.contractor)) f.push("المقاول: "+String(clean(p.contractor)).slice(0,50)); if(p.start_date) f.push("البداية "+String(p.start_date).slice(0,10)); if(e) f.push("النهاية "+String(e).slice(0,10));
+    if(stop){ if(p.stop_date) f.push("متوقف منذ "+String(p.stop_date).slice(0,10)); if(p.stop_reason) f.push("سبب الإيقاف: "+String(p.stop_reason).slice(0,120)); }
+    if(wd&&p.withdraw_reason) f.push("سبب السحب: "+String(p.withdraw_reason).slice(0,120));
+    var vr=String(p.variations||"").trim(), ni=String(p.new_items||"").trim(); if(vr&&vr!=="لا يوجد") f.push("المغايرات: "+vr.slice(0,50)); if(ni&&ni!=="لا يوجد") f.push("البنود المستحدثة: "+ni.slice(0,50)); if(toNum(p.value_change)) f.push("تغير القيمة "+M(toNum(p.value_change)));
+    if(p.last_note) f.push("آخر ملاحظة: "+String(p.last_note).replace(/\s+/g," ").slice(0,90));
+    lines.push("- "+f.join(" | ")); });
+  var C=[]; try{ var src=(typeof PF!=="undefined"&&PF&&PF.cancelled&&PF.cancelled.length)?PF.cancelled:(typeof CANCELLED_BASE!=="undefined"?CANCELLED_BASE:[]), seen={};
+    var act={}; (DATA||[]).forEach(function(p){ act[p.code]=1; }); var CC={};
+    src.forEach(function(c){ if(c.code&&act[c.code]) return; var k=String(c.name||"").trim()+"|"+Math.round(toNum(c.value)||0); if(seen[k]) return; seen[k]=1; var raw=String(c.reason||"")+" "+String(c.note||""), why=String(c.withdraw_reason||c.reason||c.note||"").replace(/\s+/g," ").slice(0,110);
+      if(/سحب/.test(raw+" "+(c.withdraw_reason||""))) C.push("- "+(c.code?c.code+" ":"")+String(c.name||"").slice(0,80)+" | "+(c.sector||"—")+" | "+(toNum(c.value)?M(toNum(c.value)):"—")+" | مسحوب"+(why?" — السبب: "+why:""));
+      else { var r=String(c.reason||"غير محدد").replace(/\s+/g," ").slice(0,50); CC[r]=(CC[r]||0)+1; } });
+    var cc=Object.keys(CC).sort(function(a,b){ return CC[b]-CC[a]; }); if(cc.length) C.push("- ملغاة أخرى (غير مسحوبة): "+cc.reduce(function(a,k){ return a+CC[k]; },0)+" مشروعاً، حسب السبب: "+cc.slice(0,8).map(function(k){ return k+" ("+CC[k]+")"; }).join("، ")); }catch(x){}
+  var sum=["ملخص محسوب من المنصة (اعتمد عليه في الأعداد):","- إجمالي المشاريع في المحفظة: "+(DATA||[]).length].concat(Object.keys(cnt).map(function(k){ return "- "+k+": "+cnt[k]; }),
+    ["- أكواد المتوقفة: "+(stopL.join("، ")||"لا يوجد"),"- أكواد المشاريع في إجراءات السحب: "+(wdL.join("، ")||"لا يوجد"),"- المتأخرة والمتعثرة (قيد التنفيذ): "+(lateL.join("، ")||"لا يوجد"),"- المشاريع المسحوبة فعلاً (خارج المحفظة): "+C.filter(function(x){ return /\| مسحوب/.test(x); }).length]);
+  return sum.join("\n")+"\n\nالمشاريع ("+lines.length+"):\n"+lines.join("\n")+(C.length?"\n\nالمشاريع المسحوبة والملغاة (خارج المحفظة الحالية):\n"+C.join("\n"):""); }
 function _aiPage(){ var o=[]; try{ var P=_rbPageProj&&_rbPageProj(); if(P) o.push("المستخدم يفتح الآن مشروع: "+P.code+" — "+(P.name||"")+" · المقاول "+clean(P.contractor)+" · آخر ملاحظة: "+String(P.last_note||"").slice(0,300)); }catch(e){}
   try{ var t=(document.getElementById("rbTitle")||document.getElementById("rtbTitle")||{}).textContent; if(t) o.push("الصفحة المفتوحة: "+t); }catch(e){}
   try{ if(typeof DASH_FILTER!=="undefined"){ var f=Object.keys(DASH_FILTER).filter(function(k){ return DASH_FILTER[k]&&DASH_FILTER[k].length&&k!=="codes"; }).map(function(k){ return k+"="+[].concat(DASH_FILTER[k]).join("،"); }); if(f.length) o.push("فلاتر اللوحة: "+f.join(" · ")); } }catch(e){}
