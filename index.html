@@ -24576,6 +24576,11 @@ html body[data-theme="dark"] #wkReport.mgr .fvx-tb p,html body[data-theme="dark"
 @media print{ #wkReport.mgr .fvx-cv,#wkReport.mgr .fvx-cp,#wkReport.mgr .fvx-ov,#wkReport.mgr .fvx-gal figure>i,#wkReport.mgr .fvx-gal figcaption{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 .fvx-sig.n5{grid-template-columns:repeat(5,1fr)}.fvx-sig.n6{grid-template-columns:repeat(6,1fr)}.fvx-sig.n6 div,.fvx-sig.n5 div{padding:10px 12px}
 .fvx-tb p{font-size:15.5px}
+.fv-ph .fv-del{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.92);color:#9A4E42;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s,background .15s;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.fv-c:hover .fv-del{opacity:1}.fv-ph .fv-del:hover{background:#9A4E42;color:#fff}
+@media (hover:none){ .fv-ph .fv-del{opacity:1} }
+.mg-bar .fv-bdel{color:#9A4E42!important}
+html.ro .fv-hb,html.ro .fv-warn,html.ro .fv-del,html.ro .fv-bdel,html.ro [onclick*="fvEdit"],html.ro [onclick*="fvDel"],html.ro [onclick*="fvNew"],html.ro [onclick*="fvLinks"]{display:none!important}
 </style>
 <script id="fvJs">/* ================= الزيارات الميدانية =================
    صفحة في الأدوات: الزيارات المسجّلة · زيارة جديدة (نموذج كامل بالصور) · تقرير الزيارة (PDF و PowerPoint) · روابط الزيارات (بمدة).
@@ -24601,19 +24606,20 @@ function fvLoad(cb){ _fvNamesLoad(); if(location.protocol==="file:"){ FV.loaded=
   _shareApi(tok?{action:"fv_list",token:tok}:{action:"fv_list",key:k}).then(function(j){ if(j&&j.ok){ FV.list=j.visits||[]; } FV.loaded=true; cb&&cb(); }).catch(function(){ FV.loaded=true; cb&&cb(); }); }
 /* ---------------- الصفحة الرئيسية للزيارات ---------------- */
 function fvOpen(){ try{ setNavActive("fv"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
-  if(typeof SHARE!=="undefined"&&SHARE.token){ show('<div class="hb-page"><div class="hb-empty">الزيارات الميدانية غير متاحة في روابط العرض.</div></div>'); return; }
   show('<div class="hb-page fvp"><div class="hb-empty">● جارٍ تحميل الزيارات…</div></div>');
   fvLoad(function(){ _fvPage(); }); }
-function _fvPage(){ var L=FV.list||[], k=_shKey(), q=_normAr?_normAr(FV.q||""):FV.q;
+function _fvRO(){ return typeof SHARE!=="undefined"&&SHARE&&!!SHARE.token; }
+function _fvPage(){ var ro=_fvRO(), L=(FV.list||[]).filter(function(v){ return !ro||!!_fvProj(v.code); }), k=ro?"":_shKey(), q=_normAr?_normAr(FV.q||""):FV.q;
   var F=L.filter(function(v){ if(!q) return true; var t=[v.code,v.name,v.by,v.sector,v.region,v.purpose].join(" "); return (_normAr?_normAr(t):t).indexOf(q)>-1; });
   var now=new Date(), mon=L.filter(function(v){ var d=new Date(v.date||v.at); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); }).length, pr={}, ph=0; L.forEach(function(v){ pr[v.code]=1; ph+=(v.photos||[]).length; });
   var head='<div class="hb-head fv-hd"><div><div class="hb-kick">الأدوات</div><h1>الزيارات الميدانية</h1><div class="hb-sub">سجّل زيارات المواقع بالصور والملاحظات، وأصدر تقرير الزيارة PDF و PowerPoint، وشارك رابط النموذج مع أي زائر</div></div>'
     +'<div class="fv-hb"><button class="fv-b pri" onclick="fvNew()">＋ زيارة جديدة</button><button class="fv-b" onclick="fvLinks()">🔗 روابط الزيارات</button></div></div>';
-  var warn=!k?'<div class="fv-warn">لعرض الزيارات المرسلة وحفظ الزيارات على الخادم: أدخل مفتاح الإدارة في «البيانات ← روابط المشاركة».</div>':'';
+  if(ro) head=head.replace(/<div class="fv-hb">[\s\S]*$/,'</div>').replace(/سجّل زيارات[^<]*/,'زيارات المواقع الميدانية بالصور والملاحظات — اضغط أي زيارة لعرض تقريرها');
+  var warn=ro?'':!k?'<div class="fv-warn">لعرض الزيارات المرسلة وحفظ الزيارات على الخادم: أدخل مفتاح الإدارة في «البيانات ← روابط المشاركة».</div>':'';
   var kp='<div class="fv-kp"><div><b>'+ar(L.length)+'</b><span>زيارة مسجّلة</span></div><div><b>'+ar(mon)+'</b><span>هذا الشهر</span></div><div><b>'+ar(Object.keys(pr).length)+'</b><span>مشروعاً تمت زيارته</span></div><div><b>'+ar(ph)+'</b><span>صورة ميدانية</span></div></div>';
   var srch='<div class="fv-sr"><input type="search" placeholder="ابحث باسم المشروع أو الكود أو الزائر…" value="'+_fvE(FV.q)+'" oninput="FV.q=this.value;clearTimeout(FV._t);FV._t=setTimeout(_fvPage,250)"></div>';
   var cards=F.length?'<div class="fv-grid">'+F.map(function(v){ var p0=(v.photos||[])[0];
-      return '<div class="fv-c" onclick="fvReport(\''+v.id+'\')"><div class="fv-ph">'+(p0?'<img src="'+_fvE(_fvImg(p0.u,640))+'" alt="" loading="lazy">':'<i>📷</i>')+(v.rating?'<em style="background:'+_fvRateC(v.rating)+'">'+_fvE(v.rating)+'</em>':'')+'<u>'+ar((v.photos||[]).length)+' صور</u></div>'
+      return '<div class="fv-c" onclick="fvReport(\''+v.id+'\')"><div class="fv-ph">'+(p0?'<img src="'+_fvE(_fvImg(p0.u,640))+'" alt="" loading="lazy">':'<i>📷</i>')+(v.rating?'<em style="background:'+_fvRateC(v.rating)+'">'+_fvE(v.rating)+'</em>':'')+(k?'<button class="fv-del" title="حذف الزيارة" onclick="event.stopPropagation();fvDel(\''+v.id+'\')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>':'')+'<u>'+ar((v.photos||[]).length)+' صور</u></div>'
         +'<div class="fv-ct"><b>'+_fvE(v.name||v.code)+'</b><span class="ltr">'+_fvE(v.code)+'</span><div class="fv-cm"><span>📅 '+_fvE(_fvDate(v.date))+'</span><span>👤 '+_fvE(v.by||"—")+'</span></div><div class="fv-cm"><span>'+_fvE(v.purpose||"")+'</span><span class="via">'+_fvE(v.via||"")+'</span></div></div></div>'; }).join("")+'</div>'
     :'<div class="hb-empty">'+(L.length?'لا توجد زيارات مطابقة للبحث.':'لا توجد زيارات بعد — اضغط «زيارة جديدة» أو شارك رابط زيارة.')+'</div>';
   show('<div class="hb-page fvp">'+head+warn+kp+srch+cards+'</div>'); }
@@ -24681,7 +24687,7 @@ function fvSave(){ var v=FV.cur, m=document.getElementById("fvMsg"), say=functio
       FV.list=[s].concat((FV.list||[]).filter(function(x){ return x.id!==s.id; }));
       if(FV.token){ _fvDone(s); return; } fvReport(s.id); })
     .catch(function(e){ FV.busy=false; say("⚠ "+_fvE(e.message||"تعذّر الحفظ"),1); }); }
-function fvDel(id){ if(!confirm("حذف هذه الزيارة نهائياً؟")) return; _shareApi({action:"fv_del",key:_shKey(),id:id}).then(function(j){ if(j&&j.ok){ FV.list=(FV.list||[]).filter(function(x){ return x.id!==id; }); fvOpen(); } else alert((j&&j.error)||"تعذّر الحذف"); }); }
+function fvDel(id){ var v=(FV.list||[]).filter(function(x){ return x.id===id; })[0]; if(!_shKey()){ alert("الحذف يحتاج مفتاح الإدارة."); return; } if(!confirm("حذف زيارة «"+((v&&(v.name||v.code))||"")+"» نهائياً مع صورها من التقرير؟\nلا يمكن التراجع.")) return; _shareApi({action:"fv_del",key:_shKey(),id:id}).then(function(j){ if(j&&j.ok){ FV.list=(FV.list||[]).filter(function(x){ return x.id!==id; }); fvOpen(); } else alert((j&&j.error)||"تعذّر الحذف"); }); }
 /* ---------------- تقرير الزيارة (شرائح) ---------------- */
 function _fvShell(no,tot,title,body,v,kick){ return '<section class="mgs m5 eng stp fvs"><div class="m5-h"><div class="m5-ht"><span class="m5-k">'+(kick||'تقرير زيارة ميدانية')+' · '+_fvE(v.code)+' · '+_fvE(_fvDate(v.date))+'</span><h2>'+title+'</h2></div><img src="'+LOGO+'" alt="ريف"></div><div class="m5-b"><div class="aip-fitw">'+body+'</div></div><div class="m5-f"><span>برنامج التنمية الريفية الزراعية المستدامة — ريف</span><b>'+ar(no)+' / '+ar(tot)+'</b></div></section>'; }
 var FVX_IC={team:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>',works:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',notes:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
@@ -24726,7 +24732,7 @@ function _fvSlides(v){ var p=_fvProj(v.code), ph=(v.photos||[]), pages=[], a=p?p
   return cover+pages.map(function(pg,i){ return _fvShell(i+2,tot,pg[0],pg[1],v); }).join(""); }
 function fvReport(id){ var v=(FV.list||[]).find(function(x){ return x.id===id; }); if(!v) return; try{ setNavActive("fv"); }catch(e){}
   initReportSettings("fv:"+id,"تقرير زيارة ميدانية",v.date||MONTHLBL); IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE="تقرير زيارة ميدانية"; PRINT_NAME="زيارة ميدانية - "+(v.code||"")+" - "+(v.date||""); RERENDER=function(){ fvReport(id); }; RERENDER._inplace=true;
-  var bar='<div class="rp-ready noprint mg-bar"><button onclick="fvOpen()">→ الزيارات</button><span>'+_fvE(v.name||v.code)+' — '+_fvE(_fvDate(v.date))+'</span><button onclick="fvEdit(\''+id+'\')">✎ تعديل</button><button onclick="fvDel(\''+id+'\')">حذف</button><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>';
+  var bar='<div class="rp-ready noprint mg-bar"><button onclick="fvOpen()">→ الزيارات</button><span>'+_fvE(v.name||v.code)+' — '+_fvE(_fvDate(v.date))+'</span>'+(_fvRO()?'':'<button onclick="fvEdit(\''+id+'\')">✎ تعديل</button><button class="fv-bdel" onclick="fvDel(\''+id+'\')">🗑 حذف</button>')+'<button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>';
   show(bar+'<div class="report mgr aipr fvr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+_fvSlides(v)+'</div>');
   var fit=function(){ try{ _mgrFit(); _aipFit(); }catch(e){} }; setTimeout(fit,40); setTimeout(fit,600); document.querySelectorAll("#wkReport img").forEach(function(im){ im.addEventListener("load",fit,{once:true}); }); }
 /* ---------------- روابط الزيارات ---------------- */
