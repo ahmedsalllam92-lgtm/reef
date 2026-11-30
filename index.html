@@ -23924,5 +23924,136 @@ function _aiSend(t){ if(RBAI.busy) return; RBAI.busy=true; RB.busy=true; _rbPush
   setTimeout(function(){ try{ _aiUi(); }catch(e){} },900); })();
 try{ window.aiToggle=aiToggle; window.aiOpen=aiOpen; }catch(e){}
 </script>
+<style id="stpCss">/* تقرير الموقوفة والإلغاء والسحب — كروت m5 مع لون لكل تصنيف */
+.mgs.stp .m5-b{gap:16px}
+.stp-ov3{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stp-oc{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 20px 16px;border:1px solid #E4E7E2;border-radius:10px;background:#fff;overflow:hidden}
+.stp-oc:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--c)}
+.stp-oh{display:flex;align-items:center;gap:9px}.stp-oh i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}.stp-oh span{font-size:14.5px;font-weight:800;color:#0E3B27}
+.stp-oc>b{font-size:40px;font-weight:800;color:#0E3B27;line-height:1.1}.stp-oc>b small{font-size:15px;font-weight:700;color:#5E6C62;margin-inline-start:6px}
+.stp-ov{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.stp-ov span{font-size:18px;font-weight:800;color:#0E3B27}.stp-ov span small{font-size:12.5px;font-weight:700;color:#5E6C62;margin-inline-start:4px}.stp-ov em{font-style:normal;font-size:12px;font-weight:700;color:#8A948D}
+.stp-oc u{display:block;height:6px;border-radius:3px;background:#F0F2EE;text-decoration:none;overflow:hidden;margin-top:4px}.stp-oc u i{display:block;height:100%;background:var(--c);border-radius:3px}
+.stp-bar{flex:none;display:flex;height:12px;border-radius:6px;overflow:hidden;gap:3px}.stp-bar i{display:block;height:100%}
+.stp-card{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid #E4E7E2;border-radius:10px;background:#fff;padding:14px 20px 10px;position:relative;overflow:hidden}
+.stp-card:before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:var(--c,#0E3B27)}
+.stp-ch{display:flex;align-items:center;gap:10px;padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid #EEF0EC}
+.stp-ch i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
+.stp-ch b{font-size:15.5px;font-weight:800;color:#0E3B27}.stp-ch span{margin-inline-start:auto;font-size:12px;font-weight:700;color:#8A948D}
+.stp-tb{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.stp-tb th{text-align:start;font-size:11.5px;font-weight:700;color:#7D8A82;padding:8px 10px;border-bottom:1px solid #DDE1DB;white-space:nowrap;background:#FAFBF9}
+.stp-tb th.c,.stp-tb td.c{text-align:center}
+.stp-tb td{padding:9px 10px;border-bottom:1px solid #F0F1EE;color:#1B2A22;font-weight:600;vertical-align:middle;white-space:nowrap}
+.stp-tb tbody tr:nth-child(even) td{background:#FBFCFA}
+.stp-tb tbody tr:last-child td{border-bottom:0}
+.stp-tb td.i{width:24px;color:#B99A4E;font-weight:800}
+.stp-tb td.nm{white-space:normal;max-width:380px}.stp-tb td.nm b{display:block;font-size:13px;font-weight:800;color:#0E3B27;line-height:1.45}.stp-tb td.nm small{display:block;font-size:11px;color:#8A948D;font-weight:600;margin-top:1px}
+.stp-tb td.nm small em{font-style:normal;color:#5E6C62;font-weight:700}
+.stp-tb td.v{font-weight:800;color:#0E3B27;font-variant-numeric:tabular-nums}
+.stp-tb td.n{font-weight:800;color:#0E3B27}
+.stp-tb td.rs{white-space:normal;max-width:220px;font-size:12px;color:#46574D;line-height:1.55}
+.stp-tb.lg td{padding:12px 10px}.stp-tb.lg td.nm b{font-size:13.5px}
+.stp-tb tr.tt td{border-top:1.5px solid #0E3B27;background:#F6F8F5!important;font-weight:800}
+.stp-z{color:#B5BDB8;font-weight:600}
+.stp-d{font-weight:800;color:#8A6420}
+.stp-ov{}.stp-tb .stp-ov{color:#9C443B;font-weight:800}
+.stp-st{display:inline-block;padding:3px 12px;border-radius:20px;background:color-mix(in srgb,#B96A5B 12%,#fff);color:#8F4A3E;font-size:12px;font-weight:800}
+.stp-pg{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#0E3B27}.stp-pg u{display:inline-block;width:54px;height:6px;border-radius:3px;background:#EEF0EC;text-decoration:none;overflow:hidden}.stp-pg u i{display:block;height:100%;background:#2F7D57}
+.stp-n{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 6px;border-radius:7px;background:color-mix(in srgb,var(--c) 16%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);font-weight:800}
+.stp-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.stp-sec{flex:1}.stp-sec .stp-tb td{padding:8px 10px}
+.stp-kps{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stp-kp{position:relative;display:flex;flex-direction:column;gap:3px;padding:14px 18px;border:1px solid #E4E7E2;border-radius:10px;background:#fff;overflow:hidden}
+.stp-kp:before{content:"";position:absolute;inset-inline-start:0;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--c)}
+.stp-kp span{font-size:12.5px;font-weight:700;color:#5E6C62}.stp-kp b{font-size:26px;font-weight:800;color:#0E3B27;line-height:1.2;white-space:nowrap}.stp-kp b small{font-size:13px;font-weight:700;color:#5E6C62;margin-inline-start:4px}
+.stp-kp em{font-style:normal;font-size:11.5px;font-weight:600;color:#8A948D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* الداكن */
+html body[data-theme="dark"] #wkReport.mgr .stp-oc,html body[data-theme="dark"] #wkReport.mgr .stp-card,html body[data-theme="dark"] #wkReport.mgr .stp-kp{background:#14222A!important;border-color:rgba(205,228,217,.09)!important}
+html body[data-theme="dark"] #wkReport.mgr .stp-oh span,html body[data-theme="dark"] #wkReport.mgr .stp-oc>b,html body[data-theme="dark"] #wkReport.mgr .stp-ov span,html body[data-theme="dark"] #wkReport.mgr .stp-ch b,html body[data-theme="dark"] #wkReport.mgr .stp-kp b,html body[data-theme="dark"] #wkReport.mgr .stp-tb td.nm b,html body[data-theme="dark"] #wkReport.mgr .stp-tb td.v,html body[data-theme="dark"] #wkReport.mgr .stp-tb td.n,html body[data-theme="dark"] #wkReport.mgr .stp-pg{color:#F1F6F3!important}
+html body[data-theme="dark"] #wkReport.mgr .stp-tb th{background:#182A33!important;color:#94A79C!important;border-color:rgba(205,228,217,.12)!important}
+html body[data-theme="dark"] #wkReport.mgr .stp-tb td{color:#DCE6E0!important;border-color:rgba(205,228,217,.07)!important;background:transparent!important}
+html body[data-theme="dark"] #wkReport.mgr .stp-tb tbody tr:nth-child(even) td{background:rgba(205,228,217,.03)!important}
+html body[data-theme="dark"] #wkReport.mgr .stp-tb td.rs,html body[data-theme="dark"] #wkReport.mgr .stp-kp span,html body[data-theme="dark"] #wkReport.mgr .stp-tb td.nm small{color:#A3B5AC!important}
+html body[data-theme="dark"] #wkReport.mgr .stp-ch,html body[data-theme="dark"] #wkReport.mgr .stp-oc u,html body[data-theme="dark"] #wkReport.mgr .stp-pg u{border-color:rgba(205,228,217,.09)!important;background-color:rgba(205,228,217,.08)}
+html body[data-theme="dark"] #wkReport.mgr .stp-tb tr.tt td{background:rgba(205,228,217,.05)!important;border-top-color:rgba(205,228,217,.3)!important}
+html body[data-theme="dark"] #wkReport.mgr .stp-oh i,html body[data-theme="dark"] #wkReport.mgr .stp-ch i{background:rgba(255,255,255,.06)}
+html body[data-theme="dark"] #wkReport.mgr .stp-st{background:rgba(185,106,91,.16);color:#E7B7AD}
+@media print{ #wkReport.mgr .stp-oc:before,#wkReport.mgr .stp-card:before,#wkReport.mgr .stp-kp:before,#wkReport.mgr .stp-bar i,#wkReport.mgr .stp-n,#wkReport.mgr .stp-pg u i,#wkReport.mgr .stp-oc u i{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
+
+/* ضبط الكثافة حتى تظهر كل الصفوف */
+.mgs.stp .m5-b{gap:14px;padding-top:20px}
+.stp-tb td{padding:8px 10px}.stp-tb td.nm{max-width:none;min-width:300px}.stp-tb td.nm b{font-size:12.5px;line-height:1.4}
+.stp-tb.md td{padding:9px 12px}.stp-tb.md td.nm b{font-size:13px}
+.stp-tb.lg td{padding:14px 12px}
+.stp-kp{padding:12px 18px}.stp-kp b{font-size:24px}
+.stp-oc{padding:14px 18px 12px;gap:4px}.stp-oc>b{font-size:34px}
+.stp-sec .stp-tb td{padding:6px 10px}.stp-sec .stp-ch{padding-bottom:8px}
+.mgs.stp-cv .gcv-kp{grid-template-columns:1fr 1.5fr 1fr 1fr 1fr;max-width:1080px}.mgs.stp-cv .gcv-kp b{font-size:30px}.mgs.stp-cv .gcv-kp span{font-size:14px}
+.mgs.stp-cv .gcv-in h1{font-size:54px}
+</style>
+<script id="stpJs">/* ================= تقرير المشاريع الموقوفة / في إجراءات الإلغاء / في إجراءات السحب =================
+   موقوف: من حالة المشروع في المحفظة · في إجراءات السحب: من لون خلية الاسم (#595959) · في إجراءات الإلغاء: قائمة ثابتة حالياً (STP_CANCEL)
+   القيمة = القيمة التعاقدية الأصلية (عمود «القيمة التعاقدية») كما في جدول الإدارة. */
+var STP_CANCEL=["RC-18","AV-12","AV-13","FR-20","HN-12","HN-13","FI-05"];
+var STP_CAT=[
+  {k:"stop",l:"موقوف",t:"المشاريع الموقوفة",c:"#C9A961",ic:'<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>'},
+  {k:"cancel",l:"في إجراءات الإلغاء",t:"المشاريع في إجراءات الإلغاء",c:"#B96A5B",ic:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>'},
+  {k:"wd",l:"في إجراءات السحب",t:"المشاريع في إجراءات السحب",c:"#4A5651",ic:'<path d="M4 12h12M12 7l-5 5 5 5"/><path d="M16 5h3v14h-3"/>'}];
+function _stpVal(p){ var v=toNum(p.contract); return v>0?v:0; }
+function _stpData(){ var cs={}; STP_CANCEL.forEach(function(c){ cs[c]=1; });
+  var G={stop:[],cancel:[],wd:[]}, now=new Date();
+  (DATA||[]).forEach(function(p){ var k=null; if(cs[p.code]) k="cancel"; else if(_mgrWD(p)) k="wd"; else if(_isStopped(p)) k="stop"; if(!k) return;
+    var a=pct(p.actual), sd=_dxDt(p.stop_date), days=k==="stop"&&sd?Math.max(0,Math.round((now-sd)/864e5)):null, e=endDateOf(p)||"";
+    G[k].push({p:p,v:_stpVal(p),a:a==null?0:a,d:_dxN(p.disbursed),sd:sd,days:days,end:e}); });
+  G.stop.sort(function(a,b){ return (b.days||0)-(a.days||0); }); G.cancel.sort(function(a,b){ return STP_CANCEL.indexOf(a.p.code)-STP_CANCEL.indexOf(b.p.code); }); G.wd.sort(function(a,b){ return b.v-a.v; });
+  return G; }
+function _stpShell(no,title,body,tot){ return '<section class="mgs m5 eng stp"><div class="m5-h"><div class="m5-ht"><span class="m5-k">'+esc(REPORT_TITLE)+' · '+esc(REPORT_DATE||MONTHLBL)+'</span><h2>'+title+'</h2></div><img src="'+LOGO+'" alt="ريف"></div><div class="m5-b">'+body+'</div><div class="m5-f"><span>برنامج التنمية الريفية الزراعية المستدامة — ريف</span><b>'+ar(no)+' / '+ar(tot)+'</b></div></section>'; }
+function _stpEnd(e){ var t=fmtDateTxt(e)||"—"; return esc(t); }
+function _stpLeft(x){ var d=_dxDt(x.end); if(!d) return '—'; var n=Math.round((d-new Date())/864e5); return n<0?'<span class="stp-ov">متجاوز '+ar(-n)+' يوم</span>':'متبقٍ '+ar(n)+' يوم'; }
+function _stpKp(c,L){ return '<div class="stp-kps" style="--c:'+c.c+'">'+L.map(function(k){ return '<div class="stp-kp"><span>'+k[0]+'</span><b>'+_m5Val(k[1])+'</b>'+(k[2]?'<em>'+k[2]+'</em>':'')+'</div>'; }).join("")+'</div>'; }
+function _stpTb(c,head,rows,cls){ return '<div class="stp-card" style="--c:'+c.c+'"><div class="stp-ch"><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+c.ic+'</svg></i><b>'+c.t+'</b><span>'+ar(rows.length)+' '+(rows.length===1?'مشروع':(rows.length===2?'مشروعان':(rows.length<11?'مشاريع':'مشروعاً')))+'</span></div>'
+  +'<table class="stp-tb '+(cls||'')+'"><thead><tr>'+head.map(function(h){ return '<th>'+h+'</th>'; }).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'; }
+function _stpNm(x){ return '<td class="nm"><b>'+esc(x.p.name||"")+'</b><small><em class="ltr">'+esc(x.p.code)+'</em> · '+esc(x.p.region||"—")+'</small></td>'; }
+function _stpSlides(){ var G=_stpData(), M=_dxM, S=function(L,f){ return L.reduce(function(a,x){ return a+(f?f(x):x.v); },0); }, ALL=G.stop.concat(G.cancel,G.wd), TV=S(ALL)||1, P=[];
+  var pc=function(v){ return ar(Math.round(v/TV*100))+"%"; };
+  /* نظرة عامة */
+  var cards='<div class="stp-ov3">'+STP_CAT.map(function(c){ var L=G[c.k], v=S(L); return '<div class="stp-oc" style="--c:'+c.c+'"><div class="stp-oh"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+c.ic+'</svg></i><span>'+c.l+'</span></div><b>'+ar(L.length)+'<small>'+(L.length===1?'مشروع':(L.length===2?'مشروعان':(L.length<11?'مشاريع':'مشروعاً')))+'</small></b><div class="stp-ov"><span>'+_m5Val(M(v))+'</span><em>'+pc(v)+' من القيمة</em></div><u><i style="width:'+(v/TV*100).toFixed(1)+'%"></i></u></div>'; }).join("")+'</div>';
+  var bar='<div class="stp-bar">'+STP_CAT.map(function(c){ var v=S(G[c.k]); return v?'<i style="flex:'+v+';background:'+c.c+'" title="'+c.l+'"></i>':''; }).join("")+'</div>';
+  var secs={}; ALL.forEach(function(x){ var s=x.p.sector||"—"; secs[s]=secs[s]||{stop:0,cancel:0,wd:0,v:0}; }); STP_CAT.forEach(function(c){ G[c.k].forEach(function(x){ var s=x.p.sector||"—"; secs[s][c.k]++; secs[s].v+=x.v; }); });
+  var SK=Object.keys(secs).sort(function(a,b){ return secs[b].v-secs[a].v; });
+  var st='<div class="stp-card stp-sec"><div class="stp-ch"><b>التوزيع حسب القطاع</b><span>'+ar(ALL.length)+' مشروعاً · '+M(TV)+'</span></div><table class="stp-tb"><thead><tr><th>القطاع</th>'+STP_CAT.map(function(c){ return '<th class="c"><i class="stp-dot" style="background:'+c.c+'"></i>'+c.l+'</th>'; }).join("")+'<th class="c">الإجمالي</th><th>القيمة التعاقدية</th></tr></thead><tbody>'
+    +SK.map(function(s){ var o=secs[s]; return '<tr><td class="nm"><b>'+esc(s)+'</b></td>'+STP_CAT.map(function(c){ return '<td class="c">'+(o[c.k]?'<span class="stp-n" style="--c:'+c.c+'">'+ar(o[c.k])+'</span>':'<span class="stp-z">—</span>')+'</td>'; }).join("")+'<td class="c n">'+ar(o.stop+o.cancel+o.wd)+'</td><td class="v">'+M(o.v)+'</td></tr>'; }).join("")
+    +'<tr class="tt"><td class="nm"><b>الإجمالي</b></td>'+STP_CAT.map(function(c){ return '<td class="c n">'+ar(G[c.k].length)+'</td>'; }).join("")+'<td class="c n">'+ar(ALL.length)+'</td><td class="v">'+M(TV)+'</td></tr></tbody></table></div>';
+  P.push(["نظرة عامة",cards+bar+st]);
+  /* موقوف */
+  var c0=STP_CAT[0], L0=G.stop, dd=L0.filter(function(x){ return x.days!=null; }).map(function(x){ return x.days; }), avgD=dd.length?Math.round(dd.reduce(function(a,b){ return a+b; },0)/dd.length):null;
+  var hasSR=L0.some(function(x){ return String(x.p.stop_reason||"").trim(); });
+  P.push([c0.t,_stpKp(c0,[["عدد المشاريع",ar(L0.length),pc(S(L0))+" من قيمة المشاريع الـ "+ar(ALL.length)],["القيمة التعاقدية",M(S(L0)),""],["متوسط مدة التوقف",avgD!=null?_durMDh(avgD):"—",dd.length?"أطولها "+_durMD(Math.max.apply(null,dd)):""],["متوسط الإنجاز",_dxPct(L0.length?S(L0,function(x){ return x.a; })/L0.length:0),"المنصرف "+M(S(L0,function(x){ return x.d; }))]])
+    +_stpTb(c0,["#","المشروع","القطاع","القيمة التعاقدية","الإنجاز","متوقف منذ","مدة التوقف","الانتهاء المتوقع"].concat(hasSR?["سبب الإيقاف"]:[]),L0.map(function(x,i){ return '<tr><td class="i">'+ar(i+1)+'</td>'+_stpNm(x)+'<td>'+esc(x.p.sector||"—")+'</td><td class="v">'+_stpNum(x.v)+'</td><td class="c"><span class="stp-pg"><u><i style="width:'+Math.round(x.a*100)+'%"></i></u>'+_dxPct(x.a)+'</span></td><td class="c">'+(x.sd?esc(fmtDateTxt(x.p.stop_date)):'—')+'</td><td class="c"><b class="stp-d">'+(x.days!=null?_durMD(x.days):'—')+'</b></td><td class="c">'+_stpEnd(x.end)+'</td>'+(hasSR?'<td class="rs">'+(String(x.p.stop_reason||"").trim()?esc(x.p.stop_reason):'<span class="stp-z">—</span>')+'</td>':'')+'</tr>'; }))]);
+  /* في إجراءات الإلغاء */
+  var c1=STP_CAT[1], L1=G.cancel, stc={}; L1.forEach(function(x){ var s=String(x.p.status||"—").trim(); stc[s]=(stc[s]||0)+1; }); var stk=Object.keys(stc).sort(function(a,b){ return stc[b]-stc[a]; });
+  P.push([c1.t,_stpKp(c1,[["عدد المشاريع",ar(L1.length),pc(S(L1))+" من قيمة المشاريع الـ "+ar(ALL.length)],["القيمة التعاقدية",M(S(L1)),L1.filter(function(x){ return !x.v; }).length?ar(L1.filter(function(x){ return !x.v; }).length)+" دون قيمة تعاقدية":""]].concat(stk.slice(0,2).map(function(s){ return ["في "+s,ar(stc[s]),pc(S(L1.filter(function(x){ return String(x.p.status||"").trim()===s; })))+" من القيمة"]; })))
+    +_stpTb(c1,["#","المشروع","القطاع","القيمة التعاقدية","وضع المشروع بالإدارة","تاريخ الانتهاء المتوقع"],L1.map(function(x,i){ return '<tr><td class="i">'+ar(i+1)+'</td>'+_stpNm(x)+'<td>'+esc(x.p.sector||"—")+'</td><td class="v">'+(x.v?_stpNum(x.v):'<span class="stp-z">—</span>')+'</td><td class="c"><span class="stp-st">'+esc(String(x.p.status||"—").trim())+'</span></td><td class="c">'+_stpEnd(x.end)+'</td></tr>'; }),"md")]);
+  /* في إجراءات السحب */
+  var c2=STP_CAT[2], L2=G.wd, hasWR=L2.some(function(x){ return String(x.p.withdraw_reason||"").trim(); });
+  P.push([c2.t,_stpKp(c2,[["عدد المشاريع",ar(L2.length),pc(S(L2))+" من قيمة المشاريع الـ "+ar(ALL.length)],["القيمة التعاقدية",M(S(L2)),""],["المنصرف",M(S(L2,function(x){ return x.d; })),_mgrPct(S(L2,function(x){ return x.d; }),S(L2))+" من قيمتها"],["متوسط الإنجاز",_dxPct(L2.length?S(L2,function(x){ return x.a; })/L2.length:0),""]])
+    +_stpTb(c2,["#","المشروع","القطاع","القيمة التعاقدية","الإنجاز","المنصرف","الانتهاء التعاقدي","الموقف الزمني"].concat(hasWR?["سبب السحب"]:[]),L2.map(function(x,i){ return '<tr><td class="i">'+ar(i+1)+'</td>'+_stpNm(x)+'<td>'+esc(x.p.sector||"—")+'</td><td class="v">'+_stpNum(x.v)+'</td><td class="c"><span class="stp-pg"><u><i style="width:'+Math.round(x.a*100)+'%"></i></u>'+_dxPct(x.a)+'</span></td><td class="v">'+(x.d?_stpNum(x.d):'<span class="stp-z">—</span>')+'</td><td class="c">'+_stpEnd(x.end)+'</td><td class="c">'+_stpLeft(x)+'</td>'+(hasWR?'<td class="rs">'+(String(x.p.withdraw_reason||"").trim()?esc(x.p.withdraw_reason):'<span class="stp-z">—</span>')+'</td>':'')+'</tr>'; }),"lg")]);
+  var tot=P.length+1;
+  var cover='<section class="mgs m5 gcv eng-cv stp-cv"><div class="gcv-in">'+(typeof _engLogos==="function"?_engLogos():'<img class="gcv-lg" src="'+LOGO_W+'" alt="ريف">')+'<span class="gcv-k">مكتب إدارة المشاريع · برنامج ريف</span><h1>'+esc(REPORT_TITLE)+'</h1><h2>متابعة المشاريع الموقوفة والمشاريع في إجراءات الإلغاء والسحب</h2>'
+    +'<div class="gcv-kp"><div><b>'+ar(ALL.length)+'</b><span>مشروعاً</span></div><div><b>'+M(TV)+'</b><span>القيمة التعاقدية</span></div>'+STP_CAT.map(function(c){ return '<div><b style="color:'+(c.k==="wd"?"#C9D1CD":c.c)+'">'+ar(G[c.k].length)+'</b><span>'+c.l+'</span></div>'; }).join("")+'</div></div>'
+    +'<div class="gcv-ft"><span class="eng-cd">'+esc(REPORT_DATE||MONTHLBL)+'</span><span>ريف السعودية · وزارة البيئة والمياه والزراعة</span><b>'+ar(1)+' / '+ar(tot)+'</b></div></section>';
+  return cover+P.map(function(pg,i){ return _stpShell(i+2,pg[0],pg[1],tot); }).join(""); }
+function _stpNum(v){ return ar(Math.round(v)); }
+function stpReportOpen(){ try{ setNavActive("report"); }catch(e){} initReportSettings("stp","المشاريع الموقوفة وإجراءات الإلغاء والسحب",MONTHLBL);
+  IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE="تقرير الموقوفة والإلغاء والسحب"; PRINT_NAME=REPORT_TITLE+" - "+REPORT_DATE; RERENDER=function(){ stpReportOpen(); }; RERENDER._inplace=true;
+  var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">→ التقارير</button><span>'+esc(REPORT_TITLE)+' — '+esc(REPORT_DATE)+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button></div>'
+    +'<div class="rfilter noprint eng-ctl">'+reportBrandControls()+'</div>';
+  var y=window.scrollY; show(bar+'<div class="report mgr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+_stpSlides()+'</div>'); setTimeout(function(){ _mgrFit(); if(SILENT_RENDER) try{ window.scrollTo(0,y); }catch(e){} },30); }
+try{ window.stpReportOpen=stpReportOpen; }catch(e){}
+(function(){ try{ if(!RP2_TYPES.all.some(function(x){ return x[0]==="stp"; })){ var at=RP2_TYPES.all.findIndex(function(x){ return x[0]==="eng"; }); RP2_TYPES.all.splice(at<0?1:at+1,0,["stp","الموقوفة والإلغاء والسحب","المشاريع الموقوفة وفي إجراءات الإلغاء والسحب","نظرة عامة · شريحة لكل تصنيف","شرائح"]); }
+  if(typeof RP2_IC==="object"&&!RP2_IC.stp) RP2_IC.stp='<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>';
+  var g0=window.rpGo; if(typeof g0==="function"&&!g0._stp){ var g1=function(t){ if(t==="stp"){ stpReportOpen(); try{ _rpAfter(); }catch(e){} return; } return g0.apply(this,arguments); }; g1._stp=1; window.rpGo=g1; try{ rpGo=g1; }catch(e){} }
+  if(typeof SIM_TYPES!=="undefined"&&!SIM_TYPES.some(function(x){ return x[0]==="stp"; })) SIM_TYPES.splice(3,0,["stp","الموقوفة والإلغاء والسحب","شريحة لكل تصنيف","rp"]);
+}catch(e){} })();
+</script>
 </body>
 </html>
