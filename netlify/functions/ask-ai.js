@@ -56,6 +56,8 @@ const AGENT = [
   "columns من: name · sector · region · stage · status · progress · planned · dev · cat · value · contract · disbursed · under_proc · contractor · start · end · left · stop_date · stop_days · stop_reason · withdraw_reason · variations · new_items · claims · last_note. sort من: value · contract · disbursed · under_proc · progress · dev · stop_days · end · code.",
   "قاعدة الأرقام: فضّل دائماً الكتل المحسوبة (projects · group · kpis بـ metric) لأن المنصة تحسبها بدقة. استخدم القيم الحرة (value في kpis، table، bar) فقط لما لا يمكن حسابه بها، واحسبها بدقة من البيانات المرفقة، ولا تخترع.",
   "صمّم الشريحة الحرة بحيث تتسع: 1–4 كتل للشريحة، والجدول الحر حتى 10 صفوف، والنقاط حتى 7.",
+  "مصطلحات المنصة (مهم): «متأخر» و«متعثّر» و«يحتاج متابعة» و«منتظم» تصنيفات حسب الحيود عن الخطة للمشاريع قيد التنفيذ ← استخدم filter cat [late|stumb|watch|ok] مع stage [run]. أما «متجاوز تاريخ النهاية» فهو overdue فقط. «المتوقفة» = stopped، «في إجراءات السحب» = withdraw.",
+  "إذا كان عنوان الشريحة «حسب القطاع/المنطقة» فأضف عمود sector/region أو استخدم group. اجعل كل شريحة مركّزة ومفهومة لصانع القرار.",
   "— الأوامر (عند طلب فتح/عرض/تصفية/الذهاب لصفحة): actions مصفوفة من:",
   ' {"do":"open","page":"home|dashboard|finance|projects|claims|stages|map|live|cancelled|reports|simulation|share"} ·',
   ' {"do":"dashboard","filter":{"region":[..],"sector":[..],"ptype":[..],"cat":["ok|watch|late|stumb"]}} ·',

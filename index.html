@@ -24153,7 +24153,7 @@ html body[data-theme="dark"] #wkReport.mgr .aip-gb{background:rgba(205,228,217,.
 .stp-kps.sm .stp-kp{padding:8px 16px;gap:1px}.stp-kps.sm .stp-kp b{font-size:20px}.stp-kps.sm .stp-kp span{font-size:11.5px}
 .stp-tb.t10 th{padding:6px 10px}
 /* الشرائح الحرة بالكتل */
-.aip-fitw{display:flex;flex-direction:column;gap:14px;transform-origin:top right;flex:none}
+.aip-fitw{display:flex;flex-direction:column;gap:14px;transform-origin:top right;flex:1 1 auto;min-height:0}
 .aip-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:stretch}
 .aip-blk{grid-column:span 6;display:flex;flex-direction:column;gap:10px;min-width:0;border:1px solid #E4E7E2;border-radius:10px;background:#fff;padding:14px 18px}
 .aip-blk.half{grid-column:span 3}.aip-blk.third{grid-column:span 2}
@@ -24171,6 +24171,7 @@ html body[data-theme="dark"] #wkReport.mgr .aip-blk:not(.t-kpis),html body[data-
 html body[data-theme="dark"] #wkReport.mgr .aip-bh,html body[data-theme="dark"] #wkReport.mgr .aip-kg b,html body[data-theme="dark"] #wkReport.mgr .aip-bar b,html body[data-theme="dark"] #wkReport.mgr .aip-tx b{color:#F1F6F3!important;border-color:rgba(205,228,217,.09)!important}
 html body[data-theme="dark"] #wkReport.mgr .aip-tx p,html body[data-theme="dark"] #wkReport.mgr .aip-ul li,html body[data-theme="dark"] #wkReport.mgr .aip-bar div,html body[data-theme="dark"] #wkReport.mgr .aip-kg span{color:#C9D6D0!important}
 html body[data-theme="dark"] #wkReport.mgr .aip-bar u{background:rgba(205,228,217,.08)}
+.aip-fitw.aip-ms{flex:none!important;height:auto!important}.aip-fitw.aip-ms .stp-card,.aip-fitw.aip-ms .stp-sec{flex:none!important}
 </style>
 <script id="aipJs">/* ================= مساعد ريف (AI): «تقرير جاهز» بثيم المنصة =================
    الذكاء الاصطناعي يحدد الشرائح (العنوان · المشاريع · الأعمدة · المؤشرات · ملاحظة)، والمنصة تملأ كل الأرقام من بياناتها
@@ -24257,8 +24258,11 @@ function _aipBlkHtml(b,c){ var h='<div class="aip-blk '+b.w+' t-'+b.t+'" style="
     h+='<table class="stp-tb"><thead><tr><th>'+AIP_GRP[b.grp][0]+'</th>'+b.mets.map(function(m){ return '<th class="'+(AIP_MET[m][1].indexOf("c")===0?'c':'')+'">'+AIP_MET[m][0]+'</th>'; }).join("")+'</tr></thead><tbody>'+ord.map(function(k){ return '<tr><td class="nm"><b>'+esc(k)+'</b></td>'+b.mets.map(function(m){ return '<td class="'+AIP_MET[m][1]+'">'+AIP_MET[m][2](G[k])+'</td>'; }).join("")+'</tr>'; }).join("")+'<tr class="tt"><td class="nm"><b>الإجمالي</b></td>'+b.mets.map(function(m){ return '<td class="'+AIP_MET[m][1]+'">'+AIP_MET[m][2](b.L)+'</td>'; }).join("")+'</tr></tbody></table>'; }
   return h+'</div>'; }
 /* تصغير تلقائي: إن زاد محتوى الشريحة عن مساحتها يُصغَّر ليتسع دون قص */
-function _aipFit(){ document.querySelectorAll("#wkReport.aipr .mgs .aip-fitw").forEach(function(w){ w.style.transform=""; w.style.width=""; var b=w.parentNode, H=b.clientHeight-parseFloat(getComputedStyle(b).paddingTop)-parseFloat(getComputedStyle(b).paddingBottom), h=w.scrollHeight;
-    if(h>H+1&&H>50){ var k=Math.max(0.55,H/h); w.style.transform="scale("+k.toFixed(4)+")"; w.style.width=(100/k).toFixed(3)+"%"; } }); }
+function _aipFit(){ document.querySelectorAll("#wkReport.aipr .mgs .aip-fitw").forEach(function(w){ w.style.transform=""; w.style.width=""; w.style.flex=""; w.classList.remove("aip-ms");
+    var b=w.parentNode, cs=getComputedStyle(b), H=b.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    w.classList.add("aip-ms"); var h=w.scrollHeight; /* الطول الطبيعي للمحتوى دون تمدد الكروت */
+    if(h>H+1&&H>50){ var k=Math.max(0.5,H/h); w.style.flex="none"; w.style.transform="scale("+k.toFixed(4)+")"; w.style.width=(100/k).toFixed(3)+"%"; }
+    else w.classList.remove("aip-ms"); }); }
 function _aipNorm(spec){ var by={}; (DATA||[]).forEach(function(p){ by[String(p.code).toUpperCase()]=p; });
   var S=(spec.slides||[]).slice(0,8).map(function(s,i){ s=s||{}; var L;
     if(Array.isArray(s.blocks)&&s.blocks.length) return {title:String(s.title||"شريحة").slice(0,70),note:String(s.note||"").slice(0,220),kind:"blocks",blocks:s.blocks.slice(0,6).map(_aipBlk).filter(Boolean),L:[1],c:AIP_PAL[i%AIP_PAL.length],kp:[],cols:[]};
@@ -24302,9 +24306,9 @@ function _aipSlides(R){ var pages=[], PER=8, ALLc={}, ALL=[]; R.slides.forEach(f
       pages.push([esc(s.title)+(np>1?' <em>('+ar(i+1)+' من '+ar(np)+')</em>':''),kp+note+tb]); } });
   var tot=pages.length+1;
   var cover='<section class="mgs m5 gcv eng-cv stp-cv"><div class="gcv-in">'+(typeof _engLogos==="function"?_engLogos():'<img class="gcv-lg" src="'+LOGO_W+'" alt="ريف">')+'<span class="gcv-k">مكتب إدارة المشاريع · برنامج ريف</span><h1>'+esc(REPORT_TITLE)+'</h1>'+(R.sub?'<h2>'+esc(R.sub)+'</h2>':'')
-    +'<div class="gcv-kp"><div><b>'+ar(ALL.length)+'</b><span>مشروعاً</span></div><div><b>'+_dxM(TV)+'</b><span>القيمة</span></div>'+R.slides.filter(function(s){ return s.kind==="list"||s.kind==="group"; }).slice(0,3).map(function(s){ return '<div><b style="color:'+(s.c==="#4A5651"?"#C9D1CD":s.c)+'">'+ar(s.L.length)+'</b><span>'+esc(s.title.slice(0,28))+'</span></div>'; }).join("")+'</div></div>'
+    +'<div class="gcv-kp"><div><b>'+ar(ALL.length)+'</b><span>مشروعاً</span></div><div><b>'+_dxM(TV)+'</b><span>القيمة</span></div>'+R.slides.filter(function(s){ return s.kind==="list"||s.kind==="group"; }).slice(0,3).map(function(s){ return '<div><b style="color:'+(s.c==="#4A5651"?"#C9D1CD":s.c)+'">'+ar(s.L.length)+'</b><span>'+esc(s.title.replace(/\s*حسب\s+(القطاع|القطاعات|المنطقة)\s*$/,"").slice(0,26))+'</span></div>'; }).join("")+'</div></div>'
     +'<div class="gcv-ft"><span class="eng-cd">'+esc(REPORT_DATE||MONTHLBL)+'</span><span>ريف السعودية · وزارة البيئة والمياه والزراعة</span><b>'+ar(1)+' / '+ar(tot)+'</b></div></section>';
-  return cover+pages.map(function(pg,i){ return _stpShell(i+2,pg[0],pg[1],tot); }).join(""); }
+  return cover+pages.map(function(pg,i){ var bd=String(pg[1]); if(bd.indexOf('class="aip-fitw"')<0) bd='<div class="aip-fitw">'+bd+'</div>'; return _stpShell(i+2,pg[0],bd,tot); }).join(""); }
 function aipOpen(){ var R=AIP.spec; if(!R) return; try{ setNavActive("report"); }catch(e){} initReportSettings("aip:"+R.title,R.title,MONTHLBL);
   IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE=R.title; PRINT_NAME=REPORT_TITLE+" - "+REPORT_DATE; RERENDER=function(){ aipOpen(); }; RERENDER._inplace=true;
   var bar='<div class="rp-ready noprint mg-bar"><button onclick="navHome()">→ الرئيسية</button><span>✦ '+esc(REPORT_TITLE)+' — من مساعد ريف</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>'
