@@ -24342,11 +24342,18 @@ function _agtCall(body,onWait){ var id=_agtId(); body=Object.assign({},body,{id:
   return fetch("/.netlify/functions/ask-ai-background",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(function(r){
     if(r.status===404) return direct();
     if(!(r.status===202||r.ok)) return direct();
-    var t0=Date.now();
-    return new Promise(function(res,rej){ (function poll(){ var s=Math.round((Date.now()-t0)/1000); try{ onWait&&onWait(s); }catch(e){}
+    var t0=Date.now(), seen=false;
+    return new Promise(function(res,rej){ (function poll(){ var s=Math.round((Date.now()-t0)/1000); try{ onWait&&onWait(s,seen); }catch(e){}
       if(Date.now()-t0>240000){ rej(new Error("انتهت مهلة الانتظار (4 دقائق) — جرّب تبسيط الطلب")); return; }
-      fetch("/.netlify/functions/ask-ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({mode:"poll",id:id})}).then(function(x){ return x.json(); })
-        .then(function(j){ if(j&&j.pending){ setTimeout(poll,2000); return; } res(j); }).catch(function(){ setTimeout(poll,3000); }); })(); }); }); }
+      fetch("/.netlify/functions/ai-job",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:id})}).then(function(x){ if(x.status===404) throw {nojob:1}; return x.json(); })
+        .then(function(j){ if(!j){ setTimeout(poll,2500); return; }
+          if(j.state==="error"){ rej(new Error(j.error||"تعذّر قراءة النتيجة")); return; }
+          if(j.state==="done"){ res(j); return; }
+          if(j.state==="running") seen=true;
+          /* الدالة الخلفية لم تبدأ خلال 15 ثانية ← نرسل الطلب بالطريقة العادية */
+          if(!seen&&Date.now()-t0>15000){ direct().then(res,rej); return; }
+          setTimeout(poll,2000); })
+        .catch(function(e){ if(e&&e.nojob){ direct().then(res,rej); return; } setTimeout(poll,3000); }); })(); }); }); }
 function _agtAct(a){ a=a||{}; var d=a["do"], ok=function(f){ return typeof window[f]==="function"; };
   try{
     if(d==="open"){ var M={home:"navHome",dashboard:"execDashboard",finance:"finDashOpen",projects:"projRegOpen",claims:"payRegOpen",stages:"stageTrackOpen",map:"projectsMapAnswer",live:"liveWallOpen",cancelled:"cancelledOpen",reports:"reportPrepOpen",simulation:"simOpen",share:"shareOpen"}, f=M[a.page];

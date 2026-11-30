@@ -64,15 +64,9 @@ const AGENT = [
   "لا تنفّذ أكثر من 3 أوامر. المساعد لا يعدّل البيانات؛ إن طُلب تعديل فاشرح ما سيتغير ووجّه لصفحة التعديل."
 ].join("\n");
 
-// نتائج الطلبات الطويلة (وضع الوكيل) تُحفظ مؤقتاً في Netlify Blobs وتسحبها الصفحة بالاستعلام
-function _aiStore(event) { const B = require("@netlify/blobs"); try { if (event && B.connectLambda) B.connectLambda(event); } catch (e) {} return B.getStore({ name: "reef-ai", consistency: "strong" }); }
-exports._aiStore = _aiStore;
 exports.handler = async function (event) {
   if (event.httpMethod !== "POST") return _json(405, { error: "POST only" });
   let d; try { d = JSON.parse(event.body || "{}"); } catch (e) { return _json(400, { error: "طلب غير صالح" }); }
-  if (d.mode === "poll") { const id = String(d.id || ""); if (!/^[A-Za-z0-9]{16,40}$/.test(id)) return _json(400, { error: "معرّف غير صالح" });
-    try { const S = _aiStore(event), v = await S.get(id, { type: "json" }); if (!v) return _json(200, { ok: true, pending: true });
-      try { await S.delete(id); } catch (e) {} return _json(v.status || 200, Object.assign({ done: true }, v.body || {})); } catch (e) { return _json(200, { ok: true, pending: true }); } }
   return run(d);
 };
 async function run(d) {
