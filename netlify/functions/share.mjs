@@ -9,6 +9,16 @@ const J = (code, obj) => new Response(JSON.stringify(obj), { status: code, heade
 const store = () => globalThis.__REEF_SHARE_STORE || getStore({ name: "reef-shares", consistency: "strong" });
 // نشاط الزوار (الجلسة الحالية + الشاشات) في متجر مستقل: لا يكتب فوق سجل الرابط فلا تضيع المشاهدات عند تزامن الطلبات
 const actStore = () => globalThis.__REEF_ACT_STORE || getStore({ name: "reef-share-act", consistency: "strong" });
+// الزيارات الميدانية: متجر مستقل · كل زيارة مفتاح fv_<id>
+const fvStore = () => globalThis.__REEF_FV_STORE || getStore({ name: "reef-visits", consistency: "strong" });
+const _url = (u) => { u = String(u || "").trim(); return /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/image\/upload\/[^\s"'<>]{1,400}$/.test(u) ? u : ""; };
+function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L = (x, n) => clean(x, n).replace(/\s+/g, " "), T = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
+  const o = { code: L(v.code, 30), name: L(v.name, 200), sector: L(v.sector, 60), region: L(v.region, 80), date: L(v.date, 20), time: L(v.time, 10), by: L(v.by, 80), role: L(v.role, 80), org: L(v.org, 120),
+    purpose: L(v.purpose, 80), attendees: T(v.attendees, 600), observed: Math.max(0, Math.min(100, +v.observed || 0)) || null, works: T(v.works, 2500), notes: T(v.notes, 2500), quality: L(v.quality, 30),
+    safety: L(v.safety, 30), safetyNote: T(v.safetyNote, 1200), issues: T(v.issues, 2000), rating: L(v.rating, 30), weather: L(v.weather, 40), workers: Math.max(0, Math.min(5000, parseInt(v.workers, 10) || 0)) || null,
+    recs: (Array.isArray(v.recs) ? v.recs : []).slice(0, 15).map(r => ({ a: T(r && r.a, 400), who: L(r && r.who, 80), when: L(r && r.when, 40) })).filter(r => r.a),
+    photos: (Array.isArray(v.photos) ? v.photos : []).slice(0, 30).map(p => ({ u: _url(p && p.u), c: T(p && p.c, 400) })).filter(p => p.u) };
+  if (!o.code && !o.name) return null; return Object.assign({}, prev || {}, o); }
 const pfStore = () => globalThis.__REEF_PF_STORE || getStore({ name: "reef-portfolio", consistency: "strong" });
 const DAY = 864e5;
 const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n || 120);
@@ -19,7 +29,8 @@ function expiryFrom(d, base) {
 }
 function safeEq(a, b) { a = Buffer.from(String(a || "")); b = Buffer.from(String(b || "")); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 // نطاق الرابط: لوحة الأداء العامة (بفلاترها) أو لوحة مشروع واحد — بدونه يفتح المنصة كاملة للعرض فقط
-function cleanScope(s) { if (!s || typeof s !== "object") return null; const v = clean(s.v, 8); if (v !== "dash" && v !== "pd" && v !== "live") return null;
+function cleanScope(s) { if (!s || typeof s !== "object") return null; const v = clean(s.v, 8); if (v !== "dash" && v !== "pd" && v !== "live" && v !== "visit") return null;
+  if (v === "visit") { const o = { v }; const c = clean(s.code, 30); if (c) { o.code = c; o.name = clean(s.name, 160); } return o; }
   const o = { v }; if (v === "pd") { o.code = clean(s.code, 30); if (!o.code) return null; o.name = clean(s.name, 160); }
   if (v === "dash" && s.f && typeof s.f === "object") { o.f = {}; ["region", "sector", "ptype", "cat"].forEach(k => { const x = s.f[k]; if (Array.isArray(x)) o.f[k] = x.slice(0, 20).map(y => clean(y, 60)).filter(Boolean); else if (x) o.f[k] = clean(x, 60); }); }
   return o; }
@@ -73,6 +84,26 @@ export default async (req) => {
       await A.setJSON("v_" + tok, v);
       return J(200, { ok: true });
     }
+    // ===== الزيارات الميدانية: حفظ (المسؤول بالمفتاح أو رابط زيارة صالح) · قائمة (المسؤول أو أي رابط صالح) =====
+    if (d.action === "fv_put" || d.action === "fv_list") {
+      let who = null, link = null;
+      if (process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY)) who = "admin";
+      else if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now()) { link = r; who = (r.scope && r.scope.v === "visit") ? "visit" : "view"; } }
+      if (!who) return J(403, { ok: false, error: "الرابط غير صالح أو منتهي" });
+      const F = fvStore();
+      if (d.action === "fv_list") { if (who === "visit") return J(403, { ok: false, error: "غير مصرح" });
+        const { blobs } = await F.list({ prefix: "fv_" }); const all = (await Promise.all((blobs || []).map(b => F.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
+        return J(200, { ok: true, visits: all }); }
+      if (who === "view") return J(403, { ok: false, error: "هذا الرابط للعرض فقط" });
+      let id = clean(d.id, 40), prev = null;
+      if (id) { if (who !== "admin" || !/^[A-Za-z0-9]{8,40}$/.test(id)) return J(403, { ok: false, error: "التعديل للمسؤول فقط" }); prev = await F.get("fv_" + id, { type: "json" }); if (!prev) return J(404, { error: "الزيارة غير موجودة" }); }
+      else id = crypto.randomBytes(9).toString("hex");
+      const v = cleanVisit(d.visit, prev); if (!v) return J(400, { error: "اختر المشروع" });
+      if (who === "visit" && link.scope && link.scope.code && v.code !== link.scope.code) return J(403, { error: "هذا الرابط مخصص لمشروع آخر" });
+      if (JSON.stringify(v).length > 200000) return J(413, { error: "حجم الزيارة كبير" });
+      v.id = id; v.at = prev ? prev.at : Date.now(); v.upd = Date.now(); v.via = prev ? prev.via : (who === "admin" ? "المنصة" : clean(link.label, 80) || "رابط زيارة"); if (!prev && link) v.link = tok.slice(0, 8);
+      await F.setJSON("fv_" + id, v); return J(200, { ok: true, visit: v });
+    }
     // ===== آخر نسخة من المحفظة المرفوعة: يقرؤها الزائر برابط صالح (أو المسؤول بالمفتاح) =====
     if (d.action === "pf_get") {
       let ok = false;
@@ -115,6 +146,7 @@ export default async (req) => {
     const KEY = process.env.SHARE_ADMIN_KEY;
     if (!KEY) return J(500, { error: "لم يُضبط مفتاح الإدارة SHARE_ADMIN_KEY في إعدادات Netlify" });
     if (!safeEq(d.key, KEY)) return J(403, { error: "مفتاح الإدارة غير صحيح" });
+    if (d.action === "fv_del") { const id = clean(d.id, 40); if (!/^[A-Za-z0-9]{8,40}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await fvStore().delete("fv_" + id); return J(200, { ok: true }); }
 
     if (d.action === "create") {
       const token = crypto.randomBytes(18).toString("base64url");
