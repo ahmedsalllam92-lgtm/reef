@@ -10,6 +10,7 @@ const store = () => globalThis.__REEF_SHARE_STORE || getStore({ name: "reef-shar
 // نشاط الزوار (الجلسة الحالية + الشاشات) في متجر مستقل: لا يكتب فوق سجل الرابط فلا تضيع المشاهدات عند تزامن الطلبات
 const actStore = () => globalThis.__REEF_ACT_STORE || getStore({ name: "reef-share-act", consistency: "strong" });
 // الزيارات الميدانية: متجر مستقل · كل زيارة مفتاح fv_<id>
+const tdrStore = () => globalThis.__REEF_TDR_STORE || getStore({ name: "reef-tdr", consistency: "strong" });
 const fvStore = () => globalThis.__REEF_FV_STORE || getStore({ name: "reef-visits", consistency: "strong" });
 const _url = (u) => { u = String(u || "").trim(); return /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/image\/upload\/[^\s"'<>]{1,400}$/.test(u) ? u : ""; };
 function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L = (x, n) => clean(x, n).replace(/\s+/g, " "), T = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
@@ -147,10 +148,21 @@ export default async (req) => {
       if (d.since && String(d.since) === String(m.at)) return J(200, { ok: true, same: true, at: m.at });
       const pe = await P.get("pe", { type: "json" }); return J(200, { ok: true, at: m.at, edits: (pe && pe.edits) || {} });
     }
+    // ===== مكتبة الكراسات المرجعية (خاصة: تُخزَّن في Blobs ولا تُنشر مع الموقع) — القائمة فقط متاحة =====
+    if (d.action === "tdr_lib_info") { const m = await tdrStore().get("meta", { type: "json" }); return J(200, { ok: true, meta: m || null }); }
     // ===== عمليات الإدارة (تتطلب المفتاح) =====
     const KEY = process.env.SHARE_ADMIN_KEY;
     if (!KEY) return J(500, { error: "لم يُضبط مفتاح الإدارة SHARE_ADMIN_KEY في إعدادات Netlify" });
     if (!safeEq(d.key, KEY)) return J(403, { error: "مفتاح الإدارة غير صحيح" });
+    if (d.action === "tdr_lib_put") {
+      const b64 = String(d.data || ""); if (b64.length < 100 || b64.length > 5000000) return J(400, { error: "ملف المكتبة غير صالح" });
+      let arr; try { arr = JSON.parse(zlib.gunzipSync(Buffer.from(b64, "base64")).toString("utf8")); } catch (e) { return J(400, { error: "تعذّر قراءة ملف المكتبة" }); }
+      if (!Array.isArray(arr) || !arr.length || !arr.every(r => r && typeof r.project === "string" && typeof r.scope === "string")) return J(400, { error: "صيغة المكتبة غير صحيحة" });
+      const T = tdrStore(); await T.setJSON("lib", { gz: b64 });
+      const meta = { at: Date.now(), count: arr.length, list: arr.map(r => ({ id: String(r.id || "").slice(0, 8), project: r.project.slice(0, 200), sector: String(r.sector || "").slice(0, 60), type: String(r.type || "").slice(0, 4) })) };
+      await T.setJSON("meta", meta); return J(200, { ok: true, count: arr.length });
+    }
+    if (d.action === "tdr_lib_del") { const T = tdrStore(); await T.delete("lib"); await T.delete("meta"); return J(200, { ok: true }); }
     if (d.action === "fv_del") { const id = clean(d.id, 40); if (!/^[A-Za-z0-9]{8,40}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await fvStore().delete("fv_" + id); return J(200, { ok: true }); }
 
     if (d.action === "create") {

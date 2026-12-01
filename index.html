@@ -24858,6 +24858,12 @@ body[data-theme="dark"] .td-b{background:#182A33;border-color:rgba(205,228,217,.
 body[data-theme="dark"] .td-ck,body[data-theme="dark"] .td-ty .fl i,body[data-theme="dark"] .td-kv{background:#182A33;border-color:rgba(205,228,217,.12);color:#C9D6D0}
 body[data-theme="dark"] .td-ty em,body[data-theme="dark"] .td-f>span{color:#A3B5AC}
 html.ro [data-nav="td"]{display:none!important}
+.td-refs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;color:#CFE3D7}.td-refs i{font-style:normal;font-weight:700;color:#0E3B27;background:#F0D894;border-radius:8px;padding:3px 10px}
+.td-libno em{font-style:normal;font-size:13px;color:#7D8A82;padding:10px 12px;border:1px dashed #DCE4DE;border-radius:10px}.td-libno a{color:#1E6B45;font-weight:800}
+.td-libp{margin:0 0 12px;font-size:13.5px;line-height:1.8;color:#46574D}.td-libs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.td-libs span{font-size:12.5px;font-weight:700;color:#2E4237;background:#F2F5F2;border-radius:10px;padding:5px 12px}.td-libs b{color:#1E6B45}
+.td-up{cursor:pointer}.td-libst{display:inline-block;margin-inline-start:12px;font-size:13px;font-weight:700;color:#46574D}
+.td-lib{border-color:#CFE0D5;background:linear-gradient(180deg,#F7FBF8,#fff)}
+body[data-theme="dark"] .td-lib{background:#14222A}body[data-theme="dark"] .td-libp{color:#B9C8C0}body[data-theme="dark"] .td-libs span{background:#182A33;color:#C9D6D0}
 </style>
 <script id="tdJs">/* ================= منظومة إعداد كراسات الشروط (نماذج اعتماد 7.2) ================= */
 var TD_TYPES={
@@ -24876,9 +24882,10 @@ var TD_FLAGS={staff:"يتطلب جدول مواصفات الكادر البشر�
 var TD_UNITS=["عدد","تقرير","وثيقة","دليل","نموذج","خطة","ورشة","لتر","طن","جرام","كيلو جرام","متر مربع","متر مكعب","متر طولي","هكتار","ياردة","رد","تصميم","درزن","كرتون","صندوق","عبوة","رسالة","ساعة"];
 var TD_REG=["الرياض","مكة المكرمة","المدينة المنورة","القصيم","المنطقة الشرقية","عسير","تبوك","حائل","الحدود الشمالية","جازان","نجران","الباحة","الجوف"];
 var TD_DU={"يوم":1,"اسبوع":7,"شهر ميلادي":30,"سنه ميلادية":365};
-var TD=null;
+var TD=null, TD_LIB=null;
+function _tdLibLoad(cb){ if(typeof _shareApi!=="function"||location.protocol==="file:"){ cb&&cb(); return; } _shareApi({action:"tdr_lib_info"}).then(function(j){ TD_LIB=(j&&j.meta)||{count:0,list:[]}; cb&&cb(); }).catch(function(){ cb&&cb(); }); }
 function _tdNew(){ var pr={}; try{ pr=JSON.parse(localStorage.getItem("reef_td_prep")||"{}")||{}; }catch(e){}
-  return {step:1,type:"",f:{name:"",sector:"",region:"",cities:"",site:"",dur:"",unit:"شهر ميلادي",start:"الاشعار",docVal:"مجانا",budget:"",brief:"",sim:"",staff:false,materials:false,equipment:false,samples:false,split:false,training:true,years:"",activity:"",code:"",
+  return {step:1,type:"",f:{name:"",sector:"",region:"",cities:"",site:"",dur:"",unit:"شهر ميلادي",start:"الاشعار",docVal:"مجانا",budget:"",brief:"",sim:"",refId:"",staff:false,materials:false,equipment:false,samples:false,split:false,training:true,years:"",activity:"",code:"",
     prep:pr.prep||{n:"",j:"",p:"",e:""},rep:pr.rep||{org:"وزارة البيئة والمياه والزراعة",n:"",j:"",p:"",e:""}},
     c:{intro:"",scope:[],phases:[],boq:[],staff:[],penalties:[],receipt:[],special:[],notes:[]},guide:"",ai:0,out:null}; }
 function _tdLoad(){ if(TD) return; try{ var s=JSON.parse(localStorage.getItem("reef_td")||"null"); if(s&&s.f&&s.c){ TD=Object.assign(_tdNew(),s); TD.ai=0; TD.out=null; return; } }catch(e){} TD=_tdNew(); }
@@ -24887,7 +24894,7 @@ function _tdE(s){ return typeof esc==="function"?esc(s==null?"":String(s)):Strin
 function _tdN(x){ return typeof ar==="function"?ar(x):String(x); }
 
 /* ---------------- الصفحة ---------------- */
-function tdOpen(){ try{ setNavActive("td"); }catch(e){} try{ closeFormsModal(); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false; _tdLoad(); _tdRender(); }
+function tdOpen(){ try{ setNavActive("td"); }catch(e){} try{ closeFormsModal(); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false; _tdLoad(); _tdRender(); if(!TD_LIB) _tdLibLoad(function(){ if(document.querySelector(".tdp .td-body")&&TD.step===2) _tdRender(); }); }
 function tdReset(){ if(!confirm("بدء كراسة جديدة؟ سيُمسح المسودة الحالية.")) return; try{ localStorage.removeItem("reef_td"); }catch(e){} TD=_tdNew(); _tdRender(); }
 function tdGo(n){ _tdPull(); if(n>1&&!TD.type){ alert("اختر نوع الكراسة أولاً."); return; } if(n>2&&!String(TD.f.name).trim()){ TD.step=2; _tdRender(); alert("اكتب اسم المنافسة."); return; } TD.step=n; TD.out=null; _tdSave(); _tdRender(); try{ document.querySelector(".tdp").scrollIntoView({block:"start"}); }catch(e){} }
 function _tdRender(){ var st=["نوع الكراسة","بيانات المشروع","المحتوى","الملفات"], cur=TD.step;
@@ -24920,6 +24927,7 @@ function _tdS2(){ var t=TD_TYPES[TD.type]||{flags:[]}, F=TD.f, secs=(typeof _uni
     +'<div class="td-card"><div class="td-ch"><b>وصف المشروع للمساعد الذكي</b><em>كل ما تكتبه هنا يحسّن جودة نطاق العمل</em></div><div class="td-grid">'
     +_tdIn("brief","ما المطلوب من المشروع؟","اكتب بحرية: الهدف، المكونات الرئيسية، الطاقة الاستيعابية، المستفيدون، أي متطلبات خاصة… (حتى لو بالعامية)","ta",{w:"w2",rows:5})
     +'<label class="td-f w2"><span>مشروع شبيه من المحفظة (اختياري)</span><select data-p="sim"><option value="">— بدون —</option>'+sims.map(function(p){ return '<option value="'+_tdE(p.code)+'"'+(String(p.code)===String(F.sim)?' selected':'')+'>'+_tdE(p.code+" — "+p.name)+'</option>'; }).join("")+'</select></label>'
+    +_tdRefSel()
     +'</div></div>'
     +'<div class="td-card"><div class="td-ch"><b>متطلبات الكراسة</b></div><div class="td-flags">'+flags+'</div><div class="td-grid">'
     +(t.flags.indexOf("years")>-1?_tdSel("years","الحد الأدنى لسنوات الخبرة لفريق العمل",["1","2","3","4","5","6","7"],{empty:"— اختر —"}):'')
@@ -24929,6 +24937,11 @@ function _tdS2(){ var t=TD_TYPES[TD.type]||{flags:[]}, F=TD.f, secs=(typeof _uni
     +_tdIn("prep.n","الاسم")+_tdIn("prep.j","الوظيفة")+_tdIn("prep.p","الهاتف","","tel")+_tdIn("prep.e","البريد الإلكتروني","","email")+'</div>'
     +(TD.type==="dir"?'<div class="td-ch sub"><b>ممثل الجهة الحكومية</b></div><div class="td-grid">'+_tdIn("rep.org","اسم الجهة")+_tdIn("rep.n","الاسم")+_tdIn("rep.j","الوظيفة")+_tdIn("rep.p","الهاتف","","tel")+_tdIn("rep.e","البريد الإلكتروني","","email")+'</div>':'')
     +'</div><div class="td-nav"><button class="td-b" onclick="tdGo(1)">→ السابق</button><button class="td-b pri" onclick="tdGo(3)">التالي: المحتوى ←</button></div>'; }
+function _tdRefSel(){ var L=(TD_LIB&&TD_LIB.list)||[], TNm={con:"إنشائية",sup:"توريد",svc:"خدمات",cns:"استشارية",dir:"اتفاق مباشر"};
+  if(!L.length) return '<div class="td-f w2 td-libno"><span>الكراسات المرجعية</span><em>'+(TD_LIB?'لم تُرفع مكتبة الكراسات المرجعية بعد — <a href="javascript:tdTpls()">ارفعها من «النماذج المعتمدة»</a> ليستعين بها المساعد.':'جارٍ التحميل…')+'</em></div>';
+  var g={}; L.forEach(function(r){ (g[r.sector]=g[r.sector]||[]).push(r); });
+  return '<label class="td-f w2"><span>الكراسة المرجعية — المساعد يقرأ أقرب ٣ كراسات سابقة ويحاكي أسلوبها (من '+_tdN(L.length)+' كراسة)</span><select data-p="refId"><option value="">✦ تلقائي — يختار المساعد الأقرب للمشروع (موصى به)</option>'
+    +Object.keys(g).sort().map(function(k){ return '<optgroup label="'+_tdE(k)+'">'+g[k].map(function(r){ return '<option value="'+_tdE(r.id)+'"'+(String(r.id)===String(TD.f.refId)?' selected':'')+'>'+_tdE(r.project)+' · '+(TNm[r.type]||'')+'</option>'; }).join("")+'</optgroup>'; }).join("")+'</select></label>'; }
 /* 3) المحتوى */
 function _tdGrid(key,cols,addLbl){ var L=TD.c[key]||[];
   return '<div class="td-tbw"><table class="td-tb"><thead><tr><th class="n">م</th>'+cols.map(function(c){ return '<th style="width:'+(c.w||"auto")+'">'+c.l+'</th>'; }).join("")+'<th class="x"></th></tr></thead><tbody>'
@@ -24951,6 +24964,7 @@ function _tdScopeHtml(){ var S=TD.c.scope||[];
 function _tdS3(){ var C=TD.c, F=TD.f, t=TD_TYPES[TD.type]||{flags:[]}, has=(C.scope||[]).length||(C.phases||[]).length;
   var ai='<div class="td-ai'+(TD.ai?' busy':'')+'"><div class="td-aih"><span class="sp">✦</span><div><b>'+(has?'أعِد الكتابة بالمساعد الذكي':'اكتب المحتوى بالمساعد الذكي')+'</b><em>يكتب نطاق العمل، والمراحل والمخرجات، وجدول الكميات'+(F.staff?'، والكادر البشري':'')+'، والغرامات'+(TD.type==="sup"?'، وجدول الاستلام':'')+'، والشروط الخاصة — بناءً على بيانات المشروع'+(F.sim?' والمشروع الشبيه':'')+'</em></div></div>'
     +'<div class="td-air"><input id="tdGuide" value="'+_tdE(TD.guide)+'" placeholder="توجيه إضافي (اختياري): مثل «ركّز على أعمال التبريد» أو «6 مراحل فقط»"><button class="td-b pri" onclick="tdAI()" '+(TD.ai?'disabled':'')+'>'+(TD.ai?'<span class="td-spin"></span> يكتب… <b id="tdAiT"></b>':'✦ '+(has?'إعادة الكتابة':'اكتب الآن'))+'</button></div>'
+    +((TD.c.refs||[]).length?'<div class="td-refs"><span>استعان بكراسات سابقة:</span>'+TD.c.refs.map(function(r){ return '<i>'+_tdE(r.project)+'</i>'; }).join("")+'</div>':'')
     +(has?'<small>إعادة الكتابة تستبدل المحتوى الحالي بالكامل.</small>':'')+'</div>';
   var notes=(C.notes||[]).length?'<div class="td-notes"><b>⚠ للمراجعة</b><ul>'+C.notes.map(function(n){ return '<li>'+_tdE(n)+'</li>'; }).join("")+'</ul></div>':'';
   var sec=function(id,tt,sub,body){ return '<div class="td-card" id="'+id+'"><div class="td-ch"><b>'+tt+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div>'+body+'</div>'; };
@@ -24973,7 +24987,7 @@ function _tdBrief(){ var F=TD.f, t=TD_TYPES[TD.type]||{}, p=null; if(F.sim&&type
   if(p) b.مشروع_شبيه_من_المحفظة={الاسم:p.name,الكود:p.code,القطاع:p.sector,المنطقة:p.region,النوع:p.ptype,المقاول:p.contractor||"",القيمة:p.value||p.contract||""};
   return b; }
 function _tdCall(body,onWait){ if(typeof _agtId!=="function") return Promise.reject(new Error("خدمة الذكاء الاصطناعي غير محمّلة"));
-  var id=_agtId(); body=Object.assign({},body,{id:id,mode:"tdr",q:body.q||"اكتب الكراسة"});
+  var id=_agtId(); body=Object.assign({},body,{id:id,mode:"tdr",q:body.q||"اكتب الكراسة",refIds:TD.f.refId?[TD.f.refId]:[]});
   var direct=function(){ return fetch("/.netlify/functions/ask-ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(function(r){ return r.json().catch(function(){ throw new Error("استغرق الطلب وقتاً أطول من المسموح — حاول مرة أخرى"); }); }); };
   return fetch("/.netlify/functions/ask-ai-background",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(function(r){
     if(!(r.status===202||r.ok)) return direct(); var t0=Date.now(), seen=false;
@@ -24987,7 +25001,7 @@ function tdAI(){ if(TD.ai) return; var g=document.getElementById("tdGuide"); TD.
   var has=(TD.c.scope||[]).length; if(has&&!confirm("سيُستبدل المحتوى الحالي بمحتوى جديد. متابعة؟")) return;
   TD.ai=1; _tdRender();
   _tdCall({brief:_tdBrief(),q:TD.guide||"",refs:TD.refs||""},function(s){ var e=document.getElementById("tdAiT"); if(e) e.textContent=_tdN(s)+" ث"; })
-    .then(function(j){ TD.ai=0; if(!j||!j.tdr){ throw new Error((j&&(j.error||j.text))||"لم يصل محتوى"); } _tdApply(j.tdr); _tdSave(); _tdRender(); try{ toast&&toast("✓ كُتب المحتوى — راجعه وعدّل ما يلزم"); }catch(e){} })
+    .then(function(j){ TD.ai=0; if(!j||!j.tdr){ throw new Error((j&&(j.error||j.text))||"لم يصل محتوى"); } _tdApply(j.tdr); TD.c.refs=Array.isArray(j.refs_used)?j.refs_used:[]; _tdSave(); _tdRender(); try{ toast&&toast("✓ كُتب المحتوى — راجعه وعدّل ما يلزم"); }catch(e){} })
     .catch(function(e){ TD.ai=0; _tdRender(); alert("تعذّرت الكتابة: "+((e&&e.message)||e)); }); }
 function _tdPull3(){ }
 function _tdApply(o){ var C=TD.c, arr=function(x){ return Array.isArray(x)?x:[]; }, str=function(x){ return x==null?"":String(x).trim(); };
@@ -25121,16 +25135,29 @@ function _tdBase(){ return ("كراسة - "+String(TD.f.name||"").replace(/\s+/g
 function _tdZipAll(){ _tdrZip().then(function(JS){ var z=new JS(), dir=z.folder(_tdBase()); (TD.out||[]).forEach(function(o){ if(o&&o.blob) dir.file(o.name,o.blob); }); return z.generateAsync({type:"blob",compression:"DEFLATE"}); })
   .then(function(blob){ _tdSaveAs(blob,_tdBase()+".zip"); }); }
 /* ---------------- النماذج المعتمدة ---------------- */
-function tdTpls(){ try{ setNavActive("td"); }catch(e){} try{ closeFormsModal(); }catch(e){} _tdLoad();
+function tdTpls(){ try{ setNavActive("td"); }catch(e){} try{ closeFormsModal(); }catch(e){} _tdLoad(); setTimeout(function(){ if(TD_LIB) _tdLibCard(); else _tdLibLoad(_tdLibCard); },0);
   var common=[["phases.docx","جدول المراحل والمخرجات"],["boq.xlsm","جدول الكميات (اعتماد)"],["penalties.docx","غرامات التأخير / التقصير"],["staff.docx","مواصفات الكادر البشري"]];
   show('<div class="hb-page tdp"><div class="hb-head td-hd"><div><div class="hb-kick">إعداد كراسات الشروط</div><h1>النماذج المعتمدة</h1><div class="hb-sub">نماذج منصة «اعتماد» (الإصدار 7.2) المضمّنة في المنظومة — تُعبّأ تلقائياً عند إعداد أي كراسة</div></div><div class="td-hb"><button class="td-b pri" onclick="tdOpen()">← إعداد كراسة</button></div></div>'
+    +'<div class="td-card td-lib" id="tdLib"></div>'
     +'<div class="td-pk">'+Object.keys(TD_TYPES).map(function(k){ var t=TD_TYPES[k]; return '<div class="td-card"><div class="td-ch"><b>'+t.ic+' كراسة '+t.n+'</b><em>'+t.s+'</em></div><div class="td-files">'
       +[[k+"-booklet.docx","كراسة الشروط والمواصفات — "+t.n]].concat(k==="sup"?[["sup-receipt.docx","جدول الاستلام"]]:[]).concat(t.files.map(function(f){ return [f[0],f[1].replace(/\.(docx|xls)$/,"")]; })).map(function(f){ var x=/\.xls/.test(f[0]); return '<a class="td-fi" href="/tdr/'+f[0]+'" download="'+_tdE(f[1])+'"><i class="'+(x?'x':'w')+'">'+(x?'X':'W')+'</i><div><b>'+_tdE(f[1])+'</b><span>'+(x?'Excel':'Word')+'</span></div><u>⬇</u></a>'; }).join("")+'</div></div>'; }).join("")
     +'<div class="td-card"><div class="td-ch"><b>📎 ملحقات مشتركة</b><em>لكل الأنواع</em></div><div class="td-files">'+common.map(function(f){ var x=/\.xls/.test(f[0]); return '<a class="td-fi" href="/tdr/'+f[0]+'" download="'+_tdE(f[1])+'.'+f[0].split(".").pop()+'"><i class="'+(x?'x':'w')+'">'+(x?'X':'W')+'</i><div><b>'+_tdE(f[1])+'</b><span>'+(x?'Excel':'Word')+'</span></div><u>⬇</u></a>'; }).join("")+'</div></div></div></div>'); }
+function _tdLibCard(){ var e=document.getElementById("tdLib"); if(!e) return; var M=TD_LIB, n=M&&M.count||0, k=typeof _shKey==="function"?_shKey():"";
+  var by={}; ((M&&M.list)||[]).forEach(function(r){ by[r.sector]=(by[r.sector]||0)+1; });
+  e.innerHTML='<div class="td-ch"><b>📚 المكتبة المرجعية — كراسات سابقة</b><em>'+(n?_tdN(n)+' كراسة · آخر تحديث '+_tdE(new Date(M.at).toLocaleDateString("ar-u-nu-latn-ca-gregory",{day:"numeric",month:"long",year:"numeric"})):'لم تُرفع بعد')+'</em></div>'
+    +'<p class="td-libp">يقرأ المساعد أقرب ٣ كراسات من هذه المكتبة لكل مشروع جديد ويحاكي بنيتها وصياغتها وبنود جداول كمياتها. المكتبة محفوظة بشكل خاص على الخادم ولا تُنشر مع الموقع.</p>'
+    +(n?'<div class="td-libs">'+Object.keys(by).sort().map(function(s){ return '<span>'+_tdE(s)+' <b>'+_tdN(by[s])+'</b></span>'; }).join("")+'</div>':'')
+    +(k?'<label class="td-b td-up">⬆ '+(n?'تحديث المكتبة':'رفع ملف المكتبة')+' (.json.gz)<input type="file" accept=".gz,.json" onchange="tdLibUpload(this)" hidden></label><span id="tdLibSt" class="td-libst"></span>':'<div class="td-libst">رفع المكتبة يحتاج مفتاح الإدارة (البيانات ← روابط المشاركة).</div>'); }
+function tdLibUpload(inp){ var f=inp.files&&inp.files[0]; if(!f) return; var st=document.getElementById("tdLibSt"); st.textContent="جارٍ الرفع…";
+  var toB64=function(buf){ var b=new Uint8Array(buf), s="", i; for(i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
+  var gz=/\.gz$/i.test(f.name)?f.arrayBuffer():new Response(f.stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  gz.then(function(buf){ return _shareApi({action:"tdr_lib_put",key:_shKey(),data:toB64(buf)}); })
+    .then(function(j){ if(j&&j.ok){ st.textContent="✓ تم رفع "+_tdN(j.count)+" كراسة"; TD_LIB=null; _tdLibLoad(_tdLibCard); } else st.textContent="✗ "+((j&&j.error)||"تعذّر الرفع"); })
+    .catch(function(e){ st.textContent="✗ "+((e&&e.message)||"تعذّر الرفع"); }); inp.value=""; }
 /* النماذج القديمة تفتح المنظومة الجديدة */
 function tenderWizardOpen(){ tdOpen(); }
 function tenderTplOpen(){ tdTpls(); }
-try{ window.tdOpen=tdOpen; window.tdTpls=tdTpls; window.tdGo=tdGo; window.tdAI=tdAI; window.tdGenerate=tdGenerate; window.tdReset=tdReset; window.tenderWizardOpen=tenderWizardOpen; window.tenderTplOpen=tenderTplOpen; }catch(e){}
+try{ window.tdOpen=tdOpen; window.tdTpls=tdTpls; window.tdGo=tdGo; window.tdAI=tdAI; window.tdGenerate=tdGenerate; window.tdReset=tdReset; window.tdLibUpload=tdLibUpload; window.tenderWizardOpen=tenderWizardOpen; window.tenderTplOpen=tenderTplOpen; }catch(e){}
 /* حفظ الحقول عند الكتابة */
 document.addEventListener("change",function(e){ var t=e.target; if(!t||!t.closest||!t.closest(".tdp")||!t.hasAttribute("data-p")) return; _tdSetP(t.getAttribute("data-p"),t.type==="checkbox"?t.checked:t.value); _tdSave();
   if(t.getAttribute("data-p")==="staff"&&TD.step===2) {} },true);
