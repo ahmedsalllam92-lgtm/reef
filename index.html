@@ -24864,6 +24864,12 @@ html.ro [data-nav="td"]{display:none!important}
 .td-up{cursor:pointer}.td-libst{display:inline-block;margin-inline-start:12px;font-size:13px;font-weight:700;color:#46574D}
 .td-lib{border-color:#CFE0D5;background:linear-gradient(180deg,#F7FBF8,#fff)}
 body[data-theme="dark"] .td-lib{background:#14222A}body[data-theme="dark"] .td-libp{color:#B9C8C0}body[data-theme="dark"] .td-libs span{background:#182A33;color:#C9D6D0}
+.td-aioff{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 18px;margin-bottom:14px;border:1px dashed #C9D9CF;border-radius:16px;background:#F7FAF8}
+.td-aioff b{display:block;font-size:14.5px;color:#0E3B27}.td-aioff span{font-size:12.5px;color:#5E6C62}
+.td-ai{position:relative}.td-aix{position:absolute;top:14px;left:16px;font:inherit;font-size:12px;font-weight:700;color:#CFE3D7;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:4px 10px;cursor:pointer}
+.td-aref{margin-top:12px}.td-aref .td-f>span{color:#CFE3D7}.td-aref select{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}.td-aref option,.td-aref optgroup{color:#1B2A22}
+.td-aref .td-libno em{color:#CFE3D7;border-color:rgba(255,255,255,.3)}.td-aref .td-libno a{color:#F0D894}
+body[data-theme="dark"] .td-aioff{background:#14222A;border-color:rgba(205,228,217,.16)}body[data-theme="dark"] .td-aioff b{color:#F1F6F3}
 </style>
 <script id="tdJs">/* ================= منظومة إعداد كراسات الشروط (نماذج اعتماد 7.2) ================= */
 var TD_TYPES={
@@ -24883,7 +24889,7 @@ var TD_UNITS=["عدد","تقرير","وثيقة","دليل","نموذج","خطة
 var TD_REG=["الرياض","مكة المكرمة","المدينة المنورة","القصيم","المنطقة الشرقية","عسير","تبوك","حائل","الحدود الشمالية","جازان","نجران","الباحة","الجوف"];
 var TD_DU={"يوم":1,"اسبوع":7,"شهر ميلادي":30,"سنه ميلادية":365};
 var TD=null, TD_LIB=null;
-function _tdLibLoad(cb){ if(typeof _shareApi!=="function"||location.protocol==="file:"){ cb&&cb(); return; } _shareApi({action:"tdr_lib_info"}).then(function(j){ TD_LIB=(j&&j.meta)||{count:0,list:[]}; cb&&cb(); }).catch(function(){ cb&&cb(); }); }
+function _tdLibLoad(cb){ if(typeof _shareApi!=="function"||location.protocol==="file:"){ TD_LIB={count:0,list:[]}; cb&&cb(); return; } _shareApi({action:"tdr_lib_info"}).then(function(j){ TD_LIB=(j&&j.meta)||{count:0,list:[]}; cb&&cb(); }).catch(function(){ TD_LIB={count:0,list:[]}; cb&&cb(); }); }
 function _tdNew(){ var pr={}; try{ pr=JSON.parse(localStorage.getItem("reef_td_prep")||"{}")||{}; }catch(e){}
   return {step:1,type:"",f:{name:"",sector:"",region:"",cities:"",site:"",dur:"",unit:"شهر ميلادي",start:"الاشعار",docVal:"مجانا",budget:"",brief:"",sim:"",refId:"",staff:false,materials:false,equipment:false,samples:false,split:false,training:true,years:"",activity:"",code:"",
     prep:pr.prep||{n:"",j:"",p:"",e:""},rep:pr.rep||{org:"وزارة البيئة والمياه والزراعة",n:"",j:"",p:"",e:""}},
@@ -24898,7 +24904,7 @@ function tdOpen(){ try{ setNavActive("td"); }catch(e){} try{ closeFormsModal(); 
 function tdReset(){ if(!confirm("بدء كراسة جديدة؟ سيُمسح المسودة الحالية.")) return; try{ localStorage.removeItem("reef_td"); }catch(e){} TD=_tdNew(); _tdRender(); }
 function tdGo(n){ _tdPull(); if(n>1&&!TD.type){ alert("اختر نوع الكراسة أولاً."); return; } if(n>2&&!String(TD.f.name).trim()){ TD.step=2; _tdRender(); alert("اكتب اسم المنافسة."); return; } TD.step=n; TD.out=null; _tdSave(); _tdRender(); try{ document.querySelector(".tdp").scrollIntoView({block:"start"}); }catch(e){} }
 function _tdRender(){ var st=["نوع الكراسة","بيانات المشروع","المحتوى","الملفات"], cur=TD.step;
-  var head='<div class="hb-head td-hd"><div><div class="hb-kick">الأدوات · النماذج</div><h1>إعداد كراسات الشروط</h1><div class="hb-sub">على نماذج منصة «اعتماد» الرسمية (الإصدار 7.2) — المساعد الذكي يكتب نطاق العمل والمراحل وجدول الكميات، وتخرج الملفات Word و Excel جاهزة للمراجعة</div></div>'
+  var head='<div class="hb-head td-hd"><div><div class="hb-kick">الأدوات · النماذج</div><h1>إعداد كراسات الشروط</h1><div class="hb-sub">على نماذج منصة «اعتماد» الرسمية (الإصدار 7.2) — تكتب المحتوى بنفسك وتخرج الملفات Word و Excel جاهزة، والذكاء الاصطناعي لا يعمل إلا عندما تطلبه</div></div>'
     +'<div class="td-hb"><button class="td-b" onclick="tdTpls()">📁 النماذج المعتمدة</button><button class="td-b" onclick="tdReset()">＋ كراسة جديدة</button></div></div>';
   var steps='<div class="td-steps">'+st.map(function(s,i){ var n=i+1; return '<button class="td-st'+(n<cur?' done':n===cur?' on':'')+'" onclick="tdGo('+n+')"><i>'+(n<cur?'✓':_tdN(n))+'</i><span>'+s+'</span></button>'+(n<st.length?'<u class="'+(n<cur?'done':'')+'"></u>':''); }).join("")+'</div>';
   var body=cur===1?_tdS1():cur===2?_tdS2():cur===3?_tdS3():_tdS4();
@@ -24924,10 +24930,9 @@ function _tdS2(){ var t=TD_TYPES[TD.type]||{flags:[]}, F=TD.f, secs=(typeof _uni
     +_tdSel("start","تبدأ الأعمال من تاريخ",["توقيع العقد","الاشعار","استلام الموقع"])+_tdSel("docVal","قيمة وثائق المنافسة",[["مجانا","مجاناً"],"100","200","300","400","500"])
     +_tdIn("site","تفاصيل موقع التنفيذ","مثال: أرض مخصصة بمساحة 5000 م² داخل المدينة الصناعية — يمكن للمساعد كتابتها","ta",{w:"w2",rows:2})
     +'</div></div>'
-    +'<div class="td-card"><div class="td-ch"><b>وصف المشروع للمساعد الذكي</b><em>كل ما تكتبه هنا يحسّن جودة نطاق العمل</em></div><div class="td-grid">'
+    +'<div class="td-card"><div class="td-ch"><b>وصف المشروع</b><em>اختياري — يُستخدم فقط إذا طلبت مساعدة الذكاء الاصطناعي</em></div><div class="td-grid">'
     +_tdIn("brief","ما المطلوب من المشروع؟","اكتب بحرية: الهدف، المكونات الرئيسية، الطاقة الاستيعابية، المستفيدون، أي متطلبات خاصة… (حتى لو بالعامية)","ta",{w:"w2",rows:5})
     +'<label class="td-f w2"><span>مشروع شبيه من المحفظة (اختياري)</span><select data-p="sim"><option value="">— بدون —</option>'+sims.map(function(p){ return '<option value="'+_tdE(p.code)+'"'+(String(p.code)===String(F.sim)?' selected':'')+'>'+_tdE(p.code+" — "+p.name)+'</option>'; }).join("")+'</select></label>'
-    +_tdRefSel()
     +'</div></div>'
     +'<div class="td-card"><div class="td-ch"><b>متطلبات الكراسة</b></div><div class="td-flags">'+flags+'</div><div class="td-grid">'
     +(t.flags.indexOf("years")>-1?_tdSel("years","الحد الأدنى لسنوات الخبرة لفريق العمل",["1","2","3","4","5","6","7"],{empty:"— اختر —"}):'')
@@ -24937,6 +24942,8 @@ function _tdS2(){ var t=TD_TYPES[TD.type]||{flags:[]}, F=TD.f, secs=(typeof _uni
     +_tdIn("prep.n","الاسم")+_tdIn("prep.j","الوظيفة")+_tdIn("prep.p","الهاتف","","tel")+_tdIn("prep.e","البريد الإلكتروني","","email")+'</div>'
     +(TD.type==="dir"?'<div class="td-ch sub"><b>ممثل الجهة الحكومية</b></div><div class="td-grid">'+_tdIn("rep.org","اسم الجهة")+_tdIn("rep.n","الاسم")+_tdIn("rep.j","الوظيفة")+_tdIn("rep.p","الهاتف","","tel")+_tdIn("rep.e","البريد الإلكتروني","","email")+'</div>':'')
     +'</div><div class="td-nav"><button class="td-b" onclick="tdGo(1)">→ السابق</button><button class="td-b pri" onclick="tdGo(3)">التالي: المحتوى ←</button></div>'; }
+function _tdAiOn(){ try{ return sessionStorage.getItem("reef_td_ai")==="1"; }catch(e){ return false; } }
+function tdAiOn(v){ try{ sessionStorage.setItem("reef_td_ai",v?"1":"0"); }catch(e){} _tdPull(); if(v&&!TD_LIB) _tdLibLoad(_tdRender); _tdRender(); }
 function _tdRefSel(){ var L=(TD_LIB&&TD_LIB.list)||[], TNm={con:"إنشائية",sup:"توريد",svc:"خدمات",cns:"استشارية",dir:"اتفاق مباشر"};
   if(!L.length) return '<div class="td-f w2 td-libno"><span>الكراسات المرجعية</span><em>'+(TD_LIB?'لم تُرفع مكتبة الكراسات المرجعية بعد — <a href="javascript:tdTpls()">ارفعها من «النماذج المعتمدة»</a> ليستعين بها المساعد.':'جارٍ التحميل…')+'</em></div>';
   var g={}; L.forEach(function(r){ (g[r.sector]=g[r.sector]||[]).push(r); });
@@ -24962,8 +24969,10 @@ function _tdScopeHtml(){ var S=TD.c.scope||[];
       +'<textarea rows="'+Math.min(10,Math.max(3,(s.items||[]).length+1))+'" placeholder="بند في كل سطر" onchange="TD.c.scope['+i+'].items=this.value.split(/\\n+/).map(function(x){return x.trim();}).filter(Boolean);_tdSave()">'+_tdE((s.items||[]).join("\n"))+'</textarea></div>'; }).join("")
     +'<button class="td-add" onclick="TD.c.scope.push({h:\'\',items:[]});_tdSave();_tdRender()">＋ قسم جديد</button>'; }
 function _tdS3(){ var C=TD.c, F=TD.f, t=TD_TYPES[TD.type]||{flags:[]}, has=(C.scope||[]).length||(C.phases||[]).length;
-  var ai='<div class="td-ai'+(TD.ai?' busy':'')+'"><div class="td-aih"><span class="sp">✦</span><div><b>'+(has?'أعِد الكتابة بالمساعد الذكي':'اكتب المحتوى بالمساعد الذكي')+'</b><em>يكتب نطاق العمل، والمراحل والمخرجات، وجدول الكميات'+(F.staff?'، والكادر البشري':'')+'، والغرامات'+(TD.type==="sup"?'، وجدول الاستلام':'')+'، والشروط الخاصة — بناءً على بيانات المشروع'+(F.sim?' والمشروع الشبيه':'')+'</em></div></div>'
+  var ai=!_tdAiOn()?'<div class="td-aioff"><div><b>المحتوى يُكتب يدوياً</b><span>أضف الأقسام والمراحل والبنود بنفسك — الذكاء الاصطناعي مُطفأ ولن يتدخل إلا إذا طلبته.</span></div><button class="td-b" onclick="tdAiOn(true)">✦ اطلب مساعدة الذكاء الاصطناعي</button></div>'
+   :'<div class="td-ai'+(TD.ai?' busy':'')+'"><button class="td-aix" title="إيقاف الذكاء الاصطناعي" onclick="tdAiOn(false)" '+(TD.ai?'disabled':'')+'>إيقاف ✕</button><div class="td-aih"><span class="sp">✦</span><div><b>'+(has?'أعِد الكتابة بالمساعد الذكي':'اكتب المحتوى بالمساعد الذكي')+'</b><em>يكتب نطاق العمل، والمراحل والمخرجات، وجدول الكميات'+(F.staff?'، والكادر البشري':'')+'، والغرامات'+(TD.type==="sup"?'، وجدول الاستلام':'')+'، والشروط الخاصة — بناءً على بيانات المشروع'+(F.sim?' والمشروع الشبيه':'')+'</em></div></div>'
     +'<div class="td-air"><input id="tdGuide" value="'+_tdE(TD.guide)+'" placeholder="توجيه إضافي (اختياري): مثل «ركّز على أعمال التبريد» أو «6 مراحل فقط»"><button class="td-b pri" onclick="tdAI()" '+(TD.ai?'disabled':'')+'>'+(TD.ai?'<span class="td-spin"></span> يكتب… <b id="tdAiT"></b>':'✦ '+(has?'إعادة الكتابة':'اكتب الآن'))+'</button></div>'
+    +'<div class="td-aref">'+_tdRefSel()+'</div>'
     +((TD.c.refs||[]).length?'<div class="td-refs"><span>استعان بكراسات سابقة:</span>'+TD.c.refs.map(function(r){ return '<i>'+_tdE(r.project)+'</i>'; }).join("")+'</div>':'')
     +(has?'<small>إعادة الكتابة تستبدل المحتوى الحالي بالكامل.</small>':'')+'</div>';
   var notes=(C.notes||[]).length?'<div class="td-notes"><b>⚠ للمراجعة</b><ul>'+C.notes.map(function(n){ return '<li>'+_tdE(n)+'</li>'; }).join("")+'</ul></div>':'';
@@ -24997,7 +25006,7 @@ function _tdCall(body,onWait){ if(typeof _agtId!=="function") return Promise.rej
         .then(function(j){ if(j&&j.state==="done"){ res(j); return; } if(j&&j.state==="error"){ rej(new Error(j.error||"تعذّر قراءة النتيجة")); return; } if(j&&j.state==="running") seen=true;
           if(!seen&&Date.now()-t0>15000){ direct().then(res,rej); return; } setTimeout(poll,2500); })
         .catch(function(e){ if(e&&e.nojob){ direct().then(res,rej); return; } setTimeout(poll,3000); }); })(); }); }); }
-function tdAI(){ if(TD.ai) return; var g=document.getElementById("tdGuide"); TD.guide=g?g.value:""; _tdPull3();
+function tdAI(){ if(TD.ai||!_tdAiOn()) return; var g=document.getElementById("tdGuide"); TD.guide=g?g.value:""; _tdPull3();
   var has=(TD.c.scope||[]).length; if(has&&!confirm("سيُستبدل المحتوى الحالي بمحتوى جديد. متابعة؟")) return;
   TD.ai=1; _tdRender();
   _tdCall({brief:_tdBrief(),q:TD.guide||"",refs:TD.refs||""},function(s){ var e=document.getElementById("tdAiT"); if(e) e.textContent=_tdN(s)+" ث"; })
@@ -25157,7 +25166,7 @@ function tdLibUpload(inp){ var f=inp.files&&inp.files[0]; if(!f) return; var st=
 /* النماذج القديمة تفتح المنظومة الجديدة */
 function tenderWizardOpen(){ tdOpen(); }
 function tenderTplOpen(){ tdTpls(); }
-try{ window.tdOpen=tdOpen; window.tdTpls=tdTpls; window.tdGo=tdGo; window.tdAI=tdAI; window.tdGenerate=tdGenerate; window.tdReset=tdReset; window.tdLibUpload=tdLibUpload; window.tenderWizardOpen=tenderWizardOpen; window.tenderTplOpen=tenderTplOpen; }catch(e){}
+try{ window.tdOpen=tdOpen; window.tdTpls=tdTpls; window.tdGo=tdGo; window.tdAI=tdAI; window.tdGenerate=tdGenerate; window.tdReset=tdReset; window.tdLibUpload=tdLibUpload; window.tdAiOn=tdAiOn; window.tenderWizardOpen=tenderWizardOpen; window.tenderTplOpen=tenderTplOpen; }catch(e){}
 /* حفظ الحقول عند الكتابة */
 document.addEventListener("change",function(e){ var t=e.target; if(!t||!t.closest||!t.closest(".tdp")||!t.hasAttribute("data-p")) return; _tdSetP(t.getAttribute("data-p"),t.type==="checkbox"?t.checked:t.value); _tdSave();
   if(t.getAttribute("data-p")==="staff"&&TD.step===2) {} },true);
