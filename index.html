@@ -25020,7 +25020,7 @@ function _tdS4(){ var F=TD.f, C=TD.c, t=TD_TYPES[TD.type]||{}, P=_tdPlan(), warn
     +'<div class="td-kv"><div><span>المنطقة</span><b>'+_tdE(F.region||"—")+'</b></div><div><span>المدة</span><b>'+(F.dur?_tdN(F.dur)+' '+_tdE(F.unit):'—')+'</b></div><div><span>أقسام النطاق</span><b>'+_tdN((C.scope||[]).length)+'</b></div><div><span>المراحل</span><b>'+_tdN((C.phases||[]).length)+'</b></div><div><span>بنود الكميات</span><b>'+_tdN((C.boq||[]).length)+'</b></div></div>'
     +(warn.length?'<div class="td-notes"><b>⚠ قبل الإنشاء</b><ul>'+warn.map(function(w){ return '<li>'+w+'</li>'; }).join("")+'</ul></div>':'')
     +'<div class="td-files">'+P.map(function(f,i){ var x=/\.xls/.test(f.src), o=out&&out[i];
-        return '<div class="td-fi'+(o&&o.err?' err':'')+'"><i class="'+(x?'x':'w')+'">'+(x?'X':'W')+'</i><div><b>'+_tdE(f.out)+'</b><span>'+(o&&o.err?_tdE(o.err):_tdE(f.d))+'</span></div>'+(o&&o.blob?'<button class="td-b" onclick="_tdDl('+i+')">⬇ تحميل</button>':'')+'</div>'; }).join("")+'</div>'
+        return '<div class="td-fi'+(o&&o.err?' err':'')+'"><i class="'+(x?'x':'w')+'">'+(x?'X':'W')+'</i><div><b>'+_tdE(f.out.replace(/\.(docx|xlsm|xls)$/,""))+'</b><span>'+(o&&o.err?_tdE(o.err):_tdE(f.d))+'</span></div>'+(o&&o.blob?'<button class="td-b" onclick="_tdDl('+i+')">⬇ تحميل</button>':'')+'</div>'; }).join("")+'</div>'
     +'<div class="td-nav"><button class="td-b" onclick="tdGo(3)">→ المحتوى</button><span>'+(out?'<button class="td-b pri" onclick="_tdZipAll()">⬇ تحميل الكل (ZIP)</button>':'<button class="td-b pri" id="tdGen" onclick="tdGenerate()">إنشاء الملفات ✓</button>')+'</span></div></div>'; }
 
 /* ================= محرك تعبئة نماذج Word / Excel ================= */
