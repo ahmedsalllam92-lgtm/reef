@@ -25135,7 +25135,7 @@ function _tdBase(){ return ("كراسة - "+String(TD.f.name||"").replace(/\s+/g
 function _tdZipAll(){ _tdrZip().then(function(JS){ var z=new JS(), dir=z.folder(_tdBase()); (TD.out||[]).forEach(function(o){ if(o&&o.blob) dir.file(o.name,o.blob); }); return z.generateAsync({type:"blob",compression:"DEFLATE"}); })
   .then(function(blob){ _tdSaveAs(blob,_tdBase()+".zip"); }); }
 /* ---------------- النماذج المعتمدة ---------------- */
-function tdTpls(){ try{ setNavActive("td"); }catch(e){} try{ closeFormsModal(); }catch(e){} _tdLoad(); setTimeout(function(){ if(TD_LIB) _tdLibCard(); else _tdLibLoad(_tdLibCard); },0);
+function tdTpls(){ try{ setNavActive("td"); }catch(e){} try{ closeFormsModal(); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false; _tdLoad(); setTimeout(function(){ if(TD_LIB) _tdLibCard(); else _tdLibLoad(_tdLibCard); },0);
   var common=[["phases.docx","جدول المراحل والمخرجات"],["boq.xlsm","جدول الكميات (اعتماد)"],["penalties.docx","غرامات التأخير / التقصير"],["staff.docx","مواصفات الكادر البشري"]];
   show('<div class="hb-page tdp"><div class="hb-head td-hd"><div><div class="hb-kick">إعداد كراسات الشروط</div><h1>النماذج المعتمدة</h1><div class="hb-sub">نماذج منصة «اعتماد» (الإصدار 7.2) المضمّنة في المنظومة — تُعبّأ تلقائياً عند إعداد أي كراسة</div></div><div class="td-hb"><button class="td-b pri" onclick="tdOpen()">← إعداد كراسة</button></div></div>'
     +'<div class="td-card td-lib" id="tdLib"></div>'
