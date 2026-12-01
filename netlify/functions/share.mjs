@@ -14,7 +14,7 @@ const tdrStore = () => globalThis.__REEF_TDR_STORE || getStore({ name: "reef-tdr
 const fvStore = () => globalThis.__REEF_FV_STORE || getStore({ name: "reef-visits", consistency: "strong" });
 const _url = (u) => { u = String(u || "").trim(); return /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/image\/upload\/[^\s"'<>]{1,400}$/.test(u) ? u : ""; };
 function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L = (x, n) => clean(x, n).replace(/\s+/g, " "), T = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
-  const o = { code: L(v.code, 30), name: L(v.name, 200), sector: L(v.sector, 60), region: L(v.region, 80), date: L(v.date, 20), time: L(v.time, 10), by: L(v.by, 80), role: L(v.role, 80), org: L(v.org, 120),
+  const o = { code: L(v.code, 30), name: L(v.name, 200), sector: L(v.sector, 60), region: L(v.region, 80), date: L(v.date, 20), time: L(v.time, 10), timeTo: L(v.timeTo, 10), headline: L(v.headline, 160), objectives: T(v.objectives, 1200), directives: T(v.directives, 2000), needs: T(v.needs, 1500), approver: L(v.approver, 80), approverRole: L(v.approverRole, 80), by: L(v.by, 80), role: L(v.role, 80), org: L(v.org, 120),
     purpose: L(v.purpose, 80), attendees: T(v.attendees, 600), observed: Math.max(0, Math.min(100, +v.observed || 0)) || null, works: T(v.works, 2500), notes: T(v.notes, 2500), quality: L(v.quality, 30),
     safety: L(v.safety, 30), safetyNote: T(v.safetyNote, 1200), issues: T(v.issues, 2000), rating: L(v.rating, 30), weather: L(v.weather, 40), workers: Math.max(0, Math.min(5000, parseInt(v.workers, 10) || 0)) || null,
     recs: (Array.isArray(v.recs) ? v.recs : []).slice(0, 15).map(r => ({ a: T(r && r.a, 400), who: L(r && r.who, 80), when: L(r && r.when, 40) })).filter(r => r.a),
@@ -107,6 +107,8 @@ export default async (req) => {
       const v = cleanVisit(d.visit, prev); if (!v) return J(400, { error: "اختر المشروع" });
       if (who === "visit" && link.scope && link.scope.code && v.code !== link.scope.code) return J(403, { error: "هذا الرابط مخصص لمشروع آخر" });
       if (JSON.stringify(v).length > 200000) return J(413, { error: "حجم الزيارة كبير" });
+      if (prev && prev.no) v.no = prev.no;
+      else { const y = String(new Date().getFullYear()), sq = (await F.get("seq", { type: "json" })) || {}; sq[y] = (+sq[y] || 0) + 1; await F.setJSON("seq", sq); v.no = "FV-" + y + "-" + String(sq[y]).padStart(3, "0"); }
       v.id = id; v.at = prev ? prev.at : Date.now(); v.upd = Date.now(); v.via = prev ? prev.via : (who === "admin" ? "المنصة" : clean(link.label, 80) || "رابط زيارة"); if (!prev && link) v.link = tok.slice(0, 8);
       await F.setJSON("fv_" + id, v); return J(200, { ok: true, visit: v });
     }
@@ -161,6 +163,12 @@ export default async (req) => {
       const T = tdrStore(); await T.setJSON("lib", { gz: b64 });
       const meta = { at: Date.now(), count: arr.length, list: arr.map(r => ({ id: String(r.id || "").slice(0, 8), project: r.project.slice(0, 200), sector: String(r.sector || "").slice(0, 60), type: String(r.type || "").slice(0, 4) })) };
       await T.setJSON("meta", meta); return J(200, { ok: true, count: arr.length });
+    }
+    if (d.action === "tdr_lib_get") {
+      const id = clean(d.id, 8); const v = await tdrStore().get("lib", { type: "json" }); if (!v || !v.gz) return J(404, { error: "المكتبة غير مرفوعة" });
+      let arr = []; try { arr = JSON.parse(zlib.gunzipSync(Buffer.from(v.gz, "base64")).toString("utf8")); } catch (e) { return J(500, { error: "تعذّر قراءة المكتبة" }); }
+      const r = arr.find(x => String(x.id) === id); if (!r) return J(404, { error: "الكراسة غير موجودة" });
+      return J(200, { ok: true, ref: { id: r.id, project: r.project, sector: r.sector, type: r.type, scope: r.scope || "", boq: r.boq || [], special: r.special || "", place: r.place || "", phases: r.phases_tbl || r.phases_txt || "" } });
     }
     if (d.action === "tdr_lib_del") { const T = tdrStore(); await T.delete("lib"); await T.delete("meta"); return J(200, { ok: true }); }
     if (d.action === "fv_del") { const id = clean(d.id, 40); if (!/^[A-Za-z0-9]{8,40}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await fvStore().delete("fv_" + id); return J(200, { ok: true }); }
