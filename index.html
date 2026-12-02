@@ -24748,6 +24748,45 @@ html.ro [onclick*="fvImportPick"]{display:none!important}
 .fv-ct{flex:1}.fv-ct b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
 .fv-cm span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fv-ph .fv-del{opacity:1!important;z-index:2}
+/* أزرار الرأس أصغر */
+.fv-hb{gap:6px;flex-wrap:wrap}.fv-hb .fv-b{font-size:12.5px;padding:7px 12px;border-radius:10px;min-height:0;box-shadow:none}
+.fv-hb .fv-b.on{background:#EEF4F0;color:#0E3B27;border-color:#CFE0D5}.fv-hb .fv-b.pri{background:#0E3B27;color:#fff;border-color:#0E3B27}
+.fv-bn{font-style:normal;font-size:10.5px;font-weight:800;background:#C9A961;color:#fff;border-radius:8px;padding:0 6px;margin-inline-start:4px}
+/* التقويم */
+.fv-ckp>div.bad b{color:#9C443B}
+.fv-cnav{display:flex;align-items:center;gap:8px;margin:4px 0 12px}.fv-cnav>b{font-size:20px;color:#0E3B27;min-width:150px;text-align:center}.fv-cnav .fv-b{font-size:13px;padding:6px 12px}
+.fv-clg{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#5E6C62}.fv-clg i{width:10px;height:10px;border-radius:3px;margin-inline-start:8px}.fv-clg i.v{background:#1E6B45}.fv-clg i.p{background:#C9A961}.fv-clg i.l{background:#B96A5B}
+.fv-cwrap{display:grid;grid-template-columns:1fr 290px;gap:14px;align-items:start}
+.fv-cal{border:1px solid #E4E9E5;border-radius:16px;overflow:hidden;background:#fff}
+.fv-cwh{display:grid;grid-template-columns:repeat(7,1fr);background:#0E3B27}.fv-cwh span{padding:9px 6px;text-align:center;font-size:12.5px;font-weight:800;color:#F0D894}
+.fv-cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.fv-cd{min-height:112px;padding:6px;border-inline-start:1px solid #EEF1EE;border-top:1px solid #EEF1EE;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fv-cd.out{background:#FAFBF9}.fv-cd.we{background:#FCFCFA}.fv-cd.today{background:#F3F9F5;box-shadow:inset 0 0 0 2px #1E6B45}
+.fv-cdh{display:flex;align-items:center;justify-content:space-between}.fv-cdh b{font-size:13px;color:#46574D}.fv-cd.today .fv-cdh b{color:#fff;background:#1E6B45;border-radius:8px;padding:0 7px}
+.fv-cdh button{border:0;background:none;color:#9AA49D;font-size:15px;cursor:pointer;opacity:0;line-height:1;padding:0 4px}.fv-cd:hover .fv-cdh button{opacity:1}.fv-cdh button:hover{color:#1E6B45}
+.fv-ev{display:flex;align-items:center;gap:5px;width:100%;text-align:right;font:inherit;font-size:11.5px;font-weight:700;padding:4px 6px;border-radius:7px;border:0;cursor:pointer;min-width:0}
+.fv-ev i{font-style:normal;font-size:10.5px;opacity:.85;white-space:nowrap}.fv-ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fv-ev.v{background:#E3F1E8;color:#0E3B27}.fv-ev.p{background:#FBF3E2;color:#7A5A1E;outline:1px dashed #D9BE80}.fv-ev.l{background:#F8E7E3;color:#8E3B31;outline:1px dashed #D9A497}
+.fv-ev:hover{filter:brightness(.96)}.fv-more{font-style:normal;font-size:11px;color:#7D8A82;font-weight:700}
+.fv-cside{border:1px solid #E4E9E5;border-radius:16px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:8px;position:sticky;top:10px}
+.fv-cside h3{margin:0 0 4px;font-size:15px;color:#0E3B27}
+.fv-up{display:flex;gap:10px;align-items:center;text-align:right;font:inherit;padding:8px;border-radius:12px;border:1px solid #EEF1EE;background:#FCFDFC;cursor:pointer}.fv-up:hover{border-color:#C9A961}
+.fv-up .dt{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:4px;border-radius:10px;background:#FBF3E2;color:#7A5A1E;font-size:10.5px;font-weight:700}.fv-up .dt b{font-size:17px;line-height:1.1}
+.fv-up.l .dt{background:#F8E7E3;color:#8E3B31}.fv-up .tx{display:flex;flex-direction:column;min-width:0}.fv-up .tx b{font-size:13px;color:#1B2A22;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fv-up .tx em{font-style:normal;font-size:11.5px;color:#7D8A82}.fv-up.l .tx em{color:#9C443B}
+.fv-modal{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding:16px}.fv-mbg{position:absolute;inset:0;background:rgba(6,24,15,.45)}
+.fv-mc{position:relative;width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:18px;background:#fff;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.fv-mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #EEF1EE}.fv-mh b{font-size:16px;color:#0E3B27}.fv-mh button{border:0;background:none;font-size:16px;cursor:pointer;color:#7D8A82}
+.fv-mh em.lt{font-style:normal;font-size:11.5px;font-weight:800;color:#9C443B;background:#F8E7E3;border-radius:8px;padding:2px 8px;margin-inline-start:6px}
+.fv-mb{padding:16px 20px;display:flex;flex-direction:column;gap:12px}.fv-mf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 20px;border-top:1px solid #EEF1EE}.fv-mf span{display:flex;gap:8px}
+.fv-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fv-pn{display:flex;flex-wrap:wrap;gap:6px}.fv-pn label{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#2E4237;padding:5px 10px;border-radius:10px;border:1px solid #DCE4DE;cursor:pointer}.fv-pn label.on{background:#E6F2EB;border-color:#1E6B45;color:#0E3B27}.fv-pn input{accent-color:#0E3B27}
+.fv-pi2 h3{margin:4px 0 10px;font-size:18px;color:#0E3B27}.fv-pi2>span{font-size:12px;font-weight:800;color:#1E6B45;background:#E6F2EB;border-radius:8px;padding:2px 8px}.fv-pi2 p{margin:10px 0 0;font-size:13.5px;color:#46574D;line-height:1.8;background:#FAFBF9;border-radius:10px;padding:10px 12px}
+.fv-pkv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fv-pkv div{padding:8px 12px;border-radius:10px;background:#F7F9F7}.fv-pkv em{display:block;font-style:normal;font-size:11.5px;color:#7D8A82;font-weight:700}.fv-pkv b{font-size:13.5px;color:#1B2A22}
+.fv-b.del{color:#9A4E42}
+@media (max-width:900px){ .fv-cwrap{grid-template-columns:1fr} .fv-cside{position:static} .fv-cd{min-height:78px} .fv-ev span{display:none} .fv-g3{grid-template-columns:1fr} }
+body[data-theme="dark"] .fv-cal,body[data-theme="dark"] .fv-cside,body[data-theme="dark"] .fv-mc{background:#14222A;border-color:rgba(205,228,217,.1)}body[data-theme="dark"] .fv-cd{border-color:rgba(205,228,217,.07)}body[data-theme="dark"] .fv-cd.out,body[data-theme="dark"] .fv-cd.we{background:#111D24}
+body[data-theme="dark"] .fv-cnav>b,body[data-theme="dark"] .fv-cside h3,body[data-theme="dark"] .fv-up .tx b,body[data-theme="dark"] .fv-mh b,body[data-theme="dark"] .fv-pi2 h3{color:#F1F6F3}body[data-theme="dark"] .fv-up{background:#182A33;border-color:rgba(205,228,217,.1)}
+html.ro [onclick*="fvPlan"]{display:none!important}
 </style>
 <script id="fvJs">/* ================= الزيارات الميدانية =================
    صفحة في الأدوات: الزيارات المسجّلة · زيارة جديدة (نموذج كامل بالصور) · تقرير الزيارة (PDF و PowerPoint) · روابط الزيارات (بمدة).
@@ -24770,7 +24809,7 @@ function _fvNamesLoad(){ if(location.protocol==="file:") return; var b=FV.token?
   _shareApi(b).then(function(j){ if(j&&j.ok){ FV.names=j.names||[]; if(FV.cur) _fvRefresh(); } }).catch(function(){}); }
 function fvLoad(cb){ _fvNamesLoad(); if(location.protocol==="file:"){ FV.loaded=true; cb&&cb(); return; }
   var tok=(typeof SHARE!=="undefined"&&SHARE&&SHARE.token)||null, k=_shKey(); if(!tok&&!k){ FV.loaded=true; cb&&cb(); return; }
-  _shareApi(tok?{action:"fv_list",token:tok}:{action:"fv_list",key:k}).then(function(j){ if(j&&j.ok){ FV.list=j.visits||[]; } FV.loaded=true; cb&&cb(); }).catch(function(){ FV.loaded=true; cb&&cb(); }); }
+  _shareApi(tok?{action:"fv_list",token:tok}:{action:"fv_list",key:k}).then(function(j){ if(j&&j.ok){ _fvSplit(j.visits||[]); } FV.loaded=true; cb&&cb(); }).catch(function(){ FV.loaded=true; cb&&cb(); }); }
 /* ---------------- الصفحة الرئيسية للزيارات ---------------- */
 function fvOpen(){ try{ setNavActive("fv"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
   show('<div class="hb-page fvp"><div class="hb-empty">● جارٍ تحميل الزيارات…</div></div>');
@@ -24780,7 +24819,7 @@ function _fvPage(){ var ro=_fvRO(), L=(FV.list||[]).filter(function(v){ return !
   var F=L.filter(function(v){ if(!q) return true; var t=[v.code,v.name,v.by,v.sector,v.region,v.purpose].join(" "); return (_normAr?_normAr(t):t).indexOf(q)>-1; });
   var now=new Date(), mon=L.filter(function(v){ var d=new Date(v.date||v.at); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); }).length, pr={}, ph=0; L.forEach(function(v){ pr[v.code]=1; ph+=(v.photos||[]).length; });
   var head='<div class="hb-head fv-hd"><div><div class="hb-kick">الأدوات</div><h1>الزيارات الميدانية</h1><div class="hb-sub">سجّل زيارات المواقع بالصور والملاحظات، وأصدر تقرير الزيارة PDF و PowerPoint، وشارك رابط النموذج مع أي زائر</div></div>'
-    +'<div class="fv-hb"><button class="fv-b pri" onclick="fvNew()">＋ زيارة جديدة</button><button class="fv-b" onclick="fvLinks()">🔗 روابط الزيارات</button><button class="fv-b" onclick="fvImportPick()" title="استيراد زيارات من ملف (للمسؤول)">📥 استيراد زيارات</button>'+(L.length>1?'<button class="fv-b'+(FV.selMode?' on':'')+'" onclick="fvSelMode()">📑 تقرير مجمّع لعدة زيارات</button>':'')+'</div></div>';
+    +'<div class="fv-hb"><button class="fv-b on" onclick="fvOpen()">▦ القائمة</button><button class="fv-b" onclick="fvCal()">📅 التقويم'+((FV.plans||[]).length?' <i class="fv-bn">'+ar((FV.plans||[]).length)+'</i>':'')+'</button><button class="fv-b pri" onclick="fvNew()">＋ زيارة جديدة</button><button class="fv-b" onclick="fvLinks()">🔗 روابط الزيارات</button><button class="fv-b" onclick="fvImportPick()" title="استيراد زيارات من ملف (للمسؤول)">📥 استيراد زيارات</button>'+(L.length>1?'<button class="fv-b'+(FV.selMode?' on':'')+'" onclick="fvSelMode()">📑 تقرير مجمّع لعدة زيارات</button>':'')+'</div></div>';
   if(ro) head=head.replace(/<div class="fv-hb">[\s\S]*$/,'</div>').replace(/سجّل زيارات[^<]*/,'زيارات المواقع الميدانية بالصور والملاحظات — اضغط أي زيارة لعرض تقريرها');
   var warn=ro?'':!k?'<div class="fv-warn">لعرض الزيارات المرسلة وحفظ الزيارات على الخادم: أدخل مفتاح الإدارة في «البيانات ← روابط المشاركة».</div>':'';
   var kp='<div class="fv-kp"><div><b>'+ar(L.length)+'</b><span>زيارة مسجّلة</span></div><div><b>'+ar(mon)+'</b><span>هذا الشهر</span></div><div><b>'+ar(Object.keys(pr).length)+'</b><span>مشروعاً تمت زيارته</span></div><div><b>'+ar(ph)+'</b><span>صورة ميدانية</span></div></div>';
@@ -24804,7 +24843,7 @@ function fvTrip(ids){ ids=ids||Object.keys(FV.sel||{}).filter(function(k){ retur
   var fit=function(){ try{ _mgrFit(); _aipFit(); }catch(e){} }; setTimeout(fit,40); setTimeout(fit,600); document.querySelectorAll("#wkReport img").forEach(function(im){ im.addEventListener("load",fit,{once:true}); }); }
 /* ---------------- النموذج ---------------- */
 function fvNew(code){ FV.cur={visitors:[{n:"",r:""}],code:code||"",date:new Date().toISOString().slice(0,10),time:new Date().toTimeString().slice(0,5),purpose:"متابعة دورية",recs:[{a:"",who:"",when:""}],photos:[]}; _fvForm(); }
-function fvEdit(id){ var v=(FV.list||[]).find(function(x){ return x.id===id; }); if(!v) return; FV.cur=JSON.parse(JSON.stringify(v)); if(!FV.cur.recs||!FV.cur.recs.length) FV.cur.recs=[{a:"",who:"",when:""}];
+function fvEdit(id){ var v=(FV.list||[]).concat(FV.plans||[]).find(function(x){ return x.id===id; }); if(!v) return; FV.cur=JSON.parse(JSON.stringify(v)); if(!FV.cur.recs||!FV.cur.recs.length) FV.cur.recs=[{a:"",who:"",when:""}];
   if(!FV.cur.visitors||!FV.cur.visitors.length) FV.cur.visitors=String(v.by||"").split(/[،,]/).map(function(n,i){ return {n:n.trim(),r:i===0?(v.role||""):""}; }).filter(function(x){ return x.n; }); if(!FV.cur.visitors.length) FV.cur.visitors=[{n:"",r:""}]; _fvForm(); }
 function _fvVisSet(i,val){ var x=FV.cur.visitors[i]; if(val==="__new"){ x._new=1; x.n=""; } else { x.n=val; delete x._new; } _fvRefresh(); }
 function _fvVisAdd(i){ var inp=document.getElementById("fvNew"+i), nm=String(inp&&inp.value||"").replace(/\s+/g," ").trim(); if(nm.length<3){ if(inp) inp.focus(); return; }
@@ -24866,10 +24905,10 @@ function fvSave(){ var v=FV.cur, m=document.getElementById("fvMsg"), say=functio
   if(FV.busy) return; FV.busy=true; say("● جارٍ الحفظ…");
   var b={action:"fv_put",visit:V}; if(v.id&&!FV.token) b.id=v.id;
   _fvApi(b).then(function(j){ FV.busy=false; if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر الحفظ"); var s=j.visit;
-      FV.list=[s].concat((FV.list||[]).filter(function(x){ return x.id!==s.id; }));
+      FV.list=[s].concat((FV.list||[]).filter(function(x){ return x.id!==s.id; })); FV.plans=(FV.plans||[]).filter(function(x){ return x.id!==s.id; });
       if(FV.token){ _fvDone(s); return; } fvReport(s.id); })
     .catch(function(e){ FV.busy=false; say("⚠ "+_fvE(e.message||"تعذّر الحفظ"),1); }); }
-function fvDel(id){ var v=(FV.list||[]).filter(function(x){ return x.id===id; })[0]; if(!_shKey()){ alert("الحذف يحتاج مفتاح الإدارة."); return; } if(!confirm("حذف زيارة «"+((v&&(v.name||v.code))||"")+"» نهائياً مع صورها من التقرير؟\nلا يمكن التراجع.")) return; _shareApi({action:"fv_del",key:_shKey(),id:id}).then(function(j){ if(j&&j.ok){ FV.list=(FV.list||[]).filter(function(x){ return x.id!==id; }); fvOpen(); } else alert((j&&j.error)||"تعذّر الحذف"); }); }
+function fvDel(id){ var v=(FV.list||[]).filter(function(x){ return x.id===id; })[0]; if(!_shKey()){ alert("الحذف يحتاج مفتاح الإدارة."); return; } if(!confirm("حذف زيارة «"+((v&&(v.name||v.code))||"")+"» نهائياً مع صورها من التقرير؟\nلا يمكن التراجع.")) return; _shareApi({action:"fv_del",key:_shKey(),id:id}).then(function(j){ if(j&&j.ok){ FV.list=(FV.list||[]).filter(function(x){ return x.id!==id; }); FV.plans=(FV.plans||[]).filter(function(x){ return x.id!==id; }); fvOpen(); } else alert((j&&j.error)||"تعذّر الحذف"); }); }
 /* ---------------- تقرير الزيارة (شرائح) ---------------- */
 function _fvShell(no,tot,title,body,v,kick){ return '<section class="mgs m5 eng stp fvs"><div class="m5-h"><div class="m5-ht"><span class="m5-k">'+(kick||'تقرير زيارة ميدانية')+' · '+_fvE(v.code)+' · '+_fvE(_fvDate(v.date))+'</span><h2>'+title+'</h2></div><img src="'+LOGO+'" alt="ريف"></div><div class="m5-b"><div class="aip-fitw">'+body+'</div></div><div class="m5-f"><span>برنامج التنمية الريفية الزراعية المستدامة — ريف</span><b>'+ar(no)+' / '+ar(tot)+'</b></div></section>'; }
 var FVX_IC={team:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>',works:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',notes:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
@@ -25082,6 +25121,65 @@ function _fvDeck(VV,o){ o=o||{}; VV=VV.slice().sort(function(a,b){ return String
   sh("الإجراءات المطلوبة والاعتماد",_fvActs(VV,o),v,multi?"تقرير رحلة ميدانية":null);
   S.push(function(no,tot){ return _fvClose(VV,no,tot); });
   var tot=S.length+1; return _fvCover(VV,o,tot)+S.map(function(f,i){ return f(i+2,tot); }).join(""); }
+
+/* ================= تقويم الزيارات الميدانية: المنفذة + المخططة ================= */
+var FV_WD=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+function _fvISO(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function _fvToday(){ return _fvISO(new Date()); }
+function _fvSplit(all){ all=all||[]; FV.list=all.filter(function(v){ return !v.plan; }); FV.plans=all.filter(function(v){ return v.plan; }); }
+function _fvShort(v){ var n=String(v.name||(_fvProj(v.code)||{}).name||v.code||""); return n.replace(/^(إنشاء وتجهيز|إنشاء|انشاء|تشغيل وصيانة|توريد)\s+/,""); }
+function fvCal(m){ try{ setNavActive("fv"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false; if(m) FV.calM=m; if(!FV.calM) FV.calM=_fvToday().slice(0,7);
+  if(!FV.loaded){ show('<div class="hb-page fvp"><div class="hb-empty">● جارٍ تحميل التقويم…</div></div>'); fvLoad(function(){ fvCal(); }); return; } _fvCalRender(); }
+function _fvCalShift(n){ var p=FV.calM.split("-"), d=new Date(+p[0],+p[1]-1+n,1); FV.calM=_fvISO(d).slice(0,7); _fvCalRender(); }
+function _fvCalRender(){ var ro=_fvRO(), k=ro?"":_shKey(), p=FV.calM.split("-"), y=+p[0], mo=+p[1]-1, first=new Date(y,mo,1), days=new Date(y,mo+1,0).getDate(), today=_fvToday();
+  var V=(FV.list||[]).filter(function(v){ return !ro||!!_fvProj(v.code); }), P=ro?[]:(FV.plans||[]);
+  var by={}; V.forEach(function(v){ (by[v.date]=by[v.date]||[]).push({t:"v",v:v}); }); P.forEach(function(v){ (by[v.date]=by[v.date]||[]).push({t:"p",v:v}); });
+  var inM=function(v){ return String(v.date||"").slice(0,7)===FV.calM; }, nV=V.filter(inM).length, nP=P.filter(inM).length, late=P.filter(function(v){ return v.date<today; }), up=P.filter(function(v){ return v.date>=today; }).sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); });
+  var head='<div class="hb-head fv-hd"><div><div class="hb-kick">الزيارات الميدانية</div><h1>تقويم الزيارات</h1><div class="hb-sub">الزيارات المنفذة بتقاريرها والزيارات المخططة — اضغط أي يوم لتخطيط زيارة، وبعد تنفيذها اكتب تقريرها من الخطة نفسها</div></div>'
+    +'<div class="fv-hb"><button class="fv-b" onclick="fvOpen()">▦ القائمة</button><button class="fv-b on">📅 التقويم</button>'+(k?'<button class="fv-b pri" onclick="fvPlanNew()">＋ تخطيط زيارة</button>':'')+'</div></div>';
+  var kp='<div class="fv-kp fv-ckp noanim"><div><b>'+ar(nV)+'</b><span>زيارة منفذة هذا الشهر</span></div><div><b>'+ar(nP)+'</b><span>زيارة مخططة هذا الشهر</span></div><div><b>'+ar(up.length)+'</b><span>زيارة قادمة</span></div><div class="'+(late.length?'bad':'')+'"><b>'+ar(late.length)+'</b><span>مخططة بلا تقرير بعد موعدها</span></div></div>';
+  var nav='<div class="fv-cnav"><button class="fv-b" onclick="_fvCalShift(1)" title="الشهر التالي">→</button><b>'+FV_MO[mo]+' '+y+'</b><button class="fv-b" onclick="_fvCalShift(-1)" title="الشهر السابق">←</button><button class="fv-b" onclick="FV.calM=\''+today.slice(0,7)+'\';_fvCalRender()">اليوم</button>'
+    +'<span class="fv-clg"><i class="v"></i>منفذة <i class="p"></i>مخططة <i class="l"></i>متأخرة</span></div>';
+  var cells=[], pad=first.getDay(); for(var i=0;i<pad;i++) cells.push('<div class="fv-cd out"></div>');
+  for(var d=1;d<=days;d++){ var iso=FV.calM+"-"+String(d).padStart(2,"0"), E=(by[iso]||[]).sort(function(a,b){ return String(a.v.time||"").localeCompare(String(b.v.time||"")); }), wk=new Date(y,mo,d).getDay();
+    cells.push('<div class="fv-cd'+(iso===today?' today':'')+(wk===5||wk===6?' we':'')+'"'+(k?' ondblclick="fvPlanNew(\''+iso+'\')"':'')+'><div class="fv-cdh"><b>'+ar(d)+'</b>'+(k?'<button title="تخطيط زيارة في هذا اليوم" onclick="fvPlanNew(\''+iso+'\')">＋</button>':'')+'</div>'
+      +E.slice(0,4).map(function(e){ var v=e.v, lt=e.t==="p"&&v.date<today; return '<button class="fv-ev '+(e.t==="v"?"v":(lt?"l":"p"))+'" onclick="'+(e.t==="v"?'fvReport(\''+v.id+'\')':'fvPlanOpen(\''+v.id+'\')')+'" title="'+_fvE(_fvShort(v))+'"><i>'+(v.time?_fvT12(v.time):(e.t==="v"?"✓":"◷"))+'</i><span>'+_fvE(v.code)+' · '+_fvE(_fvShort(v))+'</span></button>'; }).join("")
+      +(E.length>4?'<em class="fv-more">+'+ar(E.length-4)+' أخرى</em>':'')+'</div>'); }
+  while(cells.length%7) cells.push('<div class="fv-cd out"></div>');
+  var grid='<div class="fv-cal"><div class="fv-cwh">'+FV_WD.map(function(w){ return '<span>'+w+'</span>'; }).join("")+'</div><div class="fv-cg">'+cells.join("")+'</div></div>';
+  var side=ro?'':'<aside class="fv-cside"><h3>القادمة والمتأخرة</h3>'+(late.concat(up).length?late.concat(up).slice(0,12).map(function(v){ var lt=v.date<today; return '<button class="fv-up'+(lt?' l':'')+'" onclick="fvPlanOpen(\''+v.id+'\')"><span class="dt"><b>'+ar(+v.date.slice(8,10))+'</b>'+FV_MO[+v.date.slice(5,7)-1]+'</span><span class="tx"><b>'+_fvE(_fvShort(v))+'</b><em>'+_fvE(v.code)+(v.time?' · '+_fvT12(v.time):'')+(lt?' · متأخرة — اكتب التقرير':'')+'</em></span></button>'; }).join(""):'<div class="fv-none">لا توجد زيارات مخططة — اضغط «＋ تخطيط زيارة».</div>')+'</aside>';
+  show('<div class="hb-page fvp fvcal noanim">'+head+kp+nav+'<div class="fv-cwrap">'+grid+side+'</div></div>'); }
+/* ---- نافذة خطة الزيارة ---- */
+function _fvModal(html){ var m=document.getElementById("fvModal"); if(!m){ m=document.createElement("div"); m.id="fvModal"; m.className="fv-modal"; document.body.appendChild(m); } m.innerHTML='<div class="fv-mbg" onclick="_fvModalClose()"></div><div class="fv-mc">'+html+'</div>'; m.style.display="flex"; }
+function _fvModalClose(){ var m=document.getElementById("fvModal"); if(m) m.style.display="none"; }
+function fvPlanNew(date){ if(!_shKey()){ alert("التخطيط يحتاج مفتاح الإدارة."); return; } FV.pl={plan:true,date:date||_fvToday(),time:"10:00",timeTo:"12:00",code:"",visitors:[],purpose:"متابعة دورية",planNote:""}; _fvPlanForm(); }
+function fvPlanEdit(id){ var v=(FV.plans||[]).filter(function(x){ return x.id===id; })[0]; if(!v) return; FV.pl=JSON.parse(JSON.stringify(v)); _fvPlanForm(); }
+function _fvPlanForm(){ var v=FV.pl, P=(FV.projects||DATA||[]).slice().sort(function(a,b){ return String(a.code).localeCompare(String(b.code),"en",{numeric:true}); }), N=_fvNames(), sel={}; (v.visitors||[]).forEach(function(x){ sel[x.n]=1; });
+  _fvModal('<div class="fv-mh"><b>'+(v.id?'تعديل خطة الزيارة':'تخطيط زيارة ميدانية')+'</b><button onclick="_fvModalClose()">✕</button></div><div class="fv-mb">'
+    +'<label class="fv-f w"><span>المشروع *</span><select id="fpCode"><option value="">اختر المشروع…</option>'+P.map(function(x){ return '<option value="'+_fvE(x.code)+'"'+(String(x.code)===String(v.code)?' selected':'')+'>'+_fvE(x.code)+' — '+_fvE(x.alias||x.name||"")+'</option>'; }).join("")+'</select></label>'
+    +'<div class="fv-g3"><label class="fv-f"><span>التاريخ *</span><input id="fpDate" type="date" value="'+_fvE(v.date)+'"></label><label class="fv-f"><span>من الساعة</span><input id="fpT1" type="time" value="'+_fvE(v.time||"")+'"></label><label class="fv-f"><span>إلى الساعة</span><input id="fpT2" type="time" value="'+_fvE(v.timeTo||"")+'"></label></div>'
+    +'<label class="fv-f w"><span>الغرض</span><select id="fpPur">'+FV_PURPOSE.map(function(x){ return '<option'+(x===v.purpose?' selected':'')+'>'+_fvE(x)+'</option>'; }).join("")+(v.purpose&&FV_PURPOSE.indexOf(v.purpose)<0?'<option selected>'+_fvE(v.purpose)+'</option>':'')+'</select></label>'
+    +'<div class="fv-f w"><span>فريق الزيارة</span><div class="fv-pn">'+N.map(function(n){ return '<label class="'+(sel[n]?'on':'')+'"><input type="checkbox" value="'+_fvE(n)+'"'+(sel[n]?' checked':'')+' onchange="this.parentNode.classList.toggle(\'on\',this.checked)">'+_fvE(n)+'</label>'; }).join("")+'</div></div>'
+    +'<label class="fv-f w"><span>ملاحظات التخطيط</span><textarea id="fpNote" rows="2" placeholder="مثل: التنسيق مع فرع الوزارة، التركيز على أعمال الخرسانة…">'+_fvE(v.planNote||"")+'</textarea></label>'
+    +'<div class="fv-msg" id="fpMsg"></div></div><div class="fv-mf">'+(v.id?'<button class="fv-b del" onclick="fvPlanDel(\''+v.id+'\')">🗑 حذف الخطة</button>':'<span></span>')+'<span><button class="fv-b" onclick="_fvModalClose()">إلغاء</button><button class="fv-b pri" onclick="fvPlanSave()">حفظ الخطة</button></span></div>'); }
+function fvPlanSave(){ var v=FV.pl, g=function(i){ return (document.getElementById(i)||{}).value||""; }, m=document.getElementById("fpMsg");
+  v.code=g("fpCode"); v.date=g("fpDate"); v.time=g("fpT1"); v.timeTo=g("fpT2"); v.purpose=g("fpPur"); v.planNote=g("fpNote"); v.plan=true;
+  v.visitors=[].map.call(document.querySelectorAll(".fv-pn input:checked"),function(i){ return {n:i.value,r:""}; });
+  if(!v.code||!v.date){ if(m) m.innerHTML='<span class="bad">اختر المشروع والتاريخ</span>'; return; }
+  var p=_fvProj(v.code); if(p){ v.name=p.alias||p.name; v.sector=p.sector; v.region=p.region; }
+  if(m) m.innerHTML='● جارٍ الحفظ…'; var b={action:"fv_put",key:_shKey(),visit:v}; if(v.id) b.id=v.id;
+  _shareApi(b).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر الحفظ"); var s=j.visit; FV.plans=[s].concat((FV.plans||[]).filter(function(x){ return x.id!==s.id; })); _fvModalClose(); FV.calM=s.date.slice(0,7); _fvCalRender(); })
+    .catch(function(e){ if(m) m.innerHTML='<span class="bad">⚠ '+_fvE(e.message)+'</span>'; }); }
+function fvPlanDel(id){ if(!confirm("حذف خطة الزيارة؟")) return; _shareApi({action:"fv_del",key:_shKey(),id:id}).then(function(j){ if(j&&j.ok){ FV.plans=(FV.plans||[]).filter(function(x){ return x.id!==id; }); _fvModalClose(); _fvCalRender(); } else alert((j&&j.error)||"تعذّر الحذف"); }); }
+function fvPlanOpen(id){ var v=(FV.plans||[]).filter(function(x){ return x.id===id; })[0]; if(!v) return; var today=_fvToday(), lt=v.date<today, VS=(v.visitors||[]).map(function(x){ return x.n; }).join("، ");
+  _fvModal('<div class="fv-mh"><b>زيارة مخططة'+(lt?' <em class="lt">متأخرة — لم يُكتب تقريرها</em>':'')+'</b><button onclick="_fvModalClose()">✕</button></div><div class="fv-mb"><div class="fv-pi2"><span class="ltr">'+_fvE(v.code)+'</span><h3>'+_fvE(v.name||v.code)+'</h3>'
+    +'<div class="fv-pkv"><div><em>التاريخ</em><b>'+_fvE(_fvDtx(_fvDt(v)))+'</b></div><div><em>الوقت</em><b>'+(v.time?_fvT12(v.time)+(v.timeTo?' – '+_fvT12(v.timeTo):''):'—')+'</b></div><div><em>الغرض</em><b>'+_fvE(v.purpose||"—")+'</b></div><div><em>الفريق</em><b>'+_fvE(VS||"—")+'</b></div></div>'+(v.planNote?'<p>'+_fvE(v.planNote)+'</p>':'')+'</div></div>'
+    +'<div class="fv-mf"><span><button class="fv-b" onclick="fvPlanEdit(\''+v.id+'\')">✎ تعديل الخطة</button><button class="fv-b del" onclick="fvPlanDel(\''+v.id+'\')">🗑</button></span><button class="fv-b pri" onclick="fvPlanReport(\''+v.id+'\')">✍ كتابة تقرير الزيارة</button></div>'); }
+/* من الخطة إلى التقرير: نفس السجل يتحول إلى زيارة منفذة (ويأخذ رقم تقرير) */
+function fvPlanReport(id){ var v=(FV.plans||[]).filter(function(x){ return x.id===id; })[0]; if(!v) return; _fvModalClose();
+  FV.cur=JSON.parse(JSON.stringify(v)); FV.cur.plan=false; FV.cur.photos=FV.cur.photos||[]; FV.cur.recs=(FV.cur.recs&&FV.cur.recs.length)?FV.cur.recs:[{a:"",who:"",when:""}];
+  FV.cur.visitors=(FV.cur.visitors&&FV.cur.visitors.length)?FV.cur.visitors:[{n:"",r:""}]; if(v.planNote&&!FV.cur.objectives) FV.cur.objectives=v.planNote; _fvForm(); }
+try{ window.fvCal=fvCal; window._fvCalShift=_fvCalShift; window.fvPlanNew=fvPlanNew; window.fvPlanEdit=fvPlanEdit; window.fvPlanSave=fvPlanSave; window.fvPlanDel=fvPlanDel; window.fvPlanOpen=fvPlanOpen; window.fvPlanReport=fvPlanReport; window._fvModalClose=_fvModalClose; }catch(e){}
 </script>
 <style id="tdCss">.tdp{max-width:1180px}
 .td-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}

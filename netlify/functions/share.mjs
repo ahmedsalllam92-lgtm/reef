@@ -14,7 +14,7 @@ const tdrStore = () => globalThis.__REEF_TDR_STORE || getStore({ name: "reef-tdr
 const fvStore = () => globalThis.__REEF_FV_STORE || getStore({ name: "reef-visits", consistency: "strong" });
 const _url = (u) => { u = String(u || "").trim(); return /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/image\/upload\/[^\s"'<>]{1,400}$/.test(u) ? u : ""; };
 function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L = (x, n) => clean(x, n).replace(/\s+/g, " "), T = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
-  const o = { code: L(v.code, 30), name: L(v.name, 200), sector: L(v.sector, 60), region: L(v.region, 80), date: L(v.date, 20), time: L(v.time, 10), timeTo: L(v.timeTo, 10), headline: L(v.headline, 160), objectives: T(v.objectives, 1200), directives: T(v.directives, 2000), needs: T(v.needs, 1500), approver: L(v.approver, 80), approverRole: L(v.approverRole, 80), imp: L(v.imp, 60), by: L(v.by, 80), role: L(v.role, 80), org: L(v.org, 120),
+  const o = { code: L(v.code, 30), name: L(v.name, 200), sector: L(v.sector, 60), region: L(v.region, 80), date: L(v.date, 20), time: L(v.time, 10), timeTo: L(v.timeTo, 10), headline: L(v.headline, 160), objectives: T(v.objectives, 1200), directives: T(v.directives, 2000), needs: T(v.needs, 1500), approver: L(v.approver, 80), approverRole: L(v.approverRole, 80), imp: L(v.imp, 60), plan: !!v.plan, planNote: T(v.planNote, 800), by: L(v.by, 80), role: L(v.role, 80), org: L(v.org, 120),
     purpose: L(v.purpose, 80), attendees: T(v.attendees, 600), observed: Math.max(0, Math.min(100, +v.observed || 0)) || null, works: T(v.works, 2500), notes: T(v.notes, 2500), quality: L(v.quality, 30),
     safety: L(v.safety, 30), safetyNote: T(v.safetyNote, 1200), issues: T(v.issues, 2000), rating: L(v.rating, 30), weather: L(v.weather, 40), workers: Math.max(0, Math.min(5000, parseInt(v.workers, 10) || 0)) || null,
     recs: (Array.isArray(v.recs) ? v.recs : []).slice(0, 15).map(r => ({ a: T(r && r.a, 400), who: L(r && r.who, 80), when: L(r && r.when, 40) })).filter(r => r.a),
@@ -108,6 +108,7 @@ export default async (req) => {
       if (who === "visit" && link.scope && link.scope.code && v.code !== link.scope.code) return J(403, { error: "هذا الرابط مخصص لمشروع آخر" });
       if (JSON.stringify(v).length > 200000) return J(413, { error: "حجم الزيارة كبير" });
       if (prev && prev.no) v.no = prev.no;
+      else if (v.plan) { /* زيارة مخططة: بلا رقم تقرير حتى يُكتب تقريرها */ }
       else { const y = String(new Date().getFullYear()), sq = (await F.get("seq", { type: "json" })) || {}; sq[y] = (+sq[y] || 0) + 1; await F.setJSON("seq", sq); v.no = "FV-" + y + "-" + String(sq[y]).padStart(3, "0"); }
       v.id = id; v.at = prev ? prev.at : Date.now(); v.upd = Date.now(); v.via = prev ? prev.via : (who === "admin" ? "المنصة" : clean(link.label, 80) || "رابط زيارة"); if (!prev && link) v.link = tok.slice(0, 8);
       await F.setJSON("fv_" + id, v); return J(200, { ok: true, visit: v });
