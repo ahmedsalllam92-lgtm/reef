@@ -25798,5 +25798,229 @@ function _tdEvPick(ph,items,cnt){ if(!items.length) return null; var J=items.joi
   if(/%/.test(J)){ cnt.w=(cnt.w||0)+1; var v=cnt.w===1?TD.f.evT:TD.f.evF; return items.filter(function(x){ return x.trim()===String(v||"").trim(); })[0]||null; } return null; }
 try{ window.tdEvSet=tdEvSet; window.tdEvDel=tdEvDel; window.tdEvAdd=tdEvAdd; window.tdEvReset=tdEvReset; window.tdEvFix=tdEvFix; }catch(e){}
 </script>
+<style id="pfxCss">.pfxp{max-width:none;padding:10px 12px 0!important;display:flex;flex-direction:column;height:calc(100vh - 70px);box-sizing:border-box}
+.pfx-top{flex:none;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.pfx-tt{display:flex;align-items:baseline;gap:12px}.pfx-tt b{font-size:20px;color:#0E3B27}.pfx-tt span{font-size:12.5px;color:#7D8A82;font-weight:600}.pfx-tt em{font-style:normal;color:#1E6B45;font-weight:800}
+.pfx-flt{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pfx-ch{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:9px;border:1px solid #DCE4DE;background:#fff;color:#2E4237;cursor:pointer}
+.pfx-ch i{width:9px;height:9px;border-radius:3px}.pfx-ch b{font-size:11.5px;color:#7D8A82}.pfx-ch.on{background:#0E3B27;color:#fff;border-color:#0E3B27}.pfx-ch.on b{color:#F0D894}
+.pfx-fs{font:inherit;font-size:12.5px;padding:6px 8px;border-radius:9px;border:1px solid #DCE4DE;background:#fff;color:#2E4237;max-width:170px}.pfx-fs.on{border-color:#1E6B45;background:#EAF4EE;color:#0E3B27;font-weight:700}
+.pfx-q{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:9px;border:1px solid #DCE4DE;width:170px}
+.pfx-clr{font:inherit;font-size:12px;font-weight:700;color:#9A4E42;background:#F8ECE9;border:1px solid #EBCFC8;border-radius:9px;padding:6px 10px;cursor:pointer}
+.pfx-cnt{font-size:12.5px;font-weight:800;color:#1E6B45}.pfx-cnt em{font-style:normal;font-weight:600;color:#9AA49D}
+.pfx-zm{margin-inline-start:auto;display:flex;align-items:center;gap:4px}.pfx-zm button{width:26px;height:26px;border-radius:7px;border:1px solid #DCE4DE;background:#fff;cursor:pointer}.pfx-zm b{font-size:12px;min-width:42px;text-align:center;color:#46574D}
+/* شريط الصيغة مثل Excel */
+.pfx-fx{display:flex;align-items:center;border:1px solid #D4D4D4;background:#fff;height:28px;font-family:Calibri,"Segoe UI",Arial,sans-serif;direction:rtl}
+.pfx-nb{width:110px;height:100%;border:0;border-inline-end:1px solid #D4D4D4;padding:0 8px;font:inherit;font-size:13px;text-align:center;direction:ltr}
+.pfx-fx i{font-style:italic;color:#6B6B6B;padding:0 10px;border-inline-end:1px solid #D4D4D4;font-size:14px;line-height:26px}
+.pfx-fb{flex:1;height:100%;border:0;padding:0 8px;font:inherit;font-size:13.5px;background:#fff;color:#000}
+/* الشبكة */
+.pfx-wrap{flex:1;min-height:0;overflow:auto;border:1px solid #D4D4D4;border-top:0;background:#fff;outline:none;position:relative}
+.pfx-t{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;font-family:Calibri,"Segoe UI",Arial,"Loew Next Arabic",sans-serif;font-size:14.67px;color:#000;direction:rtl;user-select:none}
+.pfx-t td{border-left:1px solid #E1E1E1;border-bottom:1px solid #E1E1E1;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:clip;vertical-align:bottom;line-height:1.25;background:#fff;text-align:right;max-width:0}
+.pfx-t.nogrid td{border-left-color:transparent;border-bottom-color:transparent}
+.pfx-t thead th{position:sticky;top:0;z-index:3;height:22px;background:#F3F3F3;border-left:1px solid #D4D4D4;border-bottom:1px solid #C6C6C6;font-weight:400;font-size:12.5px;color:#444;text-align:center;font-family:Calibri,Arial,sans-serif}
+.pfx-t thead th u{text-decoration:none;font-size:10px;color:#8A8A8A;margin-inline-start:4px;cursor:pointer;padding:0 3px;border-radius:3px}.pfx-t thead th u:hover{background:#DDE8E1;color:#0E3B27}
+.pfx-t thead th.fil{background:#DDEEE3;color:#0E3B27;font-weight:700}.pfx-t thead th.fil u{color:#1E6B45}
+.pfx-t thead th.fz{z-index:4}.pfx-corner{right:0;z-index:5!important;cursor:pointer}
+.pfx-rn{position:sticky;right:0;z-index:2;background:#F3F3F3;border-left:1px solid #C6C6C6;border-bottom:1px solid #D4D4D4;font-weight:400;font-size:12.5px;color:#444;text-align:center;font-family:Calibri,Arial,sans-serif}
+.pfx-rn.fz{z-index:3}
+.pfx-t td.fz{position:sticky;z-index:1}.pfx-t td.fzr{position:sticky;z-index:1}.pfx-t td.fz2{z-index:2}
+.pfx-t thead th.hs,.pfx-rn.hs{background:#D2D2D2;color:#0E3B27;font-weight:700;border-bottom-color:#217346}
+.pfx-t td.sel{box-shadow:inset 0 0 0 999px rgba(33,115,70,.10)}
+.pfx-t td.act{outline:2px solid #217346;outline-offset:-2px;box-shadow:none}
+/* التابات أسفل الورقة مثل Excel */
+.pfx-tabs{flex:none;display:flex;gap:0;overflow-x:auto;background:#F3F3F3;border:1px solid #D4D4D4;border-top:0;padding:0 6px;font-family:Calibri,"Segoe UI",Arial,"Loew Next Arabic",sans-serif}
+.pfx-tabs button{flex:none;font:inherit;font-size:13px;padding:5px 14px;border:0;border-inline-start:1px solid #D4D4D4;background:transparent;color:#333;cursor:pointer;white-space:nowrap;border-bottom:3px solid var(--tc,transparent)}
+.pfx-tabs button:hover{background:#E6E6E6}.pfx-tabs button.on{background:#fff;color:#217346;font-weight:700;border-bottom:3px solid #217346;box-shadow:0 -1px 0 #fff inset}
+#pfxMore{height:40px}
+/* قائمة فلتر العمود */
+.pfx-cm{position:fixed;z-index:9999;display:none;width:280px;background:#fff;border:1px solid #C6C6C6;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:13px;direction:rtl}
+.pfx-cmh{padding:8px;border-bottom:1px solid #EEE;display:flex;flex-direction:column;gap:6px}.pfx-cmh b{font-size:12.5px;color:#0E3B27}.pfx-cmh input{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid #D4D4D4;border-radius:5px}
+.pfx-cm label{display:flex;align-items:center;gap:6px;padding:4px 10px;cursor:pointer}.pfx-cm label:hover{background:#F2F7F4}.pfx-cm label small{margin-inline-start:auto;color:#9A9A9A}.pfx-cm label.all{font-weight:700;border-bottom:1px solid #EEE}
+.pfx-cml{max-height:260px;overflow:auto}.pfx-cmf{display:flex;gap:6px;padding:8px;border-top:1px solid #EEE}.pfx-cmf button{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:5px;border:1px solid #D4D4D4;background:#fff;cursor:pointer}.pfx-cmf button.ok{background:#217346;color:#fff;border-color:#217346}
+body[data-theme="dark"] .pfx-tt b{color:#F1F6F3}
+html.ro [data-nav="pfx"]{display:none!important}
+@media (max-width:760px){ .pfxp{height:calc(100vh - 60px)} .pfx-q{width:120px} .pfx-zm{display:none} }
+</style>
+<script id="pfxJs">/* ================= «المحفظة»: عرض ملف المحفظة (Excel) كما هو — التابات والأعمدة والتنسيق والتنقل بين الخلايا ================= */
+var PFX={buf:null,name:"",at:0,wb:null,meta:null,sheets:[],cur:0,sel:{r:0,c:0,r2:0,c2:0},zoom:1,f:{q:"",stop:0,wd:0,sector:"",region:"",ptype:"",status:""},colF:{},busy:0};
+var PFX_IDX=["000000","FFFFFF","FF0000","00FF00","0000FF","FFFF00","FF00FF","00FFFF","000000","FFFFFF","FF0000","00FF00","0000FF","FFFF00","FF00FF","00FFFF","800000","008000","000080","808000","800080","008080","C0C0C0","808080","9999FF","993366","FFFFCC","CCFFFF","660066","FF8080","0066CC","CCCCFF","000080","FF00FF","FFFF00","00FFFF","800080","800000","008080","0000FF","00CCFF","CCFFFF","CCFFCC","FFFF99","99CCFF","FF99CC","CC99FF","FFCC99","3366FF","33CCCC","99CC00","FFCC00","FF9900","FF6600","666699","969696","003366","339966","003300","333300","993300","993366","333399","333333"];
+function _pfxE(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function _pfxAttr(tag,name){ var m=tag.match(new RegExp('\\b'+name+'="([^"]*)"')); return m?m[1]:null; }
+function _pfxTint(hex,t){ if(!t) return hex; var r=parseInt(hex.slice(0,2),16)/255,g=parseInt(hex.slice(2,4),16)/255,b=parseInt(hex.slice(4,6),16)/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, h=0, s=0, d=mx-mn;
+  if(d){ s=l>0.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?((g-b)/d+(g<b?6:0)):(mx===g?(b-r)/d+2:(r-g)/d+4); h/=6; }
+  l=t<0?l*(1+t):l*(1-t)+t; var q=l<0.5?l*(1+s):l+s-l*s, p=2*l-q, f=function(x){ x=(x+1)%1; return x<1/6?p+(q-p)*6*x:x<1/2?q:x<2/3?p+(q-p)*(2/3-x)*6:p; };
+  var o=s?[f(h+1/3),f(h),f(h-1/3)]:[l,l,l]; return o.map(function(x){ return ("0"+Math.round(Math.max(0,Math.min(1,x))*255).toString(16)).slice(-2); }).join("").toUpperCase(); }
+function _pfxColor(tag,theme){ if(!tag) return null; var rgb=_pfxAttr(tag,"rgb"), th=_pfxAttr(tag,"theme"), ix=_pfxAttr(tag,"indexed"), t=parseFloat(_pfxAttr(tag,"tint")||"0"), hex=null;
+  if(rgb) hex=rgb.length===8?rgb.slice(2):rgb; else if(th!=null) hex=theme[+th]; else if(ix!=null){ if(+ix===64||+ix===65) return null; hex=PFX_IDX[+ix]; } if(!hex) return null; return "#"+_pfxTint(hex.toUpperCase(),t); }
+/* قراءة التنسيق من ملفات xlsx مباشرة (الخطوط، التعبئة، الحدود، المحاذاة) */
+function _pfxStyles(files){ var th=files.theme||"", T=[]; var cs=(th.match(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/)||[""])[0];
+  ["lt1","dk1","lt2","dk2","accent1","accent2","accent3","accent4","accent5","accent6","hlink","folHlink"].forEach(function(n){ var m=cs.match(new RegExp("<a:"+n+">[\\s\\S]*?<\\/a:"+n+">")), v=m&&(m[0].match(/lastClr="([0-9A-F]{6})"/i)||m[0].match(/val="([0-9A-F]{6})"/i)); T.push(v?v[1].toUpperCase():(n==="lt1"?"FFFFFF":"000000")); });
+  var X=files.styles||"", sec=function(n){ return (X.match(new RegExp("<"+n+"[^>]*>([\\s\\S]*?)<\\/"+n+">"))||["",""])[1]; };
+  var fonts=(sec("fonts").match(/<font\b[^>]*\/>|<font\b[^>]*[^\/]>[\s\S]*?<\/font>|<font>[\s\S]*?<\/font>/g)||[]).map(function(f){ return {b:/<b\/>|<b val="(1|true)"\/>/.test(f),i:/<i\/>|<i val="(1|true)"\/>/.test(f),u:/<u\b/.test(f),sz:parseFloat(_pfxAttr((f.match(/<sz [^>]*>/)||[""])[0],"val")||"11"),name:_pfxAttr((f.match(/<name [^>]*>/)||[""])[0],"val")||"",color:_pfxColor((f.match(/<color [^>]*>/)||[""])[0],T)}; });
+  var fills=(sec("fills").match(/<fill\/>|<fill>[\s\S]*?<\/fill>/g)||[]).map(function(f){ var pt=_pfxAttr((f.match(/<patternFill[^>]*>/)||[""])[0],"patternType"); if(pt&&pt!=="none"){ var c=_pfxColor((f.match(/<fgColor [^>]*>/)||[""])[0],T); return c; } var g=f.match(/<stop [^>]*>[\s\S]*?<color [^>]*>/); return g?_pfxColor(g[0].match(/<color [^>]*>/)[0],T):null; });
+  var BW={thin:"1px solid",hair:"1px dotted",dotted:"1px dotted",dashed:"1px dashed",medium:"2px solid",mediumDashed:"2px dashed",thick:"3px solid",double:"3px double",dashDot:"1px dashed",mediumDashDot:"2px dashed",slantDashDot:"2px dashed",dashDotDot:"1px dashed",mediumDashDotDot:"2px dashed"};
+  var borders=(sec("borders").match(/<border\b[^>]*\/>|<border\b[^>]*[^\/]>[\s\S]*?<\/border>|<border>[\s\S]*?<\/border>/g)||[]).map(function(b){ var o={}; ["left","right","top","bottom"].forEach(function(s){ var m=b.match(new RegExp("<"+s+"\\b[^>]*?(?:/>|>[\\s\\S]*?</"+s+">)")); if(!m) return; var st=_pfxAttr(m[0],"style"); if(!st||st==="none") return; o[s]=(BW[st]||"1px solid")+" "+(_pfxColor((m[0].match(/<color [^>]*>/)||[""])[0],T)||"#000"); }); return o; });
+  var xfs=(sec("cellXfs").match(/<xf\b[^>]*\/>|<xf\b[^>]*[^\/]>[\s\S]*?<\/xf>/g)||[]).map(function(x){ var a=(x.match(/<alignment[^>]*>/)||[""])[0]; return {font:+(_pfxAttr(x,"fontId")||0),fill:+(_pfxAttr(x,"fillId")||0),border:+(_pfxAttr(x,"borderId")||0),h:_pfxAttr(a,"horizontal"),v:_pfxAttr(a,"vertical"),wrap:_pfxAttr(a,"wrapText")==="1"||_pfxAttr(a,"wrapText")==="true",rot:+(_pfxAttr(a,"textRotation")||0)}; });
+  /* نحوّل كل نمط إلى CSS مرة واحدة */
+  var css=xfs.map(function(x){ var f=fonts[x.font]||{}, s=[]; if(f.b) s.push("font-weight:700"); if(f.i) s.push("font-style:italic"); if(f.u) s.push("text-decoration:underline"); if(f.sz&&f.sz!==11) s.push("font-size:"+(f.sz*4/3).toFixed(1)+"px"); if(f.name&&!/^Calibri$/i.test(f.name)) s.push("font-family:'"+f.name.replace(/'/g,"")+"',Calibri,Arial,sans-serif"); if(f.color&&f.color!=="#000000") s.push("color:"+f.color);
+    var fl=fills[x.fill]; if(fl) s.push("background:"+fl); var b=borders[x.border]||{}; /* الورقة من اليمين لليسار: يمين الخلية = left في Excel */
+    if(b.left) s.push("border-right:"+b.left); if(b.right) s.push("border-left:"+b.right); if(b.top) s.push("border-top:"+b.top); if(b.bottom) s.push("border-bottom:"+b.bottom);
+    var H={left:"right",right:"left",center:"center",centerContinuous:"center",justify:"justify",fill:"right",distributed:"center"}[x.h||""]; if(H) s.push("text-align:"+H); if(x.v==="center") s.push("vertical-align:middle"); else if(x.v==="top") s.push("vertical-align:top");
+    if(x.wrap) s.push("white-space:normal;word-break:break-word"); return {css:s.join(";"),h:!!H,fill:!!fl}; });
+  return {theme:T,css:css}; }
+function _pfxColW(w){ return Math.max(2,Math.round(w*7+5)); }
+/* قراءة ورقة: الأعمدة والصفوف والدمج والتجميد ونمط كل خلية */
+function _pfxSheet(xml){ var o={rtl:/<sheetView\b[^>]*rightToLeft="(1|true)"/.test(xml),grid:!/<sheetView\b[^>]*showGridLines="(0|false)"/.test(xml),cols:{},rows:{},st:{},merges:[],fx:0,fy:0,dw:64,dh:20,tab:null};
+  var fp=(xml.match(/<sheetFormatPr[^>]*>/)||[""])[0]; if(_pfxAttr(fp,"defaultColWidth")) o.dw=_pfxColW(+_pfxAttr(fp,"defaultColWidth")); else if(_pfxAttr(fp,"baseColWidth")) o.dw=_pfxColW(+_pfxAttr(fp,"baseColWidth")+0.71); if(_pfxAttr(fp,"defaultRowHeight")) o.dh=Math.round(+_pfxAttr(fp,"defaultRowHeight")*4/3);
+  var tc=xml.match(/<tabColor [^>]*>/); if(tc) o.tab=tc[0];
+  (xml.match(/<col [^>]*>/g)||[]).forEach(function(c){ var a=+_pfxAttr(c,"min"), b=+_pfxAttr(c,"max"), w=_pfxAttr(c,"width"), hid=_pfxAttr(c,"hidden")==="1"||_pfxAttr(c,"hidden")==="true"; for(var i=a;i<=Math.min(b,a+400);i++) o.cols[i-1]={w:w!=null?_pfxColW(+w):null,hid:hid}; });
+  var pane=xml.match(/<pane [^>]*>/); if(pane&&/state="frozen|frozenSplit"/.test(pane[0])){ o.fx=+(_pfxAttr(pane[0],"xSplit")||0); o.fy=+(_pfxAttr(pane[0],"ySplit")||0); }
+  (xml.match(/<mergeCell ref="[^"]+"/g)||[]).forEach(function(m){ o.merges.push(m.slice(16,-1)); });
+  var re=/<row\b([^>]*)>([\s\S]*?)<\/row>|<row\b([^>]*)\/>/g, m; while((m=re.exec(xml))){ var at=m[1]||m[3], r=+_pfxAttr("<row "+at,"r")-1, ht=_pfxAttr("<row "+at,"ht"), hid=_pfxAttr("<row "+at,"hidden"), rs=_pfxAttr("<row "+at,"s"), cf=_pfxAttr("<row "+at,"customFormat");
+    o.rows[r]={h:ht!=null?Math.round(+ht*4/3):null,hid:hid==="1"||hid==="true",s:(cf==="1"&&rs!=null)?+rs:null};
+    if(m[2]){ var cre=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>)/g, c; while((c=cre.exec(m[2]))){ var s=_pfxAttr(c[3],"s"); if(s!=null&&s!=="0") o.st[c[1]+c[2]]=+s; } } }
+  return o; }
+function _pfxLoadParse(buf){ return Promise.all([loadXLSX(),_tdrZip()]).then(function(L){ var JS=L[1];
+  return JS.loadAsync(buf).then(function(z){ var rd=function(n){ return z.file(n)?z.file(n).async("string"):Promise.resolve(""); };
+    return Promise.all([rd("xl/workbook.xml"),rd("xl/_rels/workbook.xml.rels"),rd("xl/styles.xml"),rd("xl/theme/theme1.xml")]).then(function(a){ var wbx=a[0], rels=a[1], ST=_pfxStyles({styles:a[2],theme:a[3]});
+      var SH=(wbx.match(/<sheet [^>]*>/g)||[]).map(function(t){ var id=_pfxAttr(t,"r:id"), rm=rels.match(new RegExp('<Relationship [^>]*Id="'+id+'"[^>]*>'))||rels.match(new RegExp('<Relationship [^>]*Target="[^"]*"[^>]*Id="'+id+'"[^>]*>')), tg=rm?_pfxAttr(rm[0],"Target"):""; tg=tg.replace(/^\/?xl\//,"").replace(/^\//,"");
+        return {name:_pfxUnX(_pfxAttr(t,"name")),state:_pfxAttr(t,"state")||"visible",path:"xl/"+tg}; });
+      var wb=XLSX.read(buf,{type:"array",cellNF:true,cellFormula:true,cellStyles:false,cellDates:false});
+      return Promise.all(SH.map(function(s){ return s.state==="visible"?rd(s.path).then(function(x){ s.x=_pfxSheet(x); }):null; })).then(function(){ return {wb:wb,sheets:SH,st:ST}; }); }); }); }); }
+function _pfxUnX(s){ return String(s||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'"); }
+/* ---------------- مصدر الملف: نسخة الخادم ونسخة هذا المتصفح (آخر ملف رُفع للمحفظة) ---------------- */
+function _pfxB64(buf){ var b=new Uint8Array(buf), s="", i; for(i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); }
+function _pfxUnB64(s){ var bin=atob(s), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+var PFX_CH=3000000;
+function _pfxUpload(buf,name,at){ var k=_shKey(); if(!k) return Promise.resolve(false); var b64=_pfxB64(buf), n=Math.ceil(b64.length/PFX_CH), id=String(at||Date.now()), i=0;
+  var next=function(){ if(i>=n) return Promise.resolve(true); var part=b64.slice(i*PFX_CH,(i+1)*PFX_CH), ii=i++; return _shareApi({action:"pf_orig_put",key:k,i:ii,n:n,id:id,name:name,at:at,sz:buf.byteLength,data:part}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر رفع الملف"); return next(); }); };
+  return next(); }
+function _pfxDownload(meta){ var k=_shKey(), parts=[], i=0; var next=function(){ if(i>=meta.n) return Promise.resolve(); var ii=i++; return _shareApi({action:"pf_orig_get",key:k,i:ii}).then(function(j){ if(!j||!j.ok||typeof j.data!=="string") throw new Error((j&&j.error)||"تعذّر تحميل الملف"); parts[ii]=j.data; _pfxMsg("● جارٍ تحميل ملف المحفظة… "+ar(Math.round(i/meta.n*100))+"%"); return next(); }); };
+  return next().then(function(){ return _pfxUnB64(parts.join("")).buffer; }); }
+function _pfxMsg(t){ var e=document.getElementById("pfxMsg"); if(e) e.textContent=t; }
+function pfxOpen(){ try{ setNavActive("pfx"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
+  if(PFX.wb){ _pfxRender(); return; }
+  show('<div class="hb-page pfxp"><div class="hb-empty" id="pfxMsg">● جارٍ تجهيز ملف المحفظة…</div></div>');
+  var k=_shKey(), local=null;
+  (typeof _pfFileLoad==="function"?_pfFileLoad():Promise.resolve(null)).then(function(f){ local=f&&f.buf?f:null;
+    return k&&location.protocol!=="file:"?_shareApi({action:"pf_orig_meta",key:k}).then(function(j){ return j&&j.ok?j.meta:null; }).catch(function(){ return null; }):null; })
+  .then(function(meta){ var lt=local?Date.parse(local.at)||0:0, st=meta?(+meta.at||0):0;
+    if(local&&lt>=st){ PFX.name=local.name; PFX.at=lt; PFX.src="local"; if(k&&location.protocol!=="file:"&&lt>st){ _pfxUpload(local.buf,local.name,lt).then(function(){ PFX.synced=1; var e=document.getElementById("pfxSync"); if(e) e.textContent="✓ متاح لكل الفريق"; }).catch(function(){}); } return local.buf; }
+    if(meta){ PFX.name=meta.name; PFX.at=st; PFX.src="server"; _pfxMsg("● جارٍ تحميل ملف المحفظة…"); return _pfxDownload(meta); }
+    throw new Error(k?"لم يُرفع ملف المحفظة بعد — ارفعه من «البيانات ← تحديث المحفظة (Excel)» وسيظهر هنا تلقائياً لكل الفريق.":"عرض ملف المحفظة يحتاج مفتاح الإدارة (البيانات ← روابط المشاركة)."); })
+  .then(function(buf){ PFX.buf=buf; _pfxMsg("● جارٍ قراءة الملف ("+ar(Math.round(buf.byteLength/1048576*10)/10)+" ميجابايت)…"); return new Promise(function(r){ setTimeout(r,30); }).then(function(){ return _pfxLoadParse(buf); }); })
+  .then(function(o){ PFX.wb=o.wb; PFX.sheets=o.sheets.filter(function(s){ return s.state==="visible"; }); PFX.st=o.st; var def=PFX.sheets.findIndex(function(s){ return /^المشاريع\s*$/.test(s.name.trim()); }); PFX.cur=def>-1?def:0; PFX.sel={r:0,c:0,r2:0,c2:0}; _pfxRender(); })
+  .catch(function(e){ show('<div class="hb-page pfxp"><div class="hb-empty">'+_pfxE((e&&e.message)||e||"تعذّر تحميل مكتبة قراءة ملفات Excel — تحقق من الاتصال بالإنترنت ثم أعد المحاولة.")+'</div></div>'); }); }
+/* ---------------- البيانات المساعدة للفلاتر ---------------- */
+function _pfxP(code){ code=String(code||"").trim().toUpperCase(); if(!code) return null; if(!PFX._pm){ PFX._pm={}; (DATA||[]).forEach(function(p){ PFX._pm[String(p.code).trim().toUpperCase()]=p; }); } return PFX._pm[code]||null; }
+function _pfxCodeCol(ws,rg){ var best=-1, bn=0; for(var c=rg.s.c;c<=Math.min(rg.e.c,rg.s.c+40);c++){ var n=0; for(var r=rg.s.r;r<=Math.min(rg.e.r,rg.s.r+60);r++){ var x=ws[XLSX.utils.encode_cell({r:r,c:c})]; if(x&&_pfxP(x.v)) n++; } if(n>bn){ bn=n; best=c; } } return bn>=3?best:-1; }
+function _pfxMatchP(p){ var F=PFX.f; if(!p) return false; if(F.stop&&!_isStopped(p)) return false; if(F.wd&&p.withdraw!=="1") return false;
+  if(F.sector&&String(p.sector||"").trim()!==F.sector) return false; if(F.region&&String(p.region||"").trim()!==F.region) return false; if(F.ptype&&String(p.ptype||"").trim()!==F.ptype) return false; if(F.status&&String(p.status||p.pstatus||"").trim()!==F.status) return false; return true; }
+function _pfxAny(){ var F=PFX.f; return !!(F.stop||F.wd||F.sector||F.region||F.ptype||F.status||F.q||Object.keys(PFX.colF).length); }
+function _pfxTxt(ws,r,c){ var x=ws[XLSX.utils.encode_cell({r:r,c:c})]; return x?(x.w!=null?String(x.w):(x.v==null?"":String(x.v))):""; }
+/* ---------------- الرسم ---------------- */
+var PFX_CHUNK=120;
+function _pfxRender(){ var S=PFX.sheets[PFX.cur]; if(!S){ show('<div class="hb-page pfxp"><div class="hb-empty">لا توجد أوراق ظاهرة في الملف.</div></div>'); return; }
+  var ws=PFX.wb.Sheets[S.name]||{}, X=S.x||{cols:{},rows:{},st:{},merges:[]}, rg=XLSX.utils.decode_range(ws["!ref"]||"A1:A1"); rg.e.c=Math.min(rg.e.c,rg.s.c+260); rg.e.r=Math.min(rg.e.r,rg.s.r+4000);
+  /* الأعمدة والصفوف الظاهرة */
+  var cols=[]; for(var c=0;c<=rg.e.c;c++){ var ci=X.cols[c]||{}; if(ci.hid) continue; cols.push({c:c,w:ci.w||X.dw||64}); }
+  var codeCol=_pfxCodeCol(ws,rg), any=_pfxAny(), q=(PFX.f.q||"").trim(), firstData=-1, shown=0, total=0;
+  var rows=[]; for(var r=0;r<=rg.e.r;r++){ var ri=X.rows[r]||{}; if(ri.hid) continue; var keep=true;
+    if(codeCol>-1){ var p=_pfxP(_pfxTxt(ws,r,codeCol)); if(p){ total++; if(firstData<0) firstData=r; if(any){ if(PFX.f.stop||PFX.f.wd||PFX.f.sector||PFX.f.region||PFX.f.ptype||PFX.f.status) keep=_pfxMatchP(p);
+          if(keep&&q){ var hit=false; for(var k2=0;k2<cols.length&&!hit;k2++){ if(_pfxTxt(ws,r,cols[k2].c).indexOf(q)>-1) hit=true; } keep=hit; }
+          if(keep) for(var cc in PFX.colF){ if(PFX.colF[cc].indexOf(_pfxTxt(ws,r,+cc))<0){ keep=false; break; } } }
+        if(keep) shown++; } }
+    else if(any&&q&&r>=(X.fy||1)){ var hit2=false; for(var k3=0;k3<cols.length&&!hit2;k3++){ if(_pfxTxt(ws,r,cols[k3].c).indexOf(q)>-1) hit2=true; } keep=hit2; }
+    if(keep) rows.push({r:r,h:ri.h||X.dh||20,s:ri.s}); }
+  /* الدمج */
+  var MS={}, MC={}; (X.merges||[]).forEach(function(m){ var d=XLSX.utils.decode_range(m); var key=d.s.r+"_"+d.s.c; MS[key]=d; for(var r=d.s.r;r<=d.e.r;r++) for(var c=d.s.c;c<=d.e.c;c++) if(r!==d.s.r||c!==d.s.c) MC[r+"_"+c]=1; });
+  PFX.v={ws:ws,X:X,cols:cols,rows:rows,MS:MS,MC:MC,rg:rg,codeCol:codeCol,done:0,S:S};
+  /* شريط الأدوات والفلاتر */
+  var opt=function(k){ var m={}; (DATA||[]).forEach(function(p){ var v=String(k==="status"?(p.status||p.pstatus||""):(p[k]||"")).trim(); if(v) m[v]=(m[v]||0)+1; }); return Object.keys(m).sort(function(a,b){ return a.localeCompare(b,"ar"); }); };
+  var sel=function(k,lbl){ return '<select class="pfx-fs'+(PFX.f[k]?' on':'')+'" onchange="pfxF(\''+k+'\',this.value)"><option value="">'+lbl+'</option>'+opt(k).map(function(v){ return '<option'+(PFX.f[k]===v?' selected':'')+'>'+_pfxE(v)+'</option>'; }).join("")+'</select>'; };
+  var nStop=(DATA||[]).filter(_isStopped).length, nWd=(DATA||[]).filter(function(p){ return p.withdraw==="1"; }).length;
+  var bar='<div class="pfx-top"><div class="pfx-tt"><b>المحفظة</b><span>'+_pfxE(PFX.name||"")+(PFX.at?' · آخر تحديث '+_pfxE(new Date(PFX.at).toLocaleDateString("ar-u-nu-latn-ca-gregory",{day:"numeric",month:"long",year:"numeric"})):'')+' <em id="pfxSync">'+(PFX.src==="server"||PFX.synced?'✓ متاح لكل الفريق':'')+'</em></span></div>'
+    +'<div class="pfx-flt"><button class="pfx-ch'+(PFX.f.stop?' on':'')+'" onclick="pfxF(\'stop\','+(PFX.f.stop?0:1)+')"><i style="background:#B96A5B"></i>المتوقفة <b>'+ar(nStop)+'</b></button><button class="pfx-ch'+(PFX.f.wd?' on':'')+'" onclick="pfxF(\'wd\','+(PFX.f.wd?0:1)+')"><i style="background:#595959"></i>في إجراءات السحب <b>'+ar(nWd)+'</b></button>'
+    +sel("sector","كل القطاعات")+sel("region","كل المناطق")+sel("ptype","كل الأنواع")+sel("status","كل الحالات")
+    +'<input class="pfx-q" placeholder="بحث في الورقة…" value="'+_pfxE(PFX.f.q)+'" oninput="clearTimeout(PFX._qt);var v=this.value;PFX._qt=setTimeout(function(){pfxF(\'q\',v,1)},300)">'
+    +(any?'<button class="pfx-clr" onclick="pfxClear()">✕ مسح الفلاتر</button>':'')
+    +'<span class="pfx-cnt">'+(codeCol>-1?(any?'عرض '+ar(shown)+' من '+ar(total)+' مشروع':ar(total)+' مشروع'):'<em>هذه الورقة لا تحتوي أكواد مشاريع — تعمل عليها خانة البحث فقط</em>')+'</span>'
+    +'<span class="pfx-zm"><button onclick="pfxZoom(-0.1)">−</button><b>'+ar(Math.round(PFX.zoom*100))+'%</b><button onclick="pfxZoom(0.1)">+</button></span></div>'
+    +'<div class="pfx-fx"><input class="pfx-nb" id="pfxNb" value="" onkeydown="if(event.key===\'Enter\'){pfxGo(this.value);this.blur();}" title="مربع الاسم — اكتب مرجع خلية مثل C12"><i>ƒx</i><input class="pfx-fb" id="pfxFb" readonly></div></div>';
+  /* رأس الأعمدة (حروف) */
+  var L=function(c){ return XLSX.utils.encode_col(c); }, fyRows=rows.filter(function(x){ return x.r<(X.fy||0); }).length;
+  var colg='<colgroup><col style="width:46px">'+cols.map(function(c){ return '<col style="width:'+c.w+'px">'; }).join("")+'</colgroup>';
+  var stickR=[], acc=46; cols.forEach(function(c,i){ if(c.c<(X.fx||0)){ stickR[i]=acc; acc+=c.w; } });
+  var hdr='<thead><tr class="pfx-ch0"><th class="pfx-corner" onclick="pfxSelAll()"></th>'+cols.map(function(c,i){ return '<th data-c="'+c.c+'" class="'+(PFX.colF[c.c]?'fil ':'')+(stickR[i]!=null?'fz':'')+'"'+(stickR[i]!=null?' style="right:'+stickR[i]+'px"':'')+'>'+L(c.c)+(codeCol>-1?'<u onclick="event.stopPropagation();pfxColMenu('+c.c+',this)" title="فلتر العمود">▾</u>':'')+'</th>'; }).join("")+'</tr></thead>';
+  PFX.v.stickR=stickR;
+  var tabs='<div class="pfx-tabs">'+PFX.sheets.map(function(s,i){ var tcol=s.x&&s.x.tab?_pfxColor(s.x.tab,PFX.st.theme):null; return '<button class="'+(i===PFX.cur?'on':'')+'" onclick="pfxSheet('+i+')"'+(tcol?' style="--tc:'+tcol+'"':'')+'>'+_pfxE(s.name)+'</button>'; }).join("")+'</div>';
+  show('<div class="hb-page pfxp noanim">'+bar+'<div class="pfx-wrap" id="pfxWrap" tabindex="0"><table class="pfx-t'+(X.grid===false?' nogrid':'')+'" id="pfxT" style="zoom:'+PFX.zoom+'">'+colg+hdr+'<tbody id="pfxB"></tbody></table><div id="pfxMore"></div></div>'+tabs+'</div>');
+  _pfxMoreRows(); _pfxObserve(); _pfxSelShow(); var w=document.getElementById("pfxWrap"); if(w){ w.addEventListener("keydown",_pfxKey); w.addEventListener("mousedown",_pfxDown); w.addEventListener("copy",_pfxCopy); } }
+function _pfxMoreRows(){ var V=PFX.v, B=document.getElementById("pfxB"); if(!V||!B) return; var end=Math.min(V.rows.length,V.done+PFX_CHUNK), h=[], css=PFX.st.css, X=V.X, ws=V.ws;
+  var stickTop=PFX.v.stickTop||(PFX.v.stickTop=(function(){ var o={}, acc=22; V.rows.forEach(function(x){ if(x.r<(X.fy||0)){ o[x.r]=acc; acc+=x.h; } }); return o; })());
+  for(var i=V.done;i<end;i++){ var R=V.rows[i], r=R.r, fr=stickTop[r]!=null;
+    var tr='<tr data-r="'+r+'" style="height:'+R.h+'px"'+(fr?' class="fz"':'')+'><th class="pfx-rn'+(fr?' fz':'')+'"'+(fr?' style="top:'+stickTop[r]+'px"':'')+'>'+(r+1)+'</th>';
+    for(var j=0;j<V.cols.length;j++){ var c=V.cols[j].c, key=r+"_"+c; if(V.MC[key]) continue; var ref=XLSX.utils.encode_cell({r:r,c:c}), x=ws[ref], si=X.st[ref]; if(si==null&&R.s!=null) si=R.s; var st=si!=null&&css[si]?css[si]:null, span="";
+      var m=V.MS[key]; if(m){ var cs=0; for(var cc=m.s.c;cc<=m.e.c;cc++){ if(V.cols.some(function(z){ return z.c===cc; })) cs++; } var rs=0; for(var rr=m.s.r;rr<=m.e.r;rr++){ if(V.rows.some(function(z){ return z.r===rr; })) rs++; } if(cs>1) span+=' colspan="'+cs+'"'; if(rs>1) span+=' rowspan="'+rs+'"'; }
+      var txt=x?(x.w!=null?x.w:(x.v==null?"":String(x.v))):"", num=x&&x.t==="n", sty=(st?st.css:"")+(st&&st.h?"":(num?";text-align:left":""))+(num?";direction:ltr":"");
+      var sk=V.stickR[j]; if(sk!=null) sty+=";right:"+sk+"px"+(fr?";top:"+stickTop[r]+"px":"");
+      else if(fr) sty+=";top:"+stickTop[r]+"px";
+      tr+='<td data-c="'+c+'"'+span+(sk!=null?' class="fz'+(fr?' fz2':'')+'"':(fr?' class="fzr"':''))+(sty?' style="'+sty+'"':'')+'>'+_pfxE(txt)+'</td>'; }
+    h.push(tr+'</tr>'); }
+  B.insertAdjacentHTML("beforeend",h.join("")); V.done=end; var M=document.getElementById("pfxMore"); if(M) M.style.display=V.done<V.rows.length?"block":"none"; }
+function _pfxObserve(){ var M=document.getElementById("pfxMore"), W=document.getElementById("pfxWrap"); if(!M||!W||!window.IntersectionObserver) return; var io=new IntersectionObserver(function(es){ if(es[0].isIntersecting) _pfxMoreRows(); },{root:W,rootMargin:"600px"}); io.observe(M); }
+/* ---------------- التحديد والتنقل مثل Excel ---------------- */
+function _pfxCellEl(r,c){ return document.querySelector('#pfxB tr[data-r="'+r+'"] td[data-c="'+c+'"]'); }
+function _pfxSelShow(){ var S=PFX.sel, V=PFX.v; if(!V) return; document.querySelectorAll("#pfxT .sel,#pfxT .act,#pfxT .hs").forEach(function(e){ e.classList.remove("sel","act","hs"); });
+  var r1=Math.min(S.r,S.r2), r2=Math.max(S.r,S.r2), c1=Math.min(S.c,S.c2), c2=Math.max(S.c,S.c2);
+  document.querySelectorAll("#pfxB tr").forEach(function(tr){ var r=+tr.getAttribute("data-r"); if(r<r1||r>r2) return; tr.firstChild.classList.add("hs"); tr.querySelectorAll("td").forEach(function(td){ var c=+td.getAttribute("data-c"); if(c>=c1&&c<=c2) td.classList.add("sel"); }); });
+  document.querySelectorAll("#pfxT thead th[data-c]").forEach(function(th){ var c=+th.getAttribute("data-c"); if(c>=c1&&c<=c2) th.classList.add("hs"); });
+  var a=_pfxCellEl(S.r,S.c); if(a) a.classList.add("act"); var ref=XLSX.utils.encode_cell({r:S.r,c:S.c}), x=V.ws[ref];
+  var nb=document.getElementById("pfxNb"), fb=document.getElementById("pfxFb"); if(nb) nb.value=(r1!==r2||c1!==c2)?(XLSX.utils.encode_cell({r:r1,c:c1})+":"+XLSX.utils.encode_cell({r:r2,c:c2})):ref; if(fb) fb.value=x?(x.f?"="+x.f:(x.v==null?"":String(x.v))):""; }
+function _pfxRowIdx(r){ var R=PFX.v.rows; for(var i=0;i<R.length;i++) if(R[i].r===r) return i; return -1; }
+function _pfxColIdx(c){ var C=PFX.v.cols; for(var i=0;i<C.length;i++) if(C[i].c===c) return i; return -1; }
+function _pfxMove(dr,dc,ext,jump){ var V=PFX.v, S=PFX.sel, ri=_pfxRowIdx(ext?S.r2:S.r), ci=_pfxColIdx(ext?S.c2:S.c); if(ri<0) ri=0; if(ci<0) ci=0;
+  if(jump){ ri=dr<0?0:(dr>0?V.rows.length-1:ri); ci=dc<0?0:(dc>0?V.cols.length-1:ci); } else { ri=Math.max(0,Math.min(V.rows.length-1,ri+dr)); ci=Math.max(0,Math.min(V.cols.length-1,ci+dc)); }
+  while(ri>=V.done&&V.done<V.rows.length) _pfxMoreRows();
+  var r=V.rows[ri].r, c=V.cols[ci].c; if(ext){ S.r2=r; S.c2=c; } else { S.r=S.r2=r; S.c=S.c2=c; } _pfxSelShow(); var e=_pfxCellEl(ext?S.r2:S.r,ext?S.c2:S.c); if(e) e.scrollIntoView({block:"nearest",inline:"nearest"}); }
+function _pfxKey(e){ var k=e.key, sh=e.shiftKey, ct=e.ctrlKey||e.metaKey; /* الورقة من اليمين لليسار: السهم الأيسر يتقدم للعمود التالي */
+  var M={ArrowDown:[1,0],ArrowUp:[-1,0],ArrowLeft:[0,1],ArrowRight:[0,-1],Enter:[sh?-1:1,0],Tab:[0,sh?-1:1]}; if(M[k]){ e.preventDefault(); _pfxMove(M[k][0],M[k][1],sh&&k!=="Enter"&&k!=="Tab",ct); return; }
+  if(k==="Home"){ e.preventDefault(); _pfxMove(ct?-1:0,-1,sh,true); return; } if(k==="End"&&ct){ e.preventDefault(); _pfxMove(1,1,sh,true); return; }
+  if(k==="PageDown"||k==="PageUp"){ e.preventDefault(); _pfxMove(k==="PageDown"?25:-25,0,sh); return; } if(ct&&(k==="a"||k==="A")){ e.preventDefault(); pfxSelAll(); } }
+function _pfxDown(e){ var td=e.target.closest&&e.target.closest("#pfxB td"); if(!td) return; var r=+td.parentNode.getAttribute("data-r"), c=+td.getAttribute("data-c"); var S=PFX.sel;
+  if(e.shiftKey){ S.r2=r; S.c2=c; } else { S.r=S.r2=r; S.c=S.c2=c; } _pfxSelShow(); document.getElementById("pfxWrap").focus({preventScroll:true});
+  var mv=function(ev){ var t=ev.target.closest&&ev.target.closest("#pfxB td"); if(!t) return; S.r2=+t.parentNode.getAttribute("data-r"); S.c2=+t.getAttribute("data-c"); _pfxSelShow(); }, up=function(){ document.removeEventListener("mouseover",mv); document.removeEventListener("mouseup",up); };
+  document.addEventListener("mouseover",mv); document.addEventListener("mouseup",up); }
+function _pfxCopy(e){ var S=PFX.sel, V=PFX.v, r1=Math.min(S.r,S.r2), r2=Math.max(S.r,S.r2), c1=Math.min(S.c,S.c2), c2=Math.max(S.c,S.c2), out=[];
+  V.rows.forEach(function(R){ if(R.r<r1||R.r>r2) return; out.push(V.cols.filter(function(C){ return C.c>=c1&&C.c<=c2; }).map(function(C){ return _pfxTxt(V.ws,R.r,C.c); }).join("\t")); });
+  e.clipboardData.setData("text/plain",out.join("\n")); e.preventDefault(); }
+function pfxSelAll(){ var V=PFX.v; if(!V||!V.rows.length) return; PFX.sel={r:V.rows[0].r,c:V.cols[0].c,r2:V.rows[V.rows.length-1].r,c2:V.cols[V.cols.length-1].c}; _pfxSelShow(); }
+function pfxGo(ref){ try{ var d=XLSX.utils.decode_cell(String(ref).trim().toUpperCase()); if(isNaN(d.r)||isNaN(d.c)) return; var V=PFX.v; while(V.done<V.rows.length&&_pfxRowIdx(d.r)>=V.done) _pfxMoreRows(); PFX.sel={r:d.r,c:d.c,r2:d.r,c2:d.c}; _pfxSelShow(); var e=_pfxCellEl(d.r,d.c); if(e) e.scrollIntoView({block:"center",inline:"center"}); document.getElementById("pfxWrap").focus({preventScroll:true}); }catch(e){} }
+/* ---------------- فلاتر ---------------- */
+function pfxF(k,v,keepFocus){ PFX.f[k]=v; PFX.sel={r:0,c:0,r2:0,c2:0}; _pfxRender(); if(keepFocus){ var i=document.querySelector(".pfx-q"); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } } }
+function pfxClear(){ PFX.f={q:"",stop:0,wd:0,sector:"",region:"",ptype:"",status:""}; PFX.colF={}; _pfxRender(); }
+function pfxSheet(i){ PFX.cur=i; PFX.colF={}; PFX.sel={r:0,c:0,r2:0,c2:0}; _pfxRender(); }
+function pfxZoom(d){ PFX.zoom=Math.max(0.5,Math.min(1.6,Math.round((PFX.zoom+d)*10)/10)); var t=document.getElementById("pfxT"); if(t) t.style.zoom=PFX.zoom; var b=document.querySelector(".pfx-zm b"); if(b) b.textContent=ar(Math.round(PFX.zoom*100))+"%"; }
+function pfxColMenu(c,el){ var V=PFX.v, ws=V.ws, vals={}; for(var r=V.rg.s.r;r<=V.rg.e.r;r++){ if(!_pfxP(_pfxTxt(ws,r,V.codeCol))) continue; var t=_pfxTxt(ws,r,c); vals[t]=(vals[t]||0)+1; }
+  var keys=Object.keys(vals).sort(function(a,b){ var na=parseFloat(a.replace(/,/g,"")), nb=parseFloat(b.replace(/,/g,"")); return !isNaN(na)&&!isNaN(nb)?na-nb:a.localeCompare(b,"ar"); }), cur=PFX.colF[c];
+  var m=document.getElementById("pfxCm"); if(!m){ m=document.createElement("div"); m.id="pfxCm"; m.className="pfx-cm"; document.body.appendChild(m); }
+  var rc=el.getBoundingClientRect(); m.style.top=(rc.bottom+4)+"px"; m.style.left=Math.max(8,Math.min(window.innerWidth-300,rc.left-120))+"px";
+  m.innerHTML='<div class="pfx-cmh"><b>فلتر العمود '+XLSX.utils.encode_col(c)+'</b><input placeholder="بحث…" oninput="var q=this.value;document.querySelectorAll(\'#pfxCm .pfx-cml label\').forEach(function(l){ l.style.display=l.textContent.indexOf(q)>-1?\'\':\'none\'; })"></div>'
+    +'<label class="all"><input type="checkbox" '+(!cur?'checked':'')+' onchange="document.querySelectorAll(\'#pfxCm .pfx-cml input\').forEach(function(i){ i.checked=this.checked; },this)"> (تحديد الكل)</label><div class="pfx-cml">'
+    +keys.map(function(k){ return '<label><input type="checkbox" value="'+_pfxE(k)+'"'+(!cur||cur.indexOf(k)>-1?' checked':'')+'> '+(k===""?'<em>(فارغة)</em>':_pfxE(k))+' <small>'+ar(vals[k])+'</small></label>'; }).join("")+'</div>'
+    +'<div class="pfx-cmf"><button class="ok" onclick="pfxColApply('+c+')">موافق</button><button onclick="document.getElementById(\'pfxCm\').style.display=\'none\'">إلغاء</button>'+(cur?'<button onclick="delete PFX.colF['+c+'];document.getElementById(\'pfxCm\').style.display=\'none\';_pfxRender()">مسح الفلتر</button>':'')+'</div>';
+  m.style.display="block"; }
+function pfxColApply(c){ var I=[].slice.call(document.querySelectorAll("#pfxCm .pfx-cml input")), on=I.filter(function(i){ return i.checked; }).map(function(i){ return i.value; }); document.getElementById("pfxCm").style.display="none";
+  if(on.length===I.length) delete PFX.colF[c]; else PFX.colF[c]=on; _pfxRender(); }
+document.addEventListener("mousedown",function(e){ var m=document.getElementById("pfxCm"); if(m&&m.style.display==="block"&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest(".pfx-t thead u"))) m.style.display="none"; });
+/* رفع نسخة الملف للخادم تلقائياً كلما حُدّثت المحفظة من ملف Excel */
+(function(){ try{ var f0=window._pfFileSave||(typeof _pfFileSave==="function"?_pfFileSave:null); if(f0&&!f0._pfx){ var f1=function(name,buf){ var r=f0.apply(this,arguments); try{ PFX.wb=null; PFX._pm=null; var at=Date.now(); setTimeout(function(){ _pfxUpload(buf,name,at).catch(function(){}); },1500); }catch(e){} return r; }; f1._pfx=1; window._pfFileSave=f1; try{ _pfFileSave=f1; }catch(e){} } }catch(e){} })();
+/* عنصر التنقل الرئيسي «المحفظة» فوق «الأدوات» */
+(function(){ try{ var nav=document.querySelector(".side-nav"), g=nav&&nav.querySelector('[data-grp="grpTools"]'); if(nav&&g&&!nav.querySelector('[data-nav="pfx"]')){ var b=document.createElement("button"); b.className="navitem"; b.setAttribute("data-nav","pfx"); b.setAttribute("onclick","navPick(this);pfxOpen()");
+    b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>المحفظة</span>'; nav.insertBefore(b,g); } }catch(e){} })();
+try{ window.pfxOpen=pfxOpen; window.pfxF=pfxF; window.pfxClear=pfxClear; window.pfxSheet=pfxSheet; window.pfxZoom=pfxZoom; window.pfxGo=pfxGo; window.pfxSelAll=pfxSelAll; window.pfxColMenu=pfxColMenu; window.pfxColApply=pfxColApply; }catch(e){}
+</script>
 </body>
 </html>

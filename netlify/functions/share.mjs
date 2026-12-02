@@ -157,6 +157,18 @@ export default async (req) => {
     const KEY = process.env.SHARE_ADMIN_KEY;
     if (!KEY) return J(500, { error: "لم يُضبط مفتاح الإدارة SHARE_ADMIN_KEY في إعدادات Netlify" });
     if (!safeEq(d.key, KEY)) return J(403, { error: "مفتاح الإدارة غير صحيح" });
+    /* ملف المحفظة الأصلي (Excel) — يُخزَّن على أجزاء لأن حد الطلب ٦ ميجابايت */
+    if (d.action === "pf_orig_put") {
+      const n = Math.max(1, Math.min(20, parseInt(d.n, 10) || 1)), i = parseInt(d.i, 10), id = clean(d.id, 20), data = String(d.data || "");
+      if (!(i >= 0 && i < n) || !/^[A-Za-z0-9+/=]+$/.test(data) || data.length > 3200000) return J(400, { error: "جزء غير صالح" });
+      const P = pfStore(); await P.setJSON("orig_" + id + "_" + i, { d: data });
+      if (i === n - 1) { const old = await P.get("orig_meta", { type: "json" }); await P.setJSON("orig_meta", { id, n, name: clean(d.name, 160), at: +d.at || Date.now(), sz: +d.sz || 0, up: Date.now() });
+        if (old && old.id && old.id !== id) { for (let k = 0; k < (old.n || 0); k++) { try { await P.delete("orig_" + old.id + "_" + k); } catch (e) {} } } }
+      return J(200, { ok: true });
+    }
+    if (d.action === "pf_orig_meta") { const m = await pfStore().get("orig_meta", { type: "json" }); return J(200, { ok: true, meta: m || null }); }
+    if (d.action === "pf_orig_get") { const P = pfStore(), m = await P.get("orig_meta", { type: "json" }); if (!m) return J(404, { error: "لا يوجد ملف" }); const i = parseInt(d.i, 10);
+      if (!(i >= 0 && i < m.n)) return J(400, { error: "جزء غير صالح" }); const v = await P.get("orig_" + m.id + "_" + i, { type: "json" }); if (!v) return J(404, { error: "جزء مفقود" }); return J(200, { ok: true, data: v.d, n: m.n }); }
     if (d.action === "tdr_lib_put") {
       const b64 = String(d.data || ""); if (b64.length < 100 || b64.length > 5000000) return J(400, { error: "ملف المكتبة غير صالح" });
       let arr, std = null; try { const o = JSON.parse(zlib.gunzipSync(Buffer.from(b64, "base64")).toString("utf8")); arr = Array.isArray(o) ? o : (o && o.refs); std = (o && !Array.isArray(o) && o.std) || null; } catch (e) { return J(400, { error: "تعذّر قراءة ملف المكتبة" }); }
