@@ -10,7 +10,7 @@ const TN = { con: "المشاريع الإنشائية", sup: "التوريد", 
 let LIB = null, LIB_AT = 0;
 async function lib() {
   if (LIB && Date.now() - LIB_AT < 600000) return LIB;
-  try { const v = await getStore({ name: "reef-tdr", consistency: "strong" }).get("lib", { type: "json" }); LIB = v && v.gz ? JSON.parse(zlib.gunzipSync(Buffer.from(v.gz, "base64")).toString("utf8")) : []; }
+  try { const v = await getStore({ name: "reef-tdr", consistency: "strong" }).get("lib", { type: "json" }); const o = v && v.gz ? JSON.parse(zlib.gunzipSync(Buffer.from(v.gz, "base64")).toString("utf8")) : []; LIB = Array.isArray(o) ? o : (o.refs || []); }
   catch (e) { LIB = []; }
   LIB_AT = Date.now(); return LIB;
 }
@@ -32,12 +32,13 @@ export function pick(L, brief, ids) {
   scored.forEach(x => { if (x.s > 2) add(x.r); });
   return out;
 }
-export function refText(r) {
-  const boq = (r.boq || []).slice(0, 25).map(b => "- " + [b.item || b.desc, b.unit, b.qty, String(b.spec || b.desc || "").slice(0, 140)].filter(Boolean).join(" | ")).join("\n");
+export function refText(r, main) {
+  const nB = main ? 140 : 45, nS = main ? 7000 : 3200;
+  const boq = (r.boq || []).slice(0, nB).map(b => "- " + [b.item || b.desc, b.unit, b.qty, String(b.spec || b.desc || "").slice(0, main ? 120 : 90)].filter(Boolean).join(" | ")).join("\n");
   return ["### كراسة مرجعية: " + r.project + " (قطاع " + r.sector + " · " + (TN[r.type] || r.type) + ")",
-    "نطاق العمل:\n" + String(r.scope || "").slice(0, 3800),
+    "نطاق العمل:\n" + String(r.scope || "").slice(0, nS),
     (r.phases_tbl || r.phases_txt) ? "المراحل:\n" + String(r.phases_tbl || r.phases_txt).slice(0, 900) : "",
-    boq ? "بنود من جدول الكميات (بدون أسعار):\n" + boq : "",
+    boq ? "جدول الكميات (" + (r.boq || []).length + " بنداً، المعروض " + Math.min(nB, (r.boq || []).length) + "، بدون أسعار):\n" + boq : "",
     r.staff ? "الكادر البشري:\n" + String(r.staff).slice(0, 700) : "",
     r.special ? "شروط خاصة:\n" + String(r.special).slice(0, 1100) : ""].filter(Boolean).join("\n\n");
 }
@@ -48,7 +49,7 @@ export default async (req) => {
   try { await S.setJSON(id, { state: "running", at: Date.now() }); } catch (e) {}
   let used = null;
   if (d.mode === "tdr" && !d.refs) {
-    try { const L = await lib(); if (L.length) { const R = pick(L, d.brief || {}, Array.isArray(d.refIds) ? d.refIds.slice(0, 3) : []); if (R.length) { d.refs = R.map(refText).join("\n\n---\n\n"); used = R.map(r => ({ id: r.id, project: r.project, sector: r.sector, type: r.type })); } } } catch (e) {}
+    try { const L = await lib(); if (L.length) { const R = pick(L, d.brief || {}, Array.isArray(d.refIds) ? d.refIds.slice(0, 3) : []); if (R.length) { d.refs = R.map((r, i) => refText(r, i === 0)).join("\n\n---\n\n"); used = R.map(r => ({ id: r.id, project: r.project, sector: r.sector, type: r.type })); } } } catch (e) {}
   }
   let res; try { res = await core.run(d); } catch (e) { res = { statusCode: 502, body: JSON.stringify({ error: "تعذّر تنفيذ الطلب: " + String(e && e.message || e).slice(0, 200) }) }; }
   let body = {}; try { body = JSON.parse(res.body || "{}"); } catch (e) { body = { error: "رد غير صالح" }; }

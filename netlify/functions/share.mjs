@@ -158,15 +158,17 @@ export default async (req) => {
     if (!safeEq(d.key, KEY)) return J(403, { error: "مفتاح الإدارة غير صحيح" });
     if (d.action === "tdr_lib_put") {
       const b64 = String(d.data || ""); if (b64.length < 100 || b64.length > 5000000) return J(400, { error: "ملف المكتبة غير صالح" });
-      let arr; try { arr = JSON.parse(zlib.gunzipSync(Buffer.from(b64, "base64")).toString("utf8")); } catch (e) { return J(400, { error: "تعذّر قراءة ملف المكتبة" }); }
+      let arr, std = null; try { const o = JSON.parse(zlib.gunzipSync(Buffer.from(b64, "base64")).toString("utf8")); arr = Array.isArray(o) ? o : (o && o.refs); std = (o && !Array.isArray(o) && o.std) || null; } catch (e) { return J(400, { error: "تعذّر قراءة ملف المكتبة" }); }
       if (!Array.isArray(arr) || !arr.length || !arr.every(r => r && typeof r.project === "string" && typeof r.scope === "string")) return J(400, { error: "صيغة المكتبة غير صحيحة" });
       const T = tdrStore(); await T.setJSON("lib", { gz: b64 });
-      const meta = { at: Date.now(), count: arr.length, list: arr.map(r => ({ id: String(r.id || "").slice(0, 8), project: r.project.slice(0, 200), sector: String(r.sector || "").slice(0, 60), type: String(r.type || "").slice(0, 4) })) };
+      const stdN = std ? Object.fromEntries(Object.entries(std).map(([k, g]) => [k, (g || []).reduce((n, x) => n + ((x && x.items) || []).length, 0)])) : {};
+      const meta = { at: Date.now(), count: arr.length, std: stdN, list: arr.map(r => ({ id: String(r.id || "").slice(0, 8), project: r.project.slice(0, 200), sector: String(r.sector || "").slice(0, 60), type: String(r.type || "").slice(0, 4) })) };
       await T.setJSON("meta", meta); return J(200, { ok: true, count: arr.length });
     }
     if (d.action === "tdr_lib_get") {
       const id = clean(d.id, 8); const v = await tdrStore().get("lib", { type: "json" }); if (!v || !v.gz) return J(404, { error: "المكتبة غير مرفوعة" });
-      let arr = []; try { arr = JSON.parse(zlib.gunzipSync(Buffer.from(v.gz, "base64")).toString("utf8")); } catch (e) { return J(500, { error: "تعذّر قراءة المكتبة" }); }
+      let arr = [], std = null; try { const o = JSON.parse(zlib.gunzipSync(Buffer.from(v.gz, "base64")).toString("utf8")); arr = Array.isArray(o) ? o : (o.refs || []); std = Array.isArray(o) ? null : (o.std || null); } catch (e) { return J(500, { error: "تعذّر قراءة المكتبة" }); }
+      if (d.std) return J(200, { ok: true, std: std || {} });
       const r = arr.find(x => String(x.id) === id); if (!r) return J(404, { error: "الكراسة غير موجودة" });
       return J(200, { ok: true, ref: { id: r.id, project: r.project, sector: r.sector, type: r.type, scope: r.scope || "", boq: r.boq || [], special: r.special || "", place: r.place || "", phases: r.phases_tbl || r.phases_txt || "" } });
     }
