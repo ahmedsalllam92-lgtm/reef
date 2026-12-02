@@ -73,9 +73,10 @@ export default async (req) => {
       const tn = String((d.brief || {})["نوع_الكراسة"] || "").replace(/^كراسة\s*/, "").trim(), type = TYPE_BY_NAME[tn] || "con", parts = BOQ_PARTS[type] || BOQ_PARTS.con;
       const L = await lib(), R = used ? used.map(u => L.find(x => String(x.id) === String(u.id))).filter(Boolean) : [];
       const pool = []; R.forEach(r => (r.boq || []).forEach(b => pool.push(b)));
+      const T0 = body.tdr, scopeTxt = [].concat(Array.isArray(T0.scope_intro) ? T0.scope_intro : [T0.scope_intro || ""]).concat((T0.scope || []).map(x => "## " + (x.h || "") + "\n" + (x.p || "") + "\n" + (x.items || []).map(i => "- " + i).join("\n"))).join("\n");
       const fmt = b => "- " + [b.item || b.desc, UNITMAP[String(b.unit || "").trim()] || b.unit, b.qty, String(b.spec || "").slice(0, 110)].filter(Boolean).join(" | ");
       const res = await Promise.all(parts.map(pt => { const ex = pool.filter(b => pt.kw.test([b.item, b.desc, b.spec].join(" "))).slice(0, 55).map(fmt).join("\n");
-        return core.runBoqPart(d.brief || {}, pt, ex, process.env.OPENAI_API_KEY).then(a => a.map(b => Object.assign({}, b, { desc: b.desc || pt.name }))).catch(() => []); }));
+        return core.runBoqPart(d.brief || {}, pt, ex, process.env.OPENAI_API_KEY, scopeTxt).then(a => a.map(b => Object.assign({}, b, { desc: b.desc || pt.name }))).catch(() => []); }));
       const all = [].concat.apply([], res);
       if (all.length > (body.tdr.boq || []).length) body.tdr.boq = all;
     } catch (e) {}
