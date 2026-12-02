@@ -42,6 +42,19 @@ export function refText(r, main) {
     r.staff ? "الكادر البشري:\n" + String(r.staff).slice(0, 700) : "",
     r.special ? "شروط خاصة:\n" + String(r.special).slice(0, 1100) : ""].filter(Boolean).join("\n\n");
 }
+const BOQ_PARTS = {
+  con: [{ name: "الموقع العام والأعمال الخارجية", min: 10, max: 16, hint: "تسوية وحفر وردم، أسفلت وانترلوك وبردورات، أسوار وبوابات، مظلات، تشجير، شبكات خارجية، إنارة خارجية", kw: /الموقع العام|سور|بوابة|انترلوك|اسفلت|أسفلت|مظل|تشجير|بردور/ },
+    { name: "الأعمال الإنشائية والخرسانية", min: 10, max: 16, hint: "حفر لزوم الأساسات، خرسانة عادية ومسلحة للأساسات والرقاب والأعمدة والكمرات والبلاطات، عزل الأساسات، ردم، معالجة التربة", kw: /خرسان|انشائ|إنشائ|أساس|اساس|حديد|عزل|حفر/ },
+    { name: "الأعمال المعمارية والتشطيبات", min: 12, max: 18, hint: "مباني بلوك، لياسة، دهانات، بلاط وسيراميك ورخام، أسقف مستعارة، أبواب ونوافذ، عزل الأسطح، واجهات، دورات المياه", kw: /معمار|بلوك|لياسة|دهان|بلاط|سيراميك|رخام|أبواب|ابواب|نوافذ|سقف|عزل/ },
+    { name: "الأعمال الكهربائية والإنارة والتيار الخفيف", min: 10, max: 16, hint: "لوحات توزيع، كابلات، مخارج، إنارة داخلية وخارجية، تأريض، إنذار حريق، كاميرات، شبكات بيانات، مولد احتياطي", kw: /كهرب|إنارة|انارة|كابل|لوحة|لوحات|مخرج|مولد|كاميرا|شبك/ },
+    { name: "الأعمال الميكانيكية (تكييف وسباكة وصرف وحريق)", min: 10, max: 16, hint: "تكييف وتهوية، تغذية مياه، أدوات صحية، صرف صحي، خزانات، مضخات، مكافحة حريق", kw: /ميكانيك|تكييف|سباك|صرف|مياه|مضخ|خزان|حريق|صحي/ },
+    { name: "التجهيزات والمعدات التشغيلية الخاصة بطبيعة المشروع", min: 8, max: 16, hint: "معدات وخطوط الإنتاج أو التشغيل وغرف التبريد والتجهيزات والأثاث الخاصة بنشاط المشروع", kw: /تجهيز|معدات|خط|غرف|تبريد|أثاث|اثاث|ماكينة|آلة|الة/ }],
+  sup: [{ name: "الأصناف والمعدات الرئيسية", min: 12, max: 25, kw: /./ }, { name: "الملحقات وقطع الغيار والتدريب والضمان", min: 6, max: 12, kw: /./ }],
+  svc: [{ name: "الخدمات التشغيلية والكوادر والمخرجات الدورية", min: 12, max: 22, kw: /./ }, { name: "المستلزمات والتقارير والتدريب", min: 6, max: 12, kw: /./ }],
+  cns: [{ name: "المخرجات والدراسات والتقارير والورش", min: 12, max: 25, kw: /./ }],
+  dir: [{ name: "المخرجات المطلوبة", min: 8, max: 18, kw: /./ }]
+};
+const UNITMAP = { "م2": "متر مربع", "م²": "متر مربع", "م3": "متر مكعب", "م³": "متر مكعب", "م.ط": "متر طولي", "مط": "متر طولي", "م ط": "متر طولي" };
 export default async (req) => {
   let d; try { d = await req.json(); } catch (e) { return; }
   const id = String(d.id || ""); if (!/^[A-Za-z0-9]{16,40}$/.test(id)) return;
@@ -54,5 +67,18 @@ export default async (req) => {
   let res; try { res = await core.run(d); } catch (e) { res = { statusCode: 502, body: JSON.stringify({ error: "تعذّر تنفيذ الطلب: " + String(e && e.message || e).slice(0, 200) }) }; }
   let body = {}; try { body = JSON.parse(res.body || "{}"); } catch (e) { body = { error: "رد غير صالح" }; }
   if (used) body.refs_used = used;
+  /* جدول كميات تفصيلي على أجزاء متوازية */
+  if (d.mode === "tdr" && body && body.tdr && core.runBoqPart && process.env.OPENAI_API_KEY) {
+    try {
+      const tn = String((d.brief || {})["نوع_الكراسة"] || "").replace(/^كراسة\s*/, "").trim(), type = TYPE_BY_NAME[tn] || "con", parts = BOQ_PARTS[type] || BOQ_PARTS.con;
+      const L = await lib(), R = used ? used.map(u => L.find(x => String(x.id) === String(u.id))).filter(Boolean) : [];
+      const pool = []; R.forEach(r => (r.boq || []).forEach(b => pool.push(b)));
+      const fmt = b => "- " + [b.item || b.desc, UNITMAP[String(b.unit || "").trim()] || b.unit, b.qty, String(b.spec || "").slice(0, 110)].filter(Boolean).join(" | ");
+      const res = await Promise.all(parts.map(pt => { const ex = pool.filter(b => pt.kw.test([b.item, b.desc, b.spec].join(" "))).slice(0, 55).map(fmt).join("\n");
+        return core.runBoqPart(d.brief || {}, pt, ex, process.env.OPENAI_API_KEY).then(a => a.map(b => Object.assign({}, b, { desc: b.desc || pt.name }))).catch(() => []); }));
+      const all = [].concat.apply([], res);
+      if (all.length > (body.tdr.boq || []).length) body.tdr.boq = all;
+    } catch (e) {}
+  }
   try { await S.setJSON(id, { state: "done", at: Date.now(), status: res.statusCode || 200, body }); } catch (e) {}
 };

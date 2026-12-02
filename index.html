@@ -25322,7 +25322,7 @@ function tdAI(){ if(TD.ai||!_tdAiOn()) return; var g=document.getElementById("td
     .catch(function(e){ TD.ai=0; _tdRender(); alert("تعذّرت الكتابة: "+((e&&e.message)||e)); }); }
 function _tdPull3(){ }
 function _tdApply(o){ var C=TD.c, arr=function(x){ return Array.isArray(x)?x:[]; }, str=function(x){ return x==null?"":String(x).trim(); };
-  C.intro=Array.isArray(o.scope_intro)?o.scope_intro.map(str).filter(Boolean).join("\n\n"):str(o.scope_intro); C.scope=arr(o.scope).map(function(s){ return {h:str(s.h||s.title),p:str(s.p||s.desc||""),items:arr(s.items).map(str).filter(Boolean)}; }).filter(function(s){ return s.h||s.items.length; });
+  var _np=function(x){ return str(x).replace(/^[(\[]?\s*فقرة\s*[\d١-٩]*\s*[:：)\]\-–]\s*/,""); }; C.intro=Array.isArray(o.scope_intro)?o.scope_intro.map(_np).filter(Boolean).join("\n\n"):_np(o.scope_intro); C.scope=arr(o.scope).map(function(s){ return {h:str(s.h||s.title),p:str(s.p||s.desc||""),items:arr(s.items).map(str).filter(Boolean)}; }).filter(function(s){ return s.h||s.items.length; });
   C.phases=arr(o.phases).map(function(p){ var u=str(p.unit); if(!TD_DU[u]||u==="سنه ميلادية") u=/اسب|أسب/.test(u)?"اسبوع":/يوم|أيام/.test(u)?"يوم":"شهر ميلادي"; return {name:str(p.name),dur:p.dur,unit:u,pct:p.pct}; });
   C.boq=arr(o.boq).map(function(b){ var u=str(b.unit); u={"م2":"متر مربع","م²":"متر مربع","م3":"متر مكعب","م³":"متر مكعب","م.ط":"متر طولي","مط":"متر طولي","م ط":"متر طولي","كجم":"كيلو جرام","كغ":"كيلو جرام"}[u]||u; if(TD_UNITS.indexOf(u)<0) u="عدد"; return {item:str(b.item),unit:u,qty:parseInt(b.qty,10)||1,desc:str(b.desc),spec:str(b.spec)}; });
   C.staff=arr(o.staff).map(function(s){ return {title:str(s.title),qual:str(s.qual),hours:str(s.hours),tasks:str(s.tasks),years:str(s.years)}; });
