@@ -25859,6 +25859,7 @@ html.ro [data-nav="pfx"]{display:none!important}
 </style>
 <script id="pfxJs">/* ================= «المحفظة»: عرض ملف المحفظة (Excel) كما هو — التابات والأعمدة والتنسيق والتنقل بين الخلايا ================= */
 var PFX={buf:null,name:"",at:0,wb:null,meta:null,sheets:[],cur:0,sel:{r:0,c:0,r2:0,c2:0},zoom:1,f:{q:"",stop:0,wd:0,sector:"",region:"",ptype:"",status:""},colF:{},busy:0};
+var PFX_TABS=["احصائيات","إحصائيات مفصلة","إحصائيات المستخلصات","المشاريع","المشاريع الملغاه","سجل المستخلصات","إحصائيات أداء"];
 var PFX_IDX=["000000","FFFFFF","FF0000","00FF00","0000FF","FFFF00","FF00FF","00FFFF","000000","FFFFFF","FF0000","00FF00","0000FF","FFFF00","FF00FF","00FFFF","800000","008000","000080","808000","800080","008080","C0C0C0","808080","9999FF","993366","FFFFCC","CCFFFF","660066","FF8080","0066CC","CCCCFF","000080","FF00FF","FFFF00","00FFFF","800080","800000","008080","0000FF","00CCFF","CCFFFF","CCFFCC","FFFF99","99CCFF","FF99CC","CC99FF","FFCC99","3366FF","33CCCC","99CC00","FFCC00","FF9900","FF6600","666699","969696","003366","339966","003300","333300","993300","993366","333399","333333"];
 function _pfxE(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function _pfxAttr(tag,name){ var m=tag.match(new RegExp('\\b'+name+'="([^"]*)"')); return m?m[1]:null; }
@@ -25882,7 +25883,7 @@ function _pfxStyles(files){ var th=files.theme||"", T=[]; var cs=(th.match(/<a:c
     var fl=fills[x.fill]; if(fl) s.push("background:"+fl); var b=borders[x.border]||{}; /* الورقة من اليمين لليسار: يمين الخلية = left في Excel */
     if(b.left) s.push("border-right:"+b.left); if(b.right) s.push("border-left:"+b.right); if(b.top) s.push("border-top:"+b.top); if(b.bottom) s.push("border-bottom:"+b.bottom);
     var H={left:"right",right:"left",center:"center",centerContinuous:"center",justify:"justify",fill:"right",distributed:"center"}[x.h||""]; if(H) s.push("text-align:"+H); if(x.v==="center") s.push("vertical-align:middle"); else if(x.v==="top") s.push("vertical-align:top");
-    if(x.wrap) s.push("white-space:normal;word-break:break-word"); return {css:s.join(";"),h:!!H,fill:!!fl}; });
+    if(x.wrap) s.push("white-space:normal;word-break:break-word"); var rub=/rubik/i.test(f.name||""); if(rub) s.push("font-family:Rubik,'Loew Next Arabic',sans-serif"); return {css:s.join(";"),h:!!H,fill:!!fl,rub:rub}; });
   return {theme:T,css:css}; }
 function _pfxColW(w){ return Math.max(2,Math.round(w*7+5)); }
 /* قراءة ورقة: الأعمدة والصفوف والدمج والتجميد ونمط كل خلية */
@@ -25914,7 +25915,7 @@ function _pfxUpload(buf,name,at){ var k=_shKey(); if(!k) return Promise.resolve(
 function _pfxDownload(meta){ var k=_shKey(), parts=[], i=0; var next=function(){ if(i>=meta.n) return Promise.resolve(); var ii=i++; return _shareApi({action:"pf_orig_get",key:k,i:ii}).then(function(j){ if(!j||!j.ok||typeof j.data!=="string") throw new Error((j&&j.error)||"تعذّر تحميل الملف"); parts[ii]=j.data; _pfxMsg("● جارٍ تحميل ملف المحفظة… "+ar(Math.round(i/meta.n*100))+"%"); return next(); }); };
   return next().then(function(){ return _pfxUnB64(parts.join("")).buffer; }); }
 function _pfxMsg(t){ var e=document.getElementById("pfxMsg"); if(e) e.textContent=t; }
-function pfxOpen(){ try{ setNavActive("pfx"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
+function pfxOpen(){ try{ if(!document.getElementById("pfxRubik")){ var l=document.createElement("link"); l.id="pfxRubik"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap"; document.head.appendChild(l); } }catch(e){} try{ setNavActive("pfx"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
   if(PFX.wb){ _pfxRender(); return; }
   show('<div class="hb-page pfxp"><div class="hb-empty" id="pfxMsg">● جارٍ تجهيز ملف المحفظة…</div></div>');
   var k=_shKey(), local=null;
@@ -25925,7 +25926,8 @@ function pfxOpen(){ try{ setNavActive("pfx"); }catch(e){} RERENDER=null; ANSWER_
     if(meta){ PFX.name=meta.name; PFX.at=st; PFX.src="server"; _pfxMsg("● جارٍ تحميل ملف المحفظة…"); return _pfxDownload(meta); }
     throw new Error(k?"لم يُرفع ملف المحفظة بعد — ارفعه من «البيانات ← تحديث المحفظة (Excel)» وسيظهر هنا تلقائياً لكل الفريق.":"عرض ملف المحفظة يحتاج مفتاح الإدارة (البيانات ← روابط المشاركة)."); })
   .then(function(buf){ PFX.buf=buf; _pfxMsg("● جارٍ قراءة الملف ("+ar(Math.round(buf.byteLength/1048576*10)/10)+" ميجابايت)…"); return new Promise(function(r){ setTimeout(r,30); }).then(function(){ return _pfxLoadParse(buf); }); })
-  .then(function(o){ PFX.wb=o.wb; PFX.sheets=o.sheets.filter(function(s){ return s.state==="visible"; }); PFX.st=o.st; var def=PFX.sheets.findIndex(function(s){ return /^المشاريع\s*$/.test(s.name.trim()); }); PFX.cur=def>-1?def:0; PFX.sel={r:0,c:0,r2:0,c2:0}; _pfxRender(); })
+  .then(function(o){ PFX.wb=o.wb; var vis=o.sheets.filter(function(s){ return s.state==="visible"; }), nz=function(x){ return String(x||"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim(); };
+    var pick=PFX_TABS.map(function(n){ return vis.filter(function(s){ return nz(s.name)===nz(n); })[0]; }).filter(Boolean); PFX.sheets=pick.length?pick:vis; PFX.st=o.st; var def=PFX.sheets.findIndex(function(s){ return /^المشاريع\s*$/.test(s.name.trim()); }); PFX.cur=def>-1?def:0; PFX.sel={r:0,c:0,r2:0,c2:0}; _pfxRender(); })
   .catch(function(e){ show('<div class="hb-page pfxp"><div class="hb-empty">'+_pfxE((e&&e.message)||e||"تعذّر تحميل مكتبة قراءة ملفات Excel — تحقق من الاتصال بالإنترنت ثم أعد المحاولة.")+'</div></div>'); }); }
 /* ---------------- البيانات المساعدة للفلاتر ---------------- */
 function _pfxP(code){ code=String(code||"").trim().toUpperCase(); if(!code) return null; if(!PFX._pm){ PFX._pm={}; (DATA||[]).forEach(function(p){ PFX._pm[String(p.code).trim().toUpperCase()]=p; }); } return PFX._pm[code]||null; }
@@ -25984,12 +25986,14 @@ function _pfxMoreRows(){ var V=PFX.v, B=document.getElementById("pfxB"); if(!V||
       var txt=x?(x.w!=null?x.w:(x.v==null?"":String(x.v))):"", num=x&&x.t==="n", sty=(st?st.css:"")+(st&&st.h?"":(num?";text-align:left":""))+(num?";direction:ltr":"");
       var sk=V.stickR[j]; if(sk!=null) sty+=";right:"+sk+"px"+(fr?";top:"+stickTop[r]+"px":"");
       else if(fr) sty+=";top:"+stickTop[r]+"px";
-      tr+='<td data-c="'+c+'"'+span+(sk!=null?' class="fz'+(fr?' fz2':'')+'"':(fr?' class="fzr"':''))+(sty?' style="'+sty.replace(/white-space:normal;word-break:break-word/,"")+'"':'')+(txt.length>18?' title="'+_pfxE(txt)+'"':'')+'>'+(txt&&st&&/white-space:normal/.test(st.css)?'<div class="w2">'+_pfxE(txt)+'</div>':_pfxE(txt))+'</td>'; }
+      tr+='<td data-c="'+c+'"'+span+(sk!=null?' class="fz'+(fr?' fz2':'')+'"':(fr?' class="fzr"':''))+(sty?' style="'+sty.replace(/white-space:normal;word-break:break-word/,"")+'"':'')+(txt.length>18?' title="'+_pfxE(txt)+'"':'')+'>'+(txt&&st&&/white-space:normal/.test(st.css)?'<div class="w2">'+_pfxRyl(txt,num||(st&&st.rub))+'</div>':_pfxRyl(txt,num||(st&&st.rub)))+'</td>'; }
     h.push(tr+'</tr>'); }
   B.insertAdjacentHTML("beforeend",h.join("")); V.done=end; _pfxFixTop(); var M=document.getElementById("pfxMore"); if(M) M.style.display=V.done<V.rows.length?"block":"none"; }
+/* علامة الريال الجديدة: التنسيق في الملف يضع «^» مع خط Rubik لإظهارها */
+function _pfxRyl(t,on){ var e=_pfxE(t); return on&&e.indexOf("^")>-1?e.replace(/\^/g,'<span class="ryl">\u20C1</span>'):e; }
 function _pfxFixTop(){ var acc=document.querySelector("#pfxT thead tr"); acc=acc?acc.offsetHeight:24; document.querySelectorAll("#pfxB tr.fz").forEach(function(tr){ var t=acc+"px"; tr.querySelectorAll("th,td").forEach(function(e){ e.style.top=t; }); acc+=tr.offsetHeight; }); }
 function pfxFull(){ var e=document.querySelector(".pfxp"); if(!e) return; if(document.fullscreenElement){ document.exitFullscreen&&document.exitFullscreen(); return; } (e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e); }
-document.addEventListener("fullscreenchange",function(){ if(document.querySelector(".pfxp")&&PFX.v) setTimeout(function(){ var y=document.getElementById("pfxWrap"), sc=y?[y.scrollTop,y.scrollLeft]:null; _pfxRender(); var w=document.getElementById("pfxWrap"); if(w&&sc){ w.scrollTop=sc[0]; w.scrollLeft=sc[1]; } },60); });
+document.addEventListener("fullscreenchange",function(){ var b=document.querySelector(".pfx-zm .pfx-fs"); if(b) b.textContent=document.fullscreenElement?"⛶ خروج":"⛶ ملء الشاشة"; });
 function _pfxObserve(){ var M=document.getElementById("pfxMore"), W=document.getElementById("pfxWrap"); if(!M||!W||!window.IntersectionObserver) return; var io=new IntersectionObserver(function(es){ if(es[0].isIntersecting) _pfxMoreRows(); },{root:W,rootMargin:"600px"}); io.observe(M); }
 /* ---------------- التحديد والتنقل مثل Excel ---------------- */
 function _pfxCellEl(r,c){ return document.querySelector('#pfxB tr[data-r="'+r+'"] td[data-c="'+c+'"]'); }
