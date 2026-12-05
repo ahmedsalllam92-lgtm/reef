@@ -23,6 +23,20 @@ function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L 
   if (o.visitors.length) { o.by = o.visitors.map(x => x.n).join("، "); if (!o.role) o.role = o.visitors[0].r || ""; }
   if (!o.code && !o.name) return null; return Object.assign({}, prev || {}, o); }
 const pfStore = () => globalThis.__REEF_PF_STORE || getStore({ name: "reef-portfolio", consistency: "strong" });
+const geoStore = () => globalThis.__REEF_GEO_STORE || getStore({ name: "reef-geo", consistency: "strong" });
+// روابط مواقع Google Maps (المختصرة والكاملة) → إحداثيات · الطلب مقصور على نطاقات Google فقط
+const GEO_HOST = /^(maps\.app\.goo\.gl|goo\.gl|g\.co|(www\.|maps\.)?google\.(com|com\.sa|[a-z]{2,3}(\.[a-z]{2})?))$/i;
+function geoLL(s) { s = String(s || ""); try { s = decodeURIComponent(s); } catch (e) {}
+  const P = [/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/, /[?&](?:q|query|ll|center|daddr|destination|sll)=(-?\d{1,2}\.\d+)\s*,\s*\+?(-?\d{1,3}\.\d+)/,
+    /\/(?:search|place|dir)\/(-?\d{1,2}\.\d+)\s*,\s*\+?(-?\d{1,3}\.\d+)/, /\[null,null,(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)\]/];
+  for (const re of P) { const m = s.match(re); if (m) { const a = +m[1], b = +m[2]; if (a > 10 && a < 35 && b > 30 && b < 60) return [Math.round(a * 1e6) / 1e6, Math.round(b * 1e6) / 1e6]; } } return null; }
+async function geoResolve(u) { let cur = u;
+  for (let i = 0; i < 6; i++) { let x; try { x = new URL(cur); } catch (e) { return null; } if (!/^https?:$/.test(x.protocol) || !GEO_HOST.test(x.hostname)) return null;
+    const ll = geoLL(cur); if (ll) return ll;
+    const r = await fetch(x.href, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "accept-language": "ar,en" }, signal: AbortSignal.timeout(5000) });
+    const loc = r.headers.get("location"); if (loc && r.status >= 300 && r.status < 400) { cur = new URL(loc, x.href).href; continue; }
+    if (r.status === 200) { const t = (await r.text()).slice(0, 600000); return geoLL(t); } return null; }
+  return null; }
 const DAY = 864e5;
 const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n || 120);
 function expiryFrom(d, base) {
@@ -112,6 +126,17 @@ export default async (req) => {
       else { const y = String(new Date().getFullYear()), sq = (await F.get("seq", { type: "json" })) || {}; sq[y] = (+sq[y] || 0) + 1; await F.setJSON("seq", sq); v.no = "FV-" + y + "-" + String(sq[y]).padStart(3, "0"); }
       v.id = id; v.at = prev ? prev.at : Date.now(); v.upd = Date.now(); v.via = prev ? prev.via : (who === "admin" ? "المنصة" : clean(link.label, 80) || "رابط زيارة"); if (!prev && link) v.link = tok.slice(0, 8);
       await F.setJSON("fv_" + id, v); return J(200, { ok: true, visit: v });
+    }
+    // ===== تحويل روابط مواقع المشاريع إلى إحداثيات (عام · نطاقات Google فقط · مخزّن مؤقتاً) =====
+    if (d.action === "geo_resolve") {
+      const urls = (Array.isArray(d.urls) ? d.urls : []).map(u => String(u || "").trim().slice(0, 600)).filter(u => /^https?:\/\//i.test(u)).slice(0, 25);
+      const G = geoStore(), out = {}; let i = 0;
+      const work = async () => { while (i < urls.length) { const u = urls[i++], k = "g_" + crypto.createHash("sha1").update(u).digest("hex");
+        let c = await G.get(k, { type: "json" }).catch(() => null);
+        if (!c || (!c.ll && Date.now() - c.at > 3 * DAY)) { let ll = null; try { ll = await geoResolve(u); } catch (e) {} c = { ll, at: Date.now() }; await G.setJSON(k, c).catch(() => {}); }
+        out[u] = c.ll || null; } };
+      await Promise.all([work(), work(), work(), work(), work(), work()]);
+      return J(200, { ok: true, res: out });
     }
     // ===== آخر نسخة من المحفظة المرفوعة: يقرؤها الزائر برابط صالح (أو المسؤول بالمفتاح) =====
     if (d.action === "pf_get") {
