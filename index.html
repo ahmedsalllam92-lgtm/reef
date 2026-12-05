@@ -26219,6 +26219,14 @@ try{ window.pfxFull=pfxFull; window.pfxOpen=pfxOpen; window.pfxF=pfxF; window.pf
   .gm-side.min{height:52px}.gm-side.min>*:not(.gm-tabs){display:none}.gm-tabs{cursor:pointer}.gm-tabs b::after{content:" ▾";color:var(--ac)}
   .gm-rl b{font-size:17px}.gm-rl span{font-size:9.5px}
 }
+.gm-src{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 12px;font-size:11.5px;color:var(--mu)}
+.gm-src span{font-variant-numeric:tabular-nums;background:var(--pn2);border:1px solid var(--bd);border-radius:8px;padding:2px 8px}
+.gm-src a,.gm-src button{color:var(--ac);background:none;border:1px solid var(--bd);border-radius:8px;padding:2px 8px;font:inherit;font-size:11.5px;cursor:pointer;text-decoration:none}
+.gm-src a:hover,.gm-src button:hover{border-color:var(--ac)}
+.gm.picking .gm-map,.gm.picking .leaflet-container{cursor:crosshair!important}
+.gm.picking .gm-card{opacity:.25;pointer-events:none}
+.gm-toast{position:absolute;top:110px;left:50%;transform:translateX(-50%);z-index:800;background:var(--pn);backdrop-filter:blur(14px);border:1px solid var(--ac);color:var(--tx);border-radius:12px;padding:10px 16px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)}
+.gm-toast button{background:var(--ac);color:var(--acT);border:0;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 </style>
 <script id="gmJs">/* ================= خريطة المشاريع — شاشة كاملة بوضعين (داكن / قمر صناعي) ================= */
 var GM={map:null,f:{sec:[],st:[],reg:"",q:""},mode:"dark",cl:null,regL:null,lblL:null,cityL:null,geo:null,sel:null,list:[],tour:null};
@@ -26235,24 +26243,43 @@ function _gmSt(p){ try{ if(_isStopped(p)) return "stop"; }catch(e){} if(p.withdr
 function _gmSecC(p){ return GM_SEC[String(p.sector||"").trim()]||"#9DB0A8"; }
 function _gmMoney(v){ try{ return _dxM(v); }catch(e){ return ar(Math.round(v||0)); } }
 /* مصدر الموقع: إحداثيات/رابط من المحفظة ← رابط محلول من الخادم ← مدينة من نص الموقع ← نقطة افتراضية داخل حدود المنطقة */
-var GM_GEO={}; try{ GM_GEO=JSON.parse(localStorage.getItem("gm_geo")||"{}")||{}; }catch(e){ GM_GEO={}; }
+var GM_GEO={}; try{ GM_GEO=JSON.parse(localStorage.getItem("gm_geo2")||"{}")||{}; }catch(e){ GM_GEO={}; }
 function _gmLinks(p){ return [p.coords,p.location].map(function(v){ var m=String(v||"").match(/https?:\/\/[^\s"'<>]+/i); return m?m[0]:""; }).filter(Boolean); }
 function _gmPip(pt,ring){ var x=pt[1],y=pt[0],inn=false; for(var i=0,j=ring.length-1;i<ring.length;j=i++){ var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1]; if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) inn=!inn; } return inn; }
 function _gmInReg(pt,reg){ if(!GM.geo) return true; var k=_gmNz(reg), fs=GM.geo.features.filter(function(f){ return _gmNz(f.properties.n)===k; }); if(!fs.length) return true;
   return fs.some(function(f){ var g=f.geometry, polys=g.type==="Polygon"?[g.coordinates]:g.coordinates; return polys.some(function(pg){ return _gmPip(pt,pg[0]); }); }); }
-function _gmLL(p){ var ex=null, src="";
-  try{ ex=parseLatLng(p.coords)||parseLatLng(p.location); if(ex) src="exact"; }catch(e){}
-  if(!ex){ var L1=_gmLinks(p); for(var i=0;i<L1.length&&!ex;i++){ var g=GM_GEO[L1[i]]; if(g&&g.ll){ ex=g.ll; src="exact"; } } }
+var GM_FIX={}; try{ GM_FIX=JSON.parse(localStorage.getItem("gm_fix")||"{}")||{}; }catch(e){}
+function _gmKSA(a,b){ return a>10&&a<35&&b>30&&b<60?[a,b]:null; }
+/* قراءة إحداثيات من نص: رابط كامل (دبوس المكان أولاً) · «خط عرض، خط طول» · درجات ودقائق وثوانٍ */
+function _gmParse(v){ var s=String(v||"").trim(); if(!s) return null; try{ s=decodeURIComponent(s); }catch(e){}
+  var m, P=/^https?:/i.test(s)?[/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,/[?&](?:q|query|ll|daddr|destination)=(-?\d{1,2}\.\d+)\s*,\s*\+?(-?\d{1,3}\.\d+)/,/\/(?:search|place|dir)\/(-?\d{1,2}\.\d+)\s*,\s*\+?(-?\d{1,3}\.\d+)/,/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/]
+    :[/^\D{0,20}?(-?\d{1,2}\.\d{3,})\s*[,،\s]\s*(-?\d{1,3}\.\d{3,})\D{0,20}$/];
+  for(var i=0;i<P.length;i++){ m=s.match(P[i]); if(m){ var r=_gmKSA(+m[1],+m[2])||_gmKSA(+m[2],+m[1]); if(r) return r; } }
+  var D=[], re=/(\d{1,3})\s*[°º]\s*(\d{1,2})?\s*['’′]?\s*(\d{1,2}(?:\.\d+)?)?\s*(?:["”″]|'')?\s*([NSEWشجقغ])?/gi; while((m=re.exec(s))&&D.length<2){ D.push((+m[1])+(+(m[2]||0))/60+(+(m[3]||0))/3600); }
+  if(D.length===2) return _gmKSA(D[0],D[1])||_gmKSA(D[1],D[0]); return null; }
+function _gmLL(p){ var ex=null, src="", raw="";
+  var fx=GM_FIX[p.code]; if(fx){ ex=[fx[0],fx[1]]; src="fix"; }
+  if(!ex){ [p.coords,p.location].some(function(v){ var r=_gmParse(v); if(r){ ex=r; src="exact"; raw=String(v); } return !!r; }); }
+  if(!ex){ var L1=_gmLinks(p); for(var i=0;i<L1.length&&!ex;i++){ var g=GM_GEO[L1[i]]; if(g&&g.ll){ ex=g.ll; src="link"; raw=L1[i]; } } }
   if(!ex){ try{ ex=_gazMatch(p.location)||_gazMatch(p.name); if(ex){ src="city"; GM._seenC=GM._seenC||{}; var kc=ex.join(","), nc=(GM._seenC[kc]=(GM._seenC[kc]||0)+1); if(nc>1){ var a0=nc*2.399963, r0=0.025*Math.sqrt(nc); ex=[ex[0]+Math.cos(a0)*r0,ex[1]+Math.sin(a0)*r0]; } } }catch(e){} }
   if(!ex){ var c=(typeof REGION_LL!=="undefined")&&REGION_LL[p.region]; if(!c) return null; src="region"; GM._seen=GM._seen||{}; var wide=p.region==="مناطق المملكة";
     for(var t=0;t<300;t++){ var n=(GM._seen[p.region]=(GM._seen[p.region]||0)+1), ang=n*2.399963, rad=(wide?0.16:0.07)*Math.sqrt(n); ex=[c[0]+Math.cos(ang)*rad,c[1]+Math.sin(ang)*rad]; if(wide||_gmInReg(ex,p.region)) break; } }
-  return {ll:ex,approx:src!=="exact",src:src}; }
+  return {ll:ex,approx:!(src==="exact"||src==="link"||src==="fix"),src:src,raw:raw||_gmLinks(p)[0]||""}; }
 /* تحويل الروابط المختصرة (maps.app.goo.gl…) إلى إحداثيات عبر الخادم ثم إعادة الرسم */
-function _gmResolve(){ var need=[]; (DATA||[]).forEach(function(p){ try{ if(parseLatLng(p.coords)||parseLatLng(p.location)) return; }catch(e){} _gmLinks(p).forEach(function(u){ var g=GM_GEO[u]; if(!g||(!g.ll&&Date.now()-(g.at||0)>864e5)) if(need.indexOf(u)<0) need.push(u); }); });
+function _gmResolve(){ var need=[]; (DATA||[]).forEach(function(p){ if(GM_FIX[p.code]||_gmParse(p.coords)||_gmParse(p.location)) return; _gmLinks(p).forEach(function(u){ var g=GM_GEO[u]; if(!g||(!g.ll&&Date.now()-(g.at||0)>864e5)) if(need.indexOf(u)<0) need.push(u); }); });
   if(!need.length||typeof _shareApi!=="function") return; var B=[]; for(var i=0;i<need.length;i+=20) B.push(need.slice(i,i+20)); var got=0;
-  var run=function(){ var b=B.shift(); if(!b) return Promise.resolve(); return _shareApi({action:"geo_resolve",urls:b}).then(function(j){ if(j&&j.ok&&j.res){ Object.keys(j.res).forEach(function(u){ GM_GEO[u]={ll:j.res[u],at:Date.now()}; if(j.res[u]) got++; }); try{ localStorage.setItem("gm_geo",JSON.stringify(GM_GEO)); }catch(e){} } }).catch(function(){}).then(run); };
+  var run=function(){ var b=B.shift(); if(!b) return Promise.resolve(); return _shareApi({action:"geo_resolve",urls:b}).then(function(j){ if(j&&j.ok&&j.res){ Object.keys(j.res).forEach(function(u){ GM_GEO[u]={ll:j.res[u],at:Date.now()}; if(j.res[u]) got++; }); try{ localStorage.setItem("gm_geo2",JSON.stringify(GM_GEO)); }catch(e){} } }).catch(function(){}).then(run); };
   run().then(function(){ if(got&&GM.map&&document.getElementById("gmRoot")) _gmRebuild(); }); }
-function _gmRebuild(){ GM._seen={}; GM._seenC={}; GM.list=(DATA||[]).map(function(p){ var g=_gmLL(p); return g?{p:p,ll:g.ll,approx:g.approx,src:g.src,st:_gmSt(p),reg:_gmRegOf(p)}:null; }).filter(Boolean); _gmDraw(false); }
+function _gmFixLoad(){ if(typeof _shareApi!=="function") return; _shareApi({action:"geo_fix_get"}).then(function(j){ if(j&&j.ok&&j.fix){ var ch=JSON.stringify(j.fix)!==JSON.stringify(GM_FIX); GM_FIX=j.fix; try{ localStorage.setItem("gm_fix",JSON.stringify(GM_FIX)); }catch(e){} if(ch&&GM.map) _gmRebuild(); } }).catch(function(){}); }
+function _gmToast(t){ var R=document.getElementById("gmRoot"); if(!R) return; var e=document.getElementById("gmToast"); if(!t){ if(e) e.remove(); return; } if(!e){ e=document.createElement("div"); e.id="gmToast"; e.className="gm-toast"; R.appendChild(e); } e.innerHTML=t; }
+function gmPick(code){ if(!_shKey()){ alert("تعديل الموقع متاح للمسؤول فقط"); return; } GM.pick=code; gmTourStop(); var R=document.getElementById("gmRoot"); if(R) R.classList.add("picking");
+  _gmToast('📍 اضغط على مكان المشروع الصحيح على الخريطة (قرّب بالقمر الصناعي للدقة) <button onclick="gmPickCancel()">إلغاء</button>'); }
+function gmPickCancel(){ GM.pick=null; var R=document.getElementById("gmRoot"); if(R) R.classList.remove("picking"); _gmToast(""); }
+function _gmPickSave(ll){ var code=GM.pick; gmPickCancel(); _gmToast("● جارٍ حفظ الموقع…");
+  _shareApi({action:"geo_fix_put",key:_shKey(),code:code,ll:[ll.lat,ll.lng]}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر الحفظ"); GM_FIX=j.fix; try{ localStorage.setItem("gm_fix",JSON.stringify(GM_FIX)); }catch(e){} _gmToast(""); _gmRebuild(); gmCard(code); })
+    .catch(function(e){ _gmToast('تعذّر الحفظ: '+_gmE(e.message)+' <button onclick="_gmToast(\'\')">إغلاق</button>'); }); }
+function gmFixReset(code){ if(!confirm("إرجاع المشروع لموقعه من المحفظة؟")) return; _shareApi({action:"geo_fix_put",key:_shKey(),code:code,ll:null}).then(function(j){ if(j&&j.ok){ GM_FIX=j.fix; try{ localStorage.setItem("gm_fix",JSON.stringify(GM_FIX)); }catch(e){} _gmRebuild(); gmCard(code); } }); }
+function _gmRebuild(){ GM._seen={}; GM._seenC={}; GM.list=(DATA||[]).map(function(p){ var g=_gmLL(p); return g?{p:p,ll:g.ll,approx:g.approx,src:g.src,raw:g.raw,st:_gmSt(p),reg:_gmRegOf(p)}:null; }).filter(Boolean); _gmDraw(false); }
 function _gmNeed(){ return new Promise(function(res,rej){ var t0=Date.now(); (function w(){ if(window.L&&L.map) return res(); if(Date.now()-t0>12000) return rej(new Error("تعذّر تحميل مكتبة الخرائط — تحقق من الاتصال بالإنترنت")); setTimeout(w,120); })(); })
   .then(function(){ if(L.markerClusterGroup) return; return new Promise(function(res){ var c=document.createElement("link"); c.rel="stylesheet"; c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css"; document.head.appendChild(c);
     var s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"; s.onload=function(){ res(); }; s.onerror=function(){ res(); }; document.head.appendChild(s); }); })
@@ -26286,7 +26313,7 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&document.g
 function _gmInit(){ var el=document.getElementById("gmMap"); if(!el) return; el.innerHTML="";
     var mob=innerWidth<820, map=GM.map=L.map(el,{zoomControl:false,attributionControl:true,minZoom:4,maxZoom:18,zoomSnap:0.25,maxBounds:[[5,22],[40,70]]}).setView(mob?[20.5,44.8]:[23.6,44.2],mob?4.25:5.5);
   map.attributionControl.setPrefix(false).setPosition("bottomleft");
-  GM.tile=L.tileLayer(GM_IMG,{maxZoom:19,maxNativeZoom:17,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}).addTo(map);
+  GM.tile=L.tileLayer(GM_IMG,{maxZoom:19,maxNativeZoom:16,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}).addTo(map);
   map.createPane("gmReg").style.zIndex=410; map.createPane("gmTxt").style.zIndex=420; map.getPane("gmTxt").style.pointerEvents="none";
   if(GM.geo){ GM.regL=L.geoJSON(GM.geo,{pane:"gmReg",style:_gmRegStyle,onEachFeature:function(f,ly){ ly.on({mouseover:function(){ ly.setStyle({fillOpacity:0.12,weight:2}); },mouseout:function(){ GM.regL.resetStyle(ly); },click:function(){ gmReg(f.properties.n); }}); }}).addTo(map); }
   GM.cityL=L.layerGroup().addTo(map); GM_CITY.forEach(function(c){ c.m=L.marker([c[1],c[2]],{pane:"gmTxt",interactive:false,icon:L.divIcon({className:"gm-city t"+c[3],html:'<i></i><span>'+c[0]+'</span>',iconSize:[0,0]})}); });
@@ -26294,7 +26321,8 @@ function _gmInit(){ var el=document.getElementById("gmMap"); if(!el) return; el.
   GM.cl=L.markerClusterGroup?L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,maxClusterRadius:42,iconCreateFunction:function(c){ var n=c.getChildCount(); return L.divIcon({html:'<b>'+ar(n)+'</b>',className:"gm-clu"+(n>9?" lg":""),iconSize:[n>9?44:36,n>9?44:36]}); }}):L.layerGroup();
   map.addLayer(GM.cl);
   map.on("mousemove",function(e){ _gmXY(e.latlng); }); map.on("zoomend moveend",function(){ _gmXY(null); _gmCities(); _gmLabels(); });
-  _gmRebuild(); _gmCities(); _gmResolve(); setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} },200); }
+  map.on("click",function(e){ if(GM.pick) _gmPickSave(e.latlng); });
+  _gmRebuild(); _gmCities(); _gmResolve(); _gmFixLoad(); setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} },200); }
 function _gmXY(ll){ var X=document.getElementById("gmXY"); if(!X||!GM.map) return; ll=ll||GM.map.getCenter(); X.innerHTML='<b>'+Math.abs(ll.lat).toFixed(5)+'°'+(ll.lat>=0?'N':'S')+' '+Math.abs(ll.lng).toFixed(5)+'°'+(ll.lng>=0?'E':'W')+'</b><span>ZOOM '+(Math.round(GM.map.getZoom()*4)/4)+'</span>'; }
 function _gmCities(){ if(!GM.map||!GM.cityL) return; var z=GM.map.getZoom(); GM_CITY.forEach(function(c){ var on=c[3]===1?z>=6:z>=7; if(on&&!GM.cityL.hasLayer(c.m)) GM.cityL.addLayer(c.m); else if(!on&&GM.cityL.hasLayer(c.m)) GM.cityL.removeLayer(c.m); }); }
 function _gmRegStyle(f){ var on=GM.f.reg&&_gmNz(GM.f.reg)===_gmNz(f.properties.n), dk=GM.mode==="dark";
@@ -26338,7 +26366,7 @@ function _gmSide(V){ var S=document.getElementById("gmSide"); if(!S) return; var
     +'<div class="gm-chips sec">'+Object.keys(GM_SEC).filter(function(s){ return secs[s]; }).map(function(s){ var on=F.sec.indexOf(s)>-1; return '<button class="'+(on?'on':'')+'" onclick="gmTog(\'sec\',\''+s+'\')"><i style="background:'+GM_SEC[s]+'"></i>'+_gmE(s)+' <b>'+ar(secs[s])+'</b></button>'; }).join("")+'</div>'
     +'<div class="gm-list">'+(V.length?GL.map(function(r){ return '<div class="gm-gh"><span>'+_gmE(r)+'</span><b>'+ar(grp[r].length)+'</b></div>'+grp[r].sort(function(a,b){ return String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }).map(function(x){ var a=Math.round((pct(x.p.actual)||0)*100), st=GM_ST[x.st]||GM_ST.ns;
         return '<button class="gm-it'+(GM.sel===x.p.code?' on':'')+'" data-c="'+_gmE(x.p.code)+'" onclick="gmTourStop();gmCard(\''+_gmE(x.p.code)+'\')"><i style="--r:'+st.c+'"></i><span><b>'+_gmE(x.p.name)+'</b><em>'+_gmE([x.p.code,x.p.contractor].filter(Boolean).join(" · "))+'</em></span><strong>'+(a?ar(a)+'%':'—')+'</strong><u><s style="width:'+a+'%;background:'+st.c+'"></s></u></button>'; }).join(""); }).join(""):'<div class="gm-empty">لا توجد مشاريع مطابقة</div>')+'</div>'
-    +(function(){ var c={exact:0,city:0,region:0}; GM.list.forEach(function(x){ c[x.src]=(c[x.src]||0)+1; }); return '<div class="gm-note"><b>'+ar(c.exact)+'</b> بموقع فعلي من المحفظة · <b>'+ar(c.city)+'</b> على المدينة · <b>'+ar(c.region)+'</b> بموقع افتراضي داخل المنطقة — المواقع غير الفعلية بحلقة منقّطة.</div>'; })();
+    +(function(){ var c={exact:0,city:0,region:0}; GM.list.forEach(function(x){ var k=(x.src==='link'||x.src==='fix')?'exact':x.src; c[k]=(c[k]||0)+1; }); return '<div class="gm-note"><b>'+ar(c.exact)+'</b> بموقع فعلي من المحفظة · <b>'+ar(c.city)+'</b> على المدينة · <b>'+ar(c.region)+'</b> بموقع افتراضي داخل المنطقة — المواقع غير الفعلية بحلقة منقّطة.</div>'; })();
   var L1=S.querySelector(".gm-list"); if(L1) L1.scrollTop=keepScroll; var R1=S.querySelector(".gm-regs"); if(R1) R1.scrollLeft=regScroll; }
 function gmTog(k,v){ var A=GM.f[k], i=A.indexOf(v); if(i>-1) A.splice(i,1); else A.push(v); _gmDraw(true); }
 function gmReg(r){ GM.f.reg=r||""; _gmDraw(true); }
@@ -26359,23 +26387,25 @@ function gmCard(code,tour){ var x=GM.list.filter(function(y){ return String(y.p.
   var end=""; try{ end=fmtDateTxt(endDateOf(p))||""; }catch(e){}
   var lv=null; try{ if(typeof FV!=="undefined"&&FV.list) lv=FV.list.filter(function(v){ return v.code===p.code; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); })[0]; }catch(e){}
   var V=GM.list.filter(_gmMatch).sort(function(a,b){ return String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }), ix=Math.max(0,V.indexOf(x)), prev=V[(ix-1+V.length)%V.length]||x, next=V[(ix+1)%V.length]||x;
-  var gurl=""; try{ gurl=_mapsUrl(p,x.approx?null:x.ll[0],x.approx?null:x.ll[1])||""; }catch(e){}
+  var gurl=x.approx?"":'https://www.google.com/maps?q='+x.ll[0]+','+x.ll[1];
   var kv=[["القيمة التعاقدية",val],["المنصرف",dis],["المقاول",p.contractor],["الاستشاري",p.consultant],["تاريخ الانتهاء",end],["آخر زيارة ميدانية",lv?(typeof fmtDateTxt==="function"?fmtDateTxt(lv.date):lv.date):""]].filter(function(r){ var t=String(r[1]||"").replace(/<[^>]+>/g,"").trim(); return t&&!/^[ـ\-–—\s.]+$/.test(t); });
   C.innerHTML='<div class="gm-ci'+(img?'':' noimg')+'">'+(img?'<img src="'+_gmE(img)+'" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':'')+'<i></i>'
       +'<div class="gm-cnav"><button title="السابق" onclick="gmTourStop();gmCard(\''+_gmE(prev.p.code)+'\')">→</button><span>'+ar(ix+1)+' / '+ar(V.length)+'</span><button title="التالي" onclick="gmTourStop();gmCard(\''+_gmE(next.p.code)+'\')">←</button></div><button class="gm-cx" onclick="gmCardClose()">'+_gmIco.x+'</button>'
       +'<div class="gm-ctop"><span class="cd">'+_gmE(p.code)+'</span><span class="sc"><i style="background:'+_gmSecC(p)+'"></i>'+_gmE(p.sector||"")+'</span><span class="stt"><i style="background:'+st.c+'"></i>'+st.l+'</span></div></div>'
-    +'<div class="gm-cb"><h3>'+_gmE(p.name)+'</h3><div class="gm-loc"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+_gmE([p.region,p.location&&!/^[ـ\-\s]+$/.test(p.location)?p.location:""].filter(Boolean).join(" — "))+(x.src==='city'?' <em>موقع تقريبي (المدينة)</em>':x.src==='region'?' <em>موقع افتراضي في المنطقة</em>':' <em class="ex">موقع فعلي</em>')+'</div>'
+    +'<div class="gm-cb"><h3>'+_gmE(p.name)+'</h3><div class="gm-loc"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+_gmE([p.region,p.location&&!/^[ـ\-\s]+$/.test(p.location)?p.location:""].filter(Boolean).join(" — "))+(x.src==='city'?' <em>موقع تقريبي (المدينة)</em>':x.src==='region'?' <em>موقع افتراضي في المنطقة</em>':x.src==='fix'?' <em class="ex">موقع مصحّح</em>':' <em class="ex">'+(x.src==='link'?'من رابط المحفظة':'من إحداثيات المحفظة')+'</em>')+'</div>'
+    +'<div class="gm-src"><span dir="ltr">'+x.ll[0].toFixed(5)+', '+x.ll[1].toFixed(5)+'</span>'+(x.raw?'<a href="'+_gmE(/^https?:/i.test(x.raw)?x.raw:('https://www.google.com/maps?q='+encodeURIComponent(x.raw)))+'" target="_blank" rel="noopener" title="'+_gmE(x.raw)+'">فتح رابط المحفظة ↗</a>':'')
+      +(_shKey()?'<button onclick="gmPick(\''+_gmE(p.code)+'\')">📍 تعديل الموقع</button>'+(x.src==='fix'?'<button onclick="gmFixReset(\''+_gmE(p.code)+'\')">↺ موقع المحفظة</button>':''):'')+'</div>'
     +'<div class="gm-pr"><div class="ring" style="--p:'+Math.round(a*100)+';--c:'+st.c+'"><b>'+ar(Math.round(a*100))+'<small>%</small></b><span>الإنجاز</span></div><div class="bars"><div><span>الفعلي</span><u><s style="width:'+Math.round(a*100)+'%;background:'+st.c+'"></s></u><b>'+ar(Math.round(a*100))+'%</b></div><div><span>المخطط</span><u><s class="pl" style="width:'+Math.round(pl*100)+'%"></s></u><b>'+ar(Math.round(pl*100))+'%</b></div>'
       +(pl||a?'<em class="'+(dev>15?'bad':dev>0?'w':'ok')+'">'+(dev>0?'متأخر عن المخطط بـ '+ar(dev)+' نقطة':(dev<0?'متقدم عن المخطط بـ '+ar(-dev)+' نقطة':'مطابق للمخطط'))+'</em>':'')+'</div></div>'
     +'<div class="gm-kv">'+kv.map(function(r){ return '<div><span>'+r[0]+'</span><b>'+(/<small>/.test(r[1])?r[1]:_gmE(r[1]))+'</b></div>'; }).join("")+'</div>'
-    +'<div class="gm-ca"><button class="pri" onclick="gmOpen(\'dash\',\''+_gmE(p.code)+'\')">لوحة المشروع</button><button onclick="gmOpen(\'card\',\''+_gmE(p.code)+'\')">بطاقة المشروع</button>'+(gurl?'<a href="'+_gmE(gurl)+'" target="_blank" rel="noopener">الموقع ↗</a>':'')+'</div></div>';
+    +'<div class="gm-ca"><button class="pri" onclick="gmOpen(\'dash\',\''+_gmE(p.code)+'\')">لوحة المشروع</button><button onclick="gmOpen(\'card\',\''+_gmE(p.code)+'\')">بطاقة المشروع</button>'+(gurl?'<a href="'+_gmE(gurl)+'" target="_blank" rel="noopener">Google Maps ↗</a>':'')+'</div></div>';
   C.classList.remove("on"); void C.offsetWidth; C.classList.add("on"); var R0=document.getElementById("gmRoot"); if(R0) R0.classList.add("card-on");
   document.querySelectorAll(".gm-it").forEach(function(b){ var on=b.getAttribute("data-c")===String(p.code); b.classList.toggle("on",on); if(on&&tour) b.scrollIntoView({block:"nearest",behavior:"smooth"}); });
   if(GM.map){ var z=Math.max(GM.map.getZoom(),x.approx?8:10.5), mob=innerWidth<820, pt=GM.map.project(x.ll,z); pt=pt.add(mob?[0,innerHeight*0.12]:[-150,0]); GM.map.flyTo(GM.map.unproject(pt,z),z,{duration:tour?1.6:0.9});
     if(GM.cl.eachLayer) GM.cl.eachLayer(function(m){ var y=GM.list.filter(function(q){ return q.m===m; })[0]; if(y) m.setIcon(_gmIcon(y)); }); } }
 function gmCardClose(){ var C=document.getElementById("gmCard"); if(C) C.classList.remove("on"); var R0=document.getElementById("gmRoot"); if(R0) R0.classList.remove("card-on"); GM.sel=null; document.querySelectorAll(".gm-it.on").forEach(function(b){ b.classList.remove("on"); }); if(GM.cl&&GM.cl.eachLayer) GM.cl.eachLayer(function(m){ var y=GM.list.filter(function(q){ return q.m===m; })[0]; if(y) m.setIcon(_gmIcon(y)); }); }
 function gmOpen(k,code){ gmExit(true); try{ if(k==="dash") projDash(code); else projCard(code); }catch(e){} }
-try{ window.projectsMapAnswer=projectsMapAnswer; window.gmCard=gmCard; window.gmCardClose=gmCardClose; window.gmTog=gmTog; window.gmReg=gmReg; window.gmClear=gmClear; window.gmMode=gmMode; window.gmFull=gmFull; window.gmExit=gmExit; window.gmTour=gmTour; window.gmTourStop=gmTourStop; window.gmOpen=gmOpen; }catch(e){}
+try{ window.projectsMapAnswer=projectsMapAnswer; window.gmCard=gmCard; window.gmCardClose=gmCardClose; window.gmTog=gmTog; window.gmReg=gmReg; window.gmClear=gmClear; window.gmMode=gmMode; window.gmFull=gmFull; window.gmExit=gmExit; window.gmTour=gmTour; window.gmTourStop=gmTourStop; window.gmOpen=gmOpen; window.gmPick=gmPick; window.gmPickCancel=gmPickCancel; window.gmFixReset=gmFixReset; window._gmToast=_gmToast; }catch(e){}
 </script>
 </body>
 </html>
