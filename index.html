@@ -26227,6 +26227,74 @@ try{ window.pfxFull=pfxFull; window.pfxOpen=pfxOpen; window.pfxF=pfxF; window.pf
 .gm.picking .gm-card{opacity:.25;pointer-events:none}
 .gm-toast{position:absolute;top:110px;left:50%;transform:translateX(-50%);z-index:800;background:var(--pn);backdrop-filter:blur(14px);border:1px solid var(--ac);color:var(--tx);border-radius:12px;padding:10px 16px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)}
 .gm-toast button{background:var(--ac);color:var(--acT);border:0;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+/* ===== تصغير وتحسينات اللوحة ===== */
+.gm-kpi{top:12px;padding:6px 4px;border-radius:13px}
+.gm-kpi>div{padding:1px 15px}
+.gm-kpi b{font-size:17px;font-weight:800}
+.gm-kpi b small{font-size:11px}
+.gm-kpi span{font-size:10.5px}
+.gm-bar{bottom:12px;padding:4px;gap:2px;border-radius:13px;transform:translateX(calc(-50% - 170px))}
+.gm-bar button{font-size:12px;padding:6px 10px;gap:5px;border-radius:9px}
+.gm-bar button svg{width:15px;height:15px}
+.gm-bar>i{height:20px}
+.gm-xy{min-width:150px;padding:0 8px}.gm-xy b{font-size:11px}.gm-xy span{font-size:9px}
+.gm-exit{padding:7px 11px;font-size:12px;border-radius:10px}
+.gm-zoom{top:56px}.gm-zoom button{width:34px;height:32px;font-size:16px}
+.gm-side{width:340px;padding:0 12px;top:12px;bottom:12px;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s,background .35s}
+.gm-tabs{padding:12px 2px 9px;margin-bottom:9px;gap:6px}
+.gm-tabs b{font-size:14px}.gm-tabs .sp{flex:1}
+.gm-tabs button{font-size:11px;padding:3px 9px}
+.gm-tabs .hide{width:26px;height:26px;padding:0;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.gm-regs{gap:5px;padding-bottom:5px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+.gm-regs::-webkit-scrollbar,.gm-list::-webkit-scrollbar,.gm-fdd::-webkit-scrollbar{height:4px;width:4px}
+.gm-regs::-webkit-scrollbar-track,.gm-list::-webkit-scrollbar-track,.gm-fdd::-webkit-scrollbar-track{background:transparent}
+.gm-regs::-webkit-scrollbar-thumb,.gm-list::-webkit-scrollbar-thumb,.gm-fdd::-webkit-scrollbar-thumb{background:var(--bd);border-radius:9px}
+.gm-regs::-webkit-scrollbar-button{display:none;width:0;height:0}
+.gm-regs button{min-width:62px;padding:5px 9px;border-radius:10px}
+.gm-regs button b{font-size:12px}.gm-regs button span{font-size:10.5px}
+.gm-q{margin:8px 0;padding:0 10px;border-radius:10px}.gm-q input{font-size:12px;padding:8px 0}.gm-q svg{width:14px;height:14px}
+/* الفلاتر: زرّان منسدلان */
+.gm-chips{display:none}
+.gm-fbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:0 0 auto}
+.gm-fbar button{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);border-radius:10px;padding:6px 9px;font:inherit;cursor:pointer;text-align:right}
+.gm-fbar em{font-style:normal;font-size:10.5px;color:var(--mu)}
+.gm-fbar b{flex:1;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-fbar i{font-style:normal;font-size:10px;color:var(--mu);transition:transform .2s}
+.gm-fbar button.op{border-color:var(--ac)}.gm-fbar button.op i{transform:rotate(180deg)}
+.gm-fbar button.act{background:rgba(217,188,122,.18);border-color:var(--ac)}.gm-fbar button.act b{color:var(--ac)}
+.gm-fdd{margin-top:6px;border:1px solid var(--bd);border-radius:11px;background:var(--pn2);padding:4px;max-height:210px;overflow:auto;flex:0 0 auto;animation:gmDd .18s ease}
+@keyframes gmDd{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.gm-fdd button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--tx);font:inherit;font-size:12px;padding:6px 8px;border-radius:8px;cursor:pointer;text-align:right}
+.gm-fdd button:hover{background:var(--pn2)}
+.gm-fdd .ck{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--mu);flex:0 0 auto;position:relative}
+.gm-fdd button.on .ck{background:var(--ac);border-color:var(--ac)}
+.gm-fdd button.on .ck::after{content:"";position:absolute;left:3.5px;top:0.5px;width:4px;height:8px;border:solid var(--acT);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.gm-fdd .dt{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.gm-fdd span{flex:1}.gm-fdd b{font-size:11px;color:var(--mu);font-weight:600}
+/* القائمة */
+.gm-list{margin-top:8px}
+.gm-gh{gap:8px;padding:9px 2px 5px;font-size:12px}
+.gm-gh span{flex:1}.gm-gh em{font-style:normal;font-size:10px;color:var(--mu);font-weight:500}
+.gm-it{grid-template-columns:12px 1fr auto;gap:1px 8px;padding:8px 4px 7px}
+.gm-it>i{width:9px;height:9px;align-self:start;margin-top:5px}
+.gm-it span b{font-size:12px;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.55}
+.gm-it span em{font-size:10.5px}
+.gm-it strong{font-size:12px;align-self:start;margin-top:2px}
+.gm-it u{margin-top:5px}
+.gm-note{font-size:10.5px;padding:8px 2px 10px}
+/* طي اللوحة بالكامل */
+.gm-sopen{position:absolute;top:12px;right:12px;z-index:690;display:flex;align-items:center;gap:6px;background:var(--pn);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd);color:var(--tx);border-radius:11px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s}
+.gm-sopen:hover{border-color:var(--ac)}
+.gm.side-off .gm-side{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+.gm.side-off .gm-sopen{opacity:1;pointer-events:auto}
+.gm.side-off .gm-bar{transform:translateX(-50%)}
+@media(max-width:1300px){ .gm-kpi>div{padding:1px 10px}.gm-kpi b{font-size:15px} .gm-side{width:310px} .gm-bar{transform:translateX(calc(-50% - 155px))} }
+@media(max-width:820px){
+  .gm-kpi{top:56px}.gm-kpi b{font-size:14px}
+  .gm-bar,.gm.side-off .gm-bar{transform:none}
+  .gm-tabs .hide,.gm-sopen{display:none}
+  .gm-side{width:auto}
+}
 </style>
 <script id="gmJs">/* ================= خريطة المشاريع — شاشة كاملة بوضعين (داكن / قمر صناعي) ================= */
 var GM={map:null,f:{sec:[],st:[],reg:"",q:""},mode:"dark",cl:null,regL:null,lblL:null,cityL:null,geo:null,sel:null,list:[],tour:null};
@@ -26308,13 +26376,13 @@ function projectsMapAnswer(){ try{ setNavActive("map"); }catch(e){} gmExit(true)
   var R=document.createElement("div"); R.id="gmRoot"; R.className="gm m-"+GM.mode+" noanim";
   R.innerHTML='<div id="gmMap" class="gm-map"><div class="gm-load">● جارٍ تحميل الخريطة…</div></div><div class="gm-grid"></div><div class="gm-vig"></div>'
     +'<div class="gm-kpi" id="gmKpi"></div>'
-    +'<aside class="gm-side" id="gmSide"></aside><div class="gm-card" id="gmCard"></div>'
+    +'<button class="gm-sopen" onclick="gmSideTog()" title="إظهار اللوحة">⟨ <span>المشاريع</span></button><aside class="gm-side" id="gmSide"></aside><div class="gm-card" id="gmCard"></div>'
     +'<button class="gm-exit" onclick="gmExit()" title="إغلاق الخريطة">'+_gmIco.x+'<span>خروج</span></button>'
     +'<div class="gm-zoom"><button onclick="GM.map&&GM.map.zoomIn()">+</button><button onclick="GM.map&&GM.map.zoomOut()">−</button></div>'
     +'<div class="gm-bar"><button data-m="dark" onclick="gmMode(\'dark\')">'+_gmIco.dark+'<span>افتراضي</span></button><button data-m="sat" onclick="gmMode(\'sat\')">'+_gmIco.sat+'<span>قمر صناعي</span></button><i></i>'
     +'<button onclick="gmClear()">'+_gmIco.exp+'<span>كل المواقع</span></button><button id="gmTourB" onclick="gmTour()">'+_gmIco.play+'<span>جولة</span></button><button onclick="gmFull()">'+_gmIco.fs+'<span>ملء الشاشة</span></button><i></i>'
     +'<div class="gm-xy" id="gmXY"><b>23.90000°N 45.20000°E</b><span>ZOOM 5</span></div></div>';
-  document.body.appendChild(R); document.documentElement.classList.add("gm-open"); _gmModeBtns();
+  try{ if(localStorage.getItem("gm_side")==="0"&&innerWidth>=820) R.classList.add("side-off"); }catch(e){} document.body.appendChild(R); document.documentElement.classList.add("gm-open"); _gmModeBtns();
   try{ var rq=R.requestFullscreen||R.webkitRequestFullscreen; if(rq){ var pr=rq.call(R); if(pr&&pr.catch) pr.catch(function(){}); } }catch(e){}
   _gmNeed().then(_gmInit).catch(function(e){ var m=document.getElementById("gmMap"); if(m) m.innerHTML='<div class="gm-load">'+_gmE(e.message)+'</div>'; }); }
 function gmExit(silent){ gmTourStop(); var R=document.getElementById("gmRoot"); try{ if(document.fullscreenElement===R||(R&&R.contains(document.fullscreenElement))) var xp=document.exitFullscreen(); if(xp&&xp.catch) xp.catch(function(){}); }catch(e){}
@@ -26354,7 +26422,7 @@ function _gmDraw(fit){ if(!GM.map) return; GM.cl.clearLayers(); var V=GM.list.fi
   if(GM.regL) GM.regL.setStyle(_gmRegStyle); _gmLabels(); _gmSide(V); _gmKpi(V);
   if(fit){ if(GM.f.reg&&GM.regL){ var lb=null, ar0=0; GM.regL.eachLayer(function(l){ if(_gmNz(l.feature.properties.n)===_gmNz(GM.f.reg)){ var b=l.getBounds(), a=(b.getNorth()-b.getSouth())*(b.getEast()-b.getWest()); if(a>ar0){ ar0=a; lb=b; } } }); if(lb){ GM.map.flyToBounds(lb,_gmPad(8)); return; } }
     if(B.length&&(GM.f.sec.length||GM.f.st.length||GM.f.q||GM.f.reg)) GM.map.flyToBounds(L.latLngBounds(B),_gmPad(9)); else GM.map.flyTo(innerWidth<820?[20.5,44.8]:[23.6,44.2],innerWidth<820?4.25:5.5,{duration:0.9}); } }
-function _gmPad(mz){ var mob=innerWidth<820; return mob?{paddingTopLeft:[20,70],paddingBottomRight:[20,innerHeight*0.45],duration:0.9,maxZoom:mz}:{paddingTopLeft:[400,110],paddingBottomRight:[420,110],duration:0.9,maxZoom:mz}; }
+function _gmPad(mz){ var mob=innerWidth<820; return mob?{paddingTopLeft:[20,70],paddingBottomRight:[20,innerHeight*0.45],duration:0.9,maxZoom:mz}:{paddingTopLeft:[400,100],paddingBottomRight:[(document.querySelector(".gm.side-off")?40:360),90],duration:0.9,maxZoom:mz}; }
 /* ---------------- شريط الأرقام العلوي ---------------- */
 function _gmKpi(V){ var K=document.getElementById("gmKpi"); if(!K) return; var val=0, dis=0, act=0; V.forEach(function(x){ var b=0; try{ b=_dxBase(x.p)||0; }catch(e){} val+=b; dis+=(+x.p.disbursed||0); act+=(pct(x.p.actual)||0); });
   var avg=V.length?act/V.length:0, nStop=V.filter(function(x){ return x.st==="stop"||x.st==="wd"; }).length;
@@ -26364,20 +26432,31 @@ function _gmKpi(V){ var K=document.getElementById("gmKpi"); if(!K) return; var v
     +'<div><b>'+ar(Math.round(avg*100))+'<small>%</small></b><span>متوسط الإنجاز</span></div>'
     +'<div class="'+(nStop?'bad':'')+'"><b>'+ar(nStop)+'</b><span>متوقف / سحب</span></div>'; }
 /* ---------------- اللوحة الجانبية ---------------- */
+var GM_ALL="مناطق المملكة";
+function _gmFOpt(k,key,label,color,n,on){ return '<button class="'+(on?'on':'')+'" onclick="gmTog(\''+k+'\',\''+key+'\')"><i class="ck"></i><i class="dt" style="background:'+color+'"></i><span>'+_gmE(label)+'</span><b>'+ar(n)+'</b></button>'; }
+function gmFO(k){ GM.fo=GM.fo===k?null:k; _gmSide(GM.list.filter(_gmMatch)); }
+function gmSideTog(){ var R=document.getElementById("gmRoot"); if(!R) return; var off=!R.classList.contains("side-off"); R.classList.toggle("side-off",off); try{ localStorage.setItem("gm_side",off?"0":"1"); }catch(e){} }
 function _gmSide(V){ var S=document.getElementById("gmSide"); if(!S) return; var F=GM.f, base=GM.list.filter(function(x){ return !F.reg||x.reg===_gmNz(F.reg); });
   var secs={}, sts={}, regs={}; base.forEach(function(x){ var s=String(x.p.sector||"").trim(); secs[s]=(secs[s]||0)+1; sts[x.st]=(sts[x.st]||0)+1; }); GM.list.forEach(function(x){ regs[x.p.region]=(regs[x.p.region]||0)+1; });
-  var RL=Object.keys(regs).sort(function(a,b){ return regs[b]-regs[a]; });
+  var last=function(a,b){ return (a===GM_ALL)-(b===GM_ALL); };
+  var RL=Object.keys(regs).sort(function(a,b){ return last(a,b)||regs[b]-regs[a]; });
+  var act=function(x){ return pct(x.p.actual)||0; };
   var grp={}; V.forEach(function(x){ var r=x.p.region||"—"; (grp[r]=grp[r]||[]).push(x); });
-  var GL=Object.keys(grp).sort(function(a,b){ return grp[b].length-grp[a].length; });
+  var avg=function(r){ return grp[r].reduce(function(t,x){ return t+act(x); },0)/grp[r].length; };
+  var GL=Object.keys(grp).sort(function(a,b){ return last(a,b)||avg(b)-avg(a); });
   var keepScroll=(S.querySelector(".gm-list")||{}).scrollTop||0, regScroll=(S.querySelector(".gm-regs")||{}).scrollLeft||0;
-  S.innerHTML='<div class="gm-tabs" onclick="if(innerWidth<820&&event.target.tagName!==\'BUTTON\')document.getElementById(\'gmSide\').classList.toggle(\'min\')"><b>المشاريع على الخريطة</b>'+(F.reg||F.sec.length||F.st.length||F.q?'<button onclick="gmClear()">مسح الفلاتر ✕</button>':'')+'</div>'
+  var stK=["ok","watch","late","stumb","stop","wd","ns"].filter(function(k){ return sts[k]; }), seK=Object.keys(GM_SEC).filter(function(s){ return secs[s]; });
+  var lbl=function(A,names){ return !A.length?'الكل':(A.length===1?names(A[0]):ar(A.length)+' محدد'); };
+  S.innerHTML='<div class="gm-tabs" onclick="if(innerWidth<820&&event.target.closest(\'button\')==null)document.getElementById(\'gmSide\').classList.toggle(\'min\')"><b>المشاريع على الخريطة</b><span class="sp"></span>'+(F.reg||F.sec.length||F.st.length||F.q?'<button class="clr" onclick="gmClear()">مسح ✕</button>':'')+'<button class="hide" title="إخفاء اللوحة" onclick="gmSideTog()">⟩</button></div>'
     +'<div class="gm-regs"><button class="'+(!F.reg?'on':'')+'" onclick="gmReg(\'\')"><b>الكل</b><span>'+ar(GM.list.length)+'</span></button>'+RL.map(function(r){ var on=F.reg&&_gmNz(F.reg)===_gmNz(r); return '<button class="'+(on?'on':'')+'" onclick="gmReg(\''+_gmE(r).replace(/'/g,"\\'")+'\')"><b>'+_gmE(r)+'</b><span>'+ar(regs[r])+'</span></button>'; }).join("")+'</div>'
     +'<label class="gm-q">'+_gmIco.q+'<input placeholder="بحث باسم المشروع أو الكود أو المقاول" value="'+_gmE(F.q)+'" oninput="clearTimeout(GM._qt);var v=this.value;GM._qt=setTimeout(function(){GM.f.q=v;_gmDraw(true);var i=document.querySelector(\'.gm-q input\');if(i){i.focus();i.setSelectionRange(v.length,v.length);}},350)"></label>'
-    +'<div class="gm-chips">'+["ok","watch","late","stumb","stop","wd","ns"].filter(function(k){ return sts[k]; }).map(function(k){ var on=F.st.indexOf(k)>-1; return '<button class="'+(on?'on':'')+'" onclick="gmTog(\'st\',\''+k+'\')"><i style="background:'+GM_ST[k].c+'"></i>'+GM_ST[k].l+' <b>'+ar(sts[k])+'</b></button>'; }).join("")+'</div>'
-    +'<div class="gm-chips sec">'+Object.keys(GM_SEC).filter(function(s){ return secs[s]; }).map(function(s){ var on=F.sec.indexOf(s)>-1; return '<button class="'+(on?'on':'')+'" onclick="gmTog(\'sec\',\''+s+'\')"><i style="background:'+GM_SEC[s]+'"></i>'+_gmE(s)+' <b>'+ar(secs[s])+'</b></button>'; }).join("")+'</div>'
-    +'<div class="gm-list">'+(V.length?GL.map(function(r){ return '<div class="gm-gh"><span>'+_gmE(r)+'</span><b>'+ar(grp[r].length)+'</b></div>'+grp[r].sort(function(a,b){ return String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }).map(function(x){ var a=Math.round((pct(x.p.actual)||0)*100), st=GM_ST[x.st]||GM_ST.ns;
+    +'<div class="gm-fbar"><button class="'+(GM.fo==='st'?'op ':'')+(F.st.length?'act':'')+'" onclick="gmFO(\'st\')"><em>الحالة</em><b>'+lbl(F.st,function(k){ return GM_ST[k].l; })+'</b><i>▾</i></button>'
+      +'<button class="'+(GM.fo==='sec'?'op ':'')+(F.sec.length?'act':'')+'" onclick="gmFO(\'sec\')"><em>القطاع</em><b>'+_gmE(lbl(F.sec,function(k){ return k; }))+'</b><i>▾</i></button></div>'
+    +(GM.fo==='st'?'<div class="gm-fdd">'+stK.map(function(k){ return _gmFOpt('st',k,GM_ST[k].l,GM_ST[k].c,sts[k],F.st.indexOf(k)>-1); }).join("")+'</div>':'')
+    +(GM.fo==='sec'?'<div class="gm-fdd">'+seK.map(function(k){ return _gmFOpt('sec',k,k,GM_SEC[k],secs[k],F.sec.indexOf(k)>-1); }).join("")+'</div>':'')
+    +'<div class="gm-list">'+(V.length?GL.map(function(r){ return '<div class="gm-gh"><span>'+_gmE(r)+'</span><em>متوسط الإنجاز '+ar(Math.round(avg(r)*100))+'%</em><b>'+ar(grp[r].length)+'</b></div>'+grp[r].sort(function(a,b){ return act(b)-act(a)||String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }).map(function(x){ var a=Math.round(act(x)*100), st=GM_ST[x.st]||GM_ST.ns;
         return '<button class="gm-it'+(GM.sel===x.p.code?' on':'')+'" data-c="'+_gmE(x.p.code)+'" onclick="gmTourStop();gmCard(\''+_gmE(x.p.code)+'\')"><i style="--r:'+st.c+'"></i><span><b>'+_gmE(x.p.name)+'</b><em>'+_gmE([x.p.code,x.p.contractor].filter(Boolean).join(" · "))+'</em></span><strong>'+(a?ar(a)+'%':'—')+'</strong><u><s style="width:'+a+'%;background:'+st.c+'"></s></u></button>'; }).join(""); }).join(""):'<div class="gm-empty">لا توجد مشاريع مطابقة</div>')+'</div>'
-    +(function(){ var c={exact:0,city:0,region:0}; GM.list.forEach(function(x){ var k=(x.src==='link'||x.src==='fix')?'exact':x.src; c[k]=(c[k]||0)+1; }); return '<div class="gm-note"><b>'+ar(c.exact)+'</b> بموقع فعلي من المحفظة · <b>'+ar(c.city)+'</b> على المدينة · <b>'+ar(c.region)+'</b> بموقع افتراضي داخل المنطقة — المواقع غير الفعلية بحلقة منقّطة.</div>'; })();
+    +(function(){ var c={exact:0,city:0,region:0}; GM.list.forEach(function(x){ var k=(x.src==='link'||x.src==='fix')?'exact':x.src; c[k]=(c[k]||0)+1; }); return '<div class="gm-note"><b>'+ar(c.exact)+'</b> بموقع فعلي · <b>'+ar(c.city)+'</b> على المدينة · <b>'+ar(c.region)+'</b> افتراضي داخل المنطقة</div>'; })();
   var L1=S.querySelector(".gm-list"); if(L1) L1.scrollTop=keepScroll; var R1=S.querySelector(".gm-regs"); if(R1) R1.scrollLeft=regScroll; }
 function gmTog(k,v){ var A=GM.f[k], i=A.indexOf(v); if(i>-1) A.splice(i,1); else A.push(v); _gmDraw(true); }
 function gmReg(r){ gmTourStop(); if(GM.sel) gmCardClose(); GM.f.reg=r||""; _gmDraw(true); }
@@ -26417,7 +26496,7 @@ function gmCard(code,tour){ var x=GM.list.filter(function(y){ return String(y.p.
     if(GM.cl.eachLayer) GM.cl.eachLayer(function(m){ var y=GM.list.filter(function(q){ return q.m===m; })[0]; if(y) m.setIcon(_gmIcon(y)); }); } }
 function gmCardClose(){ var C=document.getElementById("gmCard"); if(C) C.classList.remove("on"); var R0=document.getElementById("gmRoot"); if(R0) R0.classList.remove("card-on"); GM.sel=null; document.querySelectorAll(".gm-it.on").forEach(function(b){ b.classList.remove("on"); }); if(GM.cl&&GM.cl.eachLayer) GM.cl.eachLayer(function(m){ var y=GM.list.filter(function(q){ return q.m===m; })[0]; if(y) m.setIcon(_gmIcon(y)); }); }
 function gmOpen(k,code){ gmExit(true); try{ if(k==="dash") projDash(code); else projCard(code); }catch(e){} }
-try{ window.projectsMapAnswer=projectsMapAnswer; window.gmCard=gmCard; window.gmCardClose=gmCardClose; window.gmTog=gmTog; window.gmReg=gmReg; window.gmClear=gmClear; window.gmMode=gmMode; window.gmFull=gmFull; window.gmExit=gmExit; window.gmTour=gmTour; window.gmTourStop=gmTourStop; window.gmOpen=gmOpen; window.gmPick=gmPick; window.gmPickCancel=gmPickCancel; window.gmFixReset=gmFixReset; window._gmToast=_gmToast; }catch(e){}
+try{ window.projectsMapAnswer=projectsMapAnswer; window.gmCard=gmCard; window.gmCardClose=gmCardClose; window.gmTog=gmTog; window.gmReg=gmReg; window.gmClear=gmClear; window.gmMode=gmMode; window.gmFull=gmFull; window.gmExit=gmExit; window.gmTour=gmTour; window.gmTourStop=gmTourStop; window.gmOpen=gmOpen; window.gmFO=gmFO; window.gmSideTog=gmSideTog; window.gmPick=gmPick; window.gmPickCancel=gmPickCancel; window.gmFixReset=gmFixReset; window._gmToast=_gmToast; }catch(e){}
 </script>
 </body>
 </html>
