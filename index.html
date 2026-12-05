@@ -26387,17 +26387,18 @@ function gmMode(m){ GM.mode=m; try{ localStorage.setItem("gm_mode",m); }catch(e)
 function gmFull(){ var e=document.getElementById("gmRoot"); if(!e) return; if(document.fullscreenElement){ var xp=document.exitFullscreen(); if(xp&&xp.catch) xp.catch(function(){}); return; } var rq=e.requestFullscreen||e.webkitRequestFullscreen; if(rq){ var p=rq.call(e); if(p&&p.catch) p.catch(function(){}); } }
 document.addEventListener("fullscreenchange",function(){ if(GM.map&&document.getElementById("gmRoot")) setTimeout(function(){ try{ GM.map.invalidateSize(); }catch(e){} },200); });
 /* ---------------- جولة تلقائية ---------------- */
-function gmTour(){ if(GM.tour){ gmTourStop(); return; } var V=GM.list.filter(_gmMatch).sort(function(a,b){ return String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }); if(!V.length) return; var i=0;
-  if(GM.sel){ var j=V.map(function(x){ return x.p.code; }).indexOf(GM.sel); if(j>-1) i=j+1; }
-  var step=function(){ var x=V[i%V.length]; i++; gmCard(x.p.code,true); }; step(); GM.tour=setInterval(step,6000); var b=document.getElementById("gmTourB"); if(b){ b.classList.add("on"); b.innerHTML=_gmIco.stop+'<span>إيقاف الجولة</span>'; } }
-function gmTourStop(){ if(GM.tour){ clearInterval(GM.tour); GM.tour=null; } var b=document.getElementById("gmTourB"); if(b){ b.classList.remove("on"); b.innerHTML=_gmIco.play+'<span>جولة</span>'; } }
+/* ترتيب الجولة: المشاريع ذات الموقع الفعلي أولاً، ثم الأعلى في نسبة الإنجاز الفعلية */
+function _gmTourOrder(){ return GM.list.filter(_gmMatch).sort(function(a,b){ var ra=a.approx?1:0, rb=b.approx?1:0; if(ra!==rb) return ra-rb; var d=(pct(b.p.actual)||0)-(pct(a.p.actual)||0); return d||String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }); }
+function gmTour(){ if(GM.tour){ gmTourStop(); return; } var V=_gmTourOrder(); if(!V.length) return; var i=0; GM.tourList=V;
+  var step=function(){ var x=V[i%V.length]; i++; gmCard(x.p.code,true); }; GM.tour=-1; step(); GM.tour=setInterval(step,6000); var b=document.getElementById("gmTourB"); if(b){ b.classList.add("on"); b.innerHTML=_gmIco.stop+'<span>إيقاف الجولة</span>'; } }
+function gmTourStop(){ if(GM.tour){ clearInterval(GM.tour); GM.tour=null; } GM.tourList=null; var b=document.getElementById("gmTourB"); if(b){ b.classList.remove("on"); b.innerHTML=_gmIco.play+'<span>جولة</span>'; } }
 /* ---------------- كارت المشروع ---------------- */
 function gmCard(code,tour){ var x=GM.list.filter(function(y){ return String(y.p.code)===String(code); })[0]; if(!x) return; var p=x.p, C=document.getElementById("gmCard"); if(!C) return; GM.sel=p.code;
   var a=pct(p.actual)||0, pl=pct(p.planned)||0, dev=Math.round((pl-a)*100), st=GM_ST[x.st]||GM_ST.ns, img=null; try{ img=(_pcImgs(p,1)||[])[0]; }catch(e){}
   var val="", dis=""; try{ val=_dxM(_dxBase(p)); }catch(e){} try{ var dv=+p.disbursed||0, bv=_dxBase(p)||0; dis=_dxM(dv)+(bv?' <small>('+ar(Math.round(dv/bv*100))+'%)</small>':''); }catch(e){}
   var end=""; try{ end=fmtDateTxt(endDateOf(p))||""; }catch(e){}
   var lv=null; try{ if(typeof FV!=="undefined"&&FV.list) lv=FV.list.filter(function(v){ return v.code===p.code; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); })[0]; }catch(e){}
-  var V=GM.list.filter(_gmMatch).sort(function(a,b){ return String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }), ix=Math.max(0,V.indexOf(x)), prev=V[(ix-1+V.length)%V.length]||x, next=V[(ix+1)%V.length]||x;
+  var V=(GM.tour&&GM.tourList)?GM.tourList:GM.list.filter(_gmMatch).sort(function(a,b){ return String(a.p.code).localeCompare(String(b.p.code),"en",{numeric:true}); }), ix=Math.max(0,V.indexOf(x)), prev=V[(ix-1+V.length)%V.length]||x, next=V[(ix+1)%V.length]||x;
   var gurl=x.approx?"":'https://www.google.com/maps?q='+x.ll[0]+','+x.ll[1];
   var kv=[["القيمة التعاقدية",val],["المنصرف",dis],["المقاول",p.contractor],["الاستشاري",p.consultant],["تاريخ الانتهاء",end],["آخر زيارة ميدانية",lv?(typeof fmtDateTxt==="function"?fmtDateTxt(lv.date):lv.date):""]].filter(function(r){ var t=String(r[1]||"").replace(/<[^>]+>/g,"").trim(); return t&&!/^[ـ\-–—\s.]+$/.test(t); });
   C.innerHTML='<div class="gm-ci'+(img?'':' noimg')+'">'+(img?'<img src="'+_gmE(img)+'" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':'')+'<i></i>'
