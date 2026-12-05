@@ -13434,7 +13434,7 @@ function _pfParse(file){ return loadXLSX().then(function(){ return file.arrayBuf
     for(var r2=best.hr+1;r2<best.grid.length;r2++){ if(_lk(r2,_ci)||_lk(r2,_li)) { _has=true; break; } }
     if(_has){ if(_ci<0){ _ci=head.length; head.push("الإحداثيات"); best.grid[best.hr]=head; fields.coords="الإحداثيات"; }
       for(var r3=best.hr+1;r3<best.grid.length;r3++){ var row=best.grid[r3]; while(row.length<=_ci) row.push(""); var cur=String(row[_ci]||"").trim();
-        var L1=_lk(r3,_ci), L2=_lk(r3,_li); if(L1&&!/^https?:/i.test(cur)&&!parseLatLng(cur)) row[_ci]=L1; else if(!cur&&L2) row[_ci]=L2; } } }catch(e){}
+        var L1=_lk(r3,_ci).replace(/&amp;/g,"&"), L2=_lk(r3,_li).replace(/&amp;/g,"&"); if(L1&&!/^https?:/i.test(cur)&&!parseLatLng(cur)) row[_ci]=L1; else if(!cur&&L2) row[_ci]=L2; } } }catch(e){}
   var d=rowsToData(best.grid);
   if(!d.length) throw new Error("قُرئت العناوين لكن لا توجد صفوف مشاريع (يلزم عمودا «الكود» و«مسمى المشروع»).");
   var cs=[]; try{ cs=_pfCancelledFrom(wb); }catch(e){}
@@ -26251,7 +26251,7 @@ function _gmInReg(pt,reg){ if(!GM.geo) return true; var k=_gmNz(reg), fs=GM.geo.
 var GM_FIX={}; try{ GM_FIX=JSON.parse(localStorage.getItem("gm_fix")||"{}")||{}; }catch(e){}
 function _gmKSA(a,b){ return a>10&&a<35&&b>30&&b<60?[a,b]:null; }
 /* قراءة إحداثيات من نص: رابط كامل (دبوس المكان أولاً) · «خط عرض، خط طول» · درجات ودقائق وثوانٍ */
-function _gmParse(v){ var s=String(v||"").trim(); if(!s) return null; try{ s=decodeURIComponent(s); }catch(e){}
+function _gmParse(v){ var s=String(v||"").trim().replace(/&amp;/g,"&"); if(!s) return null; try{ s=decodeURIComponent(s); }catch(e){}
   var m, P=/^https?:/i.test(s)?[/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,/[?&](?:q|query|ll|daddr|destination)=(-?\d{1,2}\.\d+)\s*,\s*\+?(-?\d{1,3}\.\d+)/,/\/(?:search|place|dir)\/(-?\d{1,2}\.\d+)\s*,\s*\+?(-?\d{1,3}\.\d+)/,/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/]
     :[/^\D{0,20}?(-?\d{1,2}\.\d{3,})\s*[,،\s]\s*(-?\d{1,3}\.\d{3,})\D{0,20}$/];
   for(var i=0;i<P.length;i++){ m=s.match(P[i]); if(m){ var r=_gmKSA(+m[1],+m[2])||_gmKSA(+m[2],+m[1]); if(r) return r; } }

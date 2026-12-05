@@ -26,7 +26,7 @@ const pfStore = () => globalThis.__REEF_PF_STORE || getStore({ name: "reef-portf
 const geoStore = () => globalThis.__REEF_GEO_STORE || getStore({ name: "reef-geo", consistency: "strong" });
 // روابط مواقع Google Maps (المختصرة والكاملة) → إحداثيات · الطلب مقصور على نطاقات Google فقط
 const GEO_HOST = /^(maps\.app\.goo\.gl|goo\.gl|g\.co|(www\.|maps\.)?google\.(com|com\.sa|[a-z]{2,3}(\.[a-z]{2})?))$/i;
-function geoLL(s) { s = String(s || ""); try { s = decodeURIComponent(s); } catch (e) {}
+function geoLL(s) { s = String(s || "").replace(/&amp;/g, "&"); try { s = decodeURIComponent(s); } catch (e) {}
   const P = [/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, /[?&](?:q|query|ll|daddr|destination)=(-?\d{1,2}\.\d+)\s*,\s*\+?(-?\d{1,3}\.\d+)/,
     /\/(?:search|place|dir)\/(-?\d{1,2}\.\d+)\s*,\s*\+?(-?\d{1,3}\.\d+)/, /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/];
   for (const re of P) { const m = s.match(re); if (m) { const a = +m[1], b = +m[2]; if (a > 10 && a < 35 && b > 30 && b < 60) return [Math.round(a * 1e6) / 1e6, Math.round(b * 1e6) / 1e6]; } } return null; }
@@ -129,7 +129,7 @@ export default async (req) => {
     }
     // ===== تحويل روابط مواقع المشاريع إلى إحداثيات (عام · نطاقات Google فقط · مخزّن مؤقتاً) =====
     if (d.action === "geo_resolve") {
-      const urls = (Array.isArray(d.urls) ? d.urls : []).map(u => String(u || "").trim().slice(0, 600)).filter(u => /^https?:\/\//i.test(u)).slice(0, 25);
+      const urls = (Array.isArray(d.urls) ? d.urls : []).map(u => String(u || "").trim().replace(/&amp;/g, "&").slice(0, 600)).filter(u => /^https?:\/\//i.test(u)).slice(0, 25);
       const G = geoStore(), out = {}; let i = 0;
       const work = async () => { while (i < urls.length) { const u = urls[i++], k = "g2_" + crypto.createHash("sha1").update(u).digest("hex");
         let c = await G.get(k, { type: "json" }).catch(() => null);
