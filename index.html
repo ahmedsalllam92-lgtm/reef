@@ -26295,6 +26295,11 @@ try{ window.pfxFull=pfxFull; window.pfxOpen=pfxOpen; window.pfxF=pfxF; window.pf
   .gm-tabs .hide,.gm-sopen{display:none}
   .gm-side{width:auto}
 }
+/* أسماء المناطق متمركزة على نقطتها */
+.gm-rl b{bottom:-2px}.gm-rl span{top:2px}
+.gm-rl.sm b{bottom:-10px}
+.gm.m-dark .gm-rl b{color:rgba(255,255,255,.92)}
+.gm-rl .in{position:absolute;left:0;top:0;transition:transform .25s ease}
 </style>
 <script id="gmJs">/* ================= خريطة المشاريع — شاشة كاملة بوضعين (داكن / قمر صناعي) ================= */
 var GM={map:null,f:{sec:[],st:[],reg:"",q:""},mode:"dark",cl:null,regL:null,lblL:null,cityL:null,geo:null,sel:null,list:[],tour:null};
@@ -26358,7 +26363,7 @@ function _gmPickSave(ll){ var code=GM.pick; gmPickCancel(); _gmToast("● جار
   _shareApi({action:"geo_fix_put",key:_shKey(),code:code,ll:[ll.lat,ll.lng]}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر الحفظ"); GM_FIX=j.fix; try{ localStorage.setItem("gm_fix",JSON.stringify(GM_FIX)); }catch(e){} _gmToast(""); _gmRebuild(); gmCard(code); })
     .catch(function(e){ _gmToast('تعذّر الحفظ: '+_gmE(e.message)+' <button onclick="_gmToast(\'\')">إغلاق</button>'); }); }
 function gmFixReset(code){ if(!confirm("إرجاع المشروع لموقعه من المحفظة؟")) return; _shareApi({action:"geo_fix_put",key:_shKey(),code:code,ll:null}).then(function(j){ if(j&&j.ok){ GM_FIX=j.fix; try{ localStorage.setItem("gm_fix",JSON.stringify(GM_FIX)); }catch(e){} _gmRebuild(); gmCard(code); } }); }
-function _gmRebuild(){ GM._seen={}; GM.list=(DATA||[]).map(function(p){ var g=_gmLL(p); return g?{p:p,ll:g.ll,approx:g.approx,src:g.src,raw:g.raw,st:_gmSt(p),reg:_gmRegOf(p)}:null; }).filter(Boolean); _gmDraw(false); }
+function _gmRebuild(){ GM._seen={}; GM._pole={}; GM.list=(DATA||[]).map(function(p){ var g=_gmLL(p); return g?{p:p,ll:g.ll,approx:g.approx,src:g.src,raw:g.raw,st:_gmSt(p),reg:_gmRegOf(p)}:null; }).filter(Boolean); _gmDraw(false); }
 function _gmNeed(){ return new Promise(function(res,rej){ var t0=Date.now(); (function w(){ if(window.L&&L.map) return res(); if(Date.now()-t0>12000) return rej(new Error("تعذّر تحميل مكتبة الخرائط — تحقق من الاتصال بالإنترنت")); setTimeout(w,120); })(); })
   .then(function(){ if(L.markerClusterGroup) return; return new Promise(function(res){ var c=document.createElement("link"); c.rel="stylesheet"; c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css"; document.head.appendChild(c);
     var s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"; s.onload=function(){ res(); }; s.onerror=function(){ res(); }; document.head.appendChild(s); }); })
@@ -26405,15 +26410,35 @@ function _gmInit(){ var el=document.getElementById("gmMap"); if(!el) return; el.
 function _gmXY(ll){ var X=document.getElementById("gmXY"); if(!X||!GM.map) return; ll=ll||GM.map.getCenter(); X.innerHTML='<b>'+Math.abs(ll.lat).toFixed(5)+'°'+(ll.lat>=0?'N':'S')+' '+Math.abs(ll.lng).toFixed(5)+'°'+(ll.lng>=0?'E':'W')+'</b><span>ZOOM '+(Math.round(GM.map.getZoom()*4)/4)+'</span>'; }
 function _gmCities(){ if(!GM.map||!GM.cityL) return; var z=GM.map.getZoom(); GM_CITY.forEach(function(c){ var on=c[3]===1?z>=6:z>=7; if(on&&!GM.cityL.hasLayer(c.m)) GM.cityL.addLayer(c.m); else if(!on&&GM.cityL.hasLayer(c.m)) GM.cityL.removeLayer(c.m); }); }
 function _gmRegStyle(f){ var on=GM.f.reg&&_gmNz(GM.f.reg)===_gmNz(f.properties.n), dk=GM.mode==="dark";
-  return {color:on?"#E9C77E":(dk?"#9FE6CF":"#BFF0DF"),weight:on?2.6:1.3,opacity:on?1:(GM.f.reg?0.35:0.75),dashArray:"5 6",fillColor:on?"#E9C77E":"#9FE6CF",fillOpacity:on?0.07:0.015}; }
+  return {color:on?"#E9C77E":(dk?"#9FE6CF":"#F2FFF9"),weight:on?2.6:(dk?1:1.7),opacity:on?1:(dk?(GM.f.reg?0.22:0.38):(GM.f.reg?0.55:0.95)),dashArray:dk?"4 6":"6 5",fillColor:on?"#E9C77E":"#9FE6CF",fillOpacity:on?0.07:0.015}; }
 /* أسماء المناطق الكبيرة على الخريطة */
+/* موضع اسم المنطقة: أبعد نقطة داخلها عن الحدود وعن نقاط المشاريع (يُحسب مرة ويُحفظ) */
+GM._pole={};
+function _gmPole(f,k){ if(GM._pole[k]) return GM._pole[k]; var g=f.geometry, polys=g.type==="Polygon"?[g.coordinates]:g.coordinates, ring=null, ba=0;
+  polys.forEach(function(pg){ var r=pg[0], xs=r.map(function(q){ return q[0]; }), ys=r.map(function(q){ return q[1]; }), a=(Math.max.apply(0,xs)-Math.min.apply(0,xs))*(Math.max.apply(0,ys)-Math.min.apply(0,ys)); if(a>ba){ ba=a; ring=r; } });
+  var xs=ring.map(function(q){ return q[0]; }), ys=ring.map(function(q){ return q[1]; }), x0=Math.min.apply(0,xs), x1=Math.max.apply(0,xs), y0=Math.min.apply(0,ys), y1=Math.max.apply(0,ys), N=36, best=null, bs=-1;
+  var pts=GM.list.filter(function(x){ return x.reg===k; }).map(function(x){ return x.ll; });
+  for(var i=1;i<N;i++) for(var j=1;j<N;j++){ var pt=[y0+(y1-y0)*i/N, x0+(x1-x0)*j/N]; if(!_gmPip(pt,ring)) continue; var d=1e9;
+    for(var e=1;e<ring.length;e++){ var dd=_gmSegD(pt,ring[e-1],ring[e]); if(dd<d) d=dd; }
+    var pd=1e9; pts.forEach(function(q){ var dq=Math.hypot((q[0]-pt[0])*1.7,(q[1]-pt[1])*Math.cos(pt[0]*Math.PI/180)*0.75); if(dq<pd) pd=dq; });
+    var sc=Math.min(d,pd*0.9); if(sc>bs){ bs=sc; best=pt; } }
+  return (GM._pole[k]=best||[(y0+y1)/2,(x0+x1)/2]); }
 function _gmLabels(){ if(!GM.map||!GM.lblL||!GM.regL) return; GM.lblL.clearLayers(); var z=GM.map.getZoom(); if(z<4.75) return; var V=GM.list.filter(_gmMatch), agg={}, seen={};
   V.forEach(function(x){ var k=x.reg; (agg[k]=agg[k]||{n:0,v:0}); agg[k].n++; try{ agg[k].v+=_dxBase(x.p)||0; }catch(e){} });
   GM.regL.eachLayer(function(l){ var nm=l.feature.properties.n, k=_gmNz(nm), a=agg[k]; if(!a) return; var b=l.getBounds(), area=(b.getNorth()-b.getSouth())*(b.getEast()-b.getWest()); if(seen[k]&&seen[k].area>area) return;
-    var c=(typeof REGION_LL!=="undefined"&&REGION_LL[nm])?REGION_LL[nm]:[b.getCenter().lat,b.getCenter().lng];
+    var c=_gmPole(l.feature,k);
     if(seen[k]) GM.lblL.removeLayer(seen[k].m);
-    var on=GM.f.reg&&_gmNz(GM.f.reg)===k, m=L.marker([c[0]+(z>6.5?0.35:0.9),c[1]],{pane:"gmTxt",interactive:false,icon:L.divIcon({className:"gm-rl"+(on?" on":"")+(z<6.25?" sm":""),html:'<b>'+_gmE(nm)+'</b><span>'+ar(a.n)+' مشروع · '+_gmMoney(a.v)+'</span>',iconSize:[0,0]})});
-    GM.lblL.addLayer(m); seen[k]={m:m,area:area}; }); }
+    var on=GM.f.reg&&_gmNz(GM.f.reg)===k, m=L.marker(c,{pane:"gmTxt",interactive:false,icon:L.divIcon({className:"gm-rl"+(on?" on":"")+(z<6.25?" sm":""),html:'<div class="in"><b>'+_gmE(nm)+'</b><span>'+ar(a.n)+' مشروع · '+_gmMoney(a.v)+'</span></div>',iconSize:[0,0]})});
+    GM.lblL.addLayer(m); seen[k]={m:m,area:area}; }); clearTimeout(GM._dct); GM._dct=setTimeout(_gmDeclutter,450); }
+/* إزاحة اسم المنطقة على الشاشة إن غطّى نقطة أو تجمّعاً أو اسماً آخر */
+function _gmDeclutter(){ var R0=document.getElementById("gmRoot"); if(!R0) return; var M=[].map.call(R0.querySelectorAll(".gm-clu,.gm-pin"),function(e){ var r=e.getBoundingClientRect(); return {l:r.left-3,r:r.right+3,t:r.top-3,b:r.bottom+3}; }), placed=[];
+  var hit=function(a,L){ return L.some(function(m){ return a.l<m.r&&a.r>m.l&&a.t<m.b&&a.b>m.t; }); };
+  var O=[[0,0],[0,-26],[0,26],[0,-44],[0,44],[-70,0],[70,0],[-60,-28],[60,-28],[-60,28],[60,28],[0,-64],[0,64],[-110,0],[110,0]];
+  [].forEach.call(R0.querySelectorAll(".gm-rl .in"),function(el){ el.style.transform=""; var bs=[].map.call(el.children,function(c){ return c.getBoundingClientRect(); }).filter(function(b){ return b.width>0; }); if(!bs.length) return;
+    var base={l:Math.min.apply(0,bs.map(function(b){ return b.left; })),r:Math.max.apply(0,bs.map(function(b){ return b.right; })),t:Math.min.apply(0,bs.map(function(b){ return b.top; })),b:Math.max.apply(0,bs.map(function(b){ return b.bottom; }))};
+    var ov=function(a,L){ return L.reduce(function(t,m){ var w=Math.min(a.r,m.r)-Math.max(a.l,m.l), h=Math.min(a.b,m.b)-Math.max(a.t,m.t); return t+(w>0&&h>0?w*h:0); },0); }, bi=0, bo=1e12, ba=base;
+    for(var i=0;i<O.length;i++){ var a={l:base.l+O[i][0],r:base.r+O[i][0],t:base.t+O[i][1],b:base.b+O[i][1]}, o=ov(a,M)+ov(a,placed)*2+i*2; if(o<bo){ bo=o; bi=i; ba=a; } if(o===i*2) break; }
+    if(bi) el.style.transform="translate("+O[bi][0]+"px,"+O[bi][1]+"px)"; placed.push(ba); }); }
 function _gmMatch(x){ var F=GM.f, p=x.p; if(F.sec.length&&F.sec.indexOf(String(p.sector||"").trim())<0) return false; if(F.st.length&&F.st.indexOf(x.st)<0) return false; if(F.reg&&x.reg!==_gmNz(F.reg)) return false;
   if(F.q){ var q=_gmNz(F.q); if(_gmNz([p.code,p.name,p.contractor,p.location,p.sector].join(" ")).indexOf(q)<0) return false; } return true; }
 function _gmIcon(x){ var st=GM_ST[x.st]||GM_ST.ns; return L.divIcon({className:"gm-pin"+(x.approx?" ap":"")+(GM.sel===x.p.code?" sel":""),html:'<em style="--r:'+st.c+'"></em><i style="--r:'+st.c+';--s:'+_gmSecC(x.p)+'"></i>',iconSize:[30,30],iconAnchor:[15,15]}); }
