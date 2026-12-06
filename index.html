@@ -26714,6 +26714,30 @@ try{ window.projectsMapAnswer=projectsMapAnswer; window.gmCard=gmCard; window.gm
 [data-theme="dark"] .fvg{background:#14201A;border-color:#24352C}[data-theme="dark"] .fvg-h b{color:#CFE3D6}
 @media(max-width:600px){.fvg{margin:10px 8px;padding:10px}.fvg-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fvg-nv{width:38px;height:38px;font-size:24px}}
 @media print{.fvg,.fvg-lb{display:none!important}}
+
+/* التقرير المختصر — خلفية كريمية + شريحة المشاريع المزارة */
+.fvbr section.mgs{background:#FBFAF3!important}.fvbr section.mgs .m5-b{background:transparent!important}
+.fvb1{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:22px;height:100%;align-items:stretch}
+.fvb1-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid #DCE3DE;padding-bottom:7px;margin-bottom:10px}
+.fvb1-h b{font-size:15px;font-weight:800;color:#0B3D2E}.fvb1-h span{font-size:12px;color:#6B7A72;font-weight:700}
+.fvb1-t{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;border:1px solid #D5DED8}
+.fvb1-t th{background:#0B3D2E;color:#fff;font-weight:700;padding:8px 8px;text-align:right;white-space:nowrap}
+.fvb1-t td{padding:7px 8px;border-top:1px solid #E6ECE8;color:#24322B;white-space:nowrap}
+.fvb1-t tbody tr:nth-child(even) td{background:#F7F8F4}
+.fvb1-t td.n{color:#8A968F;text-align:center;width:22px}.fvb1-t td.c{font-weight:800;color:#0B3D2E;text-align:center}
+.fvb1-t td.nm{white-space:normal;line-height:1.4;max-width:300px;font-weight:600}
+.fvb1-t td.d{color:#4F6157}.fvb1-t td.pc{font-weight:800;color:#0E6B45;text-align:center}.fvb1-t td.pc.bad{color:#A23B44}
+.fvb1-t.sm{font-size:11.5px}.fvb1-t.sm td{padding:5px 8px}
+.fvb1-sd{display:flex;flex-direction:column;gap:16px;min-width:0}
+.fvb1-mw{display:flex;align-items:center;gap:14px}
+.fvb1-mw svg{flex:1;min-width:0;height:310px}
+.fvb1-mw ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-width:120px}
+.fvb1-mw li{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#24322B}
+.fvb1-mw li i{width:10px;height:10px;border-radius:2px;background:#C9CFCA;flex:none}
+.fvb1-mw li span{flex:1}.fvb1-mw li b{font-weight:800;color:#0B3D2E}
+.fvb1-br{display:grid;grid-template-columns:96px minmax(0,1fr) 26px 40px;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #E8ECE6;font-size:13px}
+.fvb1-br span{font-weight:700;color:#24322B}.fvb1-br i{display:block;height:9px;background:#E9EEE9;border-radius:2px;overflow:hidden}
+.fvb1-br u{display:block;height:100%;background:#1E6B45}.fvb1-br b{font-weight:800;color:#0B3D2E;text-align:center}.fvb1-br em{font-style:normal;color:#6B7A72;font-weight:700;text-align:left}
 </style>
 <script id="fvcJs">/* صورة الغلاف: صورة المهندسين في الموقع (مختارة من صور التقارير) — وإلا صورة الغلاف المختارة يدوياً أو الأولى */
 var FV_COVERS=["kuzopz9xkl9ow0qo8rkd", "egeew9lsawla0kujhosc", "kole0qvcti4saukraibi", "ls2wwdhkk8ijxmbgibkb", "chddlfueh5wawosjssfv", "abnzxe6zoykocegcf2hw", "thvmlapwkymhrq8cywn4", "assnakgvtnkfuwblpfvw", "ifs97onaqdci88dkwy3x", "wbejaitgnwtyrbxqwdi1", "g4vicb4mzrdpbrgo1occ", "tetawssi8sctxxwkpjfc", "cke9tszqjvpexzni9osm"];
@@ -26779,17 +26803,29 @@ function _fvbBars(M,tot,c){ var K=Object.keys(M).sort(function(a,b){ return M[b]
   return '<div class="fvb-bars">'+K.map(function(k){ return '<div><span>'+_fvE(k)+'</span><i><u style="width:'+Math.round(M[k]/mx*100)+'%;background:'+c+'"></u></i><b>'+ar(M[k])+'</b></div>'; }).join("")+'</div>'; }
 function _fvbTbl(title,M,tot,colors){ var K=Object.keys(M).sort(function(a,b){ return M[b]-M[a]; });
   return '<table class="fvb-t"><thead><tr><th>'+title+'</th><th>العدد</th><th>النسبة</th></tr></thead><tbody>'+K.map(function(k){ var pc=Math.round(M[k]/Math.max(1,tot)*100); return '<tr><td>'+(colors&&colors[k]?'<i style="background:'+colors[k]+'"></i>':'')+_fvE(k)+'</td><td class="n">'+ar(M[k])+'</td><td class="p"><span><u style="width:'+pc+'%"></u></span>'+ar(pc)+'%</td></tr>'; }).join("")+'</tbody><tfoot><tr><td>الإجمالي</td><td class="n">'+ar(tot)+'</td><td class="p">'+ar(100)+'%</td></tr></tfoot></table>'; }
-function _fvbStats(VV){ var pr={}, rg={}, sec={}, team={}, ph=0, A=[], st={}, np=0, need=0, wd=0;
-  var SL={ok:"منتظم",watch:"يحتاج متابعة",late:"متأخر",stumb:"متعثّر",ns:"لم يبدأ"}, SC={"منتظم":"#0E6B45","يحتاج متابعة":"#C9A961","متأخر":"#D9737F","متعثّر":"#B96A5B","في إجراءات السحب":"#4A5651","متوقف":"#B0433A","لم يبدأ":"#AEB7B2"};
-  VV.forEach(function(v){ var p=_fvProj(v.code), r=v.region||(p&&p.region)||"—", s=v.sector||(p&&p.sector)||"—";
-    if(!pr[v.code]){ pr[v.code]=1; np++; var S=_fvSt(p), k=S?(S.stop?"متوقف":(S.wd?"في إجراءات السحب":SL[S.cat]||"لم يبدأ")):"لم يبدأ"; st[k]=(st[k]||0)+1; if(S&&S.bad) need++; if(S&&S.wd) wd++; var o=_fvOb(v); if(o.v!=null) A.push(o.v); }
-    rg[r]=(rg[r]||0)+1; sec[s]=(sec[s]||0)+1; ph+=(v.photos||[]).length; _fvVis(v).forEach(function(x){ team[x.n]=1; }); });
-  var avg=A.length?Math.round(A.reduce(function(s,x){ return s+x; },0)/A.length):null, d0=_fvDt(VV[VV.length-1]), d1=_fvDt(VV[0]);
-  var K=[["الزيارات الميدانية",ar(VV.length)],["المشاريع المزارة",ar(np)],["المناطق",ar(Object.keys(rg).length)],["الصور الميدانية",ar(ph)],["أعضاء فرق الزيارة",ar(Object.keys(team).length)],["متوسط الإنجاز",avg==null?"—":ar(avg)+"%"],["تحتاج تدخلاً",ar(need),need?"bad":""]];
-  return '<div class="fvb-st"><div class="fvb-hd"><span>فترة التقرير: <b>'+_fvDtx(d0)+'</b> إلى <b>'+_fvDtx(d1)+'</b></span><span>المصدر: سجل الزيارات الميدانية وبيانات المنصة بتاريخ '+_fvDtx(new Date())+'</span></div>'
-    +'<div class="fvb-kb">'+K.map(function(k){ return '<div class="'+(k[2]||"")+'"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'; }).join("")+'</div>'
-    +(need?'<div class="fvb-nt">ملاحظة: '+ar(need)+' من المشاريع المزارة تتطلب تدخلاً'+(wd?'، منها '+ar(wd)+' في إجراءات السحب':'')+'، وتفاصيلها موضحة في بطاقات الزيارات.</div>':'')
-    +'<div class="fvb-g">'+_fvbTbl("المنطقة",rg,VV.length)+_fvbTbl("القطاع",sec,VV.length)+_fvbTbl("حالة المشروع",st,np,SC)+'</div></div>'; }
+function _fvbStats(VV){ var seen={}, P=[], sec={}, reg={}, other=0;
+  VV.forEach(function(v){ if(seen[v.code]) return; seen[v.code]=1; P.push(v); });
+  P.sort(function(a,b){ return String(a.date||"").localeCompare(String(b.date||""))||String(a.code).localeCompare(String(b.code)); });
+  P.forEach(function(v){ var p=_fvProj(v.code), s=v.sector||(p&&p.sector)||"—", rs=v.region||(p&&p.region)||"", hit=false;
+    sec[s]=(sec[s]||0)+1;
+    try{ KSA_REG.r.forEach(function(r){ if(!hit&&_regionHas(rs,r.ar)){ reg[r.ar]=(reg[r.ar]||0)+1; hit=true; } }); }catch(e){}
+    if(!hit) other++; });
+  var n=P.length, sm=n>14;
+  var rows=P.map(function(v,i){ var p=_fvProj(v.code), ob=_fvOb(v), S=_fvSt(p);
+    return '<tr><td class="n">'+ar(i+1)+'</td><td class="c ltr">'+_fvE(v.code)+'</td><td class="nm">'+_fvE(v.name||(p&&p.name)||v.code)+'</td><td>'+_fvE(v.sector||(p&&p.sector)||"—")+'</td><td>'+_fvE(v.region||(p&&p.region)||"—")+'</td><td class="d">'+_fvE(_fvDate(v.date))+'</td><td class="pc'+(S&&S.bad?' bad':'')+'">'+(ob.v!=null?ar(ob.v)+'%':'—')+'</td></tr>'; }).join("");
+  var tbl='<div class="fvb1-pj"><div class="fvb1-h"><b>المشاريع التي تمت زيارتها</b><span>'+ar(n)+' مشروع · '+ar(VV.length)+' زيارة</span></div>'
+    +'<table class="fvb1-t'+(sm?' sm':'')+'"><thead><tr><th>#</th><th>الكود</th><th>المشروع</th><th>القطاع</th><th>المنطقة</th><th>تاريخ الزيارة</th><th>الإنجاز</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  var K=Object.keys(sec).sort(function(a,b){ return sec[b]-sec[a]; }), mx=Math.max.apply(null,K.map(function(k){ return sec[k]; }).concat([1]));
+  var secH='<div class="fvb1-sc"><div class="fvb1-h"><b>حسب القطاع</b><span>'+ar(K.length)+' قطاعات</span></div>'
+    +K.map(function(k){ var pc=Math.round(sec[k]/Math.max(1,n)*100); return '<div class="fvb1-br"><span>'+_fvE(k)+'</span><i><u style="width:'+Math.round(sec[k]/mx*100)+'%"></u></i><b>'+ar(sec[k])+'</b><em>'+ar(pc)+'%</em></div>'; }).join("")+'</div>';
+  var map='';
+  try{ var R=KSA_REG.r, mr=Math.max.apply(null,R.map(function(r){ return reg[r.ar]||0; }).concat([1])), shade=function(v){ if(!v) return "#E9EEE9"; var t=v/mr; return t>.75?"#0B3D2E":t>.5?"#1E6B45":t>.25?"#5E9E7C":"#A9CDB7"; };
+    var paths=R.map(function(r){ return '<path d="'+r.d+'" fill="'+shade(reg[r.ar]||0)+'" stroke="#FBFAF3" stroke-width="1.6"/>'; }).join("");
+    var lbl=R.filter(function(r){ return reg[r.ar]; }).map(function(r){ return '<g><circle cx="'+r.x+'" cy="'+r.y+'" r="17" fill="#C9A961" stroke="#fff" stroke-width="2.5"/><text x="'+r.x+'" y="'+(r.y+6.5)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">'+ar(reg[r.ar])+'</text></g>'; }).join("");
+    var RL=R.filter(function(r){ return reg[r.ar]; }).sort(function(a,b){ return reg[b.ar]-reg[a.ar]; });
+    map='<div class="fvb1-mp"><div class="fvb1-h"><b>التوزيع حسب المنطقة</b><span>'+ar(RL.length)+' مناطق</span></div><div class="fvb1-mw"><svg viewBox="'+KSA_REG.vb+'" preserveAspectRatio="xMidYMid meet" style="direction:ltr">'+paths+lbl+'</svg>'
+      +'<ul>'+RL.map(function(r){ return '<li><i style="background:'+shade(reg[r.ar])+'"></i><span>'+_fvE(r.ar)+'</span><b>'+ar(reg[r.ar])+'</b></li>'; }).join("")+(other?'<li><i></i><span>أخرى</span><b>'+ar(other)+'</b></li>':'')+'</ul></div></div>'; }catch(e){}
+  return '<div class="fvb1">'+tbl+'<div class="fvb1-sd">'+map+secH+'</div></div>'; }
 function _fvbCard(v){ var p=_fvProj(v.code), c=(v.photos||[])[0], ob=_fvOb(v), pl=p?pct(p.planned):null, N=_fvLines(v.notes).concat(_fvLines(v.issues)).slice(0,2), VS=_fvVis(v), S=_fvSt(p);
   return '<div class="fvb-c">'+(c?'<figure><img src="'+_fvE(_fvImg(c.u,1400))+'" alt="" crossorigin="anonymous"><i class="ppx-skip"></i><span class="ltr">'+_fvE(v.code)+'</span>'+(v.rating?'<em style="--c:'+_fvRateC(v.rating)+'">'+_fvE(v.rating)+'</em>':'')+'</figure>':'<figure class="no"><span class="ltr">'+_fvE(v.code)+'</span></figure>')
     +'<div class="fvb-b"><div class="fvb-h"><h3>'+_fvE(v.name||(p&&p.name)||v.code)+'</h3>'+_fvStChips(p,"sm")+'</div>'
@@ -26799,11 +26835,12 @@ function _fvbCard(v){ var p=_fvProj(v.code), c=(v.photos||[])[0], ob=_fvOb(v), p
     +'</div></div>'; }
 function fvBrief(){ var VV=_fvbList(); if(!VV.length){ alert("لا توجد زيارات."); return; }
   try{ setNavActive("fv"); }catch(e){} initReportSettings("fvbrief","التقرير المختصر للزيارات الميدانية",MONTHLBL); IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE="التقرير المختصر للزيارات الميدانية"; PRINT_NAME="التقرير المختصر للزيارات الميدانية - "+_fvToday(); RERENDER=function(){ fvBrief(); }; RERENDER._inplace=true;
-  var pages=Math.ceil(VV.length/2), tot=1+pages, pv={code:"تقرير مختصر",date:_fvToday()};
-  var h=_fvShell(1,tot,"الزيارات الميدانية في أرقام",_fvbStats(VV),pv,"التقرير المختصر للزيارات");
-  for(var i=0;i<VV.length;i+=2){ var pair=VV.slice(i,i+2); h+=_fvShell(2+i/2,tot,"الزيارات الميدانية <em>("+ar(i+1)+(pair.length>1?"–"+ar(i+2):"")+" من "+ar(VV.length)+")</em>",'<div class="fvb-pair n'+pair.length+'">'+pair.map(_fvbCard).join("")+'</div>',pv,"التقرير المختصر للزيارات"); }
+  var pages=Math.ceil(VV.length/2), tot=1+pages, pv={code:"",date:_fvToday()}, KK="تقرير الزيارات الميدانية";
+  var h=_fvShell(1,tot,"ملخص الزيارات الميدانية",_fvbStats(VV),pv,KK);
+  for(var i=0;i<VV.length;i+=2){ var pair=VV.slice(i,i+2); h+=_fvShell(2+i/2,tot,"الزيارات الميدانية <em>("+ar(i+1)+(pair.length>1?"–"+ar(i+2):"")+" من "+ar(VV.length)+")</em>",'<div class="fvb-pair n'+pair.length+'">'+pair.map(_fvbCard).join("")+'</div>',pv,KK); }
+  h=h.split(KK+" ·  · ").join(KK+" · ");
   var bar='<div class="rp-ready noprint mg-bar"><button onclick="fvOpen()">→ الزيارات</button><span>التقرير المختصر — '+ar(VV.length)+' زيارة</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>';
-  show(bar+'<div class="report mgr aipr fvr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+h+'</div>');
+  show(bar+'<div class="report mgr aipr fvr fvbr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+h+'</div>');
   var fit=function(){ try{ _mgrFit(); _aipFit(); }catch(e){} }; setTimeout(fit,40); setTimeout(fit,600); document.querySelectorAll("#wkReport img").forEach(function(im){ im.addEventListener("load",fit,{once:true}); }); }
 try{ window.fvBrief=fvBrief; }catch(e){}
 (function(){ var s0=window._fvSplit; if(typeof s0!=="function"||s0._cov) return;
