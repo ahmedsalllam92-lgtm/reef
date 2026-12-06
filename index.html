@@ -5061,7 +5061,7 @@ html.ro-wait body>*:not(#roGate){visibility:hidden!important}
 #roBanner{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99990;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:rgba(5,30,18,.88);backdrop-filter:blur(8px);color:#EAF2EC;font-size:12.5px;box-shadow:0 10px 26px -12px rgba(0,0,0,.5);white-space:nowrap}
 #roBanner b{color:#F0D9A8}#roBanner .rob-e{color:#A9C2B3}
 .ro-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483001;background:#7A2E26;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
-html.ro .cph-pick,html.ro .cph-tools button,html.ro .cph-tools b,html.ro .cph-tools .cph-cnt,html.ro [data-grp="grpData"],html.ro #grpData,html.ro [data-nav="upload"],html.ro [data-nav="share"],html.ro .pc3-b.pri,html.ro .pcg-cf,html.ro .cph-del,html.ro .cph-upl,html.ro .pcg-del,html.ro [onclick*="pmOpen"],html.ro [onclick*="pcgDelete"],html.ro [onclick*="pcTab('ph')"],html.ro [onclick*="uploadReport"],html.ro [onclick*="pfOpen"]{display:none!important}
+html.ro:not(.ro-full) .cph-pick,html.ro:not(.ro-full) .cph-tools button,html.ro:not(.ro-full) .cph-tools b,html.ro:not(.ro-full) .cph-tools .cph-cnt,html.ro [data-grp="grpData"],html.ro #grpData,html.ro:not(.ro-full) [data-nav="upload"],html.ro [data-nav="share"],html.ro:not(.ro-full) .pc3-b.pri,html.ro:not(.ro-full) .pcg-cf,html.ro:not(.ro-full) .cph-del,html.ro:not(.ro-full) .cph-upl,html.ro:not(.ro-full) .pcg-del,html.ro:not(.ro-full) [onclick*="pmOpen"],html.ro:not(.ro-full) [onclick*="pcgDelete"],html.ro:not(.ro-full) [onclick*="pcTab('ph')"],html.ro:not(.ro-full) [onclick*="uploadReport"],html.ro [onclick*="pfOpen"]{display:none!important}
 @media print{#roBanner{display:none!important}}
 .sh-page .sh-key{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 12px}.sh-key label,.sh-ng label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5E6B63;font-weight:700}
 .sh-key input{width:min(380px,80vw)}.sh-key input,.sh-ng input,.sh-ng select{height:38px;border:1px solid #DDE3DE;border-radius:10px;padding:0 10px;font:inherit;font-size:13px;background:#fff;color:inherit}
@@ -6975,8 +6975,8 @@ body[data-theme="dark"] .pmh-box{background:#141D21;color:#E3ECE6}body[data-them
 .pmsx-it{flex:1 0 130px!important}
 
 /* روابط المشاركة: الخريطة للعرض فقط */
-html.ro [onclick*="pmEdit"],html.ro [onclick*="pmHistory"],html.ro .pmx-hint,html.ro .pmx-insp,html.ro .pmn-tb,html.ro .pmm-cm,html.ro .pmm-se,html.ro .pmm-add,html.ro .pmo-tools,html.ro .pmsx-it.add,html.ro .pmt.add{display:none!important}
-html.ro .pmx [data-ed]{outline:none!important;pointer-events:none}
+html.ro:not(.ro-full) [onclick*="pmEdit"],html.ro:not(.ro-full) [onclick*="pmHistory"],html.ro:not(.ro-full) .pmx-hint,html.ro:not(.ro-full) .pmx-insp,html.ro:not(.ro-full) .pmn-tb,html.ro:not(.ro-full) .pmm-cm,html.ro:not(.ro-full) .pmm-se,html.ro:not(.ro-full) .pmm-add,html.ro:not(.ro-full) .pmo-tools,html.ro:not(.ro-full) .pmsx-it.add,html.ro:not(.ro-full) .pmt.add{display:none!important}
+html.ro:not(.ro-full) .pmx [data-ed]{outline:none!important;pointer-events:none}
 
 /* ===== خريطة العمليات v3: تبويبات، أيقونات، روابط، طباعة ===== */
 .pmt .pmt-n{font-weight:900;color:inherit}
@@ -16027,7 +16027,7 @@ function _shDate(ms){ try{ return new Date(ms).toLocaleString("ar-SA-u-nu-latn",
 function _roGate(html,blocked){ var g=document.getElementById("roGate"); if(!g){ g=document.createElement("div"); g.id="roGate"; document.body.appendChild(g); }
   g.innerHTML='<i class="hx-fx" aria-hidden="true"><i></i><i></i><i></i></i><i class="rog-glow" aria-hidden="true"></i><div class="rog-box">'+(typeof LOGO==="string"&&LOGO?'<img src="'+LOGO+'" alt="">':'')+html+'</div>'; g.className=blocked?"blocked":""; }
 function _roDeny(){ try{ var t=document.createElement("div"); t.className="ro-toast"; t.textContent="هذا رابط عرض فقط — لا يمكن التعديل أو الرفع"; document.body.appendChild(t); setTimeout(function(){ t.remove(); },2600); }catch(e){} }
-function _roLock(){ ["pmOpen","pfOpen","pfApply","uploadReport","pcgDelete","pcgSaveCap","_cphDelete","_cphUploadPick","_cphSavePicks","pcAddPhotos","shareOpen","analysisAnswer"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roDeny(); }; }catch(e){} }); }
+function _roLock(){ (SHARE.full?["pfOpen","pfApply","shareOpen"]:["pmOpen","pfOpen","pfApply","uploadReport","pcgDelete","pcgSaveCap","_cphDelete","_cphUploadPick","_cphSavePicks","pcAddPhotos","shareOpen","analysisAnswer"]).forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roDeny(); }; }catch(e){} }); }
 function _roFail(j){ var why=(j&&j.why)||"error", m={expired:"انتهت صلاحية هذا الرابط"+(j&&j.exp?(" في "+_shDate(j.exp)):""),revoked:"تم إيقاف صلاحية هذا الرابط",notfound:"هذا الرابط غير صحيح أو حُذف"}[why]||"تعذّر التحقق من الرابط — حاول مرة أخرى لاحقاً";
   if(SHARE.timer){ clearInterval(SHARE.timer); SHARE.timer=null; }
   document.documentElement.classList.add("ro-wait"); _roGate('<h2>'+esc(m)+'</h2>',true); }
@@ -16045,7 +16045,7 @@ window.addEventListener("pageshow",function(e){ if(e.persisted) _shReopen(); });
 function _roCheck(first){ if(first&&!SHARE._beat){ SHARE._beat=setInterval(_shBeat,60000); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"){ if(SHARE._hid&&Date.now()-SHARE._hid>30*60000) _shReopen(); SHARE._hid=0; } if(document.visibilityState==="hidden"){ SHARE._hid=Date.now(); try{ navigator.sendBeacon&&navigator.sendBeacon("/.netlify/functions/share",new Blob([JSON.stringify({action:"beat",token:SHARE.token,sid:SH_SID,dev:_shDev()})],{type:"application/json"})); }catch(e){} } }); }
   return _shareApi({action:"check",token:SHARE.token,count:first?1:0,dev:first?_shDev():"",sid:first?SH_SID:"",ua:first?_shUA():""}).then(function(j){
     if(!j||!j.ok){ _roFail(j); return; } SHARE.exp=j.exp; SHARE.label=j.label||"";
-    if(first){ document.documentElement.classList.remove("ro-wait"); var g=document.getElementById("roGate"); if(g) g.remove(); _roLock(); if(j.scope) _roKiosk(j.scope);  setTimeout(function(){ try{ var sc=j.scope||{}, lb=sc.v==="dash"?"لوحة الأداء العامة":(sc.v==="pd"?"لوحة المشروع · "+(sc.code||"")+(sc.name?" "+sc.name:""):(sc.v==="live"?"شاشة العرض المباشر":(sc.v==="visit"?"رابط تسجيل زيارة":"الرئيسية"))); _shVisit(lb); }catch(e){} },1200); }
+    if(first){ document.documentElement.classList.remove("ro-wait"); var g=document.getElementById("roGate"); if(g) g.remove(); SHARE.full=!j.scope; if(SHARE.full){ document.documentElement.classList.add("ro-full"); try{ _aiUi(); }catch(e){} } _roLock(); if(j.scope) _roKiosk(j.scope);  setTimeout(function(){ try{ var sc=j.scope||{}, lb=sc.v==="dash"?"لوحة الأداء العامة":(sc.v==="pd"?"لوحة المشروع · "+(sc.code||"")+(sc.name?" "+sc.name:""):(sc.v==="live"?"شاشة العرض المباشر":(sc.v==="visit"?"رابط تسجيل زيارة":"الرئيسية"))); _shVisit(lb); }catch(e){} },1200); }
     _roBanner();
     var left=SHARE.exp-Date.now(); if(left>0 && left<36e5*6) setTimeout(function(){ _roCheck(false); },Math.min(left+1500,2147483000)); })
   .catch(function(e){ if(first) _roFail({why:"error"}); }); }
@@ -18535,7 +18535,7 @@ function pmRender(){ if(_pmRO()) PMX.edit=false; var D=pmData(), V=PMX.view, ed=
   IS_REPORT=true; PRINT_NAME=""; show('<div class="pmx'+(ed?" editing":"")+'" id="pmx">'+bar+'<div class="pmx-tabs">'+tabs+'</div><div class="pmx-body" id="pmBody">'+body+'</div></div>'); IS_REPORT=false;
   if(V!=="master") setTimeout(_pmFit,0); _pmBindKeys(); _pmEdBind(); }
 function pmGo(v){ pmStopPlay(); PMX.view=v; if(v!=="master"){ PMX.ph=v; PMX.op=0; } PMX.sel=null; PMX.zoom=0; pmRender(); }
-function _pmRO(){ try{ return document.documentElement.classList.contains("ro")||!!(typeof SHARE!=="undefined"&&SHARE&&SHARE.token); }catch(e){ return false; } }
+function _pmRO(){ try{ if(typeof SHARE!=="undefined"&&SHARE&&SHARE.full) return false; return document.documentElement.classList.contains("ro")||!!(typeof SHARE!=="undefined"&&SHARE&&SHARE.token); }catch(e){ return false; } }
 function pmEdit(){ if(_pmRO()){ PMX.edit=false; return; } pmStopPlay(); PMX.edit=!PMX.edit; PMX.sel=null; if(PMX.edit&&!_shKey()) setTimeout(function(){ _pmStat("التعديل يُحفظ على هذا الجهاز — احفظ مفتاح الإدارة لمزامنته"); },50); pmRender(); }
 /* ---------- الخريطة الشاملة ---------- */
 function _pmMasterHTML(){ var M=pmData().master, ed=PMX.edit, g=0, si=0, rowIdx=0, html="";
@@ -22163,7 +22163,7 @@ var SIM_TYPES=[
   ["more","تقرير مخصّص","اختر النطاق (مجموعة أو مشروع واحد) ونوع التقرير","more"]];
 function _simEsc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function simOpen(){ try{ setNavActive("sim"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
-  if(typeof SHARE!=="undefined"&&SHARE.token){ show('<div class="hb-page sim"><div class="hb-empty">المحاكاة غير متاحة في روابط العرض.</div></div>'); return; }
+  if(typeof SHARE!=="undefined"&&SHARE.token&&!SHARE.full){ show('<div class="hb-page sim"><div class="hb-empty">المحاكاة غير متاحة في روابط العرض.</div></div>'); return; }
   var R=SIM.rec, M=_dxM;
   var head='<div class="hb-head"><div><div class="hb-kick">الأدوات</div><h1>المحاكاة</h1><div class="hb-sub">ارفع محفظة Excel واطلع منها أي تقرير — دون أن يتغير أي شيء في بيانات المنصة</div></div></div>';
   var up='<label class="sim-up'+(R?' has':'')+'" ondragover="event.preventDefault();this.classList.add(\'dg\')" ondragleave="this.classList.remove(\'dg\')" ondrop="event.preventDefault();this.classList.remove(\'dg\');simFile(event.dataTransfer.files[0])">'
@@ -22882,7 +22882,7 @@ body[data-theme="dark"] .ai-cd{background:rgba(142,210,174,.12);border-color:rgb
    مع ملخص مضغوط للمحفظة وسياق الصفحة. عند إيقافه يعمل المساعد كما هو تماماً. لا يظهر في روابط العرض. */
 var RBAI={on:false,hist:[],busy:false};
 try{ RBAI.on=sessionStorage.getItem("reef_rbai")==="1"; }catch(e){}
-function _aiShare(){ return typeof SHARE!=="undefined"&&SHARE&&SHARE.token; }
+function _aiShare(){ return typeof SHARE!=="undefined"&&SHARE&&SHARE.token&&!SHARE.full; }
 function _aiData(){ var N=_dxN, M=function(v){ try{ return _dxM(v); }catch(e){ return String(Math.round(v)); } }, STN={tender:"في الطرح",award:"في إجراءات الترسية",run:"قيد التنفيذ",done:"منتهٍ"};
   var cnt={}, stopL=[], wdL=[], lateL=[], odL=[], lines=[], CL={};
   try{ (_payLoad().rows||[]).forEach(function(o){ var k=String(o.c||"").trim(); if(!k) return; var c=CL[k]=CL[k]||{n:0,pn:0,pv:0,un:0,uv:0,last:""}; c.n++; var v=_payN(o.v)||0; if(/منصرف/.test(o.st||"")){ c.pn++; c.pv+=v; } else if(/إجراء|اجراء/.test(o.st||"")){ c.un++; c.uv+=v; } if(String(o.m||"")>c.last) c.last=String(o.m||""); }); }catch(x){}
@@ -24641,7 +24641,7 @@ html body[data-theme="dark"] #wkReport.mgr .fvx-tb p,html body[data-theme="dark"
 .fv-c:hover .fv-del{opacity:1}.fv-ph .fv-del:hover{background:#9A4E42;color:#fff}
 @media (hover:none){ .fv-ph .fv-del{opacity:1} }
 .mg-bar .fv-bdel{color:#9A4E42!important}
-html.ro .fv-hb,html.ro .fv-warn,html.ro .fv-del,html.ro .fv-bdel,html.ro [onclick*="fvEdit"],html.ro [onclick*="fvDel"],html.ro [onclick*="fvNew"],html.ro [onclick*="fvLinks"]{display:none!important}
+html.ro:not(.ro-full) .fv-hb,html.ro:not(.ro-full) .fv-warn,html.ro:not(.ro-full) .fv-del,html.ro:not(.ro-full) .fv-bdel,html.ro:not(.ro-full) [onclick*="fvEdit"],html.ro:not(.ro-full) [onclick*="fvDel"],html.ro:not(.ro-full) [onclick*="fvNew"],html.ro:not(.ro-full) [onclick*="fvLinks"]{display:none!important}
 /* ===== تقرير الزيارة — التصميم الإعلامي ===== */
 .mgs.fvm-cv,.mgs.fvm-story,.mgs.fvm-end{position:relative;display:block;overflow:hidden;background:#06180F;color:#fff}
 .fvm-mos{position:absolute;inset:0;display:grid;gap:4px;background:#06180F}
@@ -24798,7 +24798,7 @@ html body[data-theme="dark"] #wkReport.mgr .fvm-nums div:not(:first-child) b{col
 
 .fv-impbox{position:fixed;bottom:24px;left:24px;z-index:9999;min-width:280px;display:flex;flex-direction:column;gap:6px;padding:14px 18px;border-radius:14px;background:#0E3B27;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.25)}
 .fv-impbox b{font-size:14.5px}.fv-impbox span{font-size:12.5px;color:#CFE3D7}.fv-impbox span.bad{color:#F2B3A6}.fv-impbox u{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;text-decoration:none}.fv-impbox u i{display:block;height:100%;background:#F0D894}
-html.ro [onclick*="fvImportPick"]{display:none!important}
+html.ro:not(.ro-full) [onclick*="fvImportPick"]{display:none!important}
 /* كروت الزيارات: مقاس موحّد */
 .fv-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:stretch}
 .fv-c{display:flex;flex-direction:column}
@@ -24845,7 +24845,7 @@ html.ro [onclick*="fvImportPick"]{display:none!important}
 @media (max-width:900px){ .fv-cwrap{grid-template-columns:1fr} .fv-cside{position:static} .fv-cd{min-height:78px} .fv-ev span{display:none} .fv-g3{grid-template-columns:1fr} }
 body[data-theme="dark"] .fv-cal,body[data-theme="dark"] .fv-cside,body[data-theme="dark"] .fv-mc{background:#14222A;border-color:rgba(205,228,217,.1)}body[data-theme="dark"] .fv-cd{border-color:rgba(205,228,217,.07)}body[data-theme="dark"] .fv-cd.out,body[data-theme="dark"] .fv-cd.we{background:#111D24}
 body[data-theme="dark"] .fv-cnav>b,body[data-theme="dark"] .fv-cside h3,body[data-theme="dark"] .fv-up .tx b,body[data-theme="dark"] .fv-mh b,body[data-theme="dark"] .fv-pi2 h3{color:#F1F6F3}body[data-theme="dark"] .fv-up{background:#182A33;border-color:rgba(205,228,217,.1)}
-html.ro [onclick*="fvPlan"]{display:none!important}
+html.ro:not(.ro-full) [onclick*="fvPlan"]{display:none!important}
 </style>
 <script id="fvJs">/* ================= الزيارات الميدانية =================
    صفحة في الأدوات: الزيارات المسجّلة · زيارة جديدة (نموذج كامل بالصور) · تقرير الزيارة (PDF و PowerPoint) · روابط الزيارات (بمدة).
@@ -24884,7 +24884,7 @@ function fvLoad(cb){ _fvNamesLoad(); if(location.protocol==="file:"){ FV.loaded=
 function fvOpen(){ try{ setNavActive("fv"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
   show('<div class="hb-page fvp"><div class="hb-empty">● جارٍ تحميل الزيارات…</div></div>');
   fvLoad(function(){ _fvPage(); }); }
-function _fvRO(){ return typeof SHARE!=="undefined"&&SHARE&&!!SHARE.token; }
+function _fvRO(){ return typeof SHARE!=="undefined"&&SHARE&&!!SHARE.token&&!SHARE.full; }
 function _fvPage(){ var ro=_fvRO(), L=(FV.list||[]).filter(function(v){ return !ro||!!_fvProj(v.code); }), k=ro?"":_shKey(), q=_normAr?_normAr(FV.q||""):FV.q;
   var F=L.filter(function(v){ if(!q) return true; var t=[v.code,v.name,v.by,v.sector,v.region,v.purpose].join(" "); return (_normAr?_normAr(t):t).indexOf(q)>-1; });
   var now=new Date(), mon=L.filter(function(v){ var d=new Date(v.date||v.at); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); }).length, pr={}, ph=0; L.forEach(function(v){ pr[v.code]=1; ph+=(v.photos||[]).length; });
@@ -25349,7 +25349,7 @@ body[data-theme="dark"] .td-tb th{background:#182A33;color:#B9C8C0;border-color:
 body[data-theme="dark"] .td-b{background:#182A33;border-color:rgba(205,228,217,.14);color:#E4ECE7}body[data-theme="dark"] .td-b.pri{background:#2F7D57;border-color:#2F7D57}
 body[data-theme="dark"] .td-ck,body[data-theme="dark"] .td-ty .fl i,body[data-theme="dark"] .td-kv{background:#182A33;border-color:rgba(205,228,217,.12);color:#C9D6D0}
 body[data-theme="dark"] .td-ty em,body[data-theme="dark"] .td-f>span{color:#A3B5AC}
-html.ro [data-nav="td"]{display:none!important}
+html.ro:not(.ro-full) [data-nav="td"]{display:none!important}
 .td-refs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;color:#CFE3D7}.td-refs i{font-style:normal;font-weight:700;color:#0E3B27;background:#F0D894;border-radius:8px;padding:3px 10px}
 .td-libno em{font-style:normal;font-size:13px;color:#7D8A82;padding:10px 12px;border:1px dashed #DCE4DE;border-radius:10px}.td-libno a{color:#1E6B45;font-weight:800}
 .td-libp{margin:0 0 12px;font-size:13.5px;line-height:1.8;color:#46574D}.td-libs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.td-libs span{font-size:12.5px;font-weight:700;color:#2E4237;background:#F2F5F2;border-radius:10px;padding:5px 12px}.td-libs b{color:#1E6B45}
@@ -25947,7 +25947,7 @@ try{ window.tdEvSet=tdEvSet; window.tdEvDel=tdEvDel; window.tdEvAdd=tdEvAdd; win
 .pfx-cm label{display:flex;align-items:center;gap:6px;padding:4px 10px;cursor:pointer}.pfx-cm label:hover{background:#F2F7F4}.pfx-cm label small{margin-inline-start:auto;color:#9A9A9A}.pfx-cm label.all{font-weight:700;border-bottom:1px solid #EEE}
 .pfx-cml{max-height:260px;overflow:auto}.pfx-cmf{display:flex;gap:6px;padding:8px;border-top:1px solid #EEE}.pfx-cmf button{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:5px;border:1px solid #D4D4D4;background:#fff;cursor:pointer}.pfx-cmf button.ok{background:#217346;color:#fff;border-color:#217346}
 body[data-theme="dark"] .pfx-tt b{color:#F1F6F3}
-html.ro [data-nav="pfx"]{display:none!important}
+html.ro:not(.ro-full) [data-nav="pfx"]{display:none!important}
 @media (max-width:760px){ .pfxp{height:calc(100vh - 60px)} .pfx-q{width:120px} .pfx-zm{display:none} }
 
 /* عرض مضغوط بخط المنصة */
