@@ -18,7 +18,7 @@ function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L 
     purpose: L(v.purpose, 80), attendees: T(v.attendees, 600), observed: Math.max(0, Math.min(100, +v.observed || 0)) || null, works: T(v.works, 2500), notes: T(v.notes, 2500), quality: L(v.quality, 30),
     safety: L(v.safety, 30), safetyNote: T(v.safetyNote, 1200), issues: T(v.issues, 2000), rating: L(v.rating, 30), weather: L(v.weather, 40), workers: Math.max(0, Math.min(5000, parseInt(v.workers, 10) || 0)) || null,
     recs: (Array.isArray(v.recs) ? v.recs : []).slice(0, 15).map(r => ({ a: T(r && r.a, 400), who: L(r && r.who, 80), when: L(r && r.when, 40) })).filter(r => r.a),
-    photos: (Array.isArray(v.photos) ? v.photos : []).slice(0, 30).map(p => ({ u: _url(p && p.u), c: T(p && p.c, 400) })).filter(p => p.u),
+    photos: (Array.isArray(v.photos) ? v.photos : []).slice(0, 30).map(p => { const o = { u: _url(p && p.u), c: T(p && p.c, 400) }; const t = T(p && p.t, 8); if (/^\d{1,2}:\d{2}$/.test(t)) o.t = t; const g = T(p && p.g, 40); if (/^-?\d{1,3}\.\d+,-?\d{1,3}\.\d+$/.test(g)) o.g = g; return o; }).filter(p => p.u),
     visitors: (Array.isArray(v.visitors) ? v.visitors : []).slice(0, 12).map(x => ({ n: L(x && x.n, 80), r: L(x && x.r, 80) })).filter(x => x.n) };
   if (o.visitors.length) { o.by = o.visitors.map(x => x.n).join("، "); if (!o.role) o.role = o.visitors[0].r || ""; }
   if (!o.code && !o.name) return null; return Object.assign({}, prev || {}, o); }
