@@ -26664,6 +26664,11 @@ function _v2FV(D){ var L=_fvLvList(); if(!L.length) return _v2S1(D); var pr={}, 
       _shareApi({action:"fv_put",key:_shKey(),id:v.id,visit:v}).then(function(j){ if(j&&j.ok){ ok++; FV.list=(FV.list||[]).map(function(z){ return z.id===j.visit.id?j.visit:z; }); } step(); }).catch(step); };
     step(); };
   r1._cov=1; window.fvImportRun=r1; try{ fvImportRun=r1; }catch(e){} })();
+/* الخروج من شاشة العرض المباشر يعود للرئيسية بدل صفحة فارغة */
+(function(){ var c0=window.liveWallClose; if(typeof c0!=="function"||c0._home) return;
+  var c1=function(silent){ var was=!!(typeof LV2!=="undefined"&&LV2.el); var r=c0.apply(this,arguments);
+    if(was&&!silent){ try{ _dxSetHash(""); }catch(e){} try{ var hb=document.querySelector('[data-nav="home"]'); if(typeof navHome==="function"){ if(hb) navPick(hb); navHome(); } }catch(e){} } return r; };
+  c1._home=1; window.liveWallClose=c1; try{ liveWallClose=c1; }catch(e){} })();
 </script>
 </body>
 </html>
