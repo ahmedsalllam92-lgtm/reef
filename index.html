@@ -26751,6 +26751,10 @@ try{ window.projectsMapAnswer=projectsMapAnswer; window.gmCard=gmCard; window.gm
 .fvb1-mw svg{height:230px!important}
 .fvb1-t{font-size:11.5px!important}.fvb1-t td{padding:6px 6px!important}.fvb1-t th{padding:6px 6px!important;font-size:11px!important}
 .fvb1{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important}
+
+.fvb1{grid-template-areas:". k" "t s";grid-template-rows:auto 1fr;row-gap:16px!important}
+.fvb1-k{grid-area:k}.fvb1-pj{grid-area:t}.fvb1-sd{grid-area:s}
+.fvb1-k{justify-self:start}
 </style>
 <script id="fvcJs">/* صورة الغلاف: صورة المهندسين في الموقع (مختارة من صور التقارير) — وإلا صورة الغلاف المختارة يدوياً أو الأولى */
 var FV_COVERS=["kuzopz9xkl9ow0qo8rkd", "egeew9lsawla0kujhosc", "kole0qvcti4saukraibi", "ls2wwdhkk8ijxmbgibkb", "chddlfueh5wawosjssfv", "abnzxe6zoykocegcf2hw", "thvmlapwkymhrq8cywn4", "assnakgvtnkfuwblpfvw", "ifs97onaqdci88dkwy3x", "wbejaitgnwtyrbxqwdi1", "g4vicb4mzrdpbrgo1occ", "tetawssi8sctxxwkpjfc", "cke9tszqjvpexzni9osm"];
@@ -26843,7 +26847,7 @@ function _fvbStats(VV){ var seen={}, P=[], sec={}, reg={}, other=0;
     map='<div class="fvb1-mp"><div class="fvb1-h"><b>التوزيع حسب المنطقة</b><span>'+ar(RL.length)+' مناطق</span></div><div class="fvb1-mw"><svg viewBox="'+KSA_REG.vb+'" preserveAspectRatio="xMidYMid meet" style="direction:ltr">'+paths+lbl+'</svg>'
       +'<ul>'+RL.map(function(r){ return '<li><i style="background:'+shade(reg[r.ar])+'"></i><span>'+_fvE(r.ar)+'</span><b>'+ar(reg[r.ar])+'</b></li>'; }).join("")+(other?'<li><i></i><span>أخرى</span><b>'+ar(other)+'</b></li>':'')+'</ul></div></div>'; }catch(e){}
   var kpi='<div class="fvb1-k"><b>'+ar(n)+'</b><span>مشروعاً تمت زيارتها</span></div>';
-  return '<div class="fvb1">'+tbl+'<div class="fvb1-sd">'+kpi+map+secH+'</div></div>'; }
+  return '<div class="fvb1">'+kpi+tbl+'<div class="fvb1-sd">'+map+secH+'</div></div>'; }
 function _fvbCard(v){ var p=_fvProj(v.code), c=(v.photos||[])[0], ob=_fvOb(v), pl=p?pct(p.planned):null, N=_fvLines(v.notes).concat(_fvLines(v.issues)).slice(0,2), VS=_fvVis(v), S=_fvSt(p);
   return '<div class="fvb-c">'+(c?'<figure><img src="'+_fvE(_fvImg(c.u,1400))+'" alt="" crossorigin="anonymous"><i class="ppx-skip"></i><span class="ltr">'+_fvE(v.code)+'</span>'+(v.rating?'<em style="--c:'+_fvRateC(v.rating)+'">'+_fvE(v.rating)+'</em>':'')+'</figure>':'<figure class="no"><span class="ltr">'+_fvE(v.code)+'</span></figure>')
     +'<div class="fvb-b"><div class="fvb-h"><h3>'+_fvE(v.name||(p&&p.name)||v.code)+'</h3>'+_fvStChips(p,"sm")+'</div>'
