@@ -16033,7 +16033,7 @@ function _shBeat(){ try{ if(!SHARE.token||document.visibilityState!=="visible") 
 function _roCheck(first){ if(first&&!SHARE._beat){ SHARE._beat=setInterval(_shBeat,60000); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden"){ try{ navigator.sendBeacon&&navigator.sendBeacon("/.netlify/functions/share",new Blob([JSON.stringify({action:"beat",token:SHARE.token,sid:SH_SID,dev:_shDev()})],{type:"application/json"})); }catch(e){} } }); }
   return _shareApi({action:"check",token:SHARE.token,count:first?1:0,dev:first?_shDev():"",sid:first?SH_SID:"",ua:first?_shUA():""}).then(function(j){
     if(!j||!j.ok){ _roFail(j); return; } SHARE.exp=j.exp; SHARE.label=j.label||"";
-    if(first){ document.documentElement.classList.remove("ro-wait"); var g=document.getElementById("roGate"); if(g) g.remove(); _roLock(); if(j.scope) _roKiosk(j.scope); }
+    if(first){ document.documentElement.classList.remove("ro-wait"); var g=document.getElementById("roGate"); if(g) g.remove(); _roLock(); if(j.scope) _roKiosk(j.scope);  setTimeout(function(){ try{ var sc=j.scope||{}, lb=sc.v==="dash"?"لوحة الأداء العامة":(sc.v==="pd"?"لوحة المشروع · "+(sc.code||"")+(sc.name?" "+sc.name:""):(sc.v==="live"?"شاشة العرض المباشر":(sc.v==="visit"?"رابط تسجيل زيارة":"الرئيسية"))); _shVisit(lb); }catch(e){} },1200); }
     _roBanner();
     var left=SHARE.exp-Date.now(); if(left>0 && left<36e5*6) setTimeout(function(){ _roCheck(false); },Math.min(left+1500,2147483000)); })
   .catch(function(e){ if(first) _roFail({why:"error"}); }); }
@@ -16093,13 +16093,20 @@ function _shRender(){ var L=SHM.links; var _rb='<div class="sh-rfb noprint"><spa
         +'<button class="del" onclick="shAct(\'delete\',\''+t+'\')">حذف</button></td></tr>'+_shPagesRow(l,t); }).join("")+'</tbody></table></div>'); }
 /* الشاشات التي فتحها مستخدم الرابط */
 /* الزيارات تُستنتج من مسار التنقل: فجوة أكثر من 30 دقيقة = زيارة جديدة (تشمل زيارات لم يُحسب فتحها قبل إصلاح التزامن) */
-function _shSessions(l){ var T=(l.trail||[]).slice().sort(function(a,b){ return a.at-b.at; }), S=[];
-  T.forEach(function(x){ var c=S[S.length-1]; if(!c||x.at-c.end>30*60000||(x.ua&&c.ua&&x.ua!==c.ua)){ c={start:x.at,end:x.at,ua:x.ua||"",pg:[]}; S.push(c); } c.end=x.at; if(c.pg.indexOf(x.p)<0) c.pg.push(x.p); });
-  return S.reverse(); }
-function _shLast(l){ var t=(l.trail||[]).reduce(function(m,x){ return Math.max(m,x.at||0); },0); return Math.max(l.lastView||0,t,(l.lastSess&&l.lastSess.last)||0)||null; }
+function _shSessions(l){ var T=(l.trail||[]).slice().sort(function(a,b){ return a.at-b.at; }), O=(l.opens||[]).slice().sort(function(a,b){ return a.start-b.start; }), S=[];
+  /* كل فتح مسجّل للرابط = زيارة، وشاشاتها من تنقلات نفس الجلسة */
+  O.forEach(function(o){ var c={start:o.start,end:Math.max(o.last||o.start,o.start),ua:o.ua||"",pg:[],sid:o.sid||""}; S.push(c); });
+  var t0=O.length?O[0].start-60000:Infinity, legacy=[];
+  T.forEach(function(x){ var c=null;
+    if(x.sid) c=S.filter(function(v){ return v.sid===x.sid; })[0];
+    if(!c&&x.at>=t0) c=S.filter(function(v){ return x.at>=v.start-60000&&x.at<=v.end+30*60000&&(!x.ua||!v.ua||x.ua===v.ua); }).pop();
+    if(c){ if(x.at>c.end) c.end=x.at; if(c.pg.indexOf(x.p)<0) c.pg.push(x.p); return; }
+    var g=legacy[legacy.length-1]; if(!g||x.at-g.end>30*60000||(x.ua&&g.ua&&x.ua!==g.ua)){ g={start:x.at,end:x.at,ua:x.ua||"",pg:[]}; legacy.push(g); } g.end=x.at; if(g.pg.indexOf(x.p)<0) g.pg.push(x.p); });
+  return S.concat(legacy).sort(function(a,b){ return b.start-a.start; }); }
+function _shLast(l){ var t=(l.trail||[]).concat((l.opens||[]).map(function(o){ return {at:o.last||o.start}; })).reduce(function(m,x){ return Math.max(m,x.at||0); },0); return Math.max(l.lastView||0,t,(l.lastSess&&l.lastSess.last)||0)||null; }
 function _shPagesRow(l,t){ var P=l.pages||[], T=l.trail||[], SS=_shSessions(l); var on=!!(window.SH_OPEN&&SH_OPEN[t]);
-  var head='<button class="sh-pgt" onclick="shPagesTog(\''+t+'\')">'+(P.length?'الشاشات والزيارات · '+ar(P.length)+' '+(P.length===1?'شاشة':(P.length===2?'شاشتان':(P.length<11?'شاشات':'شاشة')))+' · '+ar(SS.length)+' '+(SS.length===1?'زيارة':(SS.length===2?'زيارتان':(SS.length<11?'زيارات':'زيارة'))):'لم تُسجَّل شاشات بعد')+' <i>'+(on?'▴':'▾')+'</i></button>';
-  var body=on?('<div class="sh-pgb n3"><div class="sh-pgc"><b>الزيارات المسجّلة</b>'+(SS.length?SS.map(function(x){ var d=x.end-x.start; return '<div class="sh-pgr sh-vs"><span>'+esc(_shDate(x.start))+'<small>'+esc(x.pg.slice(0,4).join(" · "))+(x.pg.length>4?' …':'')+'</small></span><em>'+(d>60000?'لمدة '+_shDur(d):'زيارة قصيرة')+(x.ua?' · '+esc(x.ua):'')+'</em></div>'; }).join(""):'<div class="sh-na">لا يوجد</div>')+'</div><div class="sh-pgc"><b>أكثر الشاشات فتحاً</b>'+(P.length?P.slice().sort(function(a,b){ return b.n-a.n; }).map(function(x){ return '<div class="sh-pgr"><span>'+esc(x.p)+'</span><em>'+ar(x.n)+' مرة · آخرها '+esc(_shDate(x.last))+'</em></div>'; }).join(""):'<div class="sh-na">لا يوجد بعد — يبدأ التسجيل من أول فتح بعد هذا التحديث</div>')+'</div>'
+  var head='<button class="sh-pgt" onclick="shPagesTog(\''+t+'\')">'+(P.length||SS.length?'الزيارات والشاشات · '+ar(SS.length)+' '+(SS.length===1?'زيارة':(SS.length===2?'زيارتان':(SS.length<11?'زيارات':'زيارة')))+(P.length?' · '+ar(P.length)+' '+(P.length===1?'شاشة':(P.length===2?'شاشتان':(P.length<11?'شاشات':'شاشة'))):''):'لم تُسجَّل زيارات بعد')+' <i>'+(on?'▴':'▾')+'</i></button>';
+  var body=on?('<div class="sh-pgb n3"><div class="sh-pgc"><b>الزيارات المسجّلة</b>'+(SS.length?SS.map(function(x){ var d=x.end-x.start; return '<div class="sh-pgr sh-vs"><span>'+esc(_shDate(x.start))+'<small>'+(x.pg.length?esc(x.pg.slice(0,4).join(" · "))+(x.pg.length>4?' …':''):'فتح الرابط فقط')+'</small></span><em>'+(d>60000?'لمدة '+_shDur(d):'زيارة قصيرة')+(x.ua?' · '+esc(x.ua):'')+'</em></div>'; }).join(""):'<div class="sh-na">لا يوجد</div>')+'</div><div class="sh-pgc"><b>أكثر الشاشات فتحاً</b>'+(P.length?P.slice().sort(function(a,b){ return b.n-a.n; }).map(function(x){ return '<div class="sh-pgr"><span>'+esc(x.p)+'</span><em>'+ar(x.n)+' مرة · آخرها '+esc(_shDate(x.last))+'</em></div>'; }).join(""):'<div class="sh-na">لا يوجد بعد — يبدأ التسجيل من أول فتح بعد هذا التحديث</div>')+'</div>'
     +'<div class="sh-pgc"><b>آخر التنقلات</b>'+(T.length?T.map(function(x){ return '<div class="sh-pgr"><span>'+esc(x.p)+'</span><em>'+esc(_shDate(x.at))+(x.ua?' · '+esc(x.ua):'')+'</em></div>'; }).join(""):'<div class="sh-na">لا يوجد</div>')+'</div></div>'):'';
   return '<tr class="sh-pg"><td colspan="7">'+head+body+'</td></tr>'; }
 function shPagesTog(t){ window.SH_OPEN=window.SH_OPEN||{}; SH_OPEN[t]=!SH_OPEN[t]; try{ _shRender(); }catch(e){} }

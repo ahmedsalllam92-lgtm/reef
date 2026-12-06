@@ -51,13 +51,14 @@ function cleanScope(s) { if (!s || typeof s !== "object") return null; const v =
   const o = { v }; if (v === "pd") { o.code = clean(s.code, 30); if (!o.code) return null; o.name = clean(s.name, 160); }
   if (v === "dash" && s.f && typeof s.f === "object") { o.f = {}; ["region", "sector", "ptype", "cat"].forEach(k => { const x = s.f[k]; if (Array.isArray(x)) o.f[k] = x.slice(0, 20).map(y => clean(y, 60)).filter(Boolean); else if (x) o.f[k] = clean(x, 60); }); }
   return o; }
-async function viewA(tok, r) { const A = actStore(); const [ss, v] = await Promise.all([A.get("s_" + tok, { type: "json" }).catch(() => null), A.get("v_" + tok, { type: "json" }).catch(() => null)]); return view(r, { s: ss, v }); }
+async function viewA(tok, r) { const A = actStore(); const [ss, v, o] = await Promise.all([A.get("s_" + tok, { type: "json" }).catch(() => null), A.get("v_" + tok, { type: "json" }).catch(() => null), A.get("o_" + tok, { type: "json" }).catch(() => null)]); return view(r, { s: ss, v, o }); }
 function view(r, a) { const now = Date.now(); a = a || {}; const ss = a.s || r.sess, pv = a.v || { pages: r.pages, trail: r.trail };
   return { token: r.token, label: r.label, created: r.created, exp: r.exp, revoked: !!r.revoked, views: r.views || 0, lastView: r.lastView || null, scope: r.scope || null,
   devices: r.devs ? Object.keys(r.devs).length : null, devList: r.devs ? Object.values(r.devs).sort((a, b) => b.last - a.last).slice(0, 12).map(x => ({ ua: x.ua, last: x.last, n: x.n })) : [],
   lastSess: ss ? { start: ss.start, last: Math.max(ss.last || 0, (a.v && a.v.at && a.v.sid === ss.sid) ? a.v.at : 0), ua: ss.ua || "" } : null,
   pages: pv.pages ? Object.keys(pv.pages).map(k => ({ p: k, n: pv.pages[k].n, last: pv.pages[k].last })).sort((x, y) => y.last - x.last).slice(0, 40) : [],
-  trail: (pv.trail || []).slice(-60).reverse(),
+  trail: (pv.trail || []).slice(-120).reverse(),
+  opens: ((a.o && a.o.list) || []).slice(-100).reverse().map(x => ({ sid: x.sid, ua: x.ua, start: x.start, last: x.last })),
   status: r.revoked ? "revoked" : (r.exp < now ? "expired" : "active") }; }
 
 export default async (req) => {
@@ -78,7 +79,11 @@ export default async (req) => {
         if (/^[A-Za-z0-9_-]{8,40}$/.test(dev)) { r.devs = r.devs || {}; const o = r.devs[dev] || { first: now, n: 0 }; o.ua = ua || o.ua || ""; o.last = now; o.n = (o.n || 0) + 1; r.devs[dev] = o;
           const ks = Object.keys(r.devs); if (ks.length > 60) { ks.sort((a, b) => r.devs[a].last - r.devs[b].last).slice(0, ks.length - 60).forEach(k => delete r.devs[k]); } }
         await S.setJSON(tok, r);
-        if (/^[A-Za-z0-9_-]{8,40}$/.test(sid)) await actStore().setJSON("s_" + tok, { sid, start: now, last: now, ua: ua || "", dev }); }
+        if (/^[A-Za-z0-9_-]{8,40}$/.test(sid)) await actStore().setJSON("s_" + tok, { sid, start: now, last: now, ua: ua || "", dev });
+        // سجل كل فتح للرابط = زيارة مستقلة (البداية + آخر نبض)
+        try { const A = actStore(), o = (await A.get("o_" + tok, { type: "json" })) || { list: [] };
+          o.list.push({ sid: /^[A-Za-z0-9_-]{8,40}$/.test(sid) ? sid : "", dev: /^[A-Za-z0-9_-]{8,40}$/.test(dev) ? dev : "", ua: ua || "", start: now, last: now });
+          o.list = o.list.slice(-200); await A.setJSON("o_" + tok, o); } catch (e) {} }
       return J(200, { ok: true, exp: r.exp, label: r.label, scope: r.scope || null });
     }
     // ===== نبض الجلسة: يحدّث مدة آخر فتح للرابط =====
@@ -87,6 +92,7 @@ export default async (req) => {
       const r = await S.get(tok, { type: "json" }); if (!r || r.revoked || r.exp < Date.now()) return J(200, { ok: false });
       const sid = clean(d.sid, 40), now = Date.now(), A = actStore(), ss = await A.get("s_" + tok, { type: "json" });
       if (ss && ss.sid === sid) { ss.last = now; await A.setJSON("s_" + tok, ss); }
+      if (/^[A-Za-z0-9_-]{8,40}$/.test(sid)) { try { const o = await A.get("o_" + tok, { type: "json" }); const e = o && o.list && [...o.list].reverse().find(x => x.sid === sid); if (e && now - e.last < 6 * 36e5) { e.last = now; await A.setJSON("o_" + tok, o); } } catch (e) {} }
       return J(200, { ok: true });
     }
     // ===== الشاشات التي فتحها الزائر: عدد مرات فتح كل شاشة + آخر الزيارات =====
@@ -97,7 +103,7 @@ export default async (req) => {
       const A = actStore(), v = (await A.get("v_" + tok, { type: "json" })) || { pages: r.pages || {}, trail: r.trail || [] };
       v.pages = v.pages || {}; const o = v.pages[p] || { n: 0 }; o.n++; o.last = now; v.pages[p] = o;
       const ks = Object.keys(v.pages); if (ks.length > 80) ks.sort((a, b) => v.pages[a].last - v.pages[b].last).slice(0, ks.length - 80).forEach(k => delete v.pages[k]);
-      v.trail = (v.trail || []).concat([{ p, at: now, ua }]).slice(-60); v.at = now; v.sid = sid;
+      v.trail = (v.trail || []).concat([{ p, at: now, ua, sid: /^[A-Za-z0-9_-]{8,40}$/.test(sid) ? sid : undefined }]).slice(-120); v.at = now; v.sid = sid;
       await A.setJSON("v_" + tok, v);
       return J(200, { ok: true });
     }
@@ -252,8 +258,8 @@ export default async (req) => {
       const { blobs } = await S.list();
       const A = actStore();
       const all = (await Promise.all((blobs || []).map(async b => { const r = await S.get(b.key, { type: "json" }); if (!r) return null;
-        const [ss, v] = await Promise.all([A.get("s_" + b.key, { type: "json" }).catch(() => null), A.get("v_" + b.key, { type: "json" }).catch(() => null)]);
-        return view(r, { s: ss, v }); }))).filter(Boolean).sort((a, b) => b.created - a.created);
+        const [ss, v, o] = await Promise.all([A.get("s_" + b.key, { type: "json" }).catch(() => null), A.get("v_" + b.key, { type: "json" }).catch(() => null), A.get("o_" + b.key, { type: "json" }).catch(() => null)]);
+        return view(r, { s: ss, v, o }); }))).filter(Boolean).sort((a, b) => b.created - a.created);
       return J(200, { ok: true, links: all });
     }
     const r = tok ? await S.get(tok, { type: "json" }) : null;
