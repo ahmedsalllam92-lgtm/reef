@@ -11347,7 +11347,7 @@ function _pcCard(p,monthLbl){
     afterVal=(_ca!=null&&_ca!==0)?p.contract_after:((_cc||0)+_chg); afterCls="tint-down"; }
   var finRow='<div class="wfin three pc-fin3">'+wkStat("القيمة التعاقدية",fmtFull(baseVal))+chgCard
     +wkStat("القيمة بعد التعديل",fmtFull(afterVal),null,afterCls)+'</div>';
-  var cpf=pct(p.claims_pct); if(cpf==null){ var v0=toNum(p.value)||0; cpf=v0?((toNum(p.disbursed)||0)/v0):0; }
+  var cpf=pct(p.claims_pct); if(cpf==null){ var v0=(_dxBase(p)||toNum(p.value)||0); cpf=v0?((toNum(p.disbursed)||0)/v0):0; }
   var cpPct=ar(Math.round(cpf*100));
   var valM=((toNum(p.contract_after)||toNum(p.value)||0)/1e6).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
   var finSegs=[{l:"المنصرف",v:toNum(p.disbursed)||0,c:"#3D5A4A",t:fmtMs(p.disbursed)},
@@ -11548,7 +11548,7 @@ function apprRate(p){ var a=_dxN(p.approved_claims), r=_dxN(p.returned_claims), 
 function _schedLbl(p){ try{ if(_isDone(p)) return {k:"done",l:"منتهٍ",c:"ok"}; }catch(e){} var c=_dxCatOf({p:p}); return {k:c,l:{ok:"منتظم",watch:"يحتاج متابعة",late:"متأخر",stumb:"متعثّر",ns:"لم يبدأ"}[c]||"—",c:{ok:"ok",watch:"warn",late:"bad",stumb:"bad",ns:"ok"}[c]||"ok"}; }
 function devEval(p){ const a=pct(p.actual)||0, pl=pct(p.planned)||0; const dv=_dxDev(p); const d=dv!=null?dv:(pl-a); return {d:Math.abs(d),behind:d>0,lbl:_schedLbl(p).l}; }
 function wkEvals(p){ const a=pct(p.actual)||0, pl=pct(p.planned)||0;
-  let cp=pct(p.claims_pct); if(cp==null||cp===0){ const v=toNum(p.value)||0, d=toNum(p.disbursed)||0; cp=v?d/v:0; }
+  let cp=pct(p.claims_pct); if(cp==null||cp===0){ const v=(_dxBase(p)||toNum(p.value)||0), d=toNum(p.disbursed)||0; cp=v?d/v:0; }
   const _sl=_schedLbl(p); const sched={l:_sl.l,c:_sl.c}; const _dv0=_dxDev(p); const sg=_dv0!=null?_dv0:(pl-a);
   const fg=a-cp; const fin=fg<0.30?{l:"طبيعي",c:"ok"}:(fg<=0.50?{l:"مقبول",c:"warn"}:{l:"مرتفع",c:"bad"});
   const qr=apprRate(p);
@@ -11709,7 +11709,7 @@ function weeklyPages(p,per,detailed){
   // PAGE 2 — performance & claims
   const vr=clean(p.variations)!=="لا يوجد"?hlAppr(clean(p.variations).replace(/\|/g," · ")):"لا يوجد";
   const ni=clean(p.new_items)!=="لا يوجد"?hlAppr(clean(p.new_items).replace(/\|/g," · ")):"لا يوجد";
-  let cpf=pct(p.claims_pct); if(cpf==null){ const v=toNum(p.value)||0; cpf=v?(toNum(p.disbursed)||0)/v:0; } const cpPct=ar(Math.round(cpf*100));
+  let cpf=pct(p.claims_pct); if(cpf==null){ const v=(_dxBase(p)||toNum(p.value)||0); cpf=v?(toNum(p.disbursed)||0)/v:0; } const cpPct=ar(Math.round(cpf*100));
   const valM=((toNum(p.value)||0)/1e6).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
   const finSegs=[{l:"المنصرف",v:toNum(p.disbursed)||0,c:"#3D5A4A",t:fmtMs(p.disbursed)},{l:"تحت الإجراء",v:toNum(p.under_proc)||0,c:"#6BA5C4",t:fmtMs(p.under_proc)},{l:"المتبقي",v:toNum(p.remaining)||0,c:"#D8D0BE",t:fmtMs(p.remaining)}];
   const clSegs=[{l:"معتمد",v:ac,c:"#3D5A4A",t:ar(ac)},{l:"يعاد التسليم",v:toNum(p.returned_claims)||0,c:"#6BA5C4",t:ar(toNum(p.returned_claims)||0)},{l:"تحت الدراسة",v:toNum(p.under_study)||0,c:"#D8D0BE",t:ar(toNum(p.under_study)||0)}];
@@ -13231,7 +13231,8 @@ function _htmlHBar(items){ var max=Math.max.apply(null,items.map(function(i){ret
 /* ================= لوحات الأداء v2 — اللوحة العامة + لوحة المشروع ================= */
 var DX={g:"#1E5B3A",gd:"#0C3512",g2:"#2E8B57",gl:"#9CC4AC",gold:"#B89968",goldd:"#9A7B12",red:"#B2564A",amber:"#C98A2B",blue:"#4F86A6",mut:"#8a958d",track:"#ECE8DE"};
 var DASH_FILTER={region:"",sector:"",ptype:"",cat:""};
-var DX_CAT={ok:{l:"منتظم",c:"#00703C"},watch:{l:"يحتاج متابعة",c:"#E3BC4E"},late:{l:"متأخر",c:"#E88792"},stumb:{l:"متعثّر",c:"#B96A5B"},ns:{l:"لم يبدأ",c:"#AEB7B2"}};
+var DX_CAT={done:{l:"مكتمل",c:"#2C6E9B"},ok:{l:"منتظم",c:"#00703C"},watch:{l:"يحتاج متابعة",c:"#E3BC4E"},late:{l:"متأخر",c:"#E88792"},stumb:{l:"متعثّر",c:"#B96A5B"},ns:{l:"لم يبدأ",c:"#AEB7B2"}};
+function _dxCatX(p){ try{ var st=_geoNowSt(p); if(st==="done") return "done"; if(st!=="run") return "ns"; }catch(e){} return _dxCatOf(analyzeProject(p)); }
 var DX_ICO={
   proj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
   money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>',
@@ -13715,7 +13716,7 @@ function homeOpen(){ try{setNavActive("home");}catch(e){} try{ _setHero(false); 
   al=al.slice(0,6);
   var hl='<section class="hm-card hm-alc"><header><h3>تحتاج متابعة</h3><button onclick="execDashboard()">لوحة الأداء ←</button></header>'
     +'<div class="hm-sum"><div class="bad" role="button" onclick="hmList(\'overdue\')"><b>'+ar(overdue.length)+'</b><span>متجاوز النهاية</span></div><div class="bad" role="button" onclick="hmList(\'stopped\')"><b>'+ar(stopped.length)+'</b><span>متوقف</span></div><div class="warn" role="button" onclick="hmList(\'soon\')"><b>'+ar(soon.length)+'</b><span>ينتهي خلال ٦٠ يوماً</span></div><div role="button" onclick="hmList(\'var\')"><b>'+ar(varPend.length)+'</b><span>مغايرات تحت الإجراء</span></div></div>'
-    +'<div class="hm-alerts">'+(al.length?al.map(function(a){ return '<div class="hm-al '+a.c+'" role="button" onclick="projDash(\''+esc(a.p.code)+'\')" title="'+esc((a.p.alias||a.p.name)+' — '+a.t)+'"><i></i><b>'+esc(a.p.alias||a.p.name)+'</b><span>'+esc(a.t)+'</span></div>'; }).join(""):'<div class="hb-empty">لا توجد تنبيهات حالياً</div>')+'</div><button class="hm-alall noprint" onclick="prOpenCat([\'watch\',\'late\',\'stumb\'])">كل المشاريع التي تحتاج متابعة ('+ar(off.length)+') ←</button></section>';
+    +'<div class="hm-alerts">'+(al.length?al.map(function(a){ return '<div class="hm-al '+a.c+'" role="button" onclick="projDash(\''+esc(a.p.code)+'\')" title="'+esc((a.p.alias||a.p.name)+' — '+a.t)+'"><i></i><b>'+esc(a.p.alias||a.p.name)+'</b><span>'+esc(a.t)+'</span></div>'; }).join(""):'<div class="hb-empty">لا توجد تنبيهات حالياً</div>')+'</div><button class="hm-alall noprint" onclick="prOpenCat([\'late\',\'stumb\'])">كل المشاريع المتعثرة والمتأخرة ('+ar(off.length)+') ←</button></section>';
   var bySec=_dxGroup(rows,function(r){ return r.p.sector; });
   var secs=Object.keys(bySec).map(function(s){ var rs=bySec[s]; return {s:s,n:rs.length,a:_wProg(rs).a||0,v:rs.reduce(function(x,r){ return x+_dxBase(r.p); },0)}; }).sort(function(a,b){ return b.v-a.v; });
   var sec='<section class="hm-card"><header><h3>القطاعات</h3><button onclick="execDashboard()">التفاصيل ←</button></header><div class="hm-secs">'
@@ -16236,7 +16237,7 @@ function _dashFilt(){ try{ return DATA.filter(function(p){
   if(_r.length&&!_r.some(function(v){ return _regionIs(p.region,v); })) return false;
   if(_s.length&&_s.indexOf(String(p.sector||"").trim())<0&&_s.indexOf(p.sector)<0) return false;
   if(_t.length&&_t.indexOf(String(p.ptype||"").trim())<0) return false;
-  if(_c.length&&_c.indexOf(_dxCatOf(analyzeProject(p)))<0) return false;
+  if(_c.length&&_c.indexOf(_dxCatX(p))<0) return false;
   if(DASH_FILTER.codes&&DASH_FILTER.codes.indexOf(p.code)<0) return false;
   return true; }); }catch(e){ return DATA; } }
 function _uniq(k){ var seen={},out=[]; (DATA||[]).forEach(function(p){ var v=(p[k]||"").toString().trim(); if(v&&!seen[v]){seen[v]=1;out.push(v);} }); return out.sort(function(a,b){return a.localeCompare(b,"ar");}); }
@@ -16246,7 +16247,7 @@ function _dfArr(k){ var v=DASH_FILTER[k]; if(!v) return []; return Array.isArray
 function _dfNorm(v){ if(Array.isArray(v)){ v=v.filter(Boolean); return v.length?(v.length===1?v[0]:v):""; } return v||""; }
 function _dfLabel(k){ var a=_dfArr(k); if(!a.length) return ""; var f=function(v){ return k==="cat"?(DX_CAT[v]?DX_CAT[v].l:v):v; }; return a.length<=2?a.map(f).join("، "):ar(a.length)+" "+({region:"مناطق",sector:"قطاعات",ptype:"أنواع",cat:"حالات"}[k]||""); }
 function _dfOpts(k){ var D=DATA||[];
-  if(k==="cat") return Object.keys(DX_CAT).map(function(c){ return {v:c,l:DX_CAT[c].l,n:D.filter(function(p){ return _dxCatOf(analyzeProject(p))===c; }).length,c:DX_CAT[c].c}; }).filter(function(o){ return o.n>0; });
+  if(k==="cat") return Object.keys(DX_CAT).map(function(c){ return {v:c,l:DX_CAT[c].l,n:D.filter(function(p){ return _dxCatX(p)===c; }).length,c:DX_CAT[c].c}; }).filter(function(o){ return o.n>0; });
   if(k==="region"){ var o=[]; Object.keys(KSA_KW).forEach(function(r){ var n=D.filter(function(p){ return _regionHas(p.region,r); }).length; if(n) o.push({v:r,l:r,n:n}); });
     var rest={}; D.forEach(function(p){ var s=String(p.region||"").trim(); if(s&&!Object.keys(KSA_KW).some(function(r){ return _regionHas(s,r); })) rest[s]=(rest[s]||0)+1; });
     Object.keys(rest).forEach(function(s){ o.push({v:s,l:s,n:rest[s]}); }); return o.sort(function(a,b){ return b.n-a.n; }); }
@@ -16307,7 +16308,8 @@ function execDashboard(){ try{setNavActive("dashboard");}catch(e){} RERENDER=_dx
   _dxSetHash("dashboard");
   var D=_dashFilt(), total=D.length;
   var rows=D.map(analyzeProject); rows.forEach(function(r){ r.cat=_dxCatOf(r); r.t=_dxTime(r.p); });
-  var cnt={ok:0,watch:0,late:0,stumb:0,ns:0}; rows.forEach(function(r){ cnt[r.cat]=(cnt[r.cat]||0)+1; }); cnt.done=rows.filter(function(r){ return r.done; }).length; cnt.run=rows.filter(function(r){ return /بدء/.test(r.p.status||"")&&!isFinishedP(r.p); }).length; cnt.stp=rows.filter(function(r){ return /إيقاف/.test(r.p.status||""); }).length;
+  /* تصنيف موحّد مع التقارير وشاشة العرض: المكتمل منفصل، وتصنيف الحيود للمشاريع القائمة فقط */
+  var cnt={done:0,ok:0,watch:0,late:0,stumb:0,ns:0}; rows.forEach(function(r){ var c=_dxCatX(r.p); cnt[c]=(cnt[c]||0)+1; }); cnt.stp=rows.filter(function(r){ return _geoNowSt(r.p)==="run"&&/إيقاف/.test((r.p.status||"")+" "+(r.p.pstatus||"")); }).length; cnt.run=rows.filter(function(r){ return _geoNowSt(r.p)==="run"; }).length-cnt.stp;
   var orig=D.reduce(function(a,p){return a+_dxOrig(p);},0);
   var awarded=D.reduce(function(a,p){return a+_dxBase(p);},0);
   var chg=awarded-orig;
@@ -16327,7 +16329,7 @@ function execDashboard(){ try{setNavActive("dashboard");}catch(e){} RERENDER=_dx
   /* ---- KPI ---- */
   var kpis='<div class="dx-kpis">'
     +_dxKpi({ico:DX_ICO.proj,l:"إجمالي المشاريع",v:ar(total),u:"مشروع",
-        viz:_dxStack(["ok","watch","late","stumb","ns"].map(function(k){ return {l:DX_CAT[k].l,v:cnt[k],c:DX_CAT[k].c,t:false}; }),7),
+        viz:_dxStack(["done","ok","watch","late","stumb","ns"].map(function(k){ return {l:DX_CAT[k].l,v:cnt[k],c:DX_CAT[k].c,t:false}; }),7),
         s:ar(cnt.done)+' مكتمل · '+ar(_hoN(D))+' قيد التسليم · '+ar(cnt.run)+' قيد التنفيذ · '+ar(cnt.stp)+' متوقف'})
     +_dxKpi({ico:DX_ICO.money,l:"القيمة بعد التعديل",v:_dxMs(awarded)[0],u:_dxMs(awarded)[1],
         viz:_dxBar(budget?Math.min(1,awarded/budget):0,null,DX.gold),
@@ -16359,8 +16361,8 @@ function execDashboard(){ try{setNavActive("dashboard");}catch(e){} RERENDER=_dx
         +'<span class="dx-secx'+(s.risk?" bad":"")+'">'+ar(s.risk)+'</span></div>'; }).join("")
     +'<div class="dx-note"><i class="dx-mkk"></i> العلامة الذهبية = الإنجاز المخطط · اضغط على القطاع للتصفية</div></div>';
   /* ---- صحة المحفظة ---- */
-  var hSegs=["ok","watch","late","stumb","ns"].map(function(k){ return {l:DX_CAT[k].l,v:cnt[k],c:DX_CAT[k].c,k:k}; });
-  var onT=cnt.ok, offT=cnt.late+cnt.stumb;
+  var hSegs=["done","ok","watch","late","stumb","ns"].map(function(k){ return {l:DX_CAT[k].l,v:cnt[k],c:DX_CAT[k].c,k:k}; });
+  var onT=cnt.ok+cnt.done, offT=cnt.late+cnt.stumb;
   var healthBody='<div class="dx-health">'+_dxDonut(hSegs,ar(total),"مشروع",176,22)
     +'<div class="dx-hleg">'+hSegs.map(function(s){ return '<button class="dx-hli'+(_dfArr('cat').indexOf(s.k)>-1?" on":"")+'" onclick="dashSetFilter(\'cat\',\''+(DASH_FILTER.cat===s.k?"":s.k)+'\')"><i style="background:'+s.c+'"></i><span>'+esc(s.l)+'</span><b>'+ar(s.v)+'</b><em>'+_dxPct(total?s.v/total:0)+'</em></button>'; }).join("")+'</div></div>'
     +'<div class="dx-split"><div class="ok"><b>'+ar(onT)+'</b><span>ضمن المسار</span></div><div class="bad"><b>'+ar(offT)+'</b><span>خارج المسار</span></div></div>';
