@@ -8620,7 +8620,7 @@ body[data-theme="dark"] .iah{background:var(--d-card,#14222A);border-color:rgba(
 .m5-card.c7 .m5-tb td{padding:13px 10px;font-size:14px}
 .m5-fin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .m5 .mg-dn2 b{font-size:24px;font-weight:800;color:#0E3B27}.m5 .mg-dn2 span{font-size:11px;color:#8A948D}
-.m5-cls{flex:1;display:flex;align-items:center;gap:26px}.m5-cls .m5-tb{flex:1}
+.m5-cls{flex:1;display:flex;align-items:center;gap:26px}.m5-cls .m5-tb{flex:1}.m5-cls .m5-tb{height:auto!important;align-self:center}.m5-card.c7 .m5-cls .m5-tb td{padding:11px 10px!important}
 .m5-note{margin:10px 0 0;font-size:11.5px;color:#8A948D;font-weight:600;padding-top:10px;border-top:1px solid #F0F1EE}
 .m5-lg{display:flex;align-items:center;gap:4px;font-size:11px!important}.m5-lg i{width:8px;height:8px;border-radius:2px;margin-inline-start:8px}
 .m5-sx{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:6px}
@@ -15335,7 +15335,7 @@ function _mgrP1(X){ var M=_dxM, chg=X.val-X.orig;
 function _mgrSlides(){ var X=_mgrData(), M=_dxM, pages=[];
   pages.push(["المحفظة والوضع المالي",_mgrP1(X)]);
   /* 2) التصنيف */
-  var CS=[["ho","قيد التسليم","مُعلَّم بالأخضر في المحفظة ولم ينتهِ"],["ok","منتظم","الحيود 15% أو أقل"],["watch","يحتاج متابعة","الحيود من 15% إلى 25%"],["late","متأخر","الحيود من 25% إلى 35%"],["stumb","متعثّر","الحيود أكبر من 35%"],["stop","متوقف","حالته «إيقاف المشروع»"]], rn=X.g.run.n;
+  var CS=[["ho","قيد التسليم","في إجراءات التسليم"],["ok","منتظم","الحيود 15% أو أقل"],["watch","يحتاج متابعة","الحيود من 15% إلى 25%"],["late","متأخر","الحيود من 25% إلى 35%"],["stumb","متعثّر","الحيود أكبر من 35%"],["stop","متوقف","حالته «إيقاف المشروع»"]], rn=X.g.run.n;
   /* قيد التسليم يُفصل عن فئات الحيود (المتوقف يبقى متوقفاً) */
   var _isHo=function(x){ return String(x.p.handover||"")==="1"&&!isFinishedP(x.p)&&x.cat!=="stop"; }, CC={}; CS.forEach(function(c){ CC[c[0]]=0; });
   X.g.run.L.forEach(function(x){ var k=_isHo(x)?"ho":x.cat; if(CC[k]!=null) CC[k]++; });
