@@ -26,7 +26,17 @@ function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L 
 const attStore = () => globalThis.__REEF_ATT_STORE || getStore({ name: "reef-att", consistency: "strong" });
 /* الجهات قابلة للتعديل من صفحة الإدارة (المتجر: ents) — office: مبنى ثابت · project: موقع المشروع الذي يختاره عند أول تسجيل */
 const ATT_DEF = [{ g: 1, name: "إدارة المشاريع", kind: "office", r: 100, ll: null }, { g: 2, name: "المنظور الشامل", kind: "project", r: 200, ll: null }, { g: 3, name: "مدارات", kind: "project", r: 200, ll: null }];
-async function attEnts() { const e = await attStore().get("ents", { type: "json" }).catch(() => null); return Array.isArray(e) && e.length ? e : ATT_DEF; }
+/* الدوام لكل جهة: بداية ونهاية (توقيت الرياض) · فترة سماح للتأخير بالدقائق · أيام العمل (0=الأحد … 6=السبت) */
+const ATT_SCH = { start: "08:00", end: "16:00", grace: 15, days: [0, 1, 2, 3, 4] };
+const attHM = (s, def) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s || "")) ? String(s) : def;
+const attMin = (hm) => +hm.slice(0, 2) * 60 + +hm.slice(3, 5);
+const attNowMin = (t) => { const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t)); return attMin(f.replace(/[^\d:]/g, "").padStart(5, "0")); };
+const attDow = (day) => new Date(day + "T12:00:00Z").getUTCDay();
+function attSch(e) { const gr = parseInt(e && e.grace, 10), ds = Array.isArray(e && e.days) ? [...new Set(e.days.map(x => parseInt(x, 10)).filter(x => x >= 0 && x <= 6))].sort() : null;
+  return { start: attHM(e && e.start, ATT_SCH.start), end: attHM(e && e.end, ATT_SCH.end), grace: isNaN(gr) ? ATT_SCH.grace : Math.max(0, Math.min(120, gr)), days: ds && ds.length ? ds : ATT_SCH.days.slice() }; }
+const attLate = (ent, t) => { const sc = attSch(ent), m = attNowMin(t) - attMin(sc.start); return m > sc.grace ? m : 0; };
+const attEarly = (ent, t) => { const m = attMin(attSch(ent).end) - attNowMin(t); return m > 0 ? m : 0; };
+async function attEnts() { const e = await attStore().get("ents", { type: "json" }).catch(() => null); return (Array.isArray(e) && e.length ? e : ATT_DEF).map(x => Object.assign({}, x, attSch(x))); }
 const attSlack = () => 0; /* النطاق صارم: لا سماحية إضافية فوق نطاق الجهة */
 const ATT_MAX_ACC = 100; /* أقصى خطأ مقبول في تحديد الموقع (م) */
 const ATT_MATCH = 0.55; /* أقصى مسافة بين بصمتي الوجه (face-api) لاعتبارهما نفس الشخص */
@@ -174,7 +184,7 @@ export default async (req) => {
       await F.setJSON("fv_" + id, v); return J(200, { ok: true, visit: v });
     }
     // ===== الحضور برابط (بدون مفتاح): بيانات الرابط · تسجيل الحضور مع مطابقة الوجه والموقع =====
-    if (d.action === "att_info" || d.action === "att_in") {
+    if (d.action === "att_info" || d.action === "att_in" || d.action === "att_out") {
       const r = await attLink(S, tok); if (!r) return J(200, { ok: false, why: "invalid" });
       const sc = r.scope, A = attStore(), E = await attEnts(), ent = E.find(x => x.g === sc.g); if (!ent) return J(200, { ok: false, why: "invalid" });
       const bLL = ent.ll || sc.ll || null; /* موقع المبنى (للجهات المكتبية) */
@@ -184,10 +194,10 @@ export default async (req) => {
         if (qn.length >= 3) { const qp = await A.get(attKey(sc.g, qn), { type: "json" }).catch(() => null);
           if (qp) { const { blobs: tb } = await A.list({ prefix: "r_" + attDay().replace(/-/g, "") + "_" });
             const recs = (await Promise.all((tb || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(x => x && x.pid === qp.id && x.g === sc.g);
-            if (recs.length) { recs.sort((a, b) => a.at - b.at); today = { at: recs[0].at, name: qp.name, prj: recs[0].prj || null }; } } }
+            if (recs.length) { recs.sort((a, b) => a.at - b.at); const x = recs[0]; today = { at: x.at, name: qp.name, prj: x.prj || null, late: x.late || 0, out: x.out ? x.out.at : null, early: x.early || 0 }; } } }
         const ps = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean);
         return J(200, { ok: true, label: r.label, exp: r.exp, g: sc.g, team: ent.name, kind: ent.kind, r: ent.r, ll: bLL, place: ent.kind === "office" ? (ent.place || sc.place || "") : "", by: sc.by || "",
-          names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), projects: prjs.map(x => ({ c: x.c, n: x.n, ll: x.ll || null })), day: attDay(), today }); }
+          names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), projects: prjs.map(x => ({ c: x.c, n: x.n, ll: x.ll || null })), day: attDay(), today, sch: attSch(ent) }); }
       const name = attName(d.name); if (name.length < 3 || !/[\u0600-\u06FFA-Za-z]{2}/.test(name)) return J(400, { ok: false, error: "اكتب اسمك كاملاً" });
       const desc = attDesc(d.desc); if (!desc) return J(400, { ok: false, error: "لم يتم التعرف على الوجه — أعد التصوير" });
       const photo = attPhoto(d.photo); if (!photo) return J(400, { ok: false, error: "الصورة غير صالحة — أعد التصوير" });
@@ -196,6 +206,7 @@ export default async (req) => {
       if (acc > ATT_MAX_ACC) return J(200, { ok: false, why: "acc", acc, error: "دقة تحديد الموقع غير كافية (" + acc + " م) — فعّل GPS وأعد المحاولة" });
       const far = (dist, msg) => J(200, { ok: false, why: "far", dist, r: ent.r, error: msg });
       const pk = attKey(sc.g, name), now = Date.now(), day = attDay(now); let p = await A.get(pk, { type: "json" }), first = false, sim = null, prj = null, dist = null, dh = null;
+      const OUT = d.action === "att_out"; if (OUT && !p) return J(200, { ok: false, why: "nop", error: "لا يوجد تسجيل سابق بهذا الاسم" });
       if (!p) { first = true;
         if (ent.kind === "project") { const c = clean(d.prj, 40); prj = prjs.find(x => x.c === c); if (!prj) return J(200, { ok: false, why: "prj", error: "اختر المشروع اللي بتسجّل حضورك فيه" });
           if (prj.ll) { dist = attMeters(ll, prj.ll); if (dist - sl > ent.r) return far(dist, "أنت خارج نطاق موقع مشروع «" + prj.n + "»"); } }
@@ -207,12 +218,18 @@ export default async (req) => {
         if (p.home) { dh = attMeters(ll, p.home); if (dh - sl - attSlack(p.homeAcc) > ent.r) return J(200, { ok: false, why: "home", dist: dh, r: ent.r, error: "موقعك مختلف عن موقع تسجيلك الأول" }); }
         else { p.home = ll; p.homeAcc = acc; } }
       const { blobs: today } = await A.list({ prefix: "r_" + day.replace(/-/g, "") + "_" });
-      const mine = (await Promise.all((today || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(x => x && x.pid === p.id && x.g === sc.g);
-      if (mine.length) return J(200, { ok: true, already: true, at: mine[0].at, name: p.name, team: ent.name });
+      const all = (await Promise.all((today || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean), mine = all.filter(x => x.pid === p.id && x.g === sc.g).sort((a, b) => a.at - b.at);
+      if (OUT) { const rec = mine[0]; if (!rec) return J(200, { ok: false, why: "noin", error: "لا يوجد تسجيل حضور اليوم" });
+        if (now - rec.at < 60000) return J(200, { ok: false, why: "soon", error: "لا يمكن تسجيل الانصراف مباشرة بعد الحضور" });
+        rec.out = { at: now, ll, acc, dist, dh, sim, photo, dev: clean(d.dev, 40) }; rec.early = attEarly(ent, now); rec.mins = Math.round((now - rec.at) / 60000);
+        await A.setJSON("r_" + rec.id, rec); await A.setJSON(pk, p);
+        return J(200, { ok: true, out: true, at: rec.at, outAt: now, mins: rec.mins, early: rec.early, late: rec.late || 0, name: p.name, team: ent.name, prj: p.prj || null }); }
+      if (mine.length) return J(200, { ok: true, already: true, at: mine[0].at, outAt: mine[0].out ? mine[0].out.at : null, early: mine[0].early || 0, late: mine[0].late || 0, name: p.name, team: ent.name, prj: p.prj || null });
+      const dv = clean(d.dev, 40), shared = !!dv && all.some(x => x.dev === dv && x.pid !== p.id), wd = attSch(ent).days.indexOf(attDow(day)) >= 0;
       const id = day.replace(/-/g, "") + "_" + now + "_" + crypto.randomBytes(3).toString("hex");
-      const rec = { id, g: sc.g, pid: p.id, name: p.name, at: now, day, ll, acc, dist, dh, prj: p.prj || null, inside: true, sim, first, photo, dev: clean(d.dev, 40), ua: clean(d.ua, 60), link: tok.slice(0, 8), via: clean(r.label, 80) };
+      const rec = { id, g: sc.g, pid: p.id, name: p.name, at: now, day, ll, acc, dist, dh, prj: p.prj || null, inside: true, sim, first, photo, dev: dv, late: wd ? attLate(ent, now) : 0, wd, shared, ua: clean(d.ua, 60), link: tok.slice(0, 8), via: clean(r.label, 80) };
       await A.setJSON("r_" + id, rec); p.n = (p.n || 0) + 1; p.last = now; await A.setJSON(pk, p);
-      return J(200, { ok: true, first, at: now, sim, dist, name: p.name, team: ent.name, prj: p.prj || null });
+      return J(200, { ok: true, first, at: now, sim, dist, late: rec.late, name: p.name, team: ent.name, prj: p.prj || null });
     }
     // ===== تحويل روابط مواقع المشاريع إلى إحداثيات (عام · نطاقات Google فقط · مخزّن مؤقتاً) =====
     if (d.action === "geo_resolve") {
@@ -312,10 +329,38 @@ export default async (req) => {
       if (!/^\d{8}$/.test(from) || !/^\d{8}$/.test(to)) return J(400, { error: "تاريخ غير صالح" });
       const { blobs } = await A.list({ prefix: "r_" }); const ks = (blobs || []).map(b => b.key).filter(k => { const x = k.slice(2, 10); return x >= from && x <= to; }).slice(-1500);
       const L = (await Promise.all(ks.map(k => A.get(k, { type: "json" }).catch(() => null)))).filter(Boolean).sort((a, b) => b.at - a.at);
-      if (!d.photos) L.forEach(x => { delete x.photo; }); return J(200, { ok: true, list: L }); }
+      if (!d.photos) L.forEach(x => { delete x.photo; if (x.out) delete x.out.photo; });
+      const { blobs: xb } = await A.list({ prefix: "x_" }); const xk = (xb || []).map(b => b.key).filter(k => { const x = k.slice(2, 10); return x >= from && x <= to; }).slice(-3000);
+      const X = (await Promise.all(xk.map(k => A.get(k, { type: "json" }).catch(() => null)))).filter(Boolean);
+      return J(200, { ok: true, list: L, exc: X }); }
+    /* الإجازات والأعذار: x_<يوم>_<الشخص> — لا يُحتسب غائباً في أيامها */
+    if (d.action === "att_exc_put") { const A = attStore(), pid = clean(d.pid, 40), g = parseInt(d.g, 10); if (!/^\d{1,2}_[0-9a-f]{20}$/.test(pid)) return J(400, { error: "معرّف غير صالح" });
+      const from = String(d.from || ""), to = String(d.to || d.from || ""); if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from) return J(400, { error: "تاريخ غير صالح" });
+      const TY = ["إجازة", "مهمة عمل", "عذر طبي", "استئذان", "عذر آخر"], type = TY.includes(d.type) ? d.type : "عذر آخر", ent = (await attEnts()).find(x => x.g === g), days = ent ? ent.days : ATT_SCH.days;
+      const o = { pid, g, name: mtL(d.name, 80), type, note: mtL(d.note, 300), by: mtL(d.by, 80), at: Date.now() }; let n = 0;
+      for (let t = Date.parse(from + "T12:00:00Z"), e = Date.parse(to + "T12:00:00Z"); t <= e && n < 62; t += 864e5) { const day = new Date(t).toISOString().slice(0, 10); if (days.indexOf(attDow(day)) < 0) continue;
+        await A.setJSON("x_" + day.replace(/-/g, "") + "_" + pid, Object.assign({ day }, o)); n++; }
+      return J(200, { ok: true, n }); }
+    if (d.action === "att_exc_del") { const pid = clean(d.pid, 40), day = String(d.day || ""); if (!/^\d{1,2}_[0-9a-f]{20}$/.test(pid) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return J(400, { error: "معرّف غير صالح" });
+      await attStore().delete("x_" + day.replace(/-/g, "") + "_" + pid); return J(200, { ok: true }); }
+    /* تصحيح يدوي من الإدارة (نسيان تسجيل الحضور أو الانصراف) — يُوسَم «يدوي» مع السبب ومن عدّله */
+    if (d.action === "att_fix") { const A = attStore(), note = mtL(d.note, 300), by = mtL(d.by, 80); if (note.length < 3 || by.length < 2) return J(400, { error: "اكتب سبب التعديل واسمك" });
+      const E = await attEnts(), tIn = attHM(d.in, ""), tOut = attHM(d.out, ""); let rec;
+      if (d.id) { const id = clean(d.id, 60); if (!/^\d{8}_\d{10,14}_[0-9a-f]{6}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); rec = await A.get("r_" + id, { type: "json" }); if (!rec) return J(404, { error: "السجل غير موجود" }); }
+      else { const pid = clean(d.pid, 40), day = String(d.day || ""), g = parseInt(d.g, 10); if (!/^\d{1,2}_[0-9a-f]{20}$/.test(pid) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !tIn) return J(400, { error: "بيانات غير مكتملة" });
+        const pp = await A.get("p_" + pid, { type: "json" }); if (!pp) return J(404, { error: "الشخص غير موجود" });
+        const at = Date.parse(day + "T" + tIn + ":00+03:00"), id = day.replace(/-/g, "") + "_" + at + "_" + crypto.randomBytes(3).toString("hex");
+        rec = { id, g, pid, name: pp.name, at, day, prj: pp.prj || null, inside: true, first: false, sim: null, wd: true, link: "", via: "تسجيل يدوي" }; pp.n = (pp.n || 0) + 1; await A.setJSON("p_" + pid, pp); }
+      const ent = E.find(x => x.g === rec.g) || ATT_DEF[0];
+      if (tIn) { rec.at = Date.parse(rec.day + "T" + tIn + ":00+03:00"); }
+      rec.wd = attSch(ent).days.indexOf(attDow(rec.day)) >= 0; rec.late = rec.wd ? attLate(ent, rec.at) : 0;
+      if (tOut) { const oa = Date.parse(rec.day + "T" + tOut + ":00+03:00"); if (oa <= rec.at) return J(400, { error: "وقت الانصراف يجب أن يكون بعد الحضور" });
+        rec.out = Object.assign({}, rec.out || {}, { at: oa }); rec.early = attEarly(ent, oa); rec.mins = Math.round((oa - rec.at) / 60000); }
+      rec.manual = (rec.manual || []).concat([{ by, note, at: Date.now(), in: tIn || null, out: tOut || null }]).slice(-10);
+      await A.setJSON("r_" + rec.id, rec); return J(200, { ok: true, rec }); }
     if (d.action === "att_ents") { return J(200, { ok: true, ents: await attEnts() }); }
     if (d.action === "att_ents_put") { const L = (Array.isArray(d.ents) ? d.ents : []).slice(0, 30).map(x => ({ g: parseInt(x && x.g, 10), name: mtL(x && x.name, 60), kind: (x && x.kind) === "project" ? "project" : "office",
-        r: Math.max(30, Math.min(5000, parseInt(x && x.r, 10) || 200)), ll: attLL(x && x.ll), place: mtL(x && x.place, 120) })).filter(x => x.g >= 1 && x.g <= 99 && x.name);
+        r: Math.max(30, Math.min(5000, parseInt(x && x.r, 10) || 200)), ll: attLL(x && x.ll), place: mtL(x && x.place, 120), ...attSch(x) })).filter(x => x.g >= 1 && x.g <= 99 && x.name);
       if (!L.length || new Set(L.map(x => x.g)).size !== L.length) return J(400, { error: "بيانات الجهات غير صالحة" }); await attStore().setJSON("ents", L); return J(200, { ok: true, ents: L }); }
     if (d.action === "att_prj_put") { const L = (Array.isArray(d.list) ? d.list : []).slice(0, 3000).map(x => ({ c: mtL(x && x.c, 40), n: mtL(x && x.n, 200), ll: attLL(x && x.ll) })).filter(x => x.c && x.n);
       await attStore().setJSON("prj", L); return J(200, { ok: true, n: L.length }); }
