@@ -145,9 +145,9 @@ body[data-theme="dark"] .rtop-bar>i{background:linear-gradient(90deg,var(--green
 body[data-theme="dark"] .rtable th{background:#1F2D24!important;color:#fff}
 body[data-theme="dark"] .rtable td{background:var(--card)!important;color:var(--ink)!important;border-top-color:var(--line)}
 body[data-theme="dark"] .rtable tr:nth-child(even) td{background:var(--green-100)!important}
-body[data-theme="dark"] .rtable tr.stoprow td{background:#3a1714!important;color:#E8897A!important}
+body[data-theme="dark"] .rtable tr.stoprow td{background:#262a2c!important;color:#B8BFC4!important}
 body[data-theme="dark"] .rtable .pill{background:var(--green-100);color:var(--green-900)}
-body[data-theme="dark"] .rtable .pill.stop{background:#3a1714;color:#E8897A}
+body[data-theme="dark"] .rtable .pill.stop{background:#33383b;color:#C4CACE}
 body[data-theme="dark"][data-dark="black"] .rtable th{background:#1F1F22!important}
 /* ===== dark theme: text visibility fixes ===== */
 body[data-theme="dark"] .weval.ok .weval-v,body[data-theme="dark"] .weval.ok .weval-p{color:#ECE4D1}
@@ -318,7 +318,7 @@ body[data-theme="dark"] .proj h2{background:linear-gradient(135deg,rgba(122,211,
 .proj .meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .tag{background:var(--green-100);color:var(--green-900);font-weight:700;font-size:12px;padding:5px 11px;border-radius:999px}
 .tag.gold{background:#f6efd6;color:var(--soil)}
-.tag.stop{background:#fdeee9;color:#C0492B}
+.tag.stop{background:#ECEEEF;color:#5F676D}
 .appr{color:#0E8A4F;font-weight:800}
 body[data-theme="dark"] .appr{color:#37d98a}
 .dualwrap{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
@@ -1167,7 +1167,7 @@ body[data-theme="dark"] .rchk{background:#1A2226;color:#cfe0d5;border-color:#2a3
 .wkbann-t{font-size:18px;font-weight:900;line-height:1.4;padding-left:120px}
 .wkbann-sub{font-size:12.5px;color:#cdeeda;font-weight:700;margin-top:5px}
 .wkbann-st{position:absolute;top:16px;left:18px;background:#B89968;color:#1F2D24;font-weight:800;font-size:12px;padding:5px 13px;border-radius:20px}
-.wkbann-st.stop{background:#E07A5F;color:#fff}
+.wkbann-st.stop{background:#8C9690;color:#fff}
 .wgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:11px}
 .wbox{background:#FAFAF6;border:1px solid #E5E0D5;border-radius:12px;padding:11px 14px}
 .wbox-t{font-size:13px;font-weight:900;color:#1F2D24;margin-bottom:7px;padding-bottom:6px;border-bottom:2px solid #B89968;display:inline-block}
@@ -1400,8 +1400,8 @@ body[data-theme="dark"] .capkv>b,body[data-theme="dark"] .oprow-n{color:var(--in
 .rtable th{background:#3D5A4A!important;color:#fff}
 .rtable td{background:#fff}
 .rtable tr:nth-child(even) td{background:#FAFAF6}
-.pill.stop{background:#f6dcd6;color:#9c3b28}
-.rtable tr.stoprow td{background:#f9e6e1!important}
+.pill.stop{background:#ECEEEF;color:#5F676D}
+.rtable tr.stoprow td{background:#F3F4F5!important}
 .rgal{flex:1;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:16px;padding:20px 26px;align-content:stretch}
 .rgal img{width:100%;height:100%;aspect-ratio:16/10;object-fit:cover;border-radius:16px;border:0;box-shadow:0 2px 5px rgba(11,61,46,.12),0 14px 30px rgba(11,61,46,.22);background:#ECE7DB}
 .rp-foot{margin-top:auto;display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:11px 24px;border-top:1px solid #E5E0D5;color:#6B7568;font-size:11.5px;font-weight:700}
@@ -13572,8 +13572,8 @@ function cancelledAll(){ var list=(typeof CANCELLED_BASE!=="undefined"?CANCELLED
     var cc=Object.assign({},c); seen[k]=cc; out.push(cc); });
   return out; }
 function _hbStatus(p){ return String((p.pstatus&&String(p.pstatus).trim())||p.status||"غير محدد").trim(); }
-var HB_STC={"بدء المشروع":"#1E5B3A","إنتهاء المشروع":"#7FA98E","إيقاف المشروع":"#A94438","طرح المشاريع":"#4F86A6","الطرح":"#4F86A6","لجنة فحص العروض":"#6E7FB8","الإمتثال المالي":"#B89968","المشتريات":"#9A7B12","تسليم الأرض":"#2E8B57","تحرير وتوقيع العقد":"#8A6FB0"};
-function _hbStCol(s){ s=String(s||"").trim(); if(HB_STC[s]) return HB_STC[s]; if(/إيقاف|متوقف/.test(s)) return "#A94438"; if(/إنتهاء|انتهاء/.test(s)) return "#7FA98E"; if(/طرح/.test(s)) return "#4F86A6"; if(/بدء/.test(s)) return "#1E5B3A"; return "#86918A"; }
+var HB_STC={"بدء المشروع":"#1E5B3A","إنتهاء المشروع":"#7FA98E","إيقاف المشروع":"#7D8790","طرح المشاريع":"#4F86A6","الطرح":"#4F86A6","لجنة فحص العروض":"#6E7FB8","الإمتثال المالي":"#B89968","المشتريات":"#9A7B12","تسليم الأرض":"#2E8B57","تحرير وتوقيع العقد":"#8A6FB0"};
+function _hbStCol(s){ s=String(s||"").trim(); if(HB_STC[s]) return HB_STC[s]; if(/إيقاف|متوقف/.test(s)) return "#7D8790"; if(/إنتهاء|انتهاء/.test(s)) return "#7FA98E"; if(/طرح/.test(s)) return "#4F86A6"; if(/بدء/.test(s)) return "#1E5B3A"; return "#86918A"; }
 function _hbBadge(s){ var c=_hbStCol(s); return '<span class="hb-st" style="--c:'+c+'"><i></i>'+esc(s)+'</span>'; }
 function _hbProg(p){ var a=pct(p.actual)||0, pl=pct(p.planned); a=Math.max(0,Math.min(1,a));
   return '<div class="hb-pg" title="الإنجاز الفعلي '+Math.round(a*100)+'%'+(pl!=null?' · الخط الذهبي = الإنجاز المخطط '+Math.round(pl*100)+'%':'')+'"><span><i style="width:'+(a*100).toFixed(1)+'%"></i>'+(pl!=null?'<b style="inset-inline-start:'+(Math.max(0,Math.min(1,pl))*100).toFixed(1)+'%"></b>':'')+'</span><em>'+ar(Math.round(a*100))+'%</em></div>'; }
@@ -15697,7 +15697,7 @@ function _chgRun(){ try{ if(typeof DATA==="undefined"||!DATA||!DATA.length) retu
     st.base=cur; _chgSave(st); return ev.length; }catch(e){ return 0; } }
 function _chgList(){ var st=_chgLoad(); return (st&&st.ev)||[]; }
 function _chgAgo(t){ var d=Math.floor((Date.now()-t)/864e5); if(d<=0){ var h=Math.floor((Date.now()-t)/36e5); return h<1?"الآن":"منذ "+ar(h)+" ساعة"; } return d===1?"أمس":"منذ "+ar(d)+" يوم"; }
-var CHG_T={done:["#3FB27A","✓"],up:["#5CD49A","▲"],cl:["#D9B166","＋"],ap:["#D9B166","✓"],pay:["#6FA9D8","﷼"],cx:["#E0705F","✕"],stop:["#E0705F","❚❚"],res:["#5CD49A","▶"],"new":["#C9A961","★"]};
+var CHG_T={done:["#3FB27A","✓"],up:["#5CD49A","▲"],cl:["#D9B166","＋"],ap:["#D9B166","✓"],pay:["#6FA9D8","﷼"],cx:["#E0705F","✕"],stop:["#9AA2A8","❚❚"],res:["#5CD49A","▶"],"new":["#C9A961","★"]};
 try{ window._chgRun=_chgRun; window._chgList=_chgList; }catch(e){}
 
 /* صورة المشروع تحت المجهر: أحدث صورة أفقية من صور المشروع، تُسلَّم بمقاس ثابت وتُحمَّل مسبقاً قبل الظهور */
@@ -22800,7 +22800,7 @@ html body[data-theme="dark"] #wkReport.mgr .stp-st{background:rgba(185,106,91,.1
    القيمة = القيمة التعاقدية الأصلية (عمود «القيمة التعاقدية») كما في جدول الإدارة. */
 var STP_CANCEL=["RC-18","AV-12","AV-13","FR-20","HN-12","HN-13","FI-05"];
 var STP_CAT=[
-  {k:"stop",l:"موقوف",t:"المشاريع الموقوفة",c:"#C9A961",ic:'<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>'},
+  {k:"stop",l:"موقوف",t:"المشاريع الموقوفة",c:"#8C9690",ic:'<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>'},
   {k:"cancel",l:"في إجراءات الإلغاء",t:"المشاريع في إجراءات الإلغاء",c:"#B96A5B",ic:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>'},
   {k:"wd",l:"في إجراءات السحب",t:"المشاريع في إجراءات السحب",c:"#4A5651",ic:'<path d="M4 12h12M12 7l-5 5 5 5"/><path d="M16 5h3v14h-3"/>'}];
 function _stpVal(p){ var v=toNum(p.contract); return v>0?v:0; }
