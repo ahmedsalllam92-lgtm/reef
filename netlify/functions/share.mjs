@@ -24,7 +24,10 @@ function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L 
   if (!o.code && !o.name) return null; return Object.assign({}, prev || {}, o); }
 // الحضور: متجر مستقل · ملف الشخص p_<فريق>_<بصمة الاسم> (الصورة المرجعية + بصمة الوجه) · سجل r_<يوم>_<وقت>_<عشوائي>
 const attStore = () => globalThis.__REEF_ATT_STORE || getStore({ name: "reef-att", consistency: "strong" });
-const ATT_TEAMS = { 1: "إدارة المشاريع", 2: "المنظور الشامل", 3: "مدارات" };
+/* الجهات قابلة للتعديل من صفحة الإدارة (المتجر: ents) — office: مبنى ثابت · project: موقع المشروع الذي يختاره عند أول تسجيل */
+const ATT_DEF = [{ g: 1, name: "إدارة المشاريع", kind: "office", r: 100, ll: null }, { g: 2, name: "المنظور الشامل", kind: "project", r: 200, ll: null }, { g: 3, name: "مدارات", kind: "project", r: 200, ll: null }];
+async function attEnts() { const e = await attStore().get("ents", { type: "json" }).catch(() => null); return Array.isArray(e) && e.length ? e : ATT_DEF; }
+const attSlack = (acc) => Math.min(Math.max(0, acc || 0), 150);
 const ATT_MATCH = 0.55; /* أقصى مسافة بين بصمتي الوجه (face-api) لاعتبارهما نفس الشخص */
 const attDay = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t || Date.now()));
 const attName = (s) => clean(s, 80).replace(/\s+/g, " ").replace(/[ًٌٍَُِّْـ]/g, "");
@@ -81,7 +84,7 @@ function expiryFrom(d, base) {
 function safeEq(a, b) { a = Buffer.from(String(a || "")); b = Buffer.from(String(b || "")); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 // نطاق الرابط: لوحة الأداء العامة (بفلاترها) أو لوحة مشروع واحد — بدونه يفتح المنصة كاملة للعرض فقط
 function cleanScope(s) { if (!s || typeof s !== "object") return null; const v = clean(s.v, 8); if (v !== "dash" && v !== "pd" && v !== "live" && v !== "visit" && v !== "att") return null;
-  if (v === "att") { const g = parseInt(s.g, 10); if (!ATT_TEAMS[g]) return null; const ll = attLL(s.ll); return { v, g, ll, r: ll ? Math.max(30, Math.min(5000, parseInt(s.r, 10) || 200)) : 0, place: clean(s.place, 120), by: clean(s.by, 80) }; }
+  if (v === "att") { const g = parseInt(s.g, 10); if (!(g >= 1 && g <= 99)) return null; const ll = attLL(s.ll); return { v, g, ll, r: ll ? Math.max(30, Math.min(5000, parseInt(s.r, 10) || 200)) : 0, place: clean(s.place, 120), by: clean(s.by, 80) }; }
   if (v === "visit") { const o = { v }; const c = clean(s.code, 30); if (c) { o.code = c; o.name = clean(s.name, 160); } return o; }
   const o = { v }; if (v === "pd") { o.code = clean(s.code, 30); if (!o.code) return null; o.name = clean(s.name, 160); }
   if (v === "dash" && s.f && typeof s.f === "object") { o.f = {}; ["region", "sector", "ptype", "cat"].forEach(k => { const x = s.f[k]; if (Array.isArray(x)) o.f[k] = x.slice(0, 20).map(y => clean(y, 60)).filter(Boolean); else if (x) o.f[k] = clean(x, 60); }); }
@@ -172,26 +175,37 @@ export default async (req) => {
     // ===== الحضور برابط (بدون مفتاح): بيانات الرابط · تسجيل الحضور مع مطابقة الوجه والموقع =====
     if (d.action === "att_info" || d.action === "att_in") {
       const r = await attLink(S, tok); if (!r) return J(200, { ok: false, why: "invalid" });
-      const sc = r.scope, A = attStore();
+      const sc = r.scope, A = attStore(), E = await attEnts(), ent = E.find(x => x.g === sc.g); if (!ent) return J(200, { ok: false, why: "invalid" });
+      const bLL = ent.ll || sc.ll || null; /* موقع المبنى (للجهات المكتبية) */
+      const prjs = ent.kind === "project" ? ((await A.get("prj", { type: "json" }).catch(() => null)) || []) : [];
       if (d.action === "att_info") { const { blobs } = await A.list({ prefix: "p_" + sc.g + "_" });
         const ps = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean);
-        return J(200, { ok: true, label: r.label, exp: r.exp, g: sc.g, team: ATT_TEAMS[sc.g], place: sc.place || "", by: sc.by || "", ll: sc.ll, r: sc.r, names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), day: attDay() }); }
+        return J(200, { ok: true, label: r.label, exp: r.exp, g: sc.g, team: ent.name, kind: ent.kind, r: ent.r, ll: bLL, place: ent.kind === "office" ? (ent.place || sc.place || "") : "", by: sc.by || "",
+          names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), projects: prjs.map(x => ({ c: x.c, n: x.n, ll: x.ll || null })), day: attDay() }); }
       const name = attName(d.name); if (name.length < 3 || !/[\u0600-\u06FFA-Za-z]{2}/.test(name)) return J(400, { ok: false, error: "اكتب اسمك كاملاً" });
       const desc = attDesc(d.desc); if (!desc) return J(400, { ok: false, error: "لم يتم التعرف على الوجه — أعد التصوير" });
       const photo = attPhoto(d.photo); if (!photo) return J(400, { ok: false, error: "الصورة غير صالحة — أعد التصوير" });
-      const ll = attLL(d.ll), acc = Math.max(0, Math.min(100000, Math.round(+d.acc || 0)));
+      const ll = attLL(d.ll), acc = Math.max(0, Math.min(100000, Math.round(+d.acc || 0))), sl = attSlack(acc);
       if (!ll) return J(400, { ok: false, error: "تعذّر تحديد موقعك — فعّل خدمة الموقع ثم أعد المحاولة" });
-      let dist = null; if (sc.ll) { dist = attMeters(ll, sc.ll); if (dist - Math.min(acc, 150) > sc.r) return J(200, { ok: false, why: "far", dist, r: sc.r, error: "أنت خارج نطاق موقع الحضور" }); }
-      const pk = attKey(sc.g, name), now = Date.now(), day = attDay(now); let p = await A.get(pk, { type: "json" }), first = false, sim = null;
-      if (!p) { first = true; p = { id: pk.slice(2), g: sc.g, name, ref: photo, desc, at: now, n: 0, dev: clean(d.dev, 40) }; }
-      else { const dd = attDist(desc, p.desc); sim = attSim(dd); if (dd > ATT_MATCH) return J(200, { ok: false, why: "face", sim, error: "الوجه لا يطابق الصورة المسجلة باسم «" + p.name + "»" }); }
+      const far = (dist, msg) => J(200, { ok: false, why: "far", dist, r: ent.r, error: msg });
+      const pk = attKey(sc.g, name), now = Date.now(), day = attDay(now); let p = await A.get(pk, { type: "json" }), first = false, sim = null, prj = null, dist = null, dh = null;
+      if (!p) { first = true;
+        if (ent.kind === "project") { const c = clean(d.prj, 40); prj = prjs.find(x => x.c === c); if (!prj) return J(200, { ok: false, why: "prj", error: "اختر المشروع اللي بتسجّل حضورك فيه" });
+          if (prj.ll) { dist = attMeters(ll, prj.ll); if (dist - sl > ent.r) return far(dist, "أنت خارج نطاق موقع مشروع «" + prj.n + "»"); } }
+        else if (bLL) { dist = attMeters(ll, bLL); if (dist - sl > ent.r) return far(dist, "أنت خارج نطاق مبنى " + ent.name); }
+        p = { id: pk.slice(2), g: sc.g, name, ref: photo, desc, at: now, n: 0, dev: clean(d.dev, 40), home: ll, homeAcc: acc, prj: prj ? { c: prj.c, n: prj.n } : null }; }
+      else { const dd = attDist(desc, p.desc); sim = attSim(dd); if (dd > ATT_MATCH) return J(200, { ok: false, why: "face", sim, error: "الوجه لا يطابق الصورة المسجلة باسم «" + p.name + "»" });
+        if (ent.kind === "project" && p.prj) { prj = prjs.find(x => x.c === p.prj.c) || p.prj; if (prj.ll) { dist = attMeters(ll, prj.ll); if (dist - sl > ent.r) return far(dist, "أنت خارج نطاق موقع مشروع «" + prj.n + "»"); } }
+        else if (ent.kind !== "project" && bLL) { dist = attMeters(ll, bLL); if (dist - sl > ent.r) return far(dist, "أنت خارج نطاق مبنى " + ent.name); }
+        if (p.home) { dh = attMeters(ll, p.home); if (dh - sl - attSlack(p.homeAcc) > ent.r) return J(200, { ok: false, why: "home", dist: dh, r: ent.r, error: "موقعك مختلف عن موقع تسجيلك الأول" }); }
+        else { p.home = ll; p.homeAcc = acc; } }
       const { blobs: today } = await A.list({ prefix: "r_" + day.replace(/-/g, "") + "_" });
       const mine = (await Promise.all((today || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(x => x && x.pid === p.id && x.g === sc.g);
-      if (mine.length) return J(200, { ok: true, already: true, at: mine[0].at, name: p.name, team: ATT_TEAMS[sc.g] });
+      if (mine.length) return J(200, { ok: true, already: true, at: mine[0].at, name: p.name, team: ent.name });
       const id = day.replace(/-/g, "") + "_" + now + "_" + crypto.randomBytes(3).toString("hex");
-      const rec = { id, g: sc.g, pid: p.id, name: p.name, at: now, day, ll, acc, dist, inside: sc.ll ? true : null, sim, first, photo, dev: clean(d.dev, 40), ua: clean(d.ua, 60), link: tok.slice(0, 8), via: clean(r.label, 80) };
+      const rec = { id, g: sc.g, pid: p.id, name: p.name, at: now, day, ll, acc, dist, dh, prj: p.prj || null, inside: true, sim, first, photo, dev: clean(d.dev, 40), ua: clean(d.ua, 60), link: tok.slice(0, 8), via: clean(r.label, 80) };
       await A.setJSON("r_" + id, rec); p.n = (p.n || 0) + 1; p.last = now; await A.setJSON(pk, p);
-      return J(200, { ok: true, first, at: now, sim, dist, name: p.name, team: ATT_TEAMS[sc.g] });
+      return J(200, { ok: true, first, at: now, sim, dist, name: p.name, team: ent.name, prj: p.prj || null });
     }
     // ===== تحويل روابط مواقع المشاريع إلى إحداثيات (عام · نطاقات Google فقط · مخزّن مؤقتاً) =====
     if (d.action === "geo_resolve") {
@@ -292,10 +306,16 @@ export default async (req) => {
       const { blobs } = await A.list({ prefix: "r_" }); const ks = (blobs || []).map(b => b.key).filter(k => { const x = k.slice(2, 10); return x >= from && x <= to; }).slice(-1500);
       const L = (await Promise.all(ks.map(k => A.get(k, { type: "json" }).catch(() => null)))).filter(Boolean).sort((a, b) => b.at - a.at);
       if (!d.photos) L.forEach(x => { delete x.photo; }); return J(200, { ok: true, list: L }); }
+    if (d.action === "att_ents") { return J(200, { ok: true, ents: await attEnts() }); }
+    if (d.action === "att_ents_put") { const L = (Array.isArray(d.ents) ? d.ents : []).slice(0, 30).map(x => ({ g: parseInt(x && x.g, 10), name: mtL(x && x.name, 60), kind: (x && x.kind) === "project" ? "project" : "office",
+        r: Math.max(30, Math.min(5000, parseInt(x && x.r, 10) || 200)), ll: attLL(x && x.ll), place: mtL(x && x.place, 120) })).filter(x => x.g >= 1 && x.g <= 99 && x.name);
+      if (!L.length || new Set(L.map(x => x.g)).size !== L.length) return J(400, { error: "بيانات الجهات غير صالحة" }); await attStore().setJSON("ents", L); return J(200, { ok: true, ents: L }); }
+    if (d.action === "att_prj_put") { const L = (Array.isArray(d.list) ? d.list : []).slice(0, 3000).map(x => ({ c: mtL(x && x.c, 40), n: mtL(x && x.n, 200), ll: attLL(x && x.ll) })).filter(x => x.c && x.n);
+      await attStore().setJSON("prj", L); return J(200, { ok: true, n: L.length }); }
     if (d.action === "att_people") { const A = attStore(), { blobs } = await A.list({ prefix: "p_" });
-      const L = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).map(p => ({ id: p.id, g: p.g, name: p.name, ref: p.ref, at: p.at, last: p.last || null, n: p.n || 0 }));
-      return J(200, { ok: true, list: L, teams: ATT_TEAMS }); }
-    if (d.action === "att_pdel") { const id = clean(d.id, 40); if (!/^[1-3]_[0-9a-f]{20}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await attStore().delete("p_" + id); return J(200, { ok: true }); }
+      const L = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).map(p => ({ id: p.id, g: p.g, name: p.name, ref: p.ref, at: p.at, last: p.last || null, n: p.n || 0, home: p.home || null, prj: p.prj || null }));
+      return J(200, { ok: true, list: L, ents: await attEnts() }); }
+    if (d.action === "att_pdel") { const id = clean(d.id, 40); if (!/^\d{1,2}_[0-9a-f]{20}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await attStore().delete("p_" + id); return J(200, { ok: true }); }
     if (d.action === "att_rdel") { const id = clean(d.id, 60); if (!/^\d{8}_\d{10,14}_[0-9a-f]{6}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await attStore().delete("r_" + id); return J(200, { ok: true }); }
     if (d.action === "mt_put") { const M = mtStore(), x = mtClean(d.rec); if (!/^m\d{10,14}$/.test(x.id)) return J(400, { error: "معرّف غير صالح" });
       const old = await M.get("m_" + x.id, { type: "json" }).catch(() => null); if (old) { x.created = old.created || x.created; if (!x.audioUrl && old.audioUrl && !d.dropAudio) x.audioUrl = old.audioUrl; }
