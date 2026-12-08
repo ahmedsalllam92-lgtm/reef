@@ -27828,6 +27828,10 @@ body[data-theme="dark"] .at-ck button,body[data-theme="dark"] .at-free span{back
 .at-stp{text-decoration:none;color:#A3362B;font-weight:800}
 .at-ck{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:900px){.at-ck{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.at-nt{display:inline-block;margin-top:4px;color:#8a5a00;font-size:11.5px;font-weight:600;line-height:1.5}
+.at-lt{display:inline-block;padding:0 6px;border-radius:8px;font-size:10.5px;font-weight:700;text-decoration:none;line-height:1.6}
+.at-lt.ll{background:#e5f3ec;color:#1f6b46}.at-lt.rg{background:#fff4dc;color:#8a5a00}.at-lt.no{background:#fde8e8;color:#a32a2a}
+.at-lg .at-lt{margin-inline-end:6px}
 </style>
 <script id="attJs">/* ===== الحضور: روابط تسجيل حضور لكل فريق · تحقق بالموقع + مطابقة الوجه (face-api) ===== */
 var AT_TEAMS={1:"إدارة المشاريع",2:"المنظور الشامل",3:"مدارات"}, AT_FA="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/";
@@ -27903,7 +27907,7 @@ function _atRender(){ var B=document.getElementById("atBody"), T=document.getEle
           +'<div class="at-rt"><b>'+_atE(_atTime(r.at))+'</b><span>'+(r.late>0?'<i class="at-c wr">تأخير '+_atE(_atDur(r.late))+'</i>':'الحضور')+'</span></div>'
           +'<div class="at-rt"><b>'+(o?_atE(_atTime(o.at)):'—')+'</b><span>'+(o?(r.early>0?'<i class="at-c wr">مبكر '+_atE(_atDur(r.early))+'</i>':'الانصراف'):(isToday?'لم ينصرف بعد':'<i class="at-c bd">بدون انصراف</i>'))+'</span></div>'
           +'<div class="at-rt"><b>'+(o?_atE(_atDur(r.mins!=null?r.mins:(o.at-r.at)/60000)):'—')+'</b><span>ساعات العمل</span></div>'
-          +'<div class="at-rl">'+(r.dist!=null?'<b class="okc">'+_atE(_atM(r.dist))+'</b><span>'+(r.prj?'من المشروع':'من المبنى')+'</span>':(r.dh!=null?'<b class="okc">'+_atE(_atM(r.dh))+'</b><span>من موقع التسجيل الأول</span>':'<b>—</b><span>'+(r.first?'أول تسجيل':(r.manual?'تسجيل يدوي':'—'))+'</span>'))+(r.ll?'<a href="https://maps.google.com/?q='+r.ll[0]+','+r.ll[1]+'" target="_blank" rel="noopener">الخريطة ↗</a>':'')+'</div>'
+          +'<div class="at-rl">'+(r.chk&&r.chk.by==="region"?'<b class="okc">داخل منطقة '+_atE(r.chk.rg)+'</b><span>المشروع بدون إحداثيات</span>':r.dist!=null?'<b class="okc">'+_atE(_atM(r.dist))+'</b><span>'+(r.prj?'من المشروع':'من المبنى')+'</span>':(r.dh!=null?'<b class="okc">'+_atE(_atM(r.dh))+'</b><span>من موقع التسجيل الأول</span>':'<b>—</b><span>'+(r.first?'أول تسجيل':(r.manual?'تسجيل يدوي':'—'))+'</span>'))+(r.ll?'<a href="https://maps.google.com/?q='+r.ll[0]+','+r.ll[1]+'" target="_blank" rel="noopener">الخريطة ↗</a>':'')+'</div>'
           +'<div class="at-rs">'+(r.manual?'<i class="at-c nw" title="'+_atE(r.manual.map(function(m){ return m.by+": "+m.note; }).join("\n"))+'">يدوي</i>':(r.first?'<i class="at-c nw">أول تسجيل</i>':'<i class="at-c ok">'+_AT_IC.ok+' الوجه '+_atN(r.sim)+'%</i>'))+(r.wd===false?'<i class="at-c nw">خارج أيام العمل</i>':'')+(dup?'<i class="at-c wr" title="نفس الجهاز سجّل لأكثر من شخص اليوم">⚠ جهاز مشترك</i>':'')+'</div>'
           +'<div class="at-ra"><button class="at-ed" title="تصحيح يدوي" onclick="_atFix(\''+_atE(r.id)+'\')">✎</button><button class="at-del" title="حذف السجل" onclick="_atRDel(\''+_atE(r.id)+'\')">'+_AT_IC.x+'</button></div></div>'; }).join("")+'</div>'
         :'<div class="hb-empty">'+(AT.g&&!_atWD(AT.g,AT.day)?'ليس يوم عمل لجهة '+_atE(AT_TEAMS[AT.g])+'.':'لا يوجد حضور مسجّل في هذا اليوم.')+'</div>')
@@ -27938,18 +27942,19 @@ function _atCov(B){ var today=_atDay(), from=_atAddDay(today,-60);
     cb.innerHTML='<div class="at-mk at-ck">'+[["all","المشاريع الإنشائية القائمة",R.length,""],["ok","حضور خلال "+AT_COV_WARN+" أيام",C.n.ok,"ok"],["warn","أكثر من "+AT_COV_WARN+" أيام",C.n.warn,"wr"],["never","لم يُسجَّل حضور",C.n.never,"bd"],["none","بلا استشاري مسجّل",C.n.none,"bd"],["today","حضور اليوم",C.n.today,""]].map(function(k){ return '<button class="'+k[3]+(f===k[0]?' on':'')+'"'+(k[0]==="today"?' disabled':' onclick="AT.covF=\''+k[0]+'\';_atRender()"')+'><span>'+k[1]+'</span><b>'+_atN(k[2])+'</b></button>'; }).join("")+'</div>'
       +(Q.length?'<div class="at-mt-w"><table class="at-mt at-cv"><thead><tr><th>المشروع</th><th>الاستشاري</th><th>آخر حضور</th><th>منذ</th><th>آخر '+AT_COV_DAYS+' يوماً</th><th>المهندسون</th><th>الحالة</th></tr></thead><tbody>'
         +Q.map(function(x){ var P=pill[x.st];
-          return '<tr class="'+x.st+'"><td><b>'+_atE(x.n)+'</b><small><span class="ltr">'+_atE(x.c)+'</span>'+(x.p&&x.p.sector?' · '+_atE(x.p.sector):'')+(x.stop?' · <u class="at-stp">موقوف</u>':'')+'</small></td><td>'+(x.gs.length?'':'—')+x.gs.map(function(g){ return '<i class="at-g g'+g+'">'+_atE(AT_TEAMS[g]||"")+'</i>'; }).join(" ")+'</td>'
+          return '<tr class="'+x.st+'"><td><b>'+_atE(x.n)+'</b><small><span class="ltr">'+_atE(x.c)+'</span>'+(x.p&&x.p.sector?' · '+_atE(x.p.sector):'')+(x.stop?' · <u class="at-stp">موقوف</u>':'')+_atLocTag(x.loc)+'</small></td><td>'+(x.gs.length?'':'—')+x.gs.map(function(g){ return '<i class="at-g g'+g+'">'+_atE(AT_TEAMS[g]||"")+'</i>'; }).join(" ")+'</td>'
             +'<td>'+(x.last?'<b>'+_atE(_atDate(x.last.day).replace(/،\s*\d{4}$/,""))+'</b><small>'+_atE(_atTime(x.last.at))+' · '+_atE(x.last.name)+'</small>':'—')+'</td>'
             +'<td class="'+(x.st==="ok"?"":"bd")+'">'+(x.st==="none"?'—':x.last?(x.wd===0?'اليوم':_atN(x.wd)+' يوم عمل'):(x.wd?'منذ التسجيل · '+_atN(x.wd)+' يوم عمل':'سُجّل اليوم'))+'</td>'
             +'<td><div class="at-strip">'+days.map(function(d){ var h=x.byDay[d], wd=_atWD(x.g0,d), cls=h?"p":(!wd?"n":(d===today?"t":(!x.since||d<x.since?"x":"a"))); return '<i class="'+cls+'" title="'+_atE(_atDate(d)+(h?" — حضور: "+h.join("، "):(!wd?" — ليس يوم عمل":(d===today?" — لم يُسجَّل بعد":" — لا حضور"))))+'"></i>'; }).join("")+'</div></td>'
             +'<td class="at-en">'+(x.people.length?'':'<em class="mu">—</em>')+x.people.map(function(p){ return '<span title="آخر حضور: '+_atE(p.last?_atDay(p.last):"—")+'">'+_atE(p.name)+'</span>'; }).join("")+'</td>'
             +'<td><i class="at-c '+P[1]+'">'+P[0]+'</i></td></tr>'; }).join("")+'</tbody></table></div>'
         :'<div class="hb-empty">'+(R.length?'لا توجد مشاريع بهذه الحالة.':'لا توجد مشاريع.')+'</div>')
-      +'<div class="at-lg"><span><i class="p"></i>حضور</span><span><i class="a"></i>يوم عمل بلا حضور</span><span><i class="n"></i>ليس يوم عمل</span><span><i class="t"></i>اليوم</span><span><i class="x"></i>قبل تسجيل الاستشاري</span><em>«منذ» تُحسب بأيام العمل · تنبيه بعد '+AT_COV_WARN+' أيام عمل بلا حضور</em></div>'
+      +'<div class="at-lg"><span><i class="p"></i>حضور</span><span><i class="a"></i>يوم عمل بلا حضور</span><span><i class="n"></i>ليس يوم عمل</span><span><i class="t"></i>اليوم</span><span><i class="x"></i>قبل تسجيل الاستشاري</span><span class="at-lt ll">📍 إحداثيات</span><span class="at-lt rg">منطقة فقط</span><span class="at-lt no">بدون موقع</span><em>«منذ» تُحسب بأيام العمل · تنبيه بعد '+AT_COV_WARN+' أيام عمل بلا حضور</em></div>'
 ; };
   if(AT.cList&&AT.cKey===today) return go();
   _shareApi({action:"att_list",key:_shKey(),from:from,to:today}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر التحميل"); AT.cList=j.list||[]; AT.cKey=today; go(); })
     .catch(function(e){ var cb=document.getElementById("atCB"); if(cb) cb.innerHTML='<div class="lc-bad">⚠ '+_atE(e.message)+'</div>'; }); }
+function _atLocTag(L){ if(!L) return ''; if(L.ll) return ' · <a class="at-lt ll" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+L.ll[0]+','+L.ll[1]+'" title="يُطابق حضور الاستشاري ضمن نطاق محدد حول إحداثيات المشروع">📍 إحداثيات</a>'; if(L.rg) return ' · <u class="at-lt rg" title="لا توجد إحداثيات — يُقبل الحضور داخل حدود المنطقة">منطقة '+_atE(L.rg)+' فقط</u>'; return ' · <u class="at-lt no" title="لا توجد إحداثيات ولا منطقة محددة — يُعتمد موقع أول تسجيل">بدون موقع</u>'; }
 function _atCovCalc(){ var today=_atDay(), M={}, n={ok:0,warn:0,never:0,none:0,today:0};
   var get=function(c,nm){ return M[c]||(M[c]={c:c,n:nm,gs:[],people:[],byDay:{},last:null,since:null,g0:0}); };
   /* كل المشاريع الإنشائية التي بدأت (يشمل الموقوفة) — من المحفظة */
@@ -27958,6 +27963,8 @@ function _atCovCalc(){ var today=_atDay(), M={}, n={ok:0,warn:0,never:0,none:0,t
   AT.people.forEach(function(p){ if(!p.prj||!p.prj.c) return; var en=_atEnt(p.g); if(en&&en.kind!=="project") return; if(AT.g&&p.g!==AT.g) return;
     var x=get(p.prj.c,p.prj.n); if(x.gs.indexOf(p.g)<0) x.gs.push(p.g); x.people.push(p); var d=_atDay(p.at); if(!x.since||d<x.since) x.since=d; if(!x.g0) x.g0=p.g; });
   (AT.cList||[]).forEach(function(r){ if(!r.prj||!r.prj.c||!M[r.prj.c]) return; var x=M[r.prj.c]; (x.byDay[r.day]=x.byDay[r.day]||[]).indexOf(r.name)<0&&x.byDay[r.day].push(r.name+" "+_atHM(r.at)); if(!x.last||r.at>x.last.at) x.last=r; });
+  var DX={}; try{ (DATA||[]).forEach(function(p){ DX[String(p.code)]=p; }); }catch(e){}
+  Object.keys(M).forEach(function(k){ var x=M[k], p=x.p||DX[k]; x.loc=null; if(!p) return; var ll=_atPrjLL(p), rg=String(p.region||""); x.loc=ll?{ll:ll}:(rg&&!/المملكة|جميع/.test(rg)?{rg:rg}:{none:1}); if(!ll) n.noLL=(n.noLL||0)+1; });
   var rows=Object.keys(M).map(function(k){ var x=M[k]; if(!x.people.length){ x.st="none"; x.wd=null; x.g0=G0; n.none++; return x; } var from=x.last?x.last.day:x.since, wd=0;
     for(var d=_atAddDay(from,1); d<=today; d=_atAddDay(d,1)){ if(_atWD(x.g0,d)&&!(d===today&&!x.byDay[d])) wd++; }
     if(!x.last) wd=Math.max(wd,0); x.wd=x.last&&x.last.day===today?0:wd; x.st=!x.last?"never":(x.wd>AT_COV_WARN?"warn":"ok"); n[x.st]++; if(x.byDay[today]) n.today++; return x; })
@@ -28028,9 +28035,13 @@ function _atLinkNew(btn){ var g=function(i){ return (document.getElementById(i)|
     .catch(function(e){ btn.disabled=false; msg("⚠ "+_atE(e.message)); }); }
 /* مواقع المشاريع من المحفظة (الإحداثيات الدقيقة فقط) → تُرسل للخادم ليتحقق منها عند التسجيل */
 function _atPrjLL(p){ try{ if(typeof _gmLL==="function"){ var x=_gmLL(p); if(x&&!x.approx) return [+x.ll[0],+x.ll[1]]; } }catch(e){} try{ if(typeof _gmParse==="function"){ var r=_gmParse(p.coords)||_gmParse(p.location); if(r) return r; } }catch(e){} return null; }
-function _atPrjSync(){ try{ var L=(DATA||[]).filter(function(p){ var st=""; try{ st=_geoNowSt(p); }catch(e){} return st!=="tender"; }).map(function(p){ var ll=_atPrjLL(p); return {c:String(p.code),n:String(p.alias||p.name||p.code),ll:ll}; });
-  if(L.length) _shareApi({action:"att_prj_put",key:_shKey(),list:L}).catch(function(){}); }catch(e){} }
-/* إعدادات الجهة (إضافة / تعديل) */
+function _atPrjSync(){ try{ if(typeof _shareApi!=="function") return; var P=(DATA||[]).filter(function(p){ var st=""; try{ st=_geoNowSt(p); }catch(e){} return st!=="tender"; }); if(!P.length) return;
+  var fix=_shareApi({action:"geo_fix_get"}).then(function(j){ if(j&&j.ok&&j.fix&&typeof GM_FIX!=="undefined") GM_FIX=j.fix; }).catch(function(){});
+  var res=fix.then(function(){ if(typeof _gmLinks!=="function"||typeof GM_GEO==="undefined") return; var need=[]; P.forEach(function(p){ if(_atPrjLL(p)) return; _gmLinks(p).forEach(function(u){ var g=GM_GEO[u]; if((!g||(!g.ll&&Date.now()-(g.at||0)>864e5))&&need.indexOf(u)<0) need.push(u); }); }); if(!need.length) return;
+    var B=[]; for(var i=0;i<need.length;i+=20) B.push(need.slice(i,i+20));
+    var run=function(){ var b=B.shift(); if(!b) return Promise.resolve(); return _shareApi({action:"geo_resolve",urls:b}).then(function(j){ if(j&&j.ok&&j.res) Object.keys(j.res).forEach(function(u){ GM_GEO[u]={ll:j.res[u],at:Date.now()}; }); try{ localStorage.setItem("gm_geo2",JSON.stringify(GM_GEO)); }catch(e){} }).catch(function(){}).then(run); };
+    return run(); });
+  res.then(function(){ var L=P.map(function(p){ return {c:String(p.code),n:String(p.alias||p.name||p.code),ll:_atPrjLL(p),rg:String(p.region||"")}; }); return _shareApi({action:"att_prj_put",key:_shKey(),list:L}); }).catch(function(){}); }catch(e){} }
 function _atEntEdit(g){ var E=AT.ents||[], en=g?_atEnt(g):{g:Math.max.apply(null,E.map(function(x){ return x.g; }).concat([0]))+1,name:"",kind:"project",r:200,ll:null,place:""}; if(!en) return;
   var old=document.getElementById("atEM"); if(old) old.remove(); var m=document.createElement("div"); m.id="atEM"; m.setAttribute("dir","rtl"); m.onclick=function(e){ if(e.target===m) m.remove(); };
   m.innerHTML='<div class="at-em"><header><b>'+(g?'إعدادات الجهة':'إضافة جهة')+'</b><button onclick="document.getElementById(\'atEM\').remove()">✕</button></header>'
@@ -28093,17 +28104,19 @@ function _atcNameHint(){ var v=((document.getElementById("atcN")||{}).value||"")
   h.innerHTML=!v?'':(known?'<u class="ok">✓ مسجّل</u>':(v.length>=3?'<u class="nw">تسجيل أول</u>':''));
   var sp=document.getElementById("atcSP"); if(sp){ sp.hidden=known||v.length<3; } _atcLocShow(); }
 function _atcPrjFill(){ var sel=document.getElementById("atcP"), I=ATC.info; if(!sel||!I.projects) return; var cur=sel.value, here=ATC.pos?[ATC.pos.latitude,ATC.pos.longitude]:null;
-  var L=I.projects.map(function(p){ return {c:p.c,n:p.n,ll:p.ll,d:(here&&p.ll)?_atcDist(here,p.ll):null}; });
+  var L=I.projects.map(function(p){ return {c:p.c,n:p.n,ll:p.ll,rg:p.rg,d:(here&&p.ll)?_atcDist(here,p.ll):null}; });
   L.sort(function(a,b){ return (a.d==null?1e12:a.d)-(b.d==null?1e12:b.d)||String(a.n).localeCompare(String(b.n),"ar"); });
   if(!cur&&L[0]&&L[0].d!=null&&L[0].d<=Math.max(I.r*3,1000)) cur=L[0].c;
-  sel.innerHTML='<option value="">— اختر المشروع —</option>'+L.map(function(p){ return '<option value="'+_atE(p.c)+'"'+(p.c===cur?' selected':'')+'>'+_atE(p.n)+(p.d!=null?' — '+_atE(_atM(p.d)):(p.ll?'':' (بدون إحداثيات)'))+'</option>'; }).join(""); }
+  sel.innerHTML='<option value="">— اختر المشروع —</option>'+L.map(function(p){ return '<option value="'+_atE(p.c)+'"'+(p.c===cur?' selected':'')+'>'+_atE(p.n)+(p.d!=null?' — '+_atE(_atM(p.d)):(p.ll?'':' (بدون إحداثيات'+(p.rg&&!/المملكة|جميع/.test(p.rg)?' — '+_atE(p.rg):'')+')'))+'</option>'; }).join(""); }
 function _atcAnchor(){ var I=ATC.info; if(I.kind==="project"){ if(ATC.known) return null; var c=(document.getElementById("atcP")||{}).value; var p=(I.projects||[]).filter(function(x){ return x.c===c; })[0]; return p&&p.ll?{ll:p.ll,lbl:"موقع المشروع"}:null; } return I.ll?{ll:I.ll,lbl:"المبنى"}:null; }
 function _atcLocShow(){ var h=document.getElementById("atcLH"), s=document.getElementById("atcS2"), I=ATC.info; if(!h||!ATC.pos) return; var A=_atcAnchor(), p=ATC.pos;
   s.classList.remove("bad","done"); ATC.locBad="";
   if((p.accuracy||0)>100){ ATC.locBad="دقة تحديد الموقع غير كافية — فعّل GPS وأعد المحاولة"; h.innerHTML='<u class="bad">✗ '+ATC.locBad+'</u> <a onclick="_atcLoc()">إعادة المحاولة</a>'; s.classList.add("bad"); return; }
   if(A){ var d=_atcDist([p.latitude,p.longitude],A.ll), ok=d<=I.r;
     h.innerHTML=ok?'<u class="ok">✓ داخل نطاق '+A.lbl+' — تبعد '+_atE(_atM(d))+'</u>':'<u class="bad">✗ خارج نطاق '+A.lbl+' — تبعد '+_atE(_atM(d))+' (المسموح '+_atE(_atM(I.r))+')</u> <a onclick="_atcLoc()">إعادة المحاولة</a>'; s.classList.add(ok?"done":"bad"); if(!ok) ATC.locBad="أنت خارج نطاق "+A.lbl+" (تبعد "+_atM(d)+" والمسموح "+_atM(I.r)+")"; }
-  else { h.innerHTML='<u class="ok">✓ تم تحديد الموقع</u>'; s.classList.add("done"); } }
+  else { var nt=""; if(I.kind==="project"&&!ATC.known){ var c=(document.getElementById("atcP")||{}).value, pj=(I.projects||[]).filter(function(x){ return x.c===c; })[0];
+      if(pj&&!pj.ll) nt=pj.rg&&!/المملكة|جميع/.test(pj.rg)?'<br><small class="at-nt">المشروع بدون إحداثيات محددة — يُقبل موقعك إذا كان داخل منطقة '+_atE(pj.rg)+'</small>':'<br><small class="at-nt">المشروع بدون إحداثيات محددة ولا منطقة واحدة — يُعتمد موقعك الحالي مرجعًا للتسجيلات القادمة</small>'; }
+    h.innerHTML='<u class="ok">✓ تم تحديد الموقع</u>'+nt; s.classList.add("done"); } }
 function _atcLoc(){ var h=document.getElementById("atcLH"), s=document.getElementById("atcS2"), I=ATC.info;
   if(!navigator.geolocation){ ATC.posErr="المتصفح لا يدعم تحديد الموقع"; if(h) h.textContent=ATC.posErr; return; }
   navigator.geolocation.getCurrentPosition(function(p){ ATC.pos=p.coords; ATC.posErr=""; if(!h) return; _atcPrjFill(); _atcLocShow(); },
