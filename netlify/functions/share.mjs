@@ -22,6 +22,22 @@ function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L 
     visitors: (Array.isArray(v.visitors) ? v.visitors : []).slice(0, 12).map(x => ({ n: L(x && x.n, 80), r: L(x && x.r, 80) })).filter(x => x.n) };
   if (o.visitors.length) { o.by = o.visitors.map(x => x.n).join("، "); if (!o.role) o.role = o.visitors[0].r || ""; }
   if (!o.code && !o.name) return null; return Object.assign({}, prev || {}, o); }
+// الحضور: متجر مستقل · ملف الشخص p_<فريق>_<بصمة الاسم> (الصورة المرجعية + بصمة الوجه) · سجل r_<يوم>_<وقت>_<عشوائي>
+const attStore = () => globalThis.__REEF_ATT_STORE || getStore({ name: "reef-att", consistency: "strong" });
+const ATT_TEAMS = { 1: "إدارة المشاريع", 2: "المنظور الشامل", 3: "مدارات" };
+const ATT_MATCH = 0.55; /* أقصى مسافة بين بصمتي الوجه (face-api) لاعتبارهما نفس الشخص */
+const attDay = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t || Date.now()));
+const attName = (s) => clean(s, 80).replace(/\s+/g, " ").replace(/[ًٌٍَُِّْـ]/g, "");
+const attKey = (g, n) => "p_" + g + "_" + crypto.createHash("sha1").update(n.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase()).digest("hex").slice(0, 20);
+const attDesc = (a) => Array.isArray(a) && a.length === 128 && a.every(x => typeof x === "number" && isFinite(x) && Math.abs(x) < 2) ? a.map(x => Math.round(x * 1e5) / 1e5) : null;
+const attPhoto = (s) => { s = String(s || ""); return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{200,160000}$/.test(s) ? s : ""; };
+const attDist = (a, b) => { let t = 0; for (let i = 0; i < 128; i++) { const d = a[i] - b[i]; t += d * d; } return Math.sqrt(t); };
+const attSim = (d) => Math.max(0, Math.min(100, Math.round((1 - d / (2 * ATT_MATCH)) * 100)));
+function attMeters(a, b) { const R = 6371000, r = (x) => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2; return Math.round(2 * R * Math.asin(Math.sqrt(h))); }
+const attLL = (x) => { const a = +(x && x[0]), b = +(x && x[1]); return (a > 10 && a < 35 && b > 30 && b < 60) ? [Math.round(a * 1e6) / 1e6, Math.round(b * 1e6) / 1e6] : null; };
+async function attLink(S, tok) { if (!/^[A-Za-z0-9_-]{16,64}$/.test(tok)) return null; const r = await S.get(tok, { type: "json" });
+  return (r && !r.revoked && r.exp >= Date.now() && r.scope && r.scope.v === "att") ? r : null; }
 const pfStore = () => globalThis.__REEF_PF_STORE || getStore({ name: "reef-portfolio", consistency: "strong" });
 const geoStore = () => globalThis.__REEF_GEO_STORE || getStore({ name: "reef-geo", consistency: "strong" });
 // روابط مواقع Google Maps (المختصرة والكاملة) → إحداثيات · الطلب مقصور على نطاقات Google فقط
@@ -46,7 +62,8 @@ function expiryFrom(d, base) {
 }
 function safeEq(a, b) { a = Buffer.from(String(a || "")); b = Buffer.from(String(b || "")); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 // نطاق الرابط: لوحة الأداء العامة (بفلاترها) أو لوحة مشروع واحد — بدونه يفتح المنصة كاملة للعرض فقط
-function cleanScope(s) { if (!s || typeof s !== "object") return null; const v = clean(s.v, 8); if (v !== "dash" && v !== "pd" && v !== "live" && v !== "visit") return null;
+function cleanScope(s) { if (!s || typeof s !== "object") return null; const v = clean(s.v, 8); if (v !== "dash" && v !== "pd" && v !== "live" && v !== "visit" && v !== "att") return null;
+  if (v === "att") { const g = parseInt(s.g, 10); if (!ATT_TEAMS[g]) return null; const ll = attLL(s.ll); return { v, g, ll, r: ll ? Math.max(30, Math.min(5000, parseInt(s.r, 10) || 200)) : 0, place: clean(s.place, 120) }; }
   if (v === "visit") { const o = { v }; const c = clean(s.code, 30); if (c) { o.code = c; o.name = clean(s.name, 160); } return o; }
   const o = { v }; if (v === "pd") { o.code = clean(s.code, 30); if (!o.code) return null; o.name = clean(s.name, 160); }
   if (v === "dash" && s.f && typeof s.f === "object") { o.f = {}; ["region", "sector", "ptype", "cat"].forEach(k => { const x = s.f[k]; if (Array.isArray(x)) o.f[k] = x.slice(0, 20).map(y => clean(y, 60)).filter(Boolean); else if (x) o.f[k] = clean(x, 60); }); }
@@ -74,6 +91,7 @@ export default async (req) => {
       if (!r) return J(200, { ok: false, why: "notfound" });
       if (r.revoked) return J(200, { ok: false, why: "revoked" });
       if (r.exp < Date.now()) return J(200, { ok: false, why: "expired", exp: r.exp });
+      if ((r.scope && r.scope.v === "att") !== (d.kind === "att")) return J(200, { ok: false, why: "notfound" });
       if (d.count) { const now = Date.now(); r.views = (r.views || 0) + 1; r.lastView = now;
         const dev = clean(d.dev, 40), ua = clean(d.ua, 60), sid = clean(d.sid, 40);
         if (/^[A-Za-z0-9_-]{8,40}$/.test(dev)) { r.devs = r.devs || {}; const o = r.devs[dev] || { first: now, n: 0 }; o.ua = ua || o.ua || ""; o.last = now; o.n = (o.n || 0) + 1; r.devs[dev] = o;
@@ -111,7 +129,7 @@ export default async (req) => {
     if (d.action === "fv_put" || d.action === "fv_list" || d.action === "fv_names" || d.action === "fv_name_add") {
       let who = null, link = null;
       if (process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY)) who = "admin";
-      else if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now()) { link = r; who = (r.scope && r.scope.v === "visit") ? "visit" : "view"; } }
+      else if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now() && !(r.scope && r.scope.v === "att")) { link = r; who = (r.scope && r.scope.v === "visit") ? "visit" : "view"; } }
       if (!who) return J(403, { ok: false, error: "الرابط غير صالح أو منتهي" });
       const F = fvStore();
       if (d.action === "fv_names") { const n = (await F.get("names", { type: "json" })) || []; return J(200, { ok: true, names: n }); }
@@ -132,6 +150,30 @@ export default async (req) => {
       else { const y = String(new Date().getFullYear()), sq = (await F.get("seq", { type: "json" })) || {}; sq[y] = (+sq[y] || 0) + 1; await F.setJSON("seq", sq); v.no = "FV-" + y + "-" + String(sq[y]).padStart(3, "0"); }
       v.id = id; v.at = prev ? prev.at : Date.now(); v.upd = Date.now(); v.via = prev ? prev.via : (who === "admin" ? "المنصة" : clean(link.label, 80) || "رابط زيارة"); if (!prev && link) v.link = tok.slice(0, 8);
       await F.setJSON("fv_" + id, v); return J(200, { ok: true, visit: v });
+    }
+    // ===== الحضور برابط (بدون مفتاح): بيانات الرابط · تسجيل الحضور مع مطابقة الوجه والموقع =====
+    if (d.action === "att_info" || d.action === "att_in") {
+      const r = await attLink(S, tok); if (!r) return J(200, { ok: false, why: "invalid" });
+      const sc = r.scope, A = attStore();
+      if (d.action === "att_info") { const { blobs } = await A.list({ prefix: "p_" + sc.g + "_" });
+        const ps = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean);
+        return J(200, { ok: true, label: r.label, exp: r.exp, g: sc.g, team: ATT_TEAMS[sc.g], place: sc.place || "", ll: sc.ll, r: sc.r, names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), day: attDay() }); }
+      const name = attName(d.name); if (name.length < 3 || !/[\u0600-\u06FFA-Za-z]{2}/.test(name)) return J(400, { ok: false, error: "اكتب اسمك كاملاً" });
+      const desc = attDesc(d.desc); if (!desc) return J(400, { ok: false, error: "لم يتم التعرف على الوجه — أعد التصوير" });
+      const photo = attPhoto(d.photo); if (!photo) return J(400, { ok: false, error: "الصورة غير صالحة — أعد التصوير" });
+      const ll = attLL(d.ll), acc = Math.max(0, Math.min(100000, Math.round(+d.acc || 0)));
+      if (!ll) return J(400, { ok: false, error: "تعذّر تحديد موقعك — فعّل خدمة الموقع ثم أعد المحاولة" });
+      let dist = null; if (sc.ll) { dist = attMeters(ll, sc.ll); if (dist - Math.min(acc, 150) > sc.r) return J(200, { ok: false, why: "far", dist, r: sc.r, error: "أنت خارج نطاق موقع الحضور" }); }
+      const pk = attKey(sc.g, name), now = Date.now(), day = attDay(now); let p = await A.get(pk, { type: "json" }), first = false, sim = null;
+      if (!p) { first = true; p = { id: pk.slice(2), g: sc.g, name, ref: photo, desc, at: now, n: 0, dev: clean(d.dev, 40) }; }
+      else { const dd = attDist(desc, p.desc); sim = attSim(dd); if (dd > ATT_MATCH) return J(200, { ok: false, why: "face", sim, error: "الوجه لا يطابق الصورة المسجلة باسم «" + p.name + "»" }); }
+      const { blobs: today } = await A.list({ prefix: "r_" + day.replace(/-/g, "") + "_" });
+      const mine = (await Promise.all((today || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(x => x && x.pid === p.id && x.g === sc.g);
+      if (mine.length) return J(200, { ok: true, already: true, at: mine[0].at, name: p.name, team: ATT_TEAMS[sc.g] });
+      const id = day.replace(/-/g, "") + "_" + now + "_" + crypto.randomBytes(3).toString("hex");
+      const rec = { id, g: sc.g, pid: p.id, name: p.name, at: now, day, ll, acc, dist, inside: sc.ll ? true : null, sim, first, photo, dev: clean(d.dev, 40), ua: clean(d.ua, 60), link: tok.slice(0, 8), via: clean(r.label, 80) };
+      await A.setJSON("r_" + id, rec); p.n = (p.n || 0) + 1; p.last = now; await A.setJSON(pk, p);
+      return J(200, { ok: true, first, at: now, sim, dist, name: p.name, team: ATT_TEAMS[sc.g] });
     }
     // ===== تحويل روابط مواقع المشاريع إلى إحداثيات (عام · نطاقات Google فقط · مخزّن مؤقتاً) =====
     if (d.action === "geo_resolve") {
@@ -157,7 +199,7 @@ export default async (req) => {
     // ===== آخر نسخة من المحفظة المرفوعة: يقرؤها الزائر برابط صالح (أو المسؤول بالمفتاح) =====
     if (d.action === "pf_get") {
       let ok = false;
-      if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); ok = !!(r && !r.revoked && r.exp >= Date.now()); }
+      if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); ok = !!(r && !r.revoked && r.exp >= Date.now() && !(r.scope && r.scope.v === "att")); }
       if (!ok && process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY)) ok = true;
       if (!ok) return J(403, { ok: false, error: "غير مصرح" });
       const P = pfStore(); const meta = await P.get("meta", { type: "json" });
@@ -227,6 +269,16 @@ export default async (req) => {
       return J(200, { ok: true, ref: { id: r.id, project: r.project, sector: r.sector, type: r.type, scope: r.scope || "", boq: r.boq || [], special: r.special || "", place: r.place || "", phases: r.phases_tbl || r.phases_txt || "" } });
     }
     if (d.action === "tdr_lib_del") { const T = tdrStore(); await T.delete("lib"); await T.delete("meta"); return J(200, { ok: true }); }
+    if (d.action === "att_list") { const A = attStore(), from = String(d.from || attDay()).replace(/-/g, ""), to = String(d.to || d.from || attDay()).replace(/-/g, "");
+      if (!/^\d{8}$/.test(from) || !/^\d{8}$/.test(to)) return J(400, { error: "تاريخ غير صالح" });
+      const { blobs } = await A.list({ prefix: "r_" }); const ks = (blobs || []).map(b => b.key).filter(k => { const x = k.slice(2, 10); return x >= from && x <= to; }).slice(-1500);
+      const L = (await Promise.all(ks.map(k => A.get(k, { type: "json" }).catch(() => null)))).filter(Boolean).sort((a, b) => b.at - a.at);
+      if (!d.photos) L.forEach(x => { delete x.photo; }); return J(200, { ok: true, list: L }); }
+    if (d.action === "att_people") { const A = attStore(), { blobs } = await A.list({ prefix: "p_" });
+      const L = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).map(p => ({ id: p.id, g: p.g, name: p.name, ref: p.ref, at: p.at, last: p.last || null, n: p.n || 0 }));
+      return J(200, { ok: true, list: L, teams: ATT_TEAMS }); }
+    if (d.action === "att_pdel") { const id = clean(d.id, 40); if (!/^[1-3]_[0-9a-f]{20}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await attStore().delete("p_" + id); return J(200, { ok: true }); }
+    if (d.action === "att_rdel") { const id = clean(d.id, 60); if (!/^\d{8}_\d{10,14}_[0-9a-f]{6}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await attStore().delete("r_" + id); return J(200, { ok: true }); }
     if (d.action === "fv_del") { const id = clean(d.id, 40); if (!/^[A-Za-z0-9]{8,40}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await fvStore().delete("fv_" + id); return J(200, { ok: true }); }
 
     if (d.action === "create") {
