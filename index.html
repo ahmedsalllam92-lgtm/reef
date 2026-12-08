@@ -21516,8 +21516,12 @@ function _rbChips(){ var c=document.getElementById("rbChips"); if(!c) return; va
   if(P) L=["كام الحيود؟","مين المقاول؟","فاضل كام يوم؟","الموقف الحالي","افتح التقرير"];
   else if(cur==="dash") L=["اعرض المتأخرة فقط","اعرض المتعثرة فقط","قطاع الورد فقط","امسح الفلاتر","افتح سجل المشاريع"];
   else if(cur==="reg") L=["المتأخرة فقط","تحتاج متابعة فقط","منطقة جازان فقط","امسح الفلاتر"];
-  else L=["طمني على المحفظة","كام مشروع متأخر؟","افتح لوحة الأداء","قارن بين القطاعات","استعرض لوحات المشاريع كل 5 ثواني"];
+  else { /* الافتراضي: أهم التقارير — تُفتح مباشرة للمحفظة كاملة */
+    c.innerHTML=RB_REPS.map(function(r){ return '<button class="rb-rep" onclick="_rbRep(\''+r[0]+'\')">'+esc(r[1])+'</button>'; }).join(""); return; }
   c.innerHTML=L.map(function(s){ return '<button onclick="rbAsk(this.textContent)">'+esc(s)+'</button>'; }).join(""); }
+var RB_REPS=[["general","التقرير العام"],["stalled","المشاريع المتعثرة والمتأخرة"],["stp","الموقوفة والمسحوبة والملغاة"],["eng","الأعمال الهندسية"],["portfolio","تقرير برنامج ريف"]];
+function _rbRep(t){ try{ RP2.scope="all"; RP.f={}; RP.one=null; }catch(e){} var r=RB_REPS.filter(function(x){ return x[0]===t; })[0]; try{ _rbPush("u",esc(r?r[1]:t)); }catch(e){}
+  try{ if(t==="stalled"&&typeof stalledOpen==="function") stalledOpen(DATA.slice(),"كل المشاريع"); else rpGo(t); _rbPush("b","تم فتح «"+esc(r?r[1]:t)+"»."); }catch(e){ _rbPush("b","تعذّر فتح التقرير: "+esc(e.message)); } }
 function rbAsk(t){ rbToggle(true); var i=document.getElementById("rbQ"); i.value=t; rbSend(); }
 function rbPick(code,qi){ var p=DATA.find(function(x){ return x.code===code; }); var q=RB._pq||""; RB.ctx=p; _rbPush("u","«"+esc(_rxSnRB(p))+"»"); var r=rbHandle(q,p); _rbOut(r); }
 function _rbOut(r){ if(!r) return; if(r.pick){ RB._pq=r.q; _rbPush("b",esc(r.t)+'<div class="rb-pick">'+r.pick.map(function(p){ return '<button onclick="rbPick(\''+esc(p.code)+'\')"><b>'+esc(_rxSnRB(p))+'</b><em class="ltr">'+esc(p.code)+'</em></button>'; }).join("")+'</div>'); return; }
@@ -27517,15 +27521,6 @@ window.mtCatList=function(id){ var c=_cat(id), ts=_ymdStr(new Date()), L=(EVENTS
 window.mtCatClose=function(){ var b=document.getElementById("mtCatM"); if(b) b.remove(); };
 })();
 </script>
-<script id="navFixJs">/* ترتيب القائمة الجانبية: المحفظة ومعرض الصور داخل «المشاريع» · الخريطة مستقلة · إخفاء «رفع تقرير» مؤقتاً */
-(function(){ function fix(){ try{ var nav=document.querySelector(".side-nav"), gp=document.getElementById("grpProj"); if(!nav||!gp) return;
-  var first=gp.firstChild;
-  ["pfx","pg"].forEach(function(k){ var b=nav.querySelector('[data-nav="'+k+'"]'); if(b&&b.parentNode!==gp) gp.insertBefore(b,first); });
-  var m=nav.querySelector('[data-nav="map"]'); if(m&&m.parentNode===gp) nav.insertBefore(m,gp.nextSibling);
-  var u=nav.querySelector('[data-nav="upload"]'); if(u) u.style.display="none";
-  if(typeof navMarkGroups==="function") navMarkGroups(); }catch(e){} }
-  fix(); if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",fix); window.addEventListener("load",function(){ fix(); setTimeout(fix,1500); }); })();
-</script>
 <style id="attCss">/* ===== الحضور — صفحة الإدارة ===== */
 .atp .at-hd{align-items:flex-end}.at-hb{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .at-dt{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:var(--h-mut)}.at-dt input{font:inherit;font-size:13.5px;padding:8px 12px;border-radius:12px;border:1px solid var(--h-line);background:var(--h-soft);color:var(--h-ink)}
@@ -28094,6 +28089,15 @@ function _rsdShrink(){ document.querySelectorAll(".rsd-wrap .rsd-rows").forEach(
   if(!el.offsetParent&&!el.closest(".mg-fs")) return;
   for(var z=1, k=0; k<9 && el.scrollHeight>el.clientHeight+1; k++){ z=Math.round((z-0.05)*100)/100; el.style.setProperty("--rz",z); } }); }
 (function(){ var f0=window._mgrFit; if(typeof f0!=="function"||f0._rsd) return; var f1=function(){ var r=f0.apply(this,arguments); try{ _rsdShrink(); requestAnimationFrame(_rsdShrink); }catch(e){} return r; }; f1._rsd=1; window._mgrFit=f1; try{ _mgrFit=f1; }catch(e){} })();
+</script>
+<script id="navFixJs">/* ترتيب القائمة الجانبية: المحفظة ومعرض الصور داخل «المشاريع» · الخريطة مستقلة · إخفاء «رفع تقرير» و«النماذج» مؤقتاً */
+(function(){ function fix(){ try{ var nav=document.querySelector(".side-nav"), gp=document.getElementById("grpProj"); if(!nav||!gp) return;
+  var first=gp.firstChild;
+  ["pfx","pg"].forEach(function(k){ var b=nav.querySelector('[data-nav="'+k+'"]'); if(b&&b.parentNode!==gp) gp.insertBefore(b,first); });
+  var m=nav.querySelector('[data-nav="map"]'); if(m&&m.parentNode===gp) nav.insertBefore(m,gp.nextSibling);
+  ["upload","forms"].forEach(function(k){ var u=nav.querySelector('[data-nav="'+k+'"]'); if(u) u.style.display="none"; });
+  if(typeof navMarkGroups==="function") navMarkGroups(); }catch(e){} }
+  fix(); if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",fix); window.addEventListener("load",function(){ fix(); setTimeout(fix,1500); }); })();
 </script>
 </body>
 </html>
