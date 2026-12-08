@@ -13366,7 +13366,10 @@ function dxLandFit(mode,c0){ try{
     aw=host.clientWidth-(parseFloat(hs.paddingLeft)||0)-(parseFloat(hs.paddingRight)||0);
     ah=host.clientHeight-(parseFloat(hs.paddingTop)||0)-(parseFloat(hs.paddingBottom)||0);
     if(host.classList.contains("wkfs-land")){ var t=aw; aw=Math.max(aw,ah); ah=Math.min(t,ah); } }
-  else { aw=c.parentElement.clientWidth; var _ct=c.getBoundingClientRect().top+(window.scrollY||0); ah=Math.max(560,window.innerHeight-_ct-14); }
+  else { aw=c.parentElement.clientWidth;
+    /* خارج ملء الشاشة: نفس نسبة الشاشة الكاملة (عرض/ارتفاع الشاشة) مصغّرة على العرض — فيظهر التوزيع كما في ملء الشاشة دون قصّ */
+    var _sw=(window.screen&&screen.width)||window.innerWidth, _sh=(window.screen&&screen.height)||window.innerHeight; if(_sh>_sw){ var _t=_sw; _sw=_sh; _sh=_t; }
+    ah=aw*(_sh/_sw); }
   if(mode!=="print" && !fs && aw<820){ c.classList.remove("fit"); c.style.zoom=""; c.style.width=""; c.style.height=""; _dxTrim(c); return; }
   c.classList.add("fit");
   /* تملأ المساحة المتاحة بالكامل: العرض الأدنى ثابت والارتفاع يتبع نسبة الشاشة */
@@ -13375,7 +13378,7 @@ function dxLandFit(mode,c0){ try{
   if(H>DXL.Hmax*1.3){ H=DXL.Hmax*1.3; }
   var k=aw/W; if(H*k>ah+1) k=ah/H;
   c.style.width=Math.floor(W)+"px"; c.style.height=Math.floor(H)+"px"; c.style.zoom=k.toFixed(4); c.style.marginTop="";
-  if(!fs&&mode!=="print"){ try{ var over=document.documentElement.scrollHeight-window.innerHeight; if(over>0&&over<400){ var H2=Math.max(DXL.Hmin*0.9,H-over/k-2); if(H2<H){ H=H2; c.style.height=Math.floor(H)+"px"; } } }catch(e){} }
+  if(false){ try{ var over=0; if(over>0&&over<400){ var H2=Math.max(DXL.Hmin*0.9,H-over/k-2); if(H2<H){ H=H2; c.style.height=Math.floor(H)+"px"; } } }catch(e){} }
   _dxTrim(c);
 }catch(e){} }
 /* يخفي الصفوف التي لا تتسع كاملة داخل بطاقتها بدل قصّها */
