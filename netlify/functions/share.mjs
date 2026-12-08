@@ -27,7 +27,8 @@ const attStore = () => globalThis.__REEF_ATT_STORE || getStore({ name: "reef-att
 /* الجهات قابلة للتعديل من صفحة الإدارة (المتجر: ents) — office: مبنى ثابت · project: موقع المشروع الذي يختاره عند أول تسجيل */
 const ATT_DEF = [{ g: 1, name: "إدارة المشاريع", kind: "office", r: 100, ll: null }, { g: 2, name: "المنظور الشامل", kind: "project", r: 200, ll: null }, { g: 3, name: "مدارات", kind: "project", r: 200, ll: null }];
 async function attEnts() { const e = await attStore().get("ents", { type: "json" }).catch(() => null); return Array.isArray(e) && e.length ? e : ATT_DEF; }
-const attSlack = (acc) => Math.min(Math.max(0, acc || 0), 150);
+const attSlack = () => 0; /* النطاق صارم: لا سماحية إضافية فوق نطاق الجهة */
+const ATT_MAX_ACC = 100; /* أقصى خطأ مقبول في تحديد الموقع (م) */
 const ATT_MATCH = 0.55; /* أقصى مسافة بين بصمتي الوجه (face-api) لاعتبارهما نفس الشخص */
 const attDay = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t || Date.now()));
 const attName = (s) => clean(s, 80).replace(/\s+/g, " ").replace(/[ًٌٍَُِّْـ]/g, "");
@@ -192,6 +193,7 @@ export default async (req) => {
       const photo = attPhoto(d.photo); if (!photo) return J(400, { ok: false, error: "الصورة غير صالحة — أعد التصوير" });
       const ll = attLL(d.ll), acc = Math.max(0, Math.min(100000, Math.round(+d.acc || 0))), sl = attSlack(acc);
       if (!ll) return J(400, { ok: false, error: "تعذّر تحديد موقعك — فعّل خدمة الموقع ثم أعد المحاولة" });
+      if (acc > ATT_MAX_ACC) return J(200, { ok: false, why: "acc", acc, error: "دقة تحديد الموقع غير كافية (" + acc + " م) — فعّل GPS وأعد المحاولة" });
       const far = (dist, msg) => J(200, { ok: false, why: "far", dist, r: ent.r, error: msg });
       const pk = attKey(sc.g, name), now = Date.now(), day = attDay(now); let p = await A.get(pk, { type: "json" }), first = false, sim = null, prj = null, dist = null, dh = null;
       if (!p) { first = true;

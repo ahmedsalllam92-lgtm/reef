@@ -27936,9 +27936,10 @@ function _atcPrjFill(){ var sel=document.getElementById("atcP"), I=ATC.info; if(
   sel.innerHTML='<option value="">— اختر المشروع —</option>'+L.map(function(p){ return '<option value="'+_atE(p.c)+'"'+(p.c===cur?' selected':'')+'>'+_atE(p.n)+(p.d!=null?' — '+_atE(_atM(p.d)):(p.ll?'':' (بدون إحداثيات)'))+'</option>'; }).join(""); }
 function _atcAnchor(){ var I=ATC.info; if(I.kind==="project"){ if(ATC.known) return null; var c=(document.getElementById("atcP")||{}).value; var p=(I.projects||[]).filter(function(x){ return x.c===c; })[0]; return p&&p.ll?{ll:p.ll,lbl:"موقع المشروع"}:null; } return I.ll?{ll:I.ll,lbl:"المبنى"}:null; }
 function _atcLocShow(){ var h=document.getElementById("atcLH"), s=document.getElementById("atcS2"), I=ATC.info; if(!h||!ATC.pos) return; var A=_atcAnchor(), p=ATC.pos;
-  s.classList.remove("bad","done");
-  if(A){ var d=_atcDist([p.latitude,p.longitude],A.ll), ok=d-Math.min(p.accuracy||0,150)<=I.r;
-    h.innerHTML=ok?'<u class="ok">✓ داخل نطاق '+A.lbl+' — تبعد '+_atE(_atM(d))+'</u>':'<u class="bad">✗ خارج نطاق '+A.lbl+' — تبعد '+_atE(_atM(d))+' (المسموح '+_atE(_atM(I.r))+')</u> <a onclick="_atcLoc()">إعادة المحاولة</a>'; s.classList.add(ok?"done":"bad"); }
+  s.classList.remove("bad","done"); ATC.locBad="";
+  if((p.accuracy||0)>100){ ATC.locBad="دقة تحديد الموقع غير كافية — فعّل GPS وأعد المحاولة"; h.innerHTML='<u class="bad">✗ '+ATC.locBad+'</u> <a onclick="_atcLoc()">إعادة المحاولة</a>'; s.classList.add("bad"); return; }
+  if(A){ var d=_atcDist([p.latitude,p.longitude],A.ll), ok=d<=I.r;
+    h.innerHTML=ok?'<u class="ok">✓ داخل نطاق '+A.lbl+' — تبعد '+_atE(_atM(d))+'</u>':'<u class="bad">✗ خارج نطاق '+A.lbl+' — تبعد '+_atE(_atM(d))+' (المسموح '+_atE(_atM(I.r))+')</u> <a onclick="_atcLoc()">إعادة المحاولة</a>'; s.classList.add(ok?"done":"bad"); if(!ok) ATC.locBad="أنت خارج نطاق "+A.lbl+" (تبعد "+_atM(d)+" والمسموح "+_atM(I.r)+")"; }
   else { h.innerHTML='<u class="ok">✓ تم تحديد الموقع</u>'; s.classList.add("done"); } }
 function _atcLoc(){ var h=document.getElementById("atcLH"), s=document.getElementById("atcS2"), I=ATC.info;
   if(!navigator.geolocation){ ATC.posErr="المتصفح لا يدعم تحديد الموقع"; if(h) h.textContent=ATC.posErr; return; }
@@ -27957,6 +27958,7 @@ function _atcGo(){ if(ATC.busy) return; var go=document.getElementById("atcGo"),
   if(nm.length<3){ _atcMsg("اكتب اسمك الكامل أولاً",1); document.getElementById("atcN").focus(); return; }
   if(!ATC.stream){ ATC.busy=1; _atcMsg(""); go.textContent="… جارٍ فتح الكاميرا"; _atcCam().then(function(){ ATC.busy=0; }).catch(function(e){ ATC.busy=0; go.textContent="افتح الكاميرا"; _atcMsg(_atE(e.message),1); }); return; }
   var prj=""; if(ATC.info.kind==="project"&&!ATC.known){ prj=(document.getElementById("atcP")||{}).value||""; if(!prj){ _atcMsg("اختر المشروع",1); var sp=document.getElementById("atcSP"); if(sp){ sp.hidden=false; sp.classList.add("bad"); } return; } }
+  if(ATC.locBad){ _atcMsg(_atE(ATC.locBad),1); _atcLoc(); return; }
   if(!ATC.pos){ _atcMsg(_atE(ATC.posErr||"جارٍ تحديد الموقع"),1); if(ATC.posErr) _atcLoc(); return; }
   ATC.busy=1; go.disabled=true; go.textContent="… جارٍ التحقق"; var ld=document.getElementById("atcLd"); if(ld) ld.textContent="جارٍ التعرف على الوجه…";
   _atFace().then(function(){ return _atSnap(document.getElementById("atcV")); }).then(function(F){
