@@ -179,9 +179,14 @@ export default async (req) => {
       const bLL = ent.ll || sc.ll || null; /* موقع المبنى (للجهات المكتبية) */
       const prjs = ent.kind === "project" ? ((await A.get("prj", { type: "json" }).catch(() => null)) || []) : [];
       if (d.action === "att_info") { const { blobs } = await A.list({ prefix: "p_" + sc.g + "_" });
+        let today = null; const qn = attName(d.name || "");
+        if (qn.length >= 3) { const qp = await A.get(attKey(sc.g, qn), { type: "json" }).catch(() => null);
+          if (qp) { const { blobs: tb } = await A.list({ prefix: "r_" + attDay().replace(/-/g, "") + "_" });
+            const recs = (await Promise.all((tb || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(x => x && x.pid === qp.id && x.g === sc.g);
+            if (recs.length) { recs.sort((a, b) => a.at - b.at); today = { at: recs[0].at, name: qp.name, prj: recs[0].prj || null }; } } }
         const ps = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean);
         return J(200, { ok: true, label: r.label, exp: r.exp, g: sc.g, team: ent.name, kind: ent.kind, r: ent.r, ll: bLL, place: ent.kind === "office" ? (ent.place || sc.place || "") : "", by: sc.by || "",
-          names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), projects: prjs.map(x => ({ c: x.c, n: x.n, ll: x.ll || null })), day: attDay() }); }
+          names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), projects: prjs.map(x => ({ c: x.c, n: x.n, ll: x.ll || null })), day: attDay(), today }); }
       const name = attName(d.name); if (name.length < 3 || !/[\u0600-\u06FFA-Za-z]{2}/.test(name)) return J(400, { ok: false, error: "اكتب اسمك كاملاً" });
       const desc = attDesc(d.desc); if (!desc) return J(400, { ok: false, error: "لم يتم التعرف على الوجه — أعد التصوير" });
       const photo = attPhoto(d.photo); if (!photo) return J(400, { ok: false, error: "الصورة غير صالحة — أعد التصوير" });
