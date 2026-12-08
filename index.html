@@ -27833,6 +27833,22 @@ window.mtCatClose=function(){ var b=document.getElementById("mtCatM"); if(b) b.r
 .rsd-ft b{color:#0B3D2E;font-size:13px}
 @media print{ body.mgr-print .rsd-tr .c6{background:none!important;box-shadow:none!important}.rsd-ph{visibility:hidden} }
 .rsd-tr .c6:not(:focus){max-height:2.7em}
+/* مرونة: لا يخرج شيء عن حدود الشريحة مهما كان مقاس الشاشة، والجدول يملأ الارتفاع المتاح */
+.mgs.rsd{overflow:hidden}
+.rsd-top{flex:none}
+.rsd-top h1{flex:1 1 auto;min-width:0;font-size:clamp(24px,2.6vw,34px);line-height:1.25}
+.rsd-kpis{flex:none}
+.rsd-band{flex:none}
+.rsd-tb{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:12px}
+.rsd-rows{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.rsd-rows>.rsd-tr{flex:1 1 30px;max-height:64px}
+.rsd-tb.few{flex:0 1 auto}
+.rsd-tb.few .rsd-rows>.rsd-tr{flex:none;min-height:48px}
+.rsd-ft{flex:none}
+#wkReport.mgr.mg-fs .mgs.rsd{padding:28px 44px 0}
+#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span{font-size:12.5px}
+#wkReport.mgr.mg-fs .rsd-rows .c1 b{font-size:12.5px}
+.rsd-ft{min-height:50px;padding:6px 0 8px}.rsd-ft img{top:8px;height:34px}
 </style>
 <script id="rsdJs">/* ===== تقرير «المشاريع المتعثرة والمتأخرة» — نفس قالب شريحة العرض الشهري (16:9) ===== */
 (function(){
@@ -27843,8 +27859,10 @@ function cloudOK(){ try{ return location.protocol!=="file:"&&!!_shKey(); }catch(
 function cnt(n){ return n===0?"لا يوجد":(n===1?"مشروع واحد":(n===2?"مشروعان":(n<=10?n+" مشاريع":n+" مشروعاً"))); }
 function money(v){ return (+v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function pc(x){ return Math.round((+x||0)*100)+"%"; }
-function reasonOf(p){ var k=String(p.code); if(RSN.local[k]!=null) return RSN.local[k]; if(RSN.map&&RSN.map[k]) return RSN.map[k];
-  return String(p.last_note||p.exec_summary||p.stop_reason||"").replace(/\s+/g," ").trim(); }
+function baseOf(p){ return String((p&&(p.last_note||p.exec_summary||p.stop_reason))||"").replace(/\s+/g," ").trim(); }
+/* سبب التأخر: من ملف المحفظة تلقائياً · التعديل اليدوي يبقى فقط ما دام نص المحفظة لم يتغيّر */
+function reasonOf(p){ var k=String(p.code), b=baseOf(p), o=RSN.local[k]!=null?RSN.local[k]:(RSN.map?RSN.map[k]:null); if(o!=null&&typeof o!=="object") o={t:String(o),b:null};
+  if(o&&(o.b===b||(!b&&o.b==null))) return o.t; if(b) return b; return o?o.t:""; }
 var SAR='<span class="rsd-sar">\u20C1</span>';
 
 function slides(L,ttl){ var X=_mgrData(L), B=X.bad, st=X.c.stumb, lt=X.c.late;
@@ -27867,19 +27885,25 @@ function slides(L,ttl){ var X=_mgrData(L), B=X.bad, st=X.c.stumb, lt=X.c.late;
   var PER1=11, PER=15, pages=[], i=0, no=0;
   if(!B.length) pages.push(head()+band+'<div class="rsd-tb"><div class="rsd-empty">لا توجد مشاريع متعثرة أو متأخرة ✓</div></div>');
   while(i<B.length){ var n=no===0?PER1:PER, ch=B.slice(i,i+n); i+=n;
-    pages.push((no===0?head()+band:'<div class="rsd-top"><h1>المشاريع المتعثرة والمتأخرة <small>( '+E(mon)+' ) — تابع</small></h1></div><div class="rsd-rule"></div>')+'<div class="rsd-tb'+(no?' tall':'')+'">'+th+ch.map(row).join("")+'</div>'); no++; }
+    pages.push((no===0?head()+band:'<div class="rsd-top"><h1>المشاريع المتعثرة والمتأخرة <small>( '+E(mon)+' ) — تابع</small></h1></div><div class="rsd-rule"></div>')+'<div class="rsd-tb'+(no?' tall':'')+(ch.length<6?' few':'')+'">'+th+'<div class="rsd-rows">'+ch.map(row).join("")+'</div></div>'); no++; }
   return pages.map(function(h,j){ return '<section class="mgs rsd">'+h+foot(3+j)+'</section>'; }).join(""); }
 
 window.rsdReason=function(el){ var code=el.getAttribute("data-code"), t=el.innerText.replace(/\s+/g," ").trim(); if(el.querySelector(".rsd-ph")&&!t) return;
-  if(t==="اكتب سبب التأخر…") t=""; RSN.local[code]=t; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){}
-  if(RSN.map) RSN.map[code]=t; if(!t) el.innerHTML='<em class="rsd-ph">اكتب سبب التأخر…</em>';
-  if(cloudOK()) _shareApi({action:"rs_put",key:_shKey(),code:code,text:t}).then(function(j){ if(j&&j.ok){ delete RSN.local[code]; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){} } }).catch(function(){}); };
+  if(t==="اكتب سبب التأخر…") t=""; var P=(DATA||[]).find(function(x){ return String(x.code)===code; }), b=baseOf(P); if(t===b){ delete RSN.local[code]; if(RSN.map) delete RSN.map[code]; } var o={t:t,b:b}; if(t!==b) RSN.local[code]=o; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){}
+  if(RSN.map&&t!==b) RSN.map[code]=o; if(!t&&!b) el.innerHTML='<em class="rsd-ph">اكتب سبب التأخر…</em>';
+  if(cloudOK()) _shareApi({action:"rs_put",key:_shKey(),code:code,text:t===b?"":t,base:b,keepEmpty:!t&&!!b}).then(function(j){ if(j&&j.ok){ delete RSN.local[code]; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){} } }).catch(function(){}); };
 
+/* تحديث في المكان (يحافظ على ملء الشاشة والشريحة الحالية) — يُستدعى مع كل تحديث لبيانات المحفظة */
+window.rsdRefresh=function(){ var w=document.querySelector(".rsd-wrap"); if(!w) return; if(w.querySelector("[contenteditable]:focus")){ setTimeout(rsdRefresh,1500); return; }
+  var L=_rpList(); if(!L.length) L=(DATA||[]).slice(); var cur=(typeof MGF!=="undefined")?MGF.i:0, keepFs=w.classList.contains("mg-fs");
+  w.querySelectorAll(".mgs.rsd").forEach(function(s){ s.remove(); }); var d=document.createElement("div"); d.innerHTML=slides(L,_rpTitle());
+  var nav=w.querySelector(".mgf-nav"); Array.prototype.slice.call(d.children).forEach(function(c){ w.insertBefore(c,nav||null); });
+  try{ if(keepFs) MGF.i=cur; _mgrFit(); }catch(e){} };
 window.stalledOpen=function(L,ttl){ try{ setNavActive("report"); }catch(e){} IS_REPORT=true; ANSWER_TITLE="المشاريع المتعثرة والمتأخرة"; PRINT_NAME="المشاريع المتعثرة والمتأخرة - "+(typeof MONTHLBL!=="undefined"?MONTHLBL:"");
-  L=L||_rpList(); ttl=ttl||_rpTitle(); RERENDER=function(){ stalledOpen(_rpList(),_rpTitle()); }; RERENDER._inplace=true;
+  L=L||_rpList(); ttl=ttl||_rpTitle(); RERENDER=function(){ rsdRefresh(); }; RERENDER._inplace=true;
   var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">'+_rpBackLbl()+'</button><span>المشاريع المتعثرة والمتأخرة · '+E(ttl)+' · <small>سبب التأخر قابل للتعديل بالضغط عليه</small></span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button></div>';
   show(bar+'<div class="report mgr rsd-wrap" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+slides(L,ttl)+'</div>'); setTimeout(_mgrFit,30);
-  if(RSN.map===null&&cloudOK()){ RSN.map={}; _shareApi({action:"rs_get",key:_shKey()}).then(function(j){ if(j&&j.map){ RSN.map=j.map; if(document.querySelector(".rsd-wrap")&&!document.querySelector(".rsd-wrap [contenteditable]:focus")) stalledOpen(L,ttl); } }).catch(function(){}); } };
+  if(RSN.map===null&&cloudOK()){ RSN.map={}; _shareApi({action:"rs_get",key:_shKey()}).then(function(j){ if(j&&j.map){ RSN.map=j.map; rsdRefresh(); } }).catch(function(){}); } };
 
 /* إضافته لأنواع التقارير */
 try{ RP2_IC.stalled='<path d="M12 3 2 20h20z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6"/>';

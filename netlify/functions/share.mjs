@@ -316,7 +316,7 @@ export default async (req) => {
       const t = Math.min(Date.now(), +d.t || Date.now()); await mtStore().setJSON("cal", { t, v: JSON.parse(str.replace(/[<>]/g, " ")) }); return J(200, { ok: true, t }); }
     if (d.action === "rs_get") { const m = await mtStore().get("rsn", { type: "json" }).catch(() => null); return J(200, { ok: true, map: m || {} }); }
     if (d.action === "rs_put") { const code = mtL(d.code, 40); if (!code) return J(400, { error: "كود غير صالح" }); const M = mtStore(), m = (await M.get("rsn", { type: "json" }).catch(() => null)) || {};
-      const t = mtT(d.text, 600).trim(); if (t) m[code] = t; else delete m[code]; await M.setJSON("rsn", m); return J(200, { ok: true }); }
+      const t = mtT(d.text, 600).trim(), b = mtT(d.base, 2000).replace(/\s+/g, " ").trim(); if (t || d.keepEmpty) m[code] = { t, b }; else delete m[code]; await M.setJSON("rsn", m); return J(200, { ok: true }); }
     if (d.action === "mt_people") { const M = mtStore(); let ppl = (await M.get("people", { type: "json" }).catch(() => null)) || [];
       const add = (Array.isArray(d.add) ? d.add : []).slice(0, 200).map(n => mtL(n, 80)).filter(n => n.length > 1 && MT_DEPTS.indexOf(n) < 0), del = (Array.isArray(d.del) ? d.del : []).slice(0, 50).map(n => mtL(n, 80));
       ppl = ppl.filter(n => del.indexOf(n) < 0); add.forEach(n => { if (ppl.indexOf(n) < 0) ppl.push(n); }); await M.setJSON("people", ppl.slice(-800)); return J(200, { ok: true, people: ppl, depts: MT_DEPTS }); }
