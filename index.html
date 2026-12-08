@@ -5615,6 +5615,27 @@ body[data-theme="dark"] .dx .dx-mk{box-shadow:0 0 0 1.5px #1B2428}
 .hm .hm-card{border-radius:14px;padding:16px 18px}
 .hm .hm-card>header{margin-bottom:12px}
 .hm .hmg-stage{min-height:300px}
+.hm-sum .stp b{color:#6F787E!important}
+.hm-reps-h{font-size:12px;font-weight:800;color:var(--h-mu,#7a8580);margin:2px 2px 8px}
+.hm-reps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:4px}
+.hm-rep{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:start;padding:11px 12px;border:1px solid var(--h-line,#E6E9E4);border-radius:12px;background:#FBFAF6;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.hm-rep:hover{border-color:#C9A961;transform:translateY(-1px);box-shadow:0 4px 14px rgba(30,60,40,.08)}
+.hm-rep i{grid-row:1/3;width:30px;height:30px;border-radius:9px;background:#E7F1EA;position:relative}
+.hm-rep i::after{content:"";position:absolute;inset:8px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;color:#1E5B3A}
+.hm-rep b{font-size:13px;font-weight:800;color:var(--h-tx,#1d2a22);line-height:1.35}
+.hm-rep span{font-size:11px;color:var(--h-mu,#7a8580);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-rep.al i{background:#F8E7E3}.hm-rep.al i::after{color:#A94438}
+.hm-rep.st i{background:#ECEEEF}.hm-rep.st i::after{color:#5F676D}
+.hm-rep.cd i,.hm-rep.wk i{background:#F6EFD9}.hm-rep.cd i::after,.hm-rep.wk i::after{color:#8A6420}
+.hm-rep.pf{grid-column:1/-1;background:linear-gradient(90deg,#1E5B3A,#2F6B52);border-color:transparent}.hm-rep.pf b{color:#fff}.hm-rep.pf span{color:#cfe6d8}.hm-rep.pf i{background:rgba(255,255,255,.15)}.hm-rep.pf i::after{color:#F2D27A}
+.hm-rep.al{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 3 2 20h20L12 3z'/%3E%3Cpath d='M12 10v4M12 17v.5'/%3E%3C/svg%3E")}
+.hm-rep.st{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M10 9v6M14 9v6'/%3E%3C/svg%3E")}
+.hm-rep.gn,.hm-rep.pf{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M21 20H3'/%3E%3C/svg%3E")}
+.hm-rep.cd{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='11' r='2'/%3E%3Cpath d='M21 16l-5-5-8 8'/%3E%3C/svg%3E")}
+.hm-rep.wk{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+.hm-rep.en{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6'/%3E%3C/svg%3E")}
+body[data-theme="dark"] .hm-rep:not(.pf){background:#1F282C;border-color:#2B363B}body[data-theme="dark"] .hm-rep:not(.pf) b{color:#E8EDE9}
+@media(max-width:560px){.hm-reps{grid-template-columns:1fr}}
 .hm .hm-alc{display:flex;flex-direction:column}
 .hm .hm-sum{grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .hm .hm-sum div{padding:10px 6px;border-radius:10px;cursor:pointer;border:1px solid transparent}
@@ -13715,8 +13736,16 @@ function homeOpen(){ try{setNavActive("home");}catch(e){} try{ _setHero(false); 
   rows.filter(function(r){ return r.sr!=null&&r.a!=null&&r.sr>r.a+0.15&&!r.done; }).slice(0,2).forEach(function(r){ al.push({c:"warn",t:"الصرف "+_dxPct(r.sr)+" أعلى من الإنجاز "+_dxPct(r.a),p:r.p}); });
   al=al.slice(0,6);
   var hl='<section class="hm-card hm-alc"><header><h3>تحتاج متابعة</h3><button onclick="execDashboard()">لوحة الأداء ←</button></header>'
-    +'<div class="hm-sum"><div class="bad" role="button" onclick="hmList(\'overdue\')"><b>'+ar(overdue.length)+'</b><span>متجاوز النهاية</span></div><div class="bad" role="button" onclick="hmList(\'stopped\')"><b>'+ar(stopped.length)+'</b><span>متوقف</span></div><div class="warn" role="button" onclick="hmList(\'soon\')"><b>'+ar(soon.length)+'</b><span>ينتهي خلال ٦٠ يوماً</span></div><div role="button" onclick="hmList(\'var\')"><b>'+ar(varPend.length)+'</b><span>مغايرات تحت الإجراء</span></div></div>'
-    +'<div class="hm-alerts">'+(al.length?al.map(function(a){ return '<div class="hm-al '+a.c+'" role="button" onclick="projDash(\''+esc(a.p.code)+'\')" title="'+esc((a.p.alias||a.p.name)+' — '+a.t)+'"><i></i><b>'+esc(a.p.alias||a.p.name)+'</b><span>'+esc(a.t)+'</span></div>'; }).join(""):'<div class="hb-empty">لا توجد تنبيهات حالياً</div>')+'</div><button class="hm-alall noprint" onclick="prOpenCat([\'late\',\'stumb\'])">كل المشاريع المتعثرة والمتأخرة ('+ar(off.length)+') ←</button></section>';
+    +'<div class="hm-sum"><div class="bad" role="button" onclick="hmList(\'overdue\')"><b>'+ar(overdue.length)+'</b><span>متجاوز النهاية</span></div><div class="stp" role="button" onclick="hmList(\'stopped\')"><b>'+ar(stopped.length)+'</b><span>متوقف</span></div><div class="warn" role="button" onclick="hmList(\'soon\')"><b>'+ar(soon.length)+'</b><span>ينتهي خلال ٦٠ يوماً</span></div><div role="button" onclick="hmList(\'var\')"><b>'+ar(varPend.length)+'</b><span>مغايرات تحت الإجراء</span></div></div>'
+    +'<div class="hm-reps-h">أهم التقارير</div><div class="hm-reps">'+[
+      ["stalled","المشاريع المتعثرة والمتأخرة",ar(off.length)+" مشروع يتطلب إجراء","al"],
+      ["stp","الموقوفة والمسحوبة والملغاة",ar(stopped.length)+" متوقف · مع الأسباب والمدد","st"],
+      ["general","التقرير العام للمشاريع","ملخص المحفظة والقطاعات","gn"],
+      ["cards","بطاقات المشاريع","بطاقة لكل مشروع بالصور","cd"],
+      ["weekly","التقرير الأسبوعي","تقرير أسبوعي لكل مشروع","wk"],
+      ["eng","الأعمال الهندسية","حالة الأعمال الهندسية بالمواقع","en"],
+      ["portfolio","تقرير برنامج ريف","التقرير الشامل للبرنامج","pf"]
+    ].map(function(r){ return '<button class="hm-rep '+r[3]+'" onclick="_hmRep(\''+r[0]+'\')"><i></i><b>'+r[1]+'</b><span>'+r[2]+'</span></button>'; }).join("")+'</div></section>';
   var bySec=_dxGroup(rows,function(r){ return r.p.sector; });
   var secs=Object.keys(bySec).map(function(s){ var rs=bySec[s]; return {s:s,n:rs.length,a:_wProg(rs).a||0,v:rs.reduce(function(x,r){ return x+_dxBase(r.p); },0)}; }).sort(function(a,b){ return b.v-a.v; });
   var sec='<section class="hm-card"><header><h3>القطاعات</h3><button onclick="execDashboard()">التفاصيل ←</button></header><div class="hm-secs">'
@@ -21520,6 +21549,7 @@ function _rbChips(){ var c=document.getElementById("rbChips"); if(!c) return; va
     c.innerHTML=RB_REPS.map(function(r){ return '<button class="rb-rep" onclick="_rbRep(\''+r[0]+'\')">'+esc(r[1])+'</button>'; }).join(""); return; }
   c.innerHTML=L.map(function(s){ return '<button onclick="rbAsk(this.textContent)">'+esc(s)+'</button>'; }).join(""); }
 var RB_REPS=[["general","التقرير العام"],["stalled","المشاريع المتعثرة والمتأخرة"],["stp","الموقوفة والمسحوبة والملغاة"],["eng","الأعمال الهندسية"],["portfolio","تقرير برنامج ريف"]];
+function _hmRep(t){ try{ if(t==="cards") return cardsBuilder(); if(t==="weekly") return weeklyBuilder(); RP2.scope="all"; RP.f={}; RP.one=null; if(t==="stalled"&&typeof stalledOpen==="function") return stalledOpen(DATA.slice(),"كل المشاريع"); rpGo(t); }catch(e){ alert("تعذّر فتح التقرير: "+e.message); } }
 function _rbRep(t){ try{ RP2.scope="all"; RP.f={}; RP.one=null; }catch(e){} var r=RB_REPS.filter(function(x){ return x[0]===t; })[0]; try{ _rbPush("u",esc(r?r[1]:t)); }catch(e){}
   try{ if(t==="stalled"&&typeof stalledOpen==="function") stalledOpen(DATA.slice(),"كل المشاريع"); else rpGo(t); _rbPush("b","تم فتح «"+esc(r?r[1]:t)+"»."); }catch(e){ _rbPush("b","تعذّر فتح التقرير: "+esc(e.message)); } }
 function rbAsk(t){ rbToggle(true); var i=document.getElementById("rbQ"); i.value=t; rbSend(); }
