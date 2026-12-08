@@ -9791,6 +9791,7 @@ const PEOPLE = {
 function managerLine(){ return "م. عبدالله الحربي هو مدير إدارة المشاريع ببرنامج ريف، ويشرف على المحفظة بعدد "+_arPrj(DATA.length)+" وبقيمة إجمالية "+fmtM(sumF('value'))+"."; }
 const EXAMPLES = [
   "التقرير الشامل للبرنامج",
+  "تقرير المشاريع المتعثرة والمتأخرة",
   "تفاصيل قطاع الأسماك",
   "المشاريع الإنشائية في كل قطاع",
   "المشاريع الإنشائية لقطاع الأسماك والفاكهة",
@@ -16682,6 +16683,7 @@ function _qxShow(title,html,pn){ ANSWER_TITLE=title; PRINT_NAME=(pn||("تقري�
 var QX_CAT=[["stumb",["متعثر","متعثره","المتعثره","المتعثرين","متعثرين","المتعثر"]],["late",["متاخر","متاخره","المتاخره","المتاخرين","متاخرين","متأخر"]],["watch",["يحتاج متابعه","تحتاج متابعه","محتاج متابعه","محتاجه متابعه","تحت المتابعه","تتطلب متابعه","يتطلب متابعه"]],
   ["ok",["منتظم","منتظمه","المنتظمه","على الخطه","حسب الخطه","ماشيه كويس","ماشي كويس","في المسار"]],["ns",["لم يبدا","لم تبدا","ما بدات","مابدات","ما بدا","مابدا","لسه مبداتش","ما بدت","لم يبدأ","لم تبدأ","غير مبدوءه"]]];
 function qxRoute(raw){ var q0=norm(raw), q=qxClean(raw); if(!q) return false;
+  if(typeof stalledOpen==="function"&&(_qxHas(q0,["تقرير المشاريع المتعثره والمتاخره","تقرير المتعثر","تقرير المشاريع المتعثره","تقرير المشاريع المتاخره","شريحه المتعثر"])||/^(اعرض |افتح |عرض )?(ال)?مشاريع (ال)?متعثره و(ال)?متاخره$/.test(q0.replace(/\s+/g," ").trim()))){ try{ RP.f={}; RP2.scope="all"; }catch(e){} stalledOpen(DATA.slice(),"كل المشاريع"); return true; }
   /* خارج النطاق */
   if(_qxHas(q0,["الجو","الطقس","درجه الحراره","نكته","نكت","رئيس امريكا","كوره","مباراه","الماتش","اغنيه","فيلم","وصفه","طبخ","سعر الدولار","سعر الذهب","البورصه","حظك"])&&!_qxHas(q0,["مشروع","مشاريع","قطاع","محفظه"])){ _qxShow("خارج نطاقي 🙂",'<div class="atext">أنا مساعد مخصّص لمحفظة مشاريع برنامج ريف — أقدر أجاوب عن المشاريع والقطاعات والمناطق والمقاولين والتقارير. جرّب مثلاً:</div>'+_qxHelpBtns(["طمني على المحفظة","كام مشروع متأخر؟","قارن بين القطاعات"])); return true; }
   /* تحيات / شكر */
@@ -16755,7 +16757,7 @@ function _qxCatIn(q){ for(var i=0;i<QX_CAT.length;i++){ if(_qxHas(q,QX_CAT[i][1]
 function _qxContractorIn(q){ var best="",bl=0; (DATA||[]).forEach(function(p){ var c=_dxTxt(p.contractor); if(!c) return; var n=norm(c); var core=n.replace(/^(شركه|مؤسسه)\s+/,""); if(core.length>3&&q.indexOf(core.split(" ").slice(0,2).join(" "))>-1&&core.length>bl){ best=c; bl=core.length; } }); return best; }
 /* ---------- المستعرضات ---------- */
 function qxHelp(head){ var ex=[["الأرقام والإحصاءات",["كام مشروع متأخر؟","وش عدد المشاريع في كل قطاع؟","متوسط الإنجاز في قطاع العسل","أكبر 5 مشاريع قيمة"]],["المقارنة والرسوم",["قارن بين مشاريع قطاع العسل","قارن بين القطاعات","قارن بين الفاكهة والعسل","توزيع المشاريع حسب المنطقة"]],
-    ["حالة الجدول",["المشاريع المتعثرة","المشاريع اللي محتاجة متابعة","حالة الجدول","طمني على المحفظة"]],["التقارير والصفحات",["اعملي تقرير لقطاع الورد","افتح لوحة الأداء","افتح بطاقة مشروع AC-03","اطبع لوحات قطاع العسل"]],
+    ["حالة الجدول",["المشاريع المتعثرة","المشاريع اللي محتاجة متابعة","حالة الجدول","طمني على المحفظة"]],["التقارير والصفحات",["تقرير المشاريع المتعثرة والمتأخرة","اعملي تقرير لقطاع الورد","افتح لوحة الأداء","افتح بطاقة مشروع AC-03","اطبع لوحات قطاع العسل"]],
     ["العرض التلقائي",["استعرض لوحات المشاريع كل 5 ثواني","استعرض لوحات قطاع الورد كل 10 ثواني"]],["التعديل",["عدل نسبة الإنجاز لمشروع AC-03 إلى 99%","غير المقاول لمشروع RO-01 إلى مؤسسة الاختبار","عدل مشروع AC-05"]]];
   _qxShow("مساعد ريف",(head?'<div class="atext">'+esc(head)+'</div>':'')+'<div class="qx-help">'+ex.map(function(g){ return '<div class="qx-hg"><b>'+g[0]+'</b>'+g[1].map(function(s){ return '<button onclick="ask(\''+s.replace(/'/g,"\\'")+'\')">'+esc(s)+'</button>'; }).join("")+'</div>'; }).join("")+'</div>'); }
 function qxCat(cat,q){ var S=_qxSub(q), L=S.list; var segs=_qxCatSegs(L);
@@ -27882,7 +27884,8 @@ window.stalledOpen=function(L,ttl){ try{ setNavActive("report"); }catch(e){} IS_
 /* إضافته لأنواع التقارير */
 try{ RP2_IC.stalled='<path d="M12 3 2 20h20z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6"/>';
   var T=["stalled","المشاريع المتعثرة والمتأخرة","شريحة المتابعة الشهرية: المتعثرة والمتأخرة بالحيود والقيمة والمنطقة وسبب التأخر","مؤشرات · حسب المنطقة · جدول بسبب التأخر","شريحة"];
-  [RP2_TYPES.all,RP2_TYPES.f].forEach(function(A){ if(A&&!A.some(function(x){ return x[0]==="stalled"; })) A.splice(1,0,T); });
+  [RP2_TYPES.all,RP2_TYPES.f].forEach(function(A){ if(!A) return; var o=A.findIndex(function(x){ return x[0]==="stalled"; }); if(o>=0) A.splice(o,1); var g=A.findIndex(function(x){ return x[0]==="general"; }); A.splice(g<0?1:g+1,0,T); });
+  if(typeof SIM_TYPES!=="undefined"&&!SIM_TYPES.some(function(x){ return x[0]==="stalled"; })){ var sg=SIM_TYPES.findIndex(function(x){ return x[0]==="general"; }); SIM_TYPES.splice(sg<0?3:sg+1,0,["stalled","المشاريع المتعثرة والمتأخرة","شريحة المتابعة الشهرية بسبب التأخر","rp"]); }
   var g0=window.rpGo; window.rpGo=function(type){ if(type==="stalled"){ try{ mselFlushRP(); }catch(e){} var L=_rpList(); if(!L.length) return; stalledOpen(L,_rpTitle()); return; } return g0.apply(this,arguments); };
   try{ rpGo=window.rpGo; }catch(e){}
 }catch(e){ console.error(e); }
