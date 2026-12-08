@@ -134,7 +134,7 @@ export default async (req) => {
       if (!r) return J(200, { ok: false, why: "notfound" });
       if (r.revoked) return J(200, { ok: false, why: "revoked" });
       if (r.exp < Date.now()) return J(200, { ok: false, why: "expired", exp: r.exp });
-      if ((r.scope && r.scope.v === "att") !== (d.kind === "att")) return J(200, { ok: false, why: "notfound" });
+      if (!!(r.scope && r.scope.v === "att") !== (d.kind === "att")) return J(200, { ok: false, why: "notfound" });
       if (d.count) { const now = Date.now(); r.views = (r.views || 0) + 1; r.lastView = now;
         const dev = clean(d.dev, 40), ua = clean(d.ua, 60), sid = clean(d.sid, 40);
         if (/^[A-Za-z0-9_-]{8,40}$/.test(dev)) { r.devs = r.devs || {}; const o = r.devs[dev] || { first: now, n: 0 }; o.ua = ua || o.ua || ""; o.last = now; o.n = (o.n || 0) + 1; r.devs[dev] = o;
@@ -320,6 +320,15 @@ export default async (req) => {
     }
     // ===== مكتبة الكراسات المرجعية (خاصة: تُخزَّن في Blobs ولا تُنشر مع الموقع) — القائمة فقط متاحة =====
     if (d.action === "tdr_lib_info") { const m = await tdrStore().get("meta", { type: "json" }); return J(200, { ok: true, meta: m || null }); }
+    // ===== أسباب التأخر (قراءة فقط) لزوار روابط الاستعراض الصالحة =====
+    if (d.action === "rs_pub") {
+      if (!/^[A-Za-z0-9_-]{16,64}$/.test(tok)) return J(403, { ok: false });
+      const r = await S.get(tok, { type: "json" }).catch(() => null);
+      if (!r || r.revoked || r.exp < Date.now()) return J(403, { ok: false });
+      const m = (await mtStore().get("rsn", { type: "json" }).catch(() => null)) || {}, out = {};
+      Object.keys(m).forEach(k => { const o = m[k]; if (o && typeof o === "object") out[k] = { t: String(o.t || ""), b: o.b == null ? null : String(o.b) }; });
+      return J(200, { ok: true, map: out });
+    }
     // ===== عمليات الإدارة (تتطلب المفتاح) =====
     const KEY = process.env.SHARE_ADMIN_KEY;
     if (!KEY) return J(500, { error: "لم يُضبط مفتاح الإدارة SHARE_ADMIN_KEY في إعدادات Netlify" });
