@@ -264,7 +264,12 @@ export default async (req) => {
     if (d.action === "gm_hd_key") {
       if (!(process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY))) return J(403, { ok: false, error: "للمسؤول فقط" });
       const k = String(process.env.GMAPS_KEY || "").trim(); if (!k) return J(200, { ok: false, error: "لم يُضبط مفتاح Google بعد — أضفه في إعدادات Netlify باسم GMAPS_KEY" });
-      return J(200, { ok: true, key: k });
+      const HD_DAY = 10, dk = "hd_" + new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), G = geoStore();
+      const used = +((await G.get(dk, { type: "json" }).catch(() => null)) || {}).n || 0;
+      if (d.peek) return J(200, { ok: true, used, max: HD_DAY });
+      if (used >= HD_DAY) return J(200, { ok: false, error: "تم استخدام الحد اليومي للصور عالية الدقة (" + HD_DAY + " مرات) — يتجدد غدًا" });
+      await G.setJSON(dk, { n: used + 1 }).catch(() => {});
+      return J(200, { ok: true, key: k, used: used + 1, max: HD_DAY, tiles: 300 });
     }
     if (d.action === "geo_fix_get") { const f = (await geoStore().get("fix", { type: "json" }).catch(() => null)) || {}; return J(200, { ok: true, fix: f }); }
     if (d.action === "geo_fix_put") {

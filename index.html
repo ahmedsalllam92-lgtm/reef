@@ -26717,8 +26717,8 @@ function gmCard(code,tour){ if(GMHD.on&&String(GMHD.on)!==String(code)) gmHdOff(
     if(GM.cl.eachLayer) GM.cl.eachLayer(function(m){ var y=GM.list.filter(function(q){ return q.m===m; })[0]; if(y) m.setIcon(_gmIcon(y)); }); } }
 /* ===== صورة Google عالية الدقة — عند الطلب فقط من بطاقة المشروع (Map Tiles API) ===== */
 var GMHD={on:null,layer:null,attr:""};
-function _gmHdSes(){ var c=null; try{ c=JSON.parse(localStorage.getItem("gm_hd_ses")||"null"); }catch(e){} if(c&&c.session&&c.key&&c.exp>Date.now()) return Promise.resolve(c);
-  return _shareApi({action:"gm_hd_key",key:_shKey()}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر الحصول على المفتاح");
+function _gmHdSes(){ return _shareApi({action:"gm_hd_key",key:_shKey()}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر الحصول على المفتاح");
+    GMHD.cap=+j.tiles||300; GMHD.used=j.used; GMHD.max=j.max; var c=null; try{ c=JSON.parse(localStorage.getItem("gm_hd_ses")||"null"); }catch(e){} if(c&&c.session&&c.key===j.key&&c.exp>Date.now()) return c;
     return fetch("https://tile.googleapis.com/v1/createSession?key="+encodeURIComponent(j.key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mapType:"satellite",language:"ar",region:"SA"})})
       .then(function(r){ return r.json().then(function(b){ if(!r.ok||!b.session) throw new Error((b&&b.error&&b.error.message)||("رفض Google الطلب ("+r.status+")")); return {session:b.session,key:j.key,exp:Math.min((+b.expiry||0)*1000-36e5,Date.now()+7*864e5)}; }); }); })
     .then(function(c){ try{ localStorage.setItem("gm_hd_ses",JSON.stringify(c)); }catch(e){} return c; }); }
@@ -26731,11 +26731,11 @@ function gmHdOff(){ var m=GM.map; if(GMHD.layer&&m){ m.removeLayer(GMHD.layer); 
 function gmHd(code){ if(GMHD.on&&String(GMHD.on)===String(code)) return gmHdOff(); var x=GM.list.filter(function(y){ return String(y.p.code)===String(code); })[0], m=GM.map; if(!x||!m) return;
   if(x.approx) return _gmToast("موقع المشروع تقريبي — حدّد موقعه أولاً من «تعديل الموقع» لعرض صورة دقيقة"), setTimeout(function(){ _gmToast(""); },3500);
   document.querySelectorAll(".gm-hdb").forEach(function(b){ b.disabled=true; b.textContent="● جارٍ التحميل…"; });
-  _gmHdSes().then(function(c){ gmHdOff(); if(!m.getPane("gmHd")){ m.createPane("gmHd").style.zIndex=250; }
+  _gmHdSes().then(function(c){ var cp=GMHD.cap, us=GMHD.used, mx=GMHD.max; gmHdOff(); GMHD.cap=cp; GMHD.used=us; GMHD.max=mx; if(!m.getPane("gmHd")){ m.createPane("gmHd").style.zIndex=250; }
     GMHD.layer=L.tileLayer("https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session="+encodeURIComponent(c.session)+"&key="+encodeURIComponent(c.key),{pane:"gmHd",bounds:L.latLng(x.ll).toBounds(4000),minZoom:13,maxZoom:21,maxNativeZoom:20,keepBuffer:1,updateWhenZooming:false})
-      .on("tileerror",function(){ if(!GMHD.err){ GMHD.err=1; } }).addTo(m);
+      .on("tileloadstart",function(){ GMHD.n=(GMHD.n||0)+1; if(GMHD.n>=GMHD.cap&&GMHD.layer&&!GMHD.full){ GMHD.full=1; GMHD.layer._update=function(){}; _gmToast("تم الوصول لحد الصور لهذه المرة ("+GMHD.cap+" بلاطة) — أعد التشغيل للمزيد"); setTimeout(function(){ _gmToast(""); },4500); } }).addTo(m);
     GMHD.on=code; m.setMaxZoom(21); GMHD.mv=function(){ clearTimeout(GMHD.t); GMHD.t=setTimeout(function(){ _gmHdAttr(c); },600); }; m.on("moveend",GMHD.mv);
-    var z=17, mob=innerWidth<820, pt=m.project(x.ll,z); pt=pt.add(mob?[0,innerHeight*0.12]:[-150,0]); m.flyTo(m.unproject(pt,z),z,{duration:1.1}); _gmHdBtn(); })
+    var z=17, mob=innerWidth<820, pt=m.project(x.ll,z); pt=pt.add(mob?[0,innerHeight*0.12]:[-150,0]); m.flyTo(m.unproject(pt,z),z,{duration:1.1}); _gmHdBtn(); _gmToast("صورة عالية الدقة — الاستخدام "+GMHD.used+" من "+GMHD.max+" اليوم"); setTimeout(function(){ _gmToast(""); },3000); })
     .catch(function(e){ try{ localStorage.removeItem("gm_hd_ses"); }catch(er){} _gmHdBtn(); document.querySelectorAll(".gm-hdb").forEach(function(b){ b.disabled=false; }); _gmToast("⚠ "+_gmE(e.message)); setTimeout(function(){ _gmToast(""); },5000); })
     .then(function(){ document.querySelectorAll(".gm-hdb").forEach(function(b){ b.disabled=false; }); }); }
 function gmCardClose(){ if(GMHD.on) gmHdOff(); var C=document.getElementById("gmCard"); if(C) C.classList.remove("on"); var R0=document.getElementById("gmRoot"); if(R0) R0.classList.remove("card-on"); GM.sel=null; document.querySelectorAll(".gm-it.on").forEach(function(b){ b.classList.remove("on"); }); if(GM.cl&&GM.cl.eachLayer) GM.cl.eachLayer(function(m){ var y=GM.list.filter(function(q){ return q.m===m; })[0]; if(y) m.setIcon(_gmIcon(y)); }); }
