@@ -260,6 +260,12 @@ export default async (req) => {
       return J(200, { ok: true, res: out });
     }
     // ===== تصحيح موقع مشروع يدوياً: القراءة للجميع · الحفظ للمسؤول =====
+    // ===== مفتاح صور Google عالية الدقة (للمسؤول فقط · يُضبط في GMAPS_KEY) =====
+    if (d.action === "gm_hd_key") {
+      if (!(process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY))) return J(403, { ok: false, error: "للمسؤول فقط" });
+      const k = String(process.env.GMAPS_KEY || "").trim(); if (!k) return J(200, { ok: false, error: "لم يُضبط مفتاح Google بعد — أضفه في إعدادات Netlify باسم GMAPS_KEY" });
+      return J(200, { ok: true, key: k });
+    }
     if (d.action === "geo_fix_get") { const f = (await geoStore().get("fix", { type: "json" }).catch(() => null)) || {}; return J(200, { ok: true, fix: f }); }
     if (d.action === "geo_fix_put") {
       if (!(process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY))) return J(403, { ok: false, error: "التعديل للمسؤول فقط" });
