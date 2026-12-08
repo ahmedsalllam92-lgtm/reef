@@ -27410,6 +27410,7 @@ function _atRender(){ var B=document.getElementById("atBody"), T=document.getEle
   else { var cur=AT.g||1;
     B.innerHTML='<div class="fv-s at-new"><header><i>+</i><div><b>رابط حضور جديد</b><span>الرابط مخصص لفريق واحد — أرسله لأعضاء الفريق، وكل واحد يسجّل من جواله</span></div></header>'
       +'<div class="fv-g"><label class="fv-f"><span>الفريق</span><select id="atlG">'+[1,2,3].map(function(g){ return '<option value="'+g+'"'+(g===cur?' selected':'')+'>'+g+' — '+AT_TEAMS[g]+'</option>'; }).join("")+'</select></label>'
+      +'<label class="fv-f"><span>اسمك (منشئ الرابط) *</span><input id="atlBy" placeholder="اكتب اسمك" value="'+_atE((function(){ try{ return localStorage.getItem("reef_att_by")||""; }catch(e){ return ""; } })())+'"></label>'
       +'<label class="fv-f"><span>اسم الرابط</span><input id="atlL" placeholder="مثال: حضور المكتب الرئيسي"></label>'
       +'<label class="fv-f"><span>المدة</span><select id="atlD"><option value="7">أسبوع</option><option value="30">شهر</option><option value="90" selected>3 أشهر</option><option value="180">6 أشهر</option><option value="366">سنة</option></select></label>'
       +'<label class="fv-f"><span>اسم الموقع</span><input id="atlP" placeholder="مثال: مقر الوزارة — الرياض"></label>'
@@ -27417,7 +27418,7 @@ function _atRender(){ var B=document.getElementById("atBody"), T=document.getEle
       +'<label class="fv-f"><span>نطاق الحضور</span><select id="atlR"><option value="100">100 م</option><option value="200" selected>200 م</option><option value="300">300 م</option><option value="500">500 م</option><option value="1000">1 كم</option><option value="0">بدون تقييد (تسجيل الموقع فقط)</option></select></label></div>'
       +'<div class="fv-ft"><div class="fv-msg" id="atlM"></div><button class="fv-b pri" onclick="_atLinkNew(this)">🔗 إنشاء رابط الحضور</button></div></div>'
       +(AT.links.length?'<div class="fv-ll">'+AT.links.filter(function(l){ return !AT.g||l.scope.g===AT.g; }).map(function(l){ var st={active:["نشط","ok"],expired:["منتهي","exp"],revoked:["موقوف","off"]}[l.status]||["—",""], t=_atE(l.token), sc=l.scope;
-        return '<div class="fv-l"><div><b>'+_atE(l.label)+' <i class="at-g g'+sc.g+'">'+_atE(AT_TEAMS[sc.g])+'</i></b><span>'+(sc.ll?'📍 '+_atE(sc.place||"الموقع")+' · نطاق '+_atE(_atM(sc.r)):'📍 بدون تقييد بالموقع')+' · صالح حتى '+_atE(_shDate(l.exp))+' · فُتح '+_atN(l.views||0)+' مرة</span><code class="ltr">'+_atE(_atUrl(l.token))+'</code></div><i class="sh-st '+st[1]+'">'+st[0]+'</i>'
+        return '<div class="fv-l"><div><b>'+_atE(l.label)+' <i class="at-g g'+sc.g+'">'+_atE(AT_TEAMS[sc.g])+'</i></b><span>'+(sc.ll?'📍 '+_atE(sc.place||"الموقع")+' · نطاق '+_atE(_atM(sc.r)):'📍 بدون تقييد بالموقع')+(sc.by?' · أنشأه '+_atE(sc.by):'')+' · صالح حتى '+_atE(_shDate(l.exp))+' · فُتح '+_atN(l.views||0)+' مرة</span><code class="ltr">'+_atE(_atUrl(l.token))+'</code></div><i class="sh-st '+st[1]+'">'+st[0]+'</i>'
           +'<div class="fv-la"><button onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+_atE(_atUrl(l.token))+'\');this.textContent=\'✓ نُسخ\'">نسخ</button><button onclick="window.open(\''+_atE(_atUrl(l.token))+'\',\'_blank\')">فتح</button><button onclick="_atLinkAct(\'extend\',\''+t+'\')">+ أسبوع</button>'+(l.status==="revoked"?'<button onclick="_atLinkAct(\'restore\',\''+t+'\')">تفعيل</button>':'<button onclick="_atLinkAct(\'revoke\',\''+t+'\')">إيقاف</button>')+'<button class="del" onclick="if(confirm(\'حذف الرابط؟\'))_atLinkAct(\'delete\',\''+t+'\')">حذف</button></div></div>'; }).join("")+'</div>'
         :'<div class="hb-empty">لا توجد روابط حضور بعد.</div>'); } }
 function _atHere(btn){ if(!navigator.geolocation){ alert("المتصفح لا يدعم تحديد الموقع"); return; } btn.textContent="… جارٍ التحديد";
@@ -27429,8 +27430,9 @@ function _atLinkNew(btn){ var g=function(i){ return (document.getElementById(i)|
   if(!ll&&/^https?:\/\//i.test(raw)) pre=_shareApi({action:"geo_resolve",urls:[raw]}).then(function(j){ var v=j&&j.res&&j.res[raw]; if(!v) throw new Error("تعذّر قراءة الإحداثيات من الرابط — اكتبها يدوياً"); return v; });
   else if(!ll&&raw) return msg("⚠ صيغة الإحداثيات غير صحيحة");
   if(r&&!ll&&!raw) return msg("⚠ حدّد موقع الحضور أو اختر «بدون تقييد»");
+  var by=g("atlBy").trim().replace(/\s+/g," "); if(by.length<3){ var bi=document.getElementById("atlBy"); if(bi) bi.focus(); return msg("⚠ اكتب اسمك (منشئ الرابط)"); } try{ localStorage.setItem("reef_att_by",by); }catch(e){}
   btn.disabled=true; pre.then(function(LL){ var tg=+g("atlG");
-    return _shareApi({action:"create",key:_shKey(),label:g("atlL").trim()||("حضور "+AT_TEAMS[tg]),days:+g("atlD")||90,scope:{v:"att",g:tg,ll:r?LL:null,r:r,place:g("atlP").trim()}}); })
+    return _shareApi({action:"create",key:_shKey(),label:g("atlL").trim()||("حضور "+AT_TEAMS[tg]),days:+g("atlD")||90,scope:{v:"att",g:tg,ll:r?LL:null,r:r,place:g("atlP").trim(),by:by}}); })
     .then(function(j){ btn.disabled=false; if(j&&j.ok){ msg("✓ تم إنشاء الرابط — انسخه وأرسله للفريق",1); AT.links=[]; _atLoad(1); } else msg("⚠ "+_atE((j&&j.error)||"تعذّر الإنشاء")); })
     .catch(function(e){ btn.disabled=false; msg("⚠ "+_atE(e.message)); }); }
 function _atLinkAct(a,t){ var b={action:a,key:_shKey(),token:t}; if(a==="extend") b.days=7; _shareApi(b).then(function(){ _atLoad(1); }); }
@@ -27455,7 +27457,7 @@ function _atcFail(t,p){ var b=_atcB(); if(b) b.innerHTML='<div class="atc-res ba
 function _atcName(){ try{ return localStorage.getItem("reef_att_n"+ATC.info.g)||""; }catch(e){ return ""; } }
 function _atcForm(){ var I=ATC.info, nm=_atcName(), b=_atcB(); if(!b) return;
   b.innerHTML='<div class="atc-card"><div class="atc-clock"><b id="atcClk"></b><span>'+_atE(_atDate(_atDay()))+'</span></div>'
-    +'<div class="atc-tm"><i>'+I.g+'</i><div><b>'+_atE(I.team)+'</b><span>'+_atE(I.place||I.label||"")+'</span></div></div>'
+    +'<div class="atc-tm"><i>'+I.g+'</i><div><b>'+_atE(I.team)+'</b><span>'+_atE(I.place||I.label||"")+(I.by?' · من '+_atE(I.by):'')+'</span></div></div>'
     +'<div class="atc-st" id="atcS1"><em>'+_AT_IC.user+'</em><div><b>اسمك</b><label class="atc-in"><input id="atcN" list="atcNL" autocomplete="name" placeholder="اكتب اسمك الكامل" value="'+_atE(nm)+'" oninput="_atcNameHint()"></label><datalist id="atcNL">'+(I.names||[]).map(function(n){ return '<option value="'+_atE(n)+'">'; }).join("")+'</datalist><span class="atc-ht" id="atcNH"></span></div></div>'
     +'<div class="atc-st" id="atcS2"><em>'+_AT_IC.pin+'</em><div><b>الموقع</b><span class="atc-ht" id="atcLH">جارٍ تحديد موقعك…</span></div></div>'
     +'<div class="atc-st cam" id="atcS3"><em>'+_AT_IC.cam+'</em><div><b>التحقق بالوجه</b><span class="atc-ht" id="atcFH">اضغط «افتح الكاميرا» وخلّي وشك في الدائرة</span></div></div>'
@@ -27510,6 +27512,270 @@ function _atcDone(j){ var b=_atcB(); if(!b) return;
     .catch(function(){ _atcFail("تعذّر الاتصال","تحقق من الإنترنت ثم أعد فتح الرابط."); }); };
   if(document.body) go(); else document.addEventListener("DOMContentLoaded",go); })();
 try{ window._atcGo=_atcGo; window._atcLoc=_atcLoc; window._atcNameHint=_atcNameHint; }catch(e){}
+</script>
+<style id="mtCss">.mt-svst{margin:-4px 0 14px;padding:8px 14px;border-radius:12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;background:#F1F5F2;color:#55665C;border:1px solid #E1E8E3}
+.mt-svst.ok{background:#E9F6EE;color:#17643A;border-color:#C7E6D3}.mt-svst.busy{background:#FFF8E6;color:#8A6410;border-color:#F0DFB0}
+.mt-svst.warn{background:#FFF4E5;color:#9A5B00;border-color:#F3D3A1}.mt-svst.bad{background:#FDECEC;color:#A12A2A;border-color:#F2C4C4}.mt-svst a{color:inherit;text-decoration:underline}
+.mt-sug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px;padding:8px 10px;border:1px dashed #D5E1D8;border-radius:12px;background:#FAFCFA}
+.mt-sugh{font-size:12px;color:#5F6F66;font-weight:700;margin-inline-end:4px}
+.mt-sgc{display:inline-flex;align-items:center;gap:6px;border:1px solid #D7E4DB;background:#fff;color:#1E5B3A;border-radius:99px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.mt-sgc:hover{background:#EAF4EE}.mt-sgc i{font-style:normal;font-size:9px;color:#9AA8A0;padding:2px 3px;border-radius:50%}.mt-sgc i:hover{color:#A12A2A;background:#FDECEC}
+.mt-sgm{border:0;background:none;color:#1E5B3A;font:inherit;font-size:12px;font-weight:800;cursor:pointer;text-decoration:underline}
+.mt-er{grid-template-columns:26px minmax(0,1fr) minmax(200px,260px) 140px 28px}
+.e-ow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid #DDE4DE;border-radius:10px;padding:4px 6px;background:#F8FAF8;min-height:40px}
+.e-ow:focus-within{border-color:#1E5B3A;background:#fff;box-shadow:0 0 0 3px rgba(30,91,58,.1)}
+.mt-er .e-ow input.ow-in{flex:1;min-width:90px;border:0;background:transparent;box-shadow:none;padding:5px 4px;font-size:13px}
+.mt-er .e-ow input.ow-in:focus{border:0;background:transparent;box-shadow:none}
+.ow-c{display:inline-flex;align-items:center;gap:4px;background:#EAF4EE;color:#14241B;border:1px solid #CFE3D6;border-radius:99px;padding:2px 4px 2px 9px;font-size:12.5px;font-weight:600;line-height:1.5}
+.ow-c.d{background:#FBF4E2;border-color:#EBD9A8;color:#6B5310}
+.ow-c button{border:0;background:rgba(0,0,0,.07);width:17px;height:17px;border-radius:50%;cursor:pointer;font-size:9px;color:#5F6F66;padding:0}
+.mt-owh{font-size:11.5px;color:#7A887F;font-weight:500;margin-inline-start:8px}
+.mt-bd{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;margin-inline:6px}
+.mt-bd.c{background:#E9F6EE;color:#17643A}.mt-bd.l{background:#FFF4E5;color:#9A5B00}.mt-bd.p{background:#FFF8E6;color:#8A6410}
+.mt-cloudnote{padding:10px 12px;border-radius:12px;background:#FFF4E5;color:#9A5B00;font-size:13px;margin-bottom:10px}.mt-cloudnote a{color:inherit;font-weight:800}
+.mt-catlnk{cursor:pointer}.cw-cn.mt-catlnk:hover{text-decoration:underline}.cw-cats-h small{display:block;font-size:11px;font-weight:500;opacity:.6;margin-top:2px}
+#mtCatM{position:fixed;inset:0;z-index:9999;background:rgba(10,20,15,.45);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.mtc-box{background:#fff;border-radius:20px;width:min(640px,100%);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden}
+.mtc-h{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #EDF1EE}.mtc-h>i{width:14px;height:14px;border-radius:5px;background:var(--c)}
+.mtc-h>div{flex:1}.mtc-h b{display:block;font-size:17px;color:#14241B}.mtc-h small{color:#6B7A71;font-size:12px}
+.mtc-h button{border:0;background:#F1F4F2;width:32px;height:32px;border-radius:50%;cursor:pointer;color:#55665C}
+.mtc-l{overflow:auto;padding:8px 14px 16px}.mtc-s{font-size:12px;font-weight:800;color:#8A6410;margin:12px 4px 6px}
+.mtc-r{display:flex;align-items:center;gap:8px;border:1px solid #EDF1EE;border-inline-start:4px solid var(--c);border-radius:12px;margin-bottom:8px;padding:6px 8px;flex-wrap:wrap}
+.mtc-m{flex:1;display:flex;align-items:center;gap:12px;border:0;background:none;text-align:right;cursor:pointer;font:inherit;padding:4px;min-width:200px}
+.mtc-d{display:flex;flex-direction:column;align-items:center;min-width:56px}.mtc-d b{font-size:20px;color:#14241B;line-height:1}.mtc-d em{font-style:normal;font-size:11px;color:#6B7A71}
+.mtc-b b{display:block;font-size:14px;color:#14241B}.mtc-b em{font-style:normal;font-size:12px;color:#6B7A71}
+.mtc-a{display:flex;gap:6px}.mtc-a button{border:1px solid #DDE4DE;background:#fff;border-radius:9px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;color:#1E5B3A;font-weight:700}
+.mtc-a button.pri{background:#1E5B3A;color:#fff;border-color:#1E5B3A}.mtc-0{padding:30px;text-align:center;color:#7A887F}
+.mtc-all{display:block;width:100%;margin-top:12px;border:1px dashed #B9D3C2;background:#F5FAF7;color:#1E5B3A;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer}
+body[data-theme="dark"] .mt-svst{background:rgba(255,255,255,.04);border-color:#2B363B;color:#B8C4C8}
+body[data-theme="dark"] .mt-svst.ok{background:rgba(60,196,137,.1);color:#8FD3A8;border-color:#2B4A3C}
+body[data-theme="dark"] .mt-svst.busy,body[data-theme="dark"] .mt-svst.warn{background:rgba(240,190,80,.08);color:#E8C877;border-color:#4A4128}
+body[data-theme="dark"] .mt-svst.bad{background:rgba(230,80,80,.1);color:#F0A0A0;border-color:#5A2E2E}
+body[data-theme="dark"] .mt-sug{background:rgba(255,255,255,.02);border-color:#2B363B}body[data-theme="dark"] .mt-sugh{color:#9AA8AE}
+body[data-theme="dark"] .mt-sgc{background:rgba(255,255,255,.04);border-color:#2B363B;color:#8FD3A8}
+body[data-theme="dark"] .e-ow{background:rgba(255,255,255,.05);border-color:#2B363B}body[data-theme="dark"] .mt-er .e-ow input.ow-in{color:#E6EEF0}
+body[data-theme="dark"] .ow-c{background:rgba(60,196,137,.12);border-color:#2B4A3C;color:#E6EEF0}body[data-theme="dark"] .ow-c.d{background:rgba(201,169,97,.14);border-color:#5A4B26;color:#EAD7A4}
+body[data-theme="dark"] .mtc-box{background:#172024}body[data-theme="dark"] .mtc-h{border-color:#2B363B}body[data-theme="dark"] .mtc-h b,body[data-theme="dark"] .mtc-d b,body[data-theme="dark"] .mtc-b b{color:#E6EEF0}
+body[data-theme="dark"] .mtc-r{border-color:#2B363B}body[data-theme="dark"] .mtc-a button{background:transparent;border-color:#2B363B;color:#8FD3A8}body[data-theme="dark"] .mtc-h button{background:#22302F;color:#B8C4C8}
+body[data-theme="dark"] .mtc-all{background:rgba(60,196,137,.06);border-color:#2B4A3C;color:#8FD3A8}
+@media (max-width:900px){.mt-er .e-ow{grid-column:2}.mt-svst{font-size:12px}}
+body[data-theme="dark"] .mt-item-h b{color:#E6EEF0}body[data-theme="dark"] .mt-cloudnote{background:rgba(240,190,80,.08);color:#E8C877}
+</style>
+<script id="mtJs">/* ===== الاجتماعات: حفظ تلقائي على الجهاز + السيرفر · أكثر من مسؤول للتكليف · دليل الأسماء والإدارات · مزامنة التقويم ===== */
+(function(){
+var MT_DEPTS=["PMO","وحدة الأعمال الهندسية","الأداء والمتابعة"];
+var MT={idx:null,people:[],hide:[],lastSig:"",t:0,busy:false,again:false,syncing:false,st:null,showAll:false};
+try{ MT.hide=JSON.parse(localStorage.getItem("reef_meet_hide")||"[]")||[]; }catch(e){}
+try{ MT.people=JSON.parse(localStorage.getItem("reef_meet_people")||"[]")||[]; }catch(e){}
+function E(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function cloudOK(){ try{ return location.protocol!=="file:"&&!!_shKey(); }catch(e){ return false; } }
+function api(b){ b.key=_shKey(); return _shareApi(b).then(function(j){ if(!j||j.error) throw new Error((j&&j.error)||"تعذّر الاتصال"); return j; }); }
+function hhmm(t){ try{ return new Date(t).toLocaleTimeString("ar-SA-u-nu-latn",{hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; } }
+function owSplit(s){ return String(s||"").replace(/\s+و\s*(?=(?:م|أ|د|ا)\s*\.)/g,"، ").split(/\s*[،,؛;]\s*/).map(function(x){ return x.replace(/\s+/g," ").trim(); }).filter(function(x){ return x.length>1&&x!=="غير محدد"; }); }
+window._mtOwSplit=owSplit;
+
+/* ---------- التخزين المحلي (IndexedDB) ---------- */
+function lAll(){ return _mdb().then(function(db){ return new Promise(function(res){ var rq=db.transaction("m","readonly").objectStore("m").getAll(); rq.onsuccess=function(){ res(rq.result||[]); }; rq.onerror=function(){ res([]); }; }); }).catch(function(){ return []; }); }
+function lGet(id){ return _mdb().then(function(db){ return new Promise(function(res){ var rq=db.transaction("m","readonly").objectStore("m").get(id); rq.onsuccess=function(){ res(rq.result||null); }; rq.onerror=function(){ res(null); }; }); }).catch(function(){ return null; }); }
+function lPut(rec){ var put=function(r){ return _mdb().then(function(db){ return new Promise(function(res,rej){ var tx; try{ tx=db.transaction("m","readwrite"); tx.objectStore("m").put(r); }catch(e){ return rej(e); } tx.oncomplete=function(){ res(true); }; tx.onerror=function(){ rej(tx.error); }; tx.onabort=function(){ rej(tx.error||new Error("abort")); }; }); }); };
+  return put(rec).catch(function(){ if(!rec.audio) throw new Error("local"); var r=Object.assign({},rec,{audio:null,audioLost:true}); return put(r).then(function(){ return "noaudio"; }); }); }
+function lDel(id){ return _mdb().then(function(db){ return new Promise(function(res){ var tx=db.transaction("m","readwrite"); tx.objectStore("m").delete(id); tx.oncomplete=function(){ res(); }; tx.onerror=function(){ res(); }; }); }).catch(function(){}); }
+function lPatch(id,o){ return lGet(id).then(function(r){ if(!r) return; Object.keys(o).forEach(function(k){ r[k]=o[k]; }); return lPut(r); }).catch(function(){}); }
+
+/* ---------- رفع الصوت (Cloudinary — نفس حساب المنصة) ---------- */
+function upAudio(blob,onp){ return new Promise(function(res,rej){ var fd=new FormData(), mime=blob.type||MREC.mime||"";
+  fd.append("file",blob,"meeting."+(/ogg/.test(mime)?"ogg":(/mp4|m4a|aac/.test(mime)?"m4a":(/mpeg|mp3/.test(mime)?"mp3":(/wav/.test(mime)?"wav":"webm"))))); fd.append("upload_preset",CLOUD.preset); fd.append("folder","reef_meetings");
+  var x=new XMLHttpRequest(); x.open("POST","https://api.cloudinary.com/v1_1/"+CLOUD.name+"/video/upload");
+  x.upload.onprogress=function(e){ if(e.lengthComputable&&onp) onp(Math.round(e.loaded/e.total*100)); };
+  x.onload=function(){ var j={}; try{ j=JSON.parse(x.responseText); }catch(e){} if(j.secure_url) res(j.secure_url); else rej(new Error((j.error&&j.error.message)||"تعذّر رفع الصوت")); };
+  x.onerror=function(){ rej(new Error("تعذّر رفع الصوت")); }; x.send(fd); }); }
+
+/* ---------- حالة الحفظ ---------- */
+function st(kind,txt){ MT.st={k:kind,t:txt}; var b=document.getElementById("mtSaveSt"); if(b){ b.className="mt-svst "+kind; b.innerHTML=txt; } }
+function stRestore(){ if(MT.st) st(MT.st.k,MT.st.t); else st("idle","الحفظ تلقائي — على هذا الجهاز"+(cloudOK()?" وعلى السيرفر":"")); }
+
+/* ---------- لقطة الاجتماع الحالي ---------- */
+function curMin(){ var m=JSON.parse(JSON.stringify(MIN||{})); Object.keys(m).forEach(function(k){ if(k.charAt(0)==="_") delete m[k]; }); return m; }
+function val(id){ return ((document.getElementById(id)||{}).value)||""; }
+function sig(){ return JSON.stringify([curMin(),val("mtTrans"),val("mtNotes"),MREC.blob?MREC.blob.size:0,MREC.audioUrl||""]); }
+function hasContent(){ var M=MIN||{}; return !!(MREC.blob||MREC.audioUrl||val("mtTrans").trim()||val("mtNotes").trim()||(M.disc||[]).filter(function(x){ return x&&x.trim(); }).length||(M.dec||[]).filter(function(x){ return x.task&&x.task.trim(); }).length||(M.prev||[]).filter(function(x){ return x.task&&x.task.trim(); }).length); }
+function dirty(){ if(!document.getElementById("mtEd")) return; clearTimeout(MT.t); MT.t=setTimeout(function(){ window.meetSave(true); },2500); }
+window._mtDirty=dirty;
+
+/* ---------- الحفظ ---------- */
+window.meetSave=function(silent){
+  if(!document.getElementById("mtEd")||!MIN) return Promise.resolve();
+  try{ _mtSyncRaw(); }catch(e){}
+  if(!hasContent()){ if(silent!==true) alert("لا يوجد تسجيل أو تفريغ أو محضر لحفظه بعد."); return Promise.resolve(); }
+  var s=sig(); if(silent===true&&s===MT.lastSig) return Promise.resolve();
+  if(MT.busy){ MT.again=true; return Promise.resolve(); } MT.busy=true; MT.again=false;
+  var now=Date.now(), id=MIN._id||("m"+now), created=MIN._created||now; MIN._id=id; MIN._created=created;
+  var rec={id:id,title:(MIN.title||"").trim()||"اجتماع",date:created,created:created,upd:now,transcript:val("mtTrans"),notes:val("mtNotes"),audio:MREC.blob||null,audioUrl:(MREC.blob&&MREC._urlFor!==MREC.blob)?"":(MREC.audioUrl||""),min:curMin(),dur:MREC.dur||null,pending:true};
+  st("busy","● جارٍ الحفظ…");
+  var done=function(){ MT.busy=false; if(MT.again) setTimeout(function(){ window.meetSave(true); },300); };
+  return lPut(rec).then(function(r){ MT.lastSig=s; try{ if(typeof MEET_SCHED_ID!=="undefined"&&MEET_SCHED_ID&&EVENTS){ var it=EVENTS.filter(function(x){ return x.id===MEET_SCHED_ID; })[0]; if(it){ it.recId=id; calSave(); } MEET_SCHED_ID=null; } }catch(e){}
+      var localMsg=r==="noaudio"?"✓ النص محفوظ على الجهاز (الصوت أكبر من مساحة المتصفح)":"✓ محفوظ على هذا الجهاز "+hhmm(now);
+      if(!cloudOK()){ st("warn",localMsg+' · <a href="#" onclick="shareOpen();return false">فعّل مفتاح الإدارة</a> للحفظ على السيرفر'); return; }
+      st("busy","● جارٍ الحفظ على السيرفر…");
+      return cloudPush(rec,function(p){ st("busy","● جارٍ رفع الصوت للسيرفر… "+p+"%"); }).then(function(x){ st("ok","☁ تم الحفظ على السيرفر "+hhmm(Date.now())+(x.audioErr?" · ⚠ الصوت لم يُرفع: "+E(x.audioErr):"")); },
+        function(e){ st("warn",localMsg+" · ⚠ لم يُحفظ على السيرفر ("+E(e.message)+") — سيُعاد المحاولة تلقائياً"); setTimeout(function(){ MT.lastSig=""; dirty(); },60000); }); })
+    .catch(function(){ st("bad","⚠ تعذّر الحفظ على الجهاز"); if(cloudOK()) return cloudPush(rec).then(function(){ st("ok","☁ تم الحفظ على السيرفر "+hhmm(Date.now())); },function(e){ st("bad","⚠ تعذّر الحفظ: "+E(e.message)); }); })
+    .then(function(){ if(silent!==true) meetList(); else refreshListSoon(); done(); },function(){ done(); }); };
+
+/* رفع سجل للسيرفر (مع الصوت إن لم يُرفع) */
+function cloudPush(rec,onp){ var blob=rec.audio, out={};
+  var pre=(blob&&!rec.audioUrl)?upAudio(blob,onp).then(function(u){ rec.audioUrl=u; if(MREC.blob===blob){ MREC.audioUrl=u; MREC._urlFor=blob; } },function(e){ out.audioErr=e.message; }):Promise.resolve();
+  return pre.then(function(){ return api({action:"mt_put",rec:{id:rec.id,title:rec.title,created:rec.created||rec.date,transcript:rec.transcript||"",notes:rec.notes||"",audioUrl:rec.audioUrl||"",dur:rec.dur||null,min:rec.min||{title:rec.title}}}); })
+    .then(function(j){ return lGet(rec.id).then(function(L){ if(L&&(L.upd||0)<=(rec.upd||0)){ L.pending=false; L.cloudAt=j.upd; if(rec.audioUrl) L.audioUrl=rec.audioUrl; return lPut(L); } }).then(function(){ if(MT.idx){ MT.idx=MT.idx.filter(function(y){ return y.id!==rec.id; }); MT.idx.push({id:rec.id,title:rec.title,created:rec.created||rec.date,upd:j.upd,audio:!!rec.audioUrl,att:(rec.min&&rec.min.att)||[],dec:((rec.min&&rec.min.dec)||[]).filter(function(d){ return d.task; })}); }
+      addPeople(((rec.min&&rec.min.att)||[]).concat.apply([],((rec.min&&rec.min.dec)||[]).concat((rec.min&&rec.min.prev)||[]).map(function(d){ return owSplit(d.owner); }))); return out; }); }); }
+
+/* ---------- دليل الأسماء ---------- */
+function addPeople(L){ var ch=false; (L||[]).forEach(function(n){ n=String(n||"").replace(/\s+/g," ").trim(); if(n.length>1&&MT_DEPTS.indexOf(n)<0&&n!=="غير محدد"&&MT.people.indexOf(n)<0){ MT.people.push(n); ch=true; } }); if(ch){ try{ localStorage.setItem("reef_meet_people",JSON.stringify(MT.people.slice(-800))); }catch(e){} } }
+function names(){ var seen={}, out=[]; MT.people.forEach(function(n){ if(!seen[n]&&MT.hide.indexOf(n)<0){ seen[n]=1; out.push(n); } }); return out; }
+function loadPeople(){ lAll().then(function(L){ L.forEach(function(m){ if(m.min){ addPeople(m.min.att); (m.min.dec||[]).concat(m.min.prev||[]).forEach(function(d){ addPeople(owSplit(d.owner)); }); } }); paintNames(); });
+  if(cloudOK()) api({action:"mt_list"}).then(function(j){ MT.idx=j.list||[]; addPeople(j.people||[]); paintNames(); },function(){}); }
+window._mtForget=function(n,ev){ if(ev){ ev.preventDefault(); ev.stopPropagation(); } if(!confirm("إزالة «"+n+"» من قائمة الأسماء المقترحة؟")) return; MT.hide.push(n); MT.people=MT.people.filter(function(x){ return x!==n; });
+  try{ localStorage.setItem("reef_meet_hide",JSON.stringify(MT.hide)); localStorage.setItem("reef_meet_people",JSON.stringify(MT.people)); }catch(e){} if(cloudOK()) api({action:"mt_people",del:[n]}).catch(function(){}); paintNames(); };
+window._mtSugAdd=function(n){ if(MIN.att.indexOf(n)<0) MIN.att.push(n); meetAttRender(); meetMinPreview(); dirty(); };
+window._mtSugAll=function(){ MT.showAll=!MT.showAll; paintNames(); };
+function paintNames(){ if(!MIN) return;
+  var dl=document.getElementById("mtOwDL"); if(!dl){ dl=document.createElement("datalist"); dl.id="mtOwDL"; (document.querySelector(".mt-wrap")||document.body).appendChild(dl); }
+  var all=[], seen={}; MT_DEPTS.concat(MIN.att||[],names()).forEach(function(n){ if(n&&!seen[n]){ seen[n]=1; all.push(n); } });
+  dl.innerHTML=all.map(function(n){ return '<option value="'+E(n)+'">'+(MT_DEPTS.indexOf(n)>=0?'إدارة':'')+'</option>'; }).join("");
+  var S=names().filter(function(n){ return MIN.att.indexOf(n)<0; }), lim=MT.showAll?S.length:18;
+  var html=S.length?'<div class="mt-sug"><span class="mt-sugh">👥 أسماء من اجتماعات سابقة — اضغط للإضافة:</span>'+S.slice(0,lim).map(function(n){ return '<button type="button" class="mt-sgc" onclick="_mtSugAdd(this.dataset.n)" data-n="'+E(n)+'">+ '+E(n)+'<i onclick="_mtForget(this.parentNode.dataset.n,event)" title="إزالة من القائمة">✕</i></button>'; }).join("")+(S.length>18?'<button type="button" class="mt-sgm" onclick="_mtSugAll()">'+(MT.showAll?'عرض أقل':'+ '+(S.length-18)+' أخرى')+'</button>':'')+'</div>':'';
+  ["mtChips","mtChips2"].forEach(function(cid,i){ var c=document.getElementById(cid); if(!c) return; var id="mtSug"+(i?"2":""), b=document.getElementById(id); if(!b){ b=document.createElement("div"); b.id=id; c.parentNode.insertBefore(b,c.nextSibling); } b.innerHTML=html; }); }
+
+/* ---------- الحضور (نفس السابق + الاقتراحات) ---------- */
+window.meetAttRender=function(){ var A=MIN.att, chips=A.length?A.map(function(n,i){ return '<span class="mt-chip"><em>'+ar(i+1)+'</em>'+E(n)+'<button onclick="meetAttDel('+i+')" title="حذف">✕</button></span>'; }).join(""):'';
+  var h2=document.getElementById("mtChips2"); if(h2) h2.innerHTML=chips||'<span class="mt-chip0">لم تُضف أسماء بعد — اكتبها أو اختر من الأسماء السابقة</span>';
+  var h=document.getElementById("mtChips"); if(h) h.innerHTML=chips||'<span class="mt-chip0">لم تُضف أسماء بعد</span>';
+  var c=document.getElementById("mtAttN"); if(c) c.textContent=A.length?("("+ar(A.length)+")"):"";
+  var dl=document.getElementById("mtAttDL"); if(dl) dl.innerHTML=A.map(function(n){ return '<option value="'+E(n)+'">'; }).join("");
+  paintNames(); };
+(function(){ var oa=window.meetAttAdd, od=window.meetAttDel; window.meetAttAdd=function(){ var r=oa.apply(this,arguments); dirty(); return r; }; window.meetAttDel=function(){ var r=od.apply(this,arguments); dirty(); return r; }; })();
+
+/* ---------- خانة المسؤولين (أكثر من شخص / إدارة) ---------- */
+function owCell(v,ph){ var L=owSplit(v);
+  return '<div class="e-ow"><input type="hidden" class="e-o" value="'+E(L.join("، "))+'">'
+    +L.map(function(n){ return '<span class="ow-c'+(MT_DEPTS.indexOf(n)>=0?' d':'')+'">'+E(n)+'<button type="button" onclick="_owDel(this)" data-n="'+E(n)+'" title="إزالة">✕</button></span>'; }).join("")
+    +'<input class="ow-in" list="mtOwDL" placeholder="'+(L.length?'+ مسؤول آخر':E(ph||'المسؤول — شخص أو أكثر أو إدارة'))+'" onkeydown="_owKey(event,this)" onchange="_owAdd(this)" onblur="_owAdd(this)"></div>'; }
+function owSet(cell,L){ var ph=cell.closest(".mt-er")&&cell.closest(".mt-er").getAttribute("data-sec")==="prev"?"المسؤول":"المسؤول عن التنفيذ";
+  var d=document.createElement("div"); d.innerHTML=owCell(L.join("، "),ph); var n=d.firstChild; cell.parentNode.replaceChild(n,cell); meetMinSync(); return n; }
+window._owAdd=function(inp){ var v=inp.value.trim(); if(!v) return; inp.value=""; var cell=inp.closest(".e-ow"), cur=owSplit(cell.querySelector(".e-o").value);
+  owSplit(v).forEach(function(n){ if(cur.indexOf(n)<0) cur.push(n); }); var nc=owSet(cell,cur); var ni=nc.querySelector(".ow-in"); if(ni&&document.activeElement!==ni) setTimeout(function(){ ni.focus(); },0); };
+window._owKey=function(e,inp){ if(e.key==="Enter"||e.key==="،"||e.key===","){ e.preventDefault(); window._owAdd(inp); } else if(e.key==="Backspace"&&!inp.value){ var cell=inp.closest(".e-ow"), cur=owSplit(cell.querySelector(".e-o").value); if(cur.length){ cur.pop(); owSet(cell,cur).querySelector(".ow-in").focus(); } } };
+window._owDel=function(b){ var cell=b.closest(".e-ow"), n=b.getAttribute("data-n"); owSet(cell,owSplit(cell.querySelector(".e-o").value).filter(function(x){ return x!==n; })); };
+
+window.meetMinEdRender=function(){ var h=document.getElementById("mtEd"); if(!h) return; var M=MIN;
+  var stOpt=function(v){ return ["مستمر","قيد التنفيذ","تم"].map(function(s){ return '<option'+(s===(v||"مستمر")?' selected':'')+'>'+s+'</option>'; }).join(""); };
+  h.innerHTML='<div class="mt-es"><div class="mt-esh"><b>الحضور</b><span><button class="mt-lnk" onclick="meetAttImport()">⤓ نفس حضور آخر اجتماع</button></span></div>'
+      +'<div class="mt-chips" id="mtChips2"></div><div class="mt-attin"><textarea id="mtAttIn2" rows="1" placeholder="اكتب اسم الحاضر مع اللقب (م. / أ.) واضغط Enter — أو الصق قائمة أسماء" onkeydown="if(event.key===\'Enter\'){event.preventDefault();meetAttAdd(\'mtAttIn2\');}" onpaste="setTimeout(function(){meetAttAdd(\'mtAttIn2\')},0)"></textarea><button class="mt-btn sm" onclick="meetAttAdd(\'mtAttIn2\')">+ إضافة</button></div></div>'
+    +'<div class="mt-es"><div class="mt-esh"><b>متابعة ما تم إنجازه من الاجتماع السابق</b><span><button class="mt-lnk" onclick="meetPrevImport()">⤓ استيراد قرارات آخر اجتماع محفوظ</button><button class="mt-lnk" onclick="meetMinAdd(\'prev\')">+ مهمة</button></span></div>'
+      +(M.prev.length?M.prev.map(function(x,i){ return _edRow("prev",i,_ta("e-t",x.task,"المهمة / التكليف")+owCell(x.owner,"المسؤول")+'<select class="e-s" onchange="meetMinSync()">'+stOpt(x.status)+'</select>'); }).join(""):'<div class="mt-e0">اختياري — استورد قرارات الاجتماع السابق وحدّث حالة كل منها.</div>')+'</div>'
+    +'<div class="mt-es"><div class="mt-esh"><b>ملخص النقاشات</b><span><button class="mt-lnk" onclick="meetMinAdd(\'disc\')">+ بند</button></span></div>'
+      +(M.disc.length?M.disc.map(function(x,i){ return _edRow("disc",i,_ta("e-t w",x,"تمت مناقشة…")); }).join(""):'<div class="mt-e0">لا توجد بنود بعد.</div>')+'</div>'
+    +'<div class="mt-es"><div class="mt-esh"><b>القرارات والتوصيات</b><small class="mt-owh">المسؤول: اختر شخصاً أو أكثر أو إدارة (PMO · وحدة الأعمال الهندسية · الأداء والمتابعة)</small><span><button class="mt-lnk" onclick="meetMinAdd(\'dec\')">+ قرار</button></span></div>'
+      +(M.dec.length?M.dec.map(function(x,i){ return _edRow("dec",i,_ta("e-t",x.task,"القرار / التكليف")+owCell(x.owner,"المسؤول عن التنفيذ")+_in("e-d",x.due,"الموعد (اختياري)")); }).join(""):'<div class="mt-e0">لا توجد قرارات بعد.</div>')+'</div>'
+    +'<div class="mt-es mt-esn"><label><b>الاجتماع القادم — التاريخ المقترح</b>'+_in("e-n",M.next,"مثال: الأربعاء 25 نوفمبر 2026")+'</label></div>';
+  h.querySelectorAll("textarea").forEach(_mtGrow); try{ meetAttRender(); }catch(e){} };
+
+window.meetMinSync=function(t){ if(t&&t.tagName==="TEXTAREA") _mtGrow(t); var g=function(id){ return ((document.getElementById(id)||{}).value||"").trim(); };
+  if(document.getElementById("mtTitle")){ MIN.title=g("mtTitle"); MIN.place=g("mtPlace"); MIN.date=g("mtDate"); MIN.time=g("mtTimeIn"); MIN.chair=g("mtChair"); }
+  var h=document.getElementById("mtEd"); if(h){ var P=[],D=[],C=[];
+    h.querySelectorAll(".mt-er").forEach(function(r){ var s=r.getAttribute("data-sec"), v=function(c){ var e=r.querySelector(c); return e?e.value:""; };
+      if(s==="prev") P.push({task:v(".e-t"),owner:v(".e-o"),status:v(".e-s")||"مستمر"}); else if(s==="disc") D.push(v(".e-t")); else if(s==="dec") C.push({task:v(".e-t"),owner:v(".e-o"),due:v(".e-d")}); });
+    MIN.prev=P; MIN.disc=D; MIN.dec=C; var n=h.querySelector(".e-n"); MIN.next=n?n.value:MIN.next; }
+  clearTimeout(MIN._t); MIN._t=setTimeout(meetMinPreview,150); dirty(); };
+function flush(){ try{ if(document.getElementById("mtEd")&&MIN&&hasContent()&&sig()!==MT.lastSig){ clearTimeout(MT.t); window.meetSave(true); } }catch(e){} }
+function _mtSyncRaw(){ window.meetMinSync(); clearTimeout(MT.t); }
+
+/* نتائج الذكاء الاصطناعي: توحيد فواصل المسؤولين */
+(function(){ var o=window._meetApplyAI; if(!o) return; window._meetApplyAI=function(M){ try{ (M.decisions||[]).concat(M.prev||[]).forEach(function(d){ if(d&&d.owner&&d.owner!=="غير محدد") d.owner=owSplit(d.owner).join("، "); }); }catch(e){} var r=o.apply(this,arguments); dirty(); return r; }; })();
+
+/* ---------- ربط الحفظ التلقائي بأحداث التسجيل والتفريغ ---------- */
+(function(){ var so=window.meetShowOut; window.meetShowOut=function(){ var r=so.apply(this,arguments); dirty(); return r; };
+  var mp=window.meetMinPreview; window.meetMinPreview=function(){ var r=mp.apply(this,arguments); dirty(); return r; };
+  var sp=window._meetSpkRender; if(sp) window._meetSpkRender=function(){ var r=sp.apply(this,arguments); dirty(); return r; };
+  var pk=window.meetPickAudio; window.meetPickAudio=function(){ MREC.audioUrl=null; MREC._urlFor=null; return pk.apply(this,arguments); };
+  var ms=window.meetStart; if(ms) window.meetStart=function(){ MREC.audioUrl=null; MREC._urlFor=null; return ms.apply(this,arguments); };
+  var at=window.meetAutoTranscribe; window.meetAutoTranscribe=function(){ var self=this, args=arguments;
+    if(!MREC.blob&&MREC.audioUrl){ var p=document.getElementById("mtProg"); if(p) p.innerHTML='<span class="mst ok">● جارٍ تحميل التسجيل من السيرفر…</span>';
+      fetch(MREC.audioUrl).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ MREC.blob=b; MREC._urlFor=b; MREC.mime=b.type||""; at.apply(self,args); },function(){ if(p) p.innerHTML='<span class="mst warn">⚠ تعذّر تحميل التسجيل من السيرفر</span>'; }); return; }
+    return at.apply(this,arguments); };
+  window.meetDownloadAudio=function(){ var t=(((MIN&&MIN.title)||"meeting").replace(/[^\w؀-ۿ\- ]/g,"").slice(0,40))||"meeting";
+    if(MREC.blob) return _dl(MREC.blob,t+"."+(/ogg/.test(MREC.mime||"")?"ogg":(/mp4|m4a/.test(MREC.mime||"")?"m4a":"webm"))); if(MREC.audioUrl) window.open(MREC.audioUrl,"_blank"); };
+  document.addEventListener("input",function(e){ var id=e.target&&e.target.id; if(id==="mtTrans"||id==="mtNotes") dirty(); },true);
+  window.addEventListener("beforeunload",function(){ try{ if(document.getElementById("mtEd")&&hasContent()&&sig()!==MT.lastSig) window.meetSave(true); }catch(e){} });
+  document.addEventListener("visibilitychange",function(){ if(document.hidden){ try{ if(document.getElementById("mtEd")&&hasContent()&&sig()!==MT.lastSig){ clearTimeout(MT.t); window.meetSave(true); } }catch(e){} } }); })();
+
+/* حفظ قبل مغادرة صفحة المحضر (تبديل التبويب / فتح اجتماع آخر) */
+(function(){ var mr=window.meetRender; window.meetRender=function(){
+    if(!(MIN&&MIN._keep)) flush();
+    var keep=MIN&&MIN._keep, keepId=MIN&&MIN._id, keepC=MIN&&MIN._created;
+    if(!keep){ MREC.audioUrl=null; MREC._urlFor=null; }
+    var r=mr.apply(this,arguments); if(keep&&MIN){ MIN._id=keepId; MIN._created=keepC; }
+    var w=document.querySelector(".mt-wrap.mt2"); if(w&&!document.getElementById("mtSaveSt")){ var tabs=w.querySelector(".mt-tabs"); var b=document.createElement("div"); b.id="mtSaveSt"; b.className="mt-svst idle"; if(tabs) tabs.parentNode.insertBefore(b,tabs.nextSibling); }
+    if(document.getElementById("mtEd")){ MT.st=null; stRestore(); if(!keep) MT.lastSig=sig(); var hh=document.querySelector(".mt-saved-h"); if(hh) hh.textContent="الاجتماعات المحفوظة"+(cloudOK()?" (على السيرفر وهذا الجهاز)":" على هذا الجهاز"); loadPeople(); }
+    return r; }; })();
+
+/* ---------- القائمة (الجهاز + السيرفر) ---------- */
+var _rl=0; function refreshListSoon(){ clearTimeout(_rl); _rl=setTimeout(function(){ if(document.getElementById("mtList")) meetList(); },800); }
+function merged(){ return Promise.all([lAll(),cloudOK()?api({action:"mt_list"}).then(function(j){ MT.idx=j.list||[]; addPeople(j.people||[]); return MT.idx; },function(){ return MT.idx; }):Promise.resolve(null)]).then(function(R){
+  var L=R[0], C=R[1], map={};
+  L.forEach(function(m){ map[m.id]={id:m.id,title:m.title,created:m.created||m.date,local:m,cloud:null}; });
+  (C||[]).forEach(function(c){ var x=map[c.id]||(map[c.id]={id:c.id,title:c.title,created:c.created,local:null}); x.cloud=c; if(!x.local) x.title=c.title; });
+  var arr=Object.keys(map).map(function(k){ return map[k]; }).sort(function(a,b){ return (b.created||0)-(a.created||0); }); return {arr:arr,cloud:C!==null}; }); }
+window._meetAll=function(){ return merged().then(function(R){ return R.arr.map(function(x){ return x.local||{id:x.id,title:x.title,date:x.created,min:{att:x.cloud.att||[],dec:x.cloud.dec||[]},_cloud:1}; }); }).catch(function(){ return []; }); };
+window.meetList=function(){ var host=document.getElementById("mtList"); if(!host) return;
+  merged().then(function(R){ host=document.getElementById("mtList"); if(!host) return; var arr=R.arr;
+    if(!arr.length){ host.innerHTML='<div class="mt-empty">لا اجتماعات محفوظة بعد — يُحفظ كل اجتماع تلقائياً أثناء العمل عليه.</div>'; return; }
+    host.innerHTML=(R.cloud?'':'<div class="mt-cloudnote">⚠ الاجتماعات محفوظة على هذا الجهاز فقط — <a href="#" onclick="shareOpen();return false">فعّل مفتاح الإدارة</a> لحفظها على السيرفر وفتحها من أي جهاز.</div>')
+      +arr.map(function(x){ var m=x.local||{}, c=x.cloud||{}, min=m.min||{att:c.att||[],dec:c.dec||[]}, n=(min.dec||[]).filter(function(d){ return d.task; }).length, au=!!(m.audio||m.audioUrl||c.audio), tr=!!((m.transcript||"").trim()||c.tr);
+        var badge=x.cloud?(x.local&&x.local.pending?'<i class="mt-bd p">● بانتظار الرفع</i>':'<i class="mt-bd c">☁ على السيرفر</i>'):'<i class="mt-bd l">📱 هذا الجهاز فقط</i>';
+        return '<div class="mt-item"><div class="mt-item-h"><b>'+E(x.title||"اجتماع")+'</b>'+badge+'<span>'+new Date(x.created||Date.now()).toLocaleString("ar-EG")+(min.att&&min.att.length?' · '+ar(min.att.length)+' حضور':'')+(n?' · '+ar(n)+' قرار':'')+(au?' · 🎙 تسجيل':'')+(tr?' · 📝 تفريغ':'')+'</span></div><div class="mt-item-a">'
+          +(au?'<button onclick="meetPlay(\''+x.id+'\')">▶ تشغيل</button>':'')+'<button onclick="meetLoad(\''+x.id+'\')">فتح</button><button onclick="meetDel(\''+x.id+'\')">حذف</button></div><audio id="pl_'+x.id+'" controls style="display:none;width:100%;margin-top:8px"></audio></div>'; }).join("");
+    if(R.cloud) syncUp(arr); }); };
+function syncUp(arr){ if(MT.syncing) return; var Q=arr.filter(function(x){ return x.local&&(!x.cloud||x.local.pending); }).map(function(x){ return x.local; }); if(!Q.length) return; MT.syncing=true;
+  var cur=MIN&&MIN._id, i=0; (function next(){ if(i>=Q.length){ MT.syncing=false; refreshListSoon(); return; } var r=Q[i++]; if(r.id===cur&&MT.busy) return next();
+    r.min=r.min||{title:r.title}; cloudPush(r).then(next,next); })(); }
+window.meetPlay=function(id){ var a=document.getElementById("pl_"+id); lGet(id).then(function(m){ if(m&&m.audio) return URL.createObjectURL(m.audio); if(m&&m.audioUrl) return m.audioUrl; return api({action:"mt_get",id:id}).then(function(j){ return j.rec&&j.rec.audioUrl; }); })
+  .then(function(u){ if(!u||!a) return alert("لا يوجد تسجيل صوتي محفوظ."); a.src=u; a.style.display="block"; a.play().catch(function(){}); }).catch(function(e){ alert("تعذّر تشغيل التسجيل: "+e.message); }); };
+window.meetDel=function(id){ if(!confirm("حذف هذا الاجتماع نهائياً (من هذا الجهاز ومن السيرفر)؟")) return; Promise.all([lDel(id),cloudOK()?api({action:"mt_del",id:id}).catch(function(e){ alert("تعذّر الحذف من السيرفر: "+e.message); }):null]).then(function(){ if(MIN&&MIN._id===id){ MIN._id=null; MIN._created=null; } if(MT.idx) MT.idx=MT.idx.filter(function(y){ return y.id!==id; }); meetList(); }); };
+window.meetLoad=function(id){ flush(); var c=(MT.idx||[]).filter(function(y){ return y.id===id; })[0];
+  lGet(id).then(function(L){ var useCloud=c&&cloudOK()&&(!L||(!L.pending&&c.upd>(L.cloudAt||0)));
+    if(!useCloud){ if(!L){ alert("تعذّر فتح الاجتماع."); return null; } return {rec:L,blob:L.audio||null}; }
+    return api({action:"mt_get",id:id}).then(function(j){ var R=j.rec; R.date=R.created; var blob=(L&&L.audio&&L.audioUrl&&L.audioUrl===R.audioUrl)?L.audio:null;
+      lPut({id:R.id,title:R.title,date:R.created,created:R.created,upd:R.upd,transcript:R.transcript,notes:R.notes,audio:blob,audioUrl:R.audioUrl,min:R.min,dur:R.dur,pending:false,cloudAt:R.upd}).catch(function(){});
+      return {rec:R,blob:blob}; },function(e){ if(L) return {rec:L,blob:L.audio||null}; alert("تعذّر تحميل الاجتماع من السيرفر: "+e.message); return null; }); })
+  .then(function(X){ if(!X) return; var m=X.rec;
+    MIN=m.min?Object.assign(_minNew(),m.min):_minNew(); if(!m.min) MIN.title=m.title||""; MIN._id=m.id; MIN._created=m.created||m.date; MIN._keep=true; MEET_VIEW="rec"; meetRender();
+    var tr=document.getElementById("mtTrans"), nt=document.getElementById("mtNotes"); if(tr){ tr.value=m.transcript||""; } if(nt) nt.value=m.notes||""; MREC.dur=m.dur||null;
+    MREC.audioUrl=m.audioUrl||null; MREC._urlFor=X.blob||null;
+    if(X.blob){ MREC.blob=X.blob; MREC.url=URL.createObjectURL(X.blob); meetShowOut(); } else if(m.audioUrl){ MREC.blob=null; MREC.url=m.audioUrl; meetShowOut(); }
+    try{ _meetSpkRender(); }catch(e){} meetMinPreview(); MT.lastSig=sig(); clearTimeout(MT.t); st("ok",(m.pending===false||m.cloudAt||c)?"☁ مفتوح من الاجتماعات المحفوظة":"✓ مفتوح من هذا الجهاز"); window.scrollTo(0,0); }); };
+
+/* ---------- التقويم: مزامنة مع السيرفر + قائمة أحداث كل تقويم ---------- */
+function calT(){ try{ return +localStorage.getItem("reef_cal_t")||0; }catch(e){ return 0; } }
+function calSetT(t){ try{ localStorage.setItem("reef_cal_t",String(t)); }catch(e){} }
+var _cp=0;
+(function(){ var cs=window.calSave; window.calSave=function(){ var r=cs.apply(this,arguments); calSetT(Date.now()); clearTimeout(_cp); _cp=setTimeout(function(){ if(cloudOK()&&EVENTS) api({action:"mt_cal_put",v:EVENTS,t:calT()}).then(function(j){ calSetT(j.t); }).catch(function(){}); },1500); return r; };
+  var cl=window.calLoad; window.calLoad=function(){ var r=cl.apply(this,arguments); Promise.resolve(r).then(function(){ if(!cloudOK()) return; api({action:"mt_cal_get"}).then(function(j){ var C=j.cal, lt=calT();
+      if(C&&C.v&&C.t>lt){ EVENTS=C.v; calSetT(C.t); _caldb().then(function(db){ db.transaction("e","readwrite").objectStore("e").put({k:"events",v:EVENTS}); }).catch(function(){}); if(document.getElementById("mtCal")) meetCalRender(); }
+      else if((!C&&EVENTS&&EVENTS.length)||(C&&lt>C.t)) api({action:"mt_cal_put",v:EVENTS||[],t:lt||Date.now()}).then(function(k){ calSetT(k.t); }).catch(function(){}); }).catch(function(){}); }); return r; }; })();
+window._calCats=function(){ return '<div class="cw-cats"><div class="cw-cats-h">التقويمات <small>اضغط اسم التقويم لعرض كل أحداثه</small></div>'+CATS.map(function(c){ var n=(EVENTS||[]).filter(function(e){ return e.cat===c.id; }).length;
+  return '<label class="cw-cat'+(c.on?"":" off")+'" style="--c:'+c.color+'"><input type="checkbox" '+(c.on?"checked":"")+' onchange="calToggleCat(\''+c.id+'\')"><span class="cw-sw"></span><span class="cw-cn mt-catlnk" onclick="event.preventDefault();event.stopPropagation();mtCatList(\''+c.id+'\')">'+E(c.name)+'</span><em class="mt-catlnk" onclick="event.preventDefault();event.stopPropagation();mtCatList(\''+c.id+'\')">'+n+'</em></label>'; }).join("")+'</div>'; };
+window.mtCatList=function(id){ var c=_cat(id), ts=_ymdStr(new Date()), L=(EVENTS||[]).filter(function(e){ return e.cat===id; }).sort(function(a,b){ return a.date===b.date?_toMin(a.start)-_toMin(b.start):(a.date<b.date?1:-1); });
+  var up=L.filter(function(e){ return e.date>=ts; }).reverse(), past=L.filter(function(e){ return e.date<ts; });
+  var row=function(e){ var d=_parseYmd(e.date); return '<div class="mtc-r" style="--c:'+c.color+'"><button class="mtc-m" onclick="mtCatClose();_calEv(\''+e.id+'\')"><span class="mtc-d"><b>'+d.getDate()+'</b><em>'+AR_MON[d.getMonth()]+' '+d.getFullYear()+'</em></span><span class="mtc-b"><b>'+E(e.title||"—")+'</b><em>'+AR_DOW[d.getDay()]+(e.start?" · "+_calT12(e.start)+(e.end?" – "+_calT12(e.end):""):" · طوال اليوم")+(e.notes?" · "+E(String(e.notes).slice(0,70)):"")+'</em></span></button>'
+    +'<span class="mtc-a"><button onclick="mtCatClose();calGoto(\''+e.date+'\')">عرض في التقويم</button>'+(e.recId?'<button class="pri" onclick="mtCatClose();meetLoad(\''+e.recId+'\')">📄 فتح المحضر</button>':'')+'</span></div>'; };
+  var box=document.createElement("div"); box.id="mtCatM"; box.setAttribute("dir","rtl"); box.onclick=function(ev){ if(ev.target===box) mtCatClose(); };
+  box.innerHTML='<div class="mtc-box"><div class="mtc-h" style="--c:'+c.color+'"><i></i><div><b>'+E(c.name)+'</b><small>'+ar(L.length)+' حدث'+(id==="mgmt"?' · المحاضر المسجّلة تُفتح من «فتح المحضر»':'')+'</small></div><button onclick="mtCatClose()">✕</button></div><div class="mtc-l">'
+    +(L.length?(up.length?'<div class="mtc-s">القادمة</div>'+up.map(row).join(""):'')+(past.length?'<div class="mtc-s">السابقة</div>'+past.map(row).join(""):''):'<div class="mtc-0">لا توجد أحداث في هذا التقويم.</div>')
+    +(id==="mgmt"?'<button class="mtc-all" onclick="mtCatClose();MEET_VIEW=\'rec\';meetRender();setTimeout(function(){ var l=document.getElementById(\'mtList\'); if(l) l.scrollIntoView({behavior:\'smooth\'}); },300)">📂 كل محاضر الاجتماعات المحفوظة</button>':'')+'</div></div>';
+  mtCatClose(); document.body.appendChild(box); };
+window.mtCatClose=function(){ var b=document.getElementById("mtCatM"); if(b) b.remove(); };
+})();
 </script>
 </body>
 </html>

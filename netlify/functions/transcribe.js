@@ -47,22 +47,22 @@ function _minutesSys(partial){
   return "أنت أمين سر محترف تُعدّ محاضر اجتماعات رسمية لبرنامج ريف (برنامج التنمية الريفية الزراعية المستدامة). "
    +(partial?"ستستلم جزءاً من تفريغ اجتماع طويل؛ استخلص منه فقط. ":"ستستلم تفريغ اجتماع (قد يكون بالعامية) أو نقاطاً مدخلة يدوياً، مع بيانات الاجتماع وأسماء الحضور وربما مهام الاجتماع السابق. ")
    +"اكتب بالعربية الفصحى الرسمية المختصرة بأسلوب المحاضر الحكومية (تمت مناقشة… / تم التوجيه بـ… / تم الاتفاق على…)، وبالاعتماد فقط على ما ورد فعلاً: ممنوع إضافة قرارات أو مهام أو مواعيد أو أسماء لم تُذكر. "
-   +"المسؤول عن التنفيذ: استخدم الاسم كما ورد في قائمة الحضور إن كان مطابقاً لمن ذُكر، وإن لم يُحدَّد صراحة فاكتب «غير محدد». "
+   +"المسؤول عن التنفيذ: استخدم الاسم كما ورد في قائمة الحضور إن كان مطابقاً لمن ذُكر، وإن لم يُحدَّد صراحة فاكتب «غير محدد». قد يكون المسؤول أكثر من شخص أو إدارة (PMO، وحدة الأعمال الهندسية، الأداء والمتابعة) — اذكرهم جميعاً مفصولين بـ «، ». "
    +"أعد JSON فقط بهذا الشكل: {\"disc\":[\"بند من ملخص النقاشات (جملة أو جملتان لكل بند)\"],\"decisions\":[{\"task\":\"قرار أو توصية أو تكليف محدد\",\"owner\":\"المسؤول عن التنفيذ أو غير محدد\",\"due\":\"الموعد إن ذُكر وإلا فارغ\"}],"
    +"\"prev\":[{\"task\":\"مهمة من الاجتماع السابق\",\"owner\":\"\",\"status\":\"مستمر أو قيد التنفيذ أو تم\"}],\"next\":\"موعد الاجتماع القادم إن ذُكر وإلا فارغ\",\"summary\":\"جملة تلخّص الاجتماع\"}. "
    +"قواعد prev: إن أُرفقت مهام الاجتماع السابق فأعدها كلها بنفس نصها ومسؤوليها، وحدّث حالتها فقط إن نوقشت (تم = أُنجزت، قيد التنفيذ = بدأ العمل عليها، مستمر = لم تكتمل)، وإلا أبقِ حالتها كما وردت. وإن لم تُرفق فاستخرج فقط ما نوقش صراحةً كمتابعة لمهام سابقة. "
    +"بحد أقصى 20 بنداً للنقاشات و20 قراراً. إن كان النص لا يكفي لاستخلاص محضر فاجعل summary يوضّح ذلك وباقي الحقول فارغة.";
 }
 function _minutesUser(d){
-  var att=_list(d.attendees,60,80), prev=(Array.isArray(d.prev)?d.prev:[]).slice(0,40).map(function(x,i){ return (i+1)+". "+_s(x&&x.task,300)+" — المسؤول: "+(_s(x&&x.owner,80)||"غير محدد")+" — الحالة: "+(_s(x&&x.status,30)||"مستمر"); });
+  var att=_list(d.attendees,60,80), prev=(Array.isArray(d.prev)?d.prev:[]).slice(0,40).map(function(x,i){ return (i+1)+". "+_s(x&&x.task,300)+" — المسؤول: "+(_s(x&&x.owner,300)||"غير محدد")+" — الحالة: "+(_s(x&&x.status,30)||"مستمر"); });
   return "موضوع الاجتماع: "+_s(d.title,300)+(att.length?("\nأسماء الحضور: "+att.join("، ")):"")+(prev.length?("\nمهام الاجتماع السابق:\n"+prev.join("\n")):"")
     +(d.notes?("\nملاحظات المُسجِّل: "+_s(d.notes,2000)):"")+"\n\n"+(d.manual?"النقاط المدخلة يدوياً (أعد صياغتها رسمياً دون إضافة):\n":(d.merged?"نقاط مستخلصة من أجزاء الاجتماع (ادمج المكرر وصُغ المحضر النهائي):\n":"التفريغ:\n"))+String(d.text||"").slice(0,60000);
 }
 function _clean(j){ var arr=function(a,n){ return (Array.isArray(a)?a:[]).slice(0,n); };
   return { summary:_s(j.summary,800),
     disc:arr(j.disc,25).map(function(x){ return _s(typeof x==="string"?x:(x&&x.text),600); }).filter(Boolean),
-    decisions:arr(j.decisions,25).map(function(a){ return typeof a==="string"?{task:_s(a,500),owner:"غير محدد",due:""}:{task:_s(a&&a.task,500),owner:_s(a&&a.owner,100)||"غير محدد",due:_s(a&&a.due,60)}; }).filter(function(a){ return a.task; }),
-    prev:arr(j.prev,40).map(function(a){ return {task:_s(a&&a.task,500),owner:_s(a&&a.owner,100),status:_s(a&&a.status,30)||"مستمر"}; }).filter(function(a){ return a.task; }),
+    decisions:arr(j.decisions,25).map(function(a){ return typeof a==="string"?{task:_s(a,500),owner:"غير محدد",due:""}:{task:_s(a&&a.task,500),owner:_s(a&&a.owner,300)||"غير محدد",due:_s(a&&a.due,60)}; }).filter(function(a){ return a.task; }),
+    prev:arr(j.prev,40).map(function(a){ return {task:_s(a&&a.task,500),owner:_s(a&&a.owner,300),status:_s(a&&a.status,30)||"مستمر"}; }).filter(function(a){ return a.task; }),
     next:_s(j.next,160) }; }
 async function _minutes(d, openaiKey, partial){
   var t = await _gpt(openaiKey, _minutesSys(partial), _minutesUser(d), true, 4000);
