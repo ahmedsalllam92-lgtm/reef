@@ -28104,209 +28104,6 @@ function _atcShowToday(){ var I=ATC.info; _atcStop(); if(I&&I.today) _atcDone({a
   if(document.body) go(); else document.addEventListener("DOMContentLoaded",go); })();
 try{ window._atcShowToday=_atcShowToday; window._atcForm=_atcForm; window._atcLocShow=_atcLocShow; window._atcGo=_atcGo; window._atcLoc=_atcLoc; window._atcNameHint=_atcNameHint; }catch(e){}
 </script>
-<style id="rsdCss">.mgs.rsd{background:#E9E6E0!important;padding:22px 36px 0;color:#0B3D2E;display:flex;flex-direction:column;gap:0;font-feature-settings:"tnum"}
-.rsd-top{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:96px}
-.rsd-top h1{margin:0;font-size:34px;font-weight:800;color:#0B3D2E;letter-spacing:-.2px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.rsd-top h1 small{font-size:21px;font-weight:700;color:#0B3D2E}
-.rsd-top h1 em{font-style:normal;font-size:15px;font-weight:700;background:#0B3D2E;color:#E6C86E;border-radius:99px;padding:3px 12px}
-.rsd-kpis{display:flex;gap:16px;direction:rtl}
-.rsd-kpi{background:#0B3D2E;border-radius:12px;padding:12px 14px 12px;width:258px;color:#fff;box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
-.rsd-kpi>span{display:block;font-size:14px;font-weight:800;margin-bottom:6px;white-space:nowrap}
-.rsd-kpi>div{display:flex;align-items:center;gap:14px;flex-direction:row}
-.rsd-kpi b{font-size:30px;font-weight:800;color:#E6C86E;line-height:1;min-width:84px}
-.rsd-kpi u{flex:1;height:9px;border-radius:9px;background:#2F5A4B;display:block;position:relative;overflow:hidden}
-.rsd-kpi u i{position:absolute;inset:0 0 0 auto;background:#E6C86E;border-radius:9px}
-.rsd-rule{height:7px;border-radius:7px;background:linear-gradient(#D7D3CC,#CFCAC2);margin:6px 0 10px;opacity:.9}
-.rsd-band{background:#0B3D2E;border-radius:10px;display:grid;grid-template-columns:1fr 1fr 1.65fr;color:#fff;padding:14px 0 12px;min-height:150px}
-.rsd-bk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-inline-start:2px solid #C9A951;padding:0 10px}
-.rsd-bk:first-child{border-inline-start:0}
-.rsd-bk em{font-style:normal;font-size:17px;font-weight:800}
-.rsd-bk b{font-size:19px;font-weight:800;color:#E6C86E}
-.rsd-bk i{font-style:normal;font-size:19px;font-weight:800;direction:ltr;display:flex;align-items:center;gap:6px}
-.rsd-sar{font-size:18px;font-weight:700}
-.rsd-bk s{text-decoration:none;font-size:12.5px;color:#C9D6CF}
-.rsd-ch{border-inline-start:2px solid #C9A951;padding:0 22px;display:flex;flex-direction:column}
-.rsd-ch em{font-style:normal;font-size:16px;font-weight:800;text-align:center;margin-bottom:4px}
-.rsd-bars{flex:1;display:flex;align-items:flex-end;justify-content:space-around;gap:10px;border-bottom:1px solid rgba(255,255,255,.35);padding-top:4px;min-height:96px;position:relative}
-.rsd-bars span{flex:1;max-width:66px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
-.rsd-bars span b{font-size:15px;font-weight:800;margin-bottom:3px}
-.rsd-bars span i{display:block;width:100%;background:#E6C86E;min-height:6px;max-height:74px}
-.rsd-bars span u{text-decoration:none;position:absolute;top:100%;margin-top:3px;font-size:11px;line-height:1.15;color:#E5ECE8;text-align:center;width:110%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.rsd-bars p{margin:auto;color:#C9D6CF}
-.rsd-ch{padding-bottom:26px}
-.rsd-tb{background:#fff;border-radius:16px;margin-top:12px;padding:8px 14px 6px;border:1px solid #DED8CC;box-shadow:0 4px 12px -8px rgba(0,0,0,.25);flex:none}
-.rsd-tb.tall{margin-top:6px}
-.rsd-tr{display:grid;grid-template-columns:3.1fr 1.05fr 1.15fr .75fr 1fr 3.1fr;align-items:center;min-height:30.4px;border-bottom:1px solid #EFEBE4;gap:6px}
-.rsd-tr:last-child{border-bottom:0}
-.rsd-tr>span{text-align:center;font-size:11.5px;line-height:1.3}
-.rsd-th{border-bottom:2.5px solid #E2C46B;min-height:46px}
-.rsd-th>span{font-size:15px;font-weight:800;color:#0B3D2E;display:flex;flex-direction:column;align-items:center;line-height:1.1}
-.rsd-th>span small{font-size:10px;font-weight:700}
-.rsd-tr .c1 b{font-weight:800;font-size:11.5px;color:#0B3D2E;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rsd-tr .c2{color:#7A7A72}
-.rsd-tr .c3 b{font-size:14.5px;font-weight:800;color:#0B3D2E;direction:rtl;unicode-bidi:plaintext}
-.rsd-tr .c4{font-size:15px!important;font-weight:800}.rsd-tr .c4.r{color:#C0392B}.rsd-tr .c4.g{color:#B08A1E}
-.rsd-pill{font-style:normal;display:inline-block;min-width:72px;padding:3px 10px;border-radius:9px;font-size:12px;font-weight:800}
-.rsd-pill.r{background:#F9DEDC;color:#C0392B}.rsd-pill.g{background:#F5EACB;color:#9B7A1C}
-.rsd-tr .c6{border-inline-start:1px solid #E5E0D7;padding:2px 6px;color:#0B3D2E;font-weight:700;font-size:10.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;outline:0;border-radius:4px;cursor:text}
-.rsd-th .c6{border-inline-start:0;font-size:15px!important;display:flex;-webkit-line-clamp:unset}
-.rsd-tr .c6:hover{background:#FBF7EC}.rsd-tr .c6:focus{background:#FFF8E2;box-shadow:0 0 0 1px #E2C46B;-webkit-line-clamp:unset;display:block}
-.rsd-ph{font-style:normal;color:#B5AFA4;font-weight:500}
-.rsd-empty{padding:60px;text-align:center;font-size:18px;color:#1E6B45;font-weight:800}
-.rsd-ft{margin-top:auto;position:relative;display:flex;align-items:center;justify-content:space-between;padding:8px 0 10px;border-top:6px solid #D4D0C9;font-size:12px;color:#7A7A72}
-.rsd-ft img{position:absolute;left:50%;transform:translateX(-50%);top:4px;height:36px}
-.rsd-ft b{color:#0B3D2E;font-size:13px}
-@media print{ body.mgr-print .rsd-tr .c6{background:none!important;box-shadow:none!important}.rsd-ph{visibility:hidden} }
-.rsd-tr .c6:not(:focus){max-height:2.7em}
-/* مرونة: لا يخرج شيء عن حدود الشريحة مهما كان مقاس الشاشة، والجدول يملأ الارتفاع المتاح */
-.mgs.rsd{overflow:hidden}
-.rsd-top{flex:none}
-.rsd-top h1{flex:1 1 auto;min-width:0;font-size:clamp(24px,2.6vw,34px);line-height:1.25}
-.rsd-kpis{flex:none}
-.rsd-band{flex:none}
-.rsd-tb{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:12px}
-.rsd-rows{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-.rsd-rows>.rsd-tr{flex:1 1 30px;max-height:64px}
-.rsd-tb.few{flex:0 1 auto}
-.rsd-tb.few .rsd-rows>.rsd-tr{flex:none;min-height:48px}
-.rsd-ft{flex:none}
-#wkReport.mgr.mg-fs .mgs.rsd{padding:28px 44px 0}
-#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span{font-size:12.5px}
-#wkReport.mgr.mg-fs .rsd-rows .c1 b{font-size:12.5px}
-.rsd-ft{min-height:50px;padding:6px 0 8px}.rsd-ft img{top:8px;height:34px}
-/* v3: خلفية أفتح · سبب التأخر يظهر كاملاً بخط أصغر */
-.rsd-kpi,.rsd-band{background:#2F6B52}
-.rsd-top h1 em{background:#2F6B52}
-.rsd-tr .c6,.rsd-tr .c6:not(:focus){display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible;line-height:1.3;font-size:9.5px;white-space:normal}
-.rsd-rows>.rsd-tr{max-height:none}
-#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span.c6{font-size:11px;line-height:1.3}
-.rsd-tr{grid-template-columns:2.8fr .95fr 1.05fr .65fr .9fr 3.9fr}
-.rsd-rows>.rsd-tr{flex:1 0 auto;padding:3px 0}
-.rsd-rows{overflow:hidden}
-.rsd-tr .c6,.rsd-tr .c6:not(:focus){font-size:calc(var(--c6,9.5px)*var(--rz,1))}
-#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span.c6{font-size:calc(var(--c6f,11px)*var(--rz,1))}
-.rsd-tr .c1 b{font-size:calc(var(--c1,11.5px)*var(--rz,1))}
-#wkReport.mgr.mg-fs .rsd-rows .c1 b{font-size:calc(var(--c1f,12.5px)*var(--rz,1))}
-/* v4: مطابقة قالب العرض الشهري (PowerPoint) + غلاف */
-.mgs.rsd{background:#F6F3EC!important}
-.rsd-kpi,.rsd-band,.rsd-ho{background:#0B3D2E}
-.rsd-top h1 em{background:#0B3D2E}
-.rsd-kpis{gap:14px}
-.rsd-kpi{width:236px;padding:11px 14px}
-.rsd-kpi>span{font-size:13px}
-.rsd-kpi.dn{width:auto;min-width:250px}
-.rsd-kpi.dn>div b{font-size:22px;min-width:0;direction:ltr;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.rsd-kpi.dn .rsd-sar{color:#E6C86E;font-size:20px}
-.rsd-mid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;flex:none}
-.rsd-ho{border-radius:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 10px;text-align:center}
-.rsd-ho em{font-style:normal;font-size:16px;font-weight:800;line-height:1.25}
-.rsd-ho b{font-size:19px;font-weight:800;color:#E6C86E}
-.rsd-ho i{font-style:normal;font-size:19px;font-weight:800;direction:ltr;display:flex;align-items:center;gap:6px}
-.rsd-ho s{text-decoration:none;font-size:12px;color:#C9D6CF}
-.rsd-tb{border-radius:18px}
-.rsd-tr .c6,.rsd-tr .c6:not(:focus){--c6:11px;font-weight:700;line-height:1.45}
-.rsd-tr .c1 b{--c1:12px}
-#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span.c6{--c6f:12.5px}
-.rsd-tr .c6.rdo{cursor:default}.rsd-tr .c6.rdo:hover{background:none}
-.rsd-rows>.rsd-tr{padding:5px 0}
-/* الغلاف */
-.mgs.rsd.rsd-cv{background:#1E2D26!important;padding:0;align-items:center;justify-content:center;color:#fff;position:relative;overflow:hidden}
-.rsd-cv:before,.rsd-cv:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-.rsd-cv:before{width:1500px;height:1500px;left:-560px;top:-560px;background:radial-gradient(circle at center,#43614F 0 300px,#3A5848 300px 520px,#33503F 520px 750px,transparent 751px)}
-.rsd-cv:after{display:none}
-.rsd-cv>i{position:absolute;width:56px;height:56px;border-color:#B59A62;border-style:solid;border-width:0}
-.rsd-cv .k1{top:56px;right:56px;border-top-width:2px;border-right-width:2px}
-.rsd-cv .k2{top:56px;left:56px;border-top-width:2px;border-left-width:2px}
-.rsd-cv .k3{bottom:56px;right:56px;border-bottom-width:2px;border-right-width:2px}
-.rsd-cv .k4{bottom:56px;left:56px;border-bottom-width:2px;border-left-width:2px}
-.rsd-cvm{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-top:-40px}
-.rsd-cvm span{font-size:17px;font-weight:700;color:#C9A961;letter-spacing:.2px}
-.rsd-cvm h1{margin:8px 0;font-size:62px;font-weight:900;color:#fff;line-height:1.1}
-.rsd-cvm b{font-size:24px;font-weight:800;color:#C9A961}
-.rsd-cvm em{font-style:normal;font-size:15px;font-weight:700;color:#E5ECE8;border:1px solid rgba(201,169,97,.5);border-radius:99px;padding:4px 14px}
-.rsd-cv>img{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);height:64px}
-.rsd-tr .c3 b{direction:ltr!important;unicode-bidi:isolate!important}
-.rsd-cv>.cc{position:absolute;width:1460px;height:1460px;left:-520px;top:-560px;border-radius:50%;background:radial-gradient(circle at center,#44624F 0 330px,#3B5947 331px 520px,#34503F 521px 730px,transparent 731px);pointer-events:none}
-</style>
-<script id="rsdJs">/* ===== تقرير «المشاريع المتعثرة والمتأخرة» — نفس قالب شريحة العرض الشهري (16:9) ===== */
-(function(){
-var RSN={map:null};
-try{ RSN.local=JSON.parse(localStorage.getItem("reef_rsn")||"{}")||{}; }catch(e){ RSN.local={}; }
-function E(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function cloudOK(){ try{ return location.protocol!=="file:"&&!!_shKey(); }catch(e){ return false; } }
-function viewTok(){ try{ return (typeof SHARE!=="undefined"&&SHARE&&SHARE.token)?SHARE.token:""; }catch(e){ return ""; } }
-function canEdit(){ return cloudOK()&&!viewTok(); }
-function loadRS(){ if(RSN.map!==null||location.protocol==="file:") return; var q=cloudOK()?{action:"rs_get",key:_shKey()}:(viewTok()?{action:"rs_pub",token:viewTok()}:null); if(!q) return; RSN.map={}; _shareApi(q).then(function(j){ if(j&&j.map){ RSN.map=j.map; rsdRefresh(); } }).catch(function(){}); }
-function cnt(n){ return n===0?"لا يوجد":(n===1?"مشروع واحد":(n===2?"مشروعان":(n<=10?n+" مشاريع":n+" مشروعاً"))); }
-function money(v){ return (+v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function cntN(n){ return n===1?"مشروع واحد":(n===2?"مشروعان":(n<=10?n+" مشاريع":n+" مشروعاً")); }
-function pc(x){ return Math.round((+x||0)*100)+"%"; }
-function baseOf(p){ return String((p&&(p.last_note||p.exec_summary||p.stop_reason))||"").replace(/\s+/g," ").trim(); }
-/* سبب التأخر: من ملف المحفظة تلقائياً · التعديل اليدوي يبقى فقط ما دام نص المحفظة لم يتغيّر */
-function reasonOf(p){ var k=String(p.code), b=baseOf(p), o=RSN.local[k]!=null?RSN.local[k]:(RSN.map?RSN.map[k]:null); if(o!=null&&typeof o!=="object") o={t:String(o),b:null};
-  if(o&&(o.b===b||(!b&&o.b==null))) return o.t; if(b) return b; return o?o.t:""; }
-var SAR='<span class="rsd-sar">\u20C1</span>';
-
-function slides(L,ttl){ var X=_mgrData(L), B=X.bad.filter(function(x){ return !_isStopped(x.p); }), st=X.c.stumb, lt=X.c.late;
-  var DN=X.rows.filter(function(x){ return x.st==="done"; }), dnV=DN.reduce(function(a,x){ return a+(x.v||0); },0);
-  var HO=X.rows.filter(function(x){ return String(x.p.handover||"")==="1"&&x.st!=="done"; }), hoV=HO.reduce(function(a,x){ return a+(x.v||0); },0), yr=(typeof MONTHLBL!=="undefined"&&String(MONTHLBL).match(/\d{4}/))?String(MONTHLBL).match(/\d{4}/)[0]:String(new Date().getFullYear());
-  /* المؤشران العلويان: متوسط مرجّح بالقيمة */
-  var sA=0,wA=0,sR=0,wR=0; X.rows.forEach(function(x){ var v=x.v||0; if(!v) return; wA+=v; sA+=(x.a||0)*v; if(x.cat!=="ns"&&(x.st==="run"||x.st==="done")){ wR+=v; sR+=(x.a||0)*v; } });
-  var kAll=wA?sA/wA:0, kRun=wR?sR/wR:0;
-  var reg={}; B.forEach(function(x){ var r=String(x.p.region||"—").replace(/^منطقة\s+/,""); reg[r]=(reg[r]||0)+1; });
-  var RK=Object.keys(reg).sort(function(a,b){ return reg[b]-reg[a]||a.localeCompare(b,"ar"); }).slice(0,8), mx=Math.max.apply(null,RK.map(function(r){ return reg[r]; }).concat([1]));
-  var mon=(typeof MONTHLBL!=="undefined"&&MONTHLBL)?MONTHLBL:"";
-  var kpi=function(l,v){ return '<div class="rsd-kpi"><span>'+l+'</span><div><b>'+pc(v)+'</b><u><i style="width:'+Math.min(100,v*100).toFixed(0)+'%"></i></u></div></div>'; };
-  var head=function(no){ return '<div class="rsd-top"><h1>'+(ttl&&ttl!=="كل المشاريع"?'':'1- ')+'المشاريع المتعثرة والمتأخرة <small>( '+E(mon)+' )</small>'+(ttl&&ttl!=="كل المشاريع"?'<em>'+E(ttl)+'</em>':'')+'</h1><div class="rsd-kpis"><div class="rsd-kpi dn"><span>المشاريع المنتهية ('+cntN(DN.length)+')</span><div><b>'+money(dnV)+' '+SAR+'</b></div></div>'+kpi("نسبة الإنجاز من إجمالي المشاريع",kAll)+kpi("نسبة الإنجاز من المشاريع القائمة",kRun)+'</div></div><div class="rsd-rule"></div>'; };
-  var band='<div class="rsd-mid"><div class="rsd-band"><div class="rsd-bk"><em>المشاريع المتعثرة</em><b>'+cnt(st.n)+'</b><i>'+money(st.v)+' '+SAR+'</i><s>حيود أكبر من 35%</s></div>'
-    +'<div class="rsd-bk"><em>المشاريع المتأخرة</em><b>'+cnt(lt.n)+'</b><i>'+money(lt.v)+' '+SAR+'</i><s>حيود من 25% إلى 35%</s></div>'
-    +'<div class="rsd-ch"><em>المشاريع المتعثرة والمتأخرة حسب المنطقة</em><div class="rsd-bars">'+(RK.length?RK.map(function(r){ return '<span><b>'+reg[r]+'</b><i style="height:'+(reg[r]/mx*100).toFixed(0)+'%"></i><u>'+E(r)+'</u></span>'; }).join(""):'<p>—</p>')+'</div></div></div><div class="rsd-ho"><em>المشاريع الجاهزة للتسليم بنهاية '+E(yr)+'</em><b>'+cnt(HO.length)+'</b><i>'+money(hoV)+' '+SAR+'</i><s>في إجراءات التسليم الابتدائي</s></div></div>';
-  var th='<div class="rsd-tr rsd-th"><span class="c1">المشروع</span><span class="c2">القطاع</span><span class="c3">الإنجاز<small>الفعلي / المخطط</small></span><span class="c4">الحيود</span><span class="c5">التصنيف</span><span class="c6">سبب التأخر / المعالجة</span></div>';
-  var row=function(x){ var k=x.cat==="stumb", rs=reasonOf(x.p);
-    return '<div class="rsd-tr"><span class="c1"><b>'+E(x.p.name||x.p.alias||"")+'</b></span><span class="c2">'+E(x.p.sector||"—")+'</span><span class="c3"><b dir="ltr">'+pc(x.pl||0)+' / '+pc(x.a)+'</b></span><span class="c4 '+(k?"r":"g")+'">'+(x.dev!=null?Math.round(x.dev*100)+'%':'—')+'</span><span class="c5"><i class="rsd-pill '+(k?"r":"g")+'">'+(k?"متعثر":"متأخر")+'</i></span>'
-      +(canEdit()?'<span class="c6" contenteditable="true" spellcheck="false" data-code="'+E(x.p.code)+'" onblur="rsdReason(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" title="اضغط لتعديل سبب التأخر">'+(rs?E(rs):'<em class="rsd-ph">اكتب سبب التأخر…</em>')+'</span>':'<span class="c6 rdo">'+(rs?E(rs):'—')+'</span>')+'</div>'; };
-  var foot=function(no){ return '<div class="rsd-ft"><span>متابعة المشاريع</span><img src="'+(typeof LOGO!=="undefined"?LOGO:"")+'" alt="ريف"><b>'+no+'</b></div>'; };
-  var units=function(x){ var r=String(reasonOf(x.p)||"").length, m=String(x.p.name||x.p.alias||"").length; return Math.max(1,Math.ceil(r/85),Math.ceil(m/75)); };
-  var PER1=7, PER=11, pages=[], i=0, no=0;
-  if(!B.length) pages.push(head()+band+'<div class="rsd-tb"><div class="rsd-empty">لا توجد مشاريع متعثرة أو متأخرة ✓</div></div>');
-  while(i<B.length){ var cap=no===0?8:16, used=0, n=0; while(i+n<B.length){ var u=units(B[i+n]); if(n&&used+u>cap) break; used+=u; n++; } var ch=B.slice(i,i+n); i+=n;
-    pages.push((no===0?head()+band:'<div class="rsd-top"><h1>المشاريع المتعثرة والمتأخرة <small>( '+E(mon)+' ) — تابع</small></h1></div><div class="rsd-rule"></div>')+'<div class="rsd-tb'+(no?' tall':'')+(ch.length<6?' few':'')+'">'+th+'<div class="rsd-rows">'+ch.map(row).join("")+'</div></div>'); no++; }
-  var cover='<section class="mgs rsd rsd-cv"><s class="cc"></s><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><div class="rsd-cvm"><span>المشاريع المتعثرة والمتأخرة</span><h1>إدارة المشاريع</h1><b>'+E(mon)+'</b>'+(ttl&&ttl!=="كل المشاريع"?'<em>'+E(ttl)+'</em>':'')+'</div><img src="'+(typeof LOGO_W!=="undefined"?LOGO_W:"")+'" alt="ريف"></section>';
-  return cover+pages.map(function(h,j){ return '<section class="mgs rsd">'+h+foot(2+j)+'</section>'; }).join(""); }
-
-window.rsdReason=function(el){ var code=el.getAttribute("data-code"), t=el.innerText.replace(/\s+/g," ").trim(); if(el.querySelector(".rsd-ph")&&!t) return;
-  if(t==="اكتب سبب التأخر…") t=""; var P=(DATA||[]).find(function(x){ return String(x.code)===code; }), b=baseOf(P); if(t===b){ delete RSN.local[code]; if(RSN.map) delete RSN.map[code]; } var o={t:t,b:b}; if(t!==b) RSN.local[code]=o; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){}
-  if(RSN.map&&t!==b) RSN.map[code]=o; if(!t&&!b) el.innerHTML='<em class="rsd-ph">اكتب سبب التأخر…</em>';
-  if(cloudOK()) _shareApi({action:"rs_put",key:_shKey(),code:code,text:t===b?"":t,base:b,keepEmpty:!t&&!!b}).then(function(j){ if(j&&j.ok){ delete RSN.local[code]; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){} } }).catch(function(){}); };
-
-/* تحديث في المكان (يحافظ على ملء الشاشة والشريحة الحالية) — يُستدعى مع كل تحديث لبيانات المحفظة */
-window.rsdRefresh=function(){ var w=document.querySelector(".rsd-wrap"); if(!w) return; if(w.querySelector("[contenteditable]:focus")){ setTimeout(rsdRefresh,1500); return; }
-  var L=_rpList(); if(!L.length) L=(DATA||[]).slice(); var cur=(typeof MGF!=="undefined")?MGF.i:0, keepFs=w.classList.contains("mg-fs");
-  w.querySelectorAll(".mgs.rsd").forEach(function(s){ s.remove(); }); var d=document.createElement("div"); d.innerHTML=slides(L,_rpTitle());
-  var nav=w.querySelector(".mgf-nav"); Array.prototype.slice.call(d.children).forEach(function(c){ w.insertBefore(c,nav||null); });
-  try{ if(keepFs) MGF.i=cur; _mgrFit(); }catch(e){} };
-window.stalledOpen=function(L,ttl){ try{ setNavActive("report"); }catch(e){} IS_REPORT=true; ANSWER_TITLE="المشاريع المتعثرة والمتأخرة"; PRINT_NAME="المشاريع المتعثرة والمتأخرة - "+(typeof MONTHLBL!=="undefined"?MONTHLBL:"");
-  L=L||_rpList(); ttl=ttl||_rpTitle(); RERENDER=function(){ rsdRefresh(); }; RERENDER._inplace=true;
-  var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">'+_rpBackLbl()+'</button><span>المشاريع المتعثرة والمتأخرة · '+E(ttl)+(canEdit()?' · <small>سبب التأخر قابل للتعديل بالضغط عليه ويُحفظ تلقائياً</small>':'')+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button></div>';
-  show(bar+'<div class="report mgr rsd-wrap" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+slides(L,ttl)+'</div>'); setTimeout(_mgrFit,30);
-  loadRS(); };
-
-/* إضافته لأنواع التقارير */
-try{ RP2_IC.stalled='<path d="M12 3 2 20h20z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6"/>';
-  var T=["stalled","المشاريع المتعثرة والمتأخرة","شريحة المتابعة الشهرية: المتعثرة والمتأخرة بالحيود والقيمة والمنطقة وسبب التأخر","مؤشرات · حسب المنطقة · جدول بسبب التأخر","شريحة"];
-  [RP2_TYPES.all,RP2_TYPES.f].forEach(function(A){ if(!A) return; var o=A.findIndex(function(x){ return x[0]==="stalled"; }); if(o>=0) A.splice(o,1); var g=A.findIndex(function(x){ return x[0]==="general"; }); A.splice(g<0?1:g+1,0,T); });
-  if(typeof SIM_TYPES!=="undefined"&&!SIM_TYPES.some(function(x){ return x[0]==="stalled"; })){ var sg=SIM_TYPES.findIndex(function(x){ return x[0]==="general"; }); SIM_TYPES.splice(sg<0?3:sg+1,0,["stalled","المشاريع المتعثرة والمتأخرة","شريحة المتابعة الشهرية بسبب التأخر","rp"]); }
-  var g0=window.rpGo; window.rpGo=function(type){ if(type==="stalled"){ try{ mselFlushRP(); }catch(e){} var L=_rpList(); if(!L.length) return; stalledOpen(L,_rpTitle()); return; } return g0.apply(this,arguments); };
-  try{ rpGo=window.rpGo; }catch(e){}
-}catch(e){ console.error(e); }
-})();
-
-/* ملاءمة الجدول للشريحة: يصغّر خط اسم المشروع وسبب التأخر تدريجياً حتى يظهر كل النص بدون قص */
-function _rsdShrink(){ document.querySelectorAll(".rsd-wrap .rsd-rows").forEach(function(el){ el.style.removeProperty("--rz");
-  if(!el.offsetParent&&!el.closest(".mg-fs")) return;
-  for(var z=1, k=0; k<3 && el.scrollHeight>el.clientHeight+1; k++){ z=Math.round((z-0.05)*100)/100; el.style.setProperty("--rz",z); } }); }
-(function(){ var f0=window._mgrFit; if(typeof f0!=="function"||f0._rsd) return; var f1=function(){ var r=f0.apply(this,arguments); try{ _rsdShrink(); requestAnimationFrame(_rsdShrink); }catch(e){} return r; }; f1._rsd=1; window._mgrFit=f1; try{ _mgrFit=f1; }catch(e){} })();
-</script>
 <script id="navFixJs">/* ترتيب القائمة الجانبية: معرض الصور أول «المشاريع» والمحفظة قبل «الملغاة» · الخريطة مستقلة · إخفاء «رفع تقرير» و«النماذج» مؤقتاً */
 (function(){ function fix(){ try{ var nav=document.querySelector(".side-nav"), gp=document.getElementById("grpProj"); if(!nav||!gp) return;
   var first=gp.firstChild;
@@ -28572,6 +28369,251 @@ function _pc4Card(p){ var im=_hbCloudThumb(p)||_hbThumb(p), v=_dxBase(p), sp=v?_
     +'<div class="pc4-kv"><div><span>القيمة</span><b>'+_dxM(v)+'</b></div><div><span>النهاية</span><b>'+(ed?fmtDateTxt(ed):'—')+'</b>'+left+'</div></div>'
     +'<div class="pc4-ct" title="'+esc(_dxTxt(p.contractor)||"")+'">'+HB_IC.ctr+'<span>'+esc(_dxTxt(p.contractor)||"لم يُحدد المقاول")+'</span><i>←</i></div></div></article>'; }
 try{ window._pc4Card=_pc4Card; }catch(e){}
+</script>
+<style id="rsdCss">.mgs.rsd{background:#E9E6E0!important;padding:22px 36px 0;color:#0B3D2E;display:flex;flex-direction:column;gap:0;font-feature-settings:"tnum"}
+.rsd-top{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:96px}
+.rsd-top h1{margin:0;font-size:34px;font-weight:800;color:#0B3D2E;letter-spacing:-.2px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rsd-top h1 small{font-size:21px;font-weight:700;color:#0B3D2E}
+.rsd-top h1 em{font-style:normal;font-size:15px;font-weight:700;background:#0B3D2E;color:#E6C86E;border-radius:99px;padding:3px 12px}
+.rsd-kpis{display:flex;gap:16px;direction:rtl}
+.rsd-kpi{background:#0B3D2E;border-radius:12px;padding:12px 14px 12px;width:258px;color:#fff;box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
+.rsd-kpi>span{display:block;font-size:14px;font-weight:800;margin-bottom:6px;white-space:nowrap}
+.rsd-kpi>div{display:flex;align-items:center;gap:14px;flex-direction:row}
+.rsd-kpi b{font-size:30px;font-weight:800;color:#E6C86E;line-height:1;min-width:84px}
+.rsd-kpi u{flex:1;height:9px;border-radius:9px;background:#2F5A4B;display:block;position:relative;overflow:hidden}
+.rsd-kpi u i{position:absolute;inset:0 0 0 auto;background:#E6C86E;border-radius:9px}
+.rsd-rule{height:7px;border-radius:7px;background:linear-gradient(#D7D3CC,#CFCAC2);margin:6px 0 10px;opacity:.9}
+.rsd-band{background:#0B3D2E;border-radius:10px;display:grid;grid-template-columns:1fr 1fr 1.65fr;color:#fff;padding:14px 0 12px;min-height:150px}
+.rsd-bk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-inline-start:2px solid #C9A951;padding:0 10px}
+.rsd-bk:first-child{border-inline-start:0}
+.rsd-bk em{font-style:normal;font-size:17px;font-weight:800}
+.rsd-bk b{font-size:19px;font-weight:800;color:#E6C86E}
+.rsd-bk i{font-style:normal;font-size:19px;font-weight:800;direction:ltr;display:flex;align-items:center;gap:6px}
+.rsd-sar{font-size:18px;font-weight:700}
+.rsd-bk s{text-decoration:none;font-size:12.5px;color:#C9D6CF}
+.rsd-ch{border-inline-start:2px solid #C9A951;padding:0 22px;display:flex;flex-direction:column}
+.rsd-ch em{font-style:normal;font-size:16px;font-weight:800;text-align:center;margin-bottom:4px}
+.rsd-bars{flex:1;display:flex;align-items:flex-end;justify-content:space-around;gap:10px;border-bottom:1px solid rgba(255,255,255,.35);padding-top:4px;min-height:96px;position:relative}
+.rsd-bars span{flex:1;max-width:66px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.rsd-bars span b{font-size:15px;font-weight:800;margin-bottom:3px}
+.rsd-bars span i{display:block;width:100%;background:#E6C86E;min-height:6px;max-height:74px}
+.rsd-bars span u{text-decoration:none;position:absolute;top:100%;margin-top:3px;font-size:11px;line-height:1.15;color:#E5ECE8;text-align:center;width:110%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rsd-bars p{margin:auto;color:#C9D6CF}
+.rsd-ch{padding-bottom:26px}
+.rsd-tb{background:#fff;border-radius:16px;margin-top:12px;padding:8px 14px 6px;border:1px solid #DED8CC;box-shadow:0 4px 12px -8px rgba(0,0,0,.25);flex:none}
+.rsd-tb.tall{margin-top:6px}
+.rsd-tr{display:grid;grid-template-columns:3.1fr 1.05fr 1.15fr .75fr 1fr 3.1fr;align-items:center;min-height:30.4px;border-bottom:1px solid #EFEBE4;gap:6px}
+.rsd-tr:last-child{border-bottom:0}
+.rsd-tr>span{text-align:center;font-size:11.5px;line-height:1.3}
+.rsd-th{border-bottom:2.5px solid #E2C46B;min-height:46px}
+.rsd-th>span{font-size:15px;font-weight:800;color:#0B3D2E;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.rsd-th>span small{font-size:10px;font-weight:700}
+.rsd-tr .c1 b{font-weight:800;font-size:11.5px;color:#0B3D2E;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rsd-tr .c2{color:#7A7A72}
+.rsd-tr .c3 b{font-size:14.5px;font-weight:800;color:#0B3D2E;direction:rtl;unicode-bidi:plaintext}
+.rsd-tr .c4{font-size:15px!important;font-weight:800}.rsd-tr .c4.r{color:#C0392B}.rsd-tr .c4.g{color:#B08A1E}
+.rsd-pill{font-style:normal;display:inline-block;min-width:72px;padding:3px 10px;border-radius:9px;font-size:12px;font-weight:800}
+.rsd-pill.r{background:#F9DEDC;color:#C0392B}.rsd-pill.g{background:#F5EACB;color:#9B7A1C}
+.rsd-tr .c6{border-inline-start:1px solid #E5E0D7;padding:2px 6px;color:#0B3D2E;font-weight:700;font-size:10.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;outline:0;border-radius:4px;cursor:text}
+.rsd-th .c6{border-inline-start:0;font-size:15px!important;display:flex;-webkit-line-clamp:unset}
+.rsd-tr .c6:hover{background:#FBF7EC}.rsd-tr .c6:focus{background:#FFF8E2;box-shadow:0 0 0 1px #E2C46B;-webkit-line-clamp:unset;display:block}
+.rsd-ph{font-style:normal;color:#B5AFA4;font-weight:500}
+.rsd-empty{padding:60px;text-align:center;font-size:18px;color:#1E6B45;font-weight:800}
+.rsd-ft{margin-top:auto;position:relative;display:flex;align-items:center;justify-content:space-between;padding:8px 0 10px;border-top:6px solid #D4D0C9;font-size:12px;color:#7A7A72}
+.rsd-ft img{position:absolute;left:50%;transform:translateX(-50%);top:4px;height:36px}
+.rsd-ft b{color:#0B3D2E;font-size:13px}
+@media print{ body.mgr-print .rsd-tr .c6{background:none!important;box-shadow:none!important}.rsd-ph{visibility:hidden} }
+.rsd-tr .c6:not(:focus){max-height:2.7em}
+/* مرونة: لا يخرج شيء عن حدود الشريحة مهما كان مقاس الشاشة، والجدول يملأ الارتفاع المتاح */
+.mgs.rsd{overflow:hidden}
+.rsd-top{flex:none}
+.rsd-top h1{flex:1 1 auto;min-width:0;font-size:clamp(24px,2.6vw,34px);line-height:1.25}
+.rsd-kpis{flex:none}
+.rsd-band{flex:none}
+.rsd-tb{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:12px}
+.rsd-rows{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.rsd-rows>.rsd-tr{flex:1 1 30px;max-height:64px}
+.rsd-tb.few{flex:0 1 auto}
+.rsd-tb.few .rsd-rows>.rsd-tr{flex:none;min-height:48px}
+.rsd-ft{flex:none}
+#wkReport.mgr.mg-fs .mgs.rsd{padding:28px 44px 0}
+#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span{font-size:12.5px}
+#wkReport.mgr.mg-fs .rsd-rows .c1 b{font-size:12.5px}
+.rsd-ft{min-height:50px;padding:6px 0 8px}.rsd-ft img{top:8px;height:34px}
+/* v3: خلفية أفتح · سبب التأخر يظهر كاملاً بخط أصغر */
+.rsd-kpi,.rsd-band{background:#2F6B52}
+.rsd-top h1 em{background:#2F6B52}
+.rsd-tr .c6,.rsd-tr .c6:not(:focus){display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible;line-height:1.3;font-size:9.5px;white-space:normal}
+.rsd-rows>.rsd-tr{max-height:none}
+#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span.c6{font-size:11px;line-height:1.3}
+.rsd-tr{grid-template-columns:2.8fr .95fr 1.05fr .65fr .9fr 3.9fr}
+.rsd-rows>.rsd-tr{flex:1 0 auto;padding:3px 0}
+.rsd-rows{overflow:hidden}
+.rsd-tr .c6,.rsd-tr .c6:not(:focus){font-size:calc(var(--c6,9.5px)*var(--rz,1))}
+#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span.c6{font-size:calc(var(--c6f,11px)*var(--rz,1))}
+.rsd-tr .c1 b{font-size:calc(var(--c1,11.5px)*var(--rz,1))}
+#wkReport.mgr.mg-fs .rsd-rows .c1 b{font-size:calc(var(--c1f,12.5px)*var(--rz,1))}
+/* v4: مطابقة قالب العرض الشهري (PowerPoint) + غلاف */
+.mgs.rsd{background:#F6F3EC!important}
+.rsd-kpi,.rsd-band,.rsd-ho{background:#0B3D2E}
+.rsd-top h1 em{background:#0B3D2E}
+.rsd-kpis{gap:14px}
+.rsd-kpi{width:236px;padding:11px 14px}
+.rsd-kpi>span{font-size:13px}
+.rsd-kpi.dn{width:auto;min-width:250px}
+.rsd-kpi.dn>div b{font-size:22px;min-width:0;direction:ltr;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rsd-kpi.dn .rsd-sar{color:#E6C86E;font-size:20px}
+.rsd-mid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;flex:none}
+.rsd-ho{border-radius:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 10px;text-align:center}
+.rsd-ho em{font-style:normal;font-size:16px;font-weight:800;line-height:1.25}
+.rsd-ho b{font-size:19px;font-weight:800;color:#E6C86E}
+.rsd-ho i{font-style:normal;font-size:19px;font-weight:800;direction:ltr;display:flex;align-items:center;gap:6px}
+.rsd-ho s{text-decoration:none;font-size:12px;color:#C9D6CF}
+.rsd-tb{border-radius:18px}
+.rsd-tr .c6,.rsd-tr .c6:not(:focus){--c6:11px;font-weight:700;line-height:1.45}
+.rsd-tr .c1 b{--c1:12px}
+#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span.c6{--c6f:12.5px}
+.rsd-tr .c6.rdo{cursor:default}.rsd-tr .c6.rdo:hover{background:none}
+.rsd-rows>.rsd-tr{padding:5px 0}
+/* الغلاف */
+.mgs.rsd.rsd-cv{background:#1E2D26!important;padding:0;align-items:center;justify-content:center;color:#fff;position:relative;overflow:hidden}
+.rsd-cv:before,.rsd-cv:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.rsd-cv:before{width:1500px;height:1500px;left:-560px;top:-560px;background:radial-gradient(circle at center,#43614F 0 300px,#3A5848 300px 520px,#33503F 520px 750px,transparent 751px)}
+.rsd-cv:after{display:none}
+.rsd-cv>i{position:absolute;width:56px;height:56px;border-color:#B59A62;border-style:solid;border-width:0}
+.rsd-cv .k1{top:56px;right:56px;border-top-width:2px;border-right-width:2px}
+.rsd-cv .k2{top:56px;left:56px;border-top-width:2px;border-left-width:2px}
+.rsd-cv .k3{bottom:56px;right:56px;border-bottom-width:2px;border-right-width:2px}
+.rsd-cv .k4{bottom:56px;left:56px;border-bottom-width:2px;border-left-width:2px}
+.rsd-cvm{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-top:-40px}
+.rsd-cvm span{font-size:17px;font-weight:700;color:#C9A961;letter-spacing:.2px}
+.rsd-cvm h1{margin:8px 0;font-size:62px;font-weight:900;color:#fff;line-height:1.1}
+.rsd-cvm b{font-size:24px;font-weight:800;color:#C9A961}
+.rsd-cvm em{font-style:normal;font-size:15px;font-weight:700;color:#E5ECE8;border:1px solid rgba(201,169,97,.5);border-radius:99px;padding:4px 14px}
+.rsd-cv>img{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);height:64px}
+.rsd-tr .c3 b{direction:ltr!important;unicode-bidi:isolate!important}
+.rsd-cv>.cc{position:absolute;width:1460px;height:1460px;left:-520px;top:-560px;border-radius:50%;background:radial-gradient(circle at center,#44624F 0 330px,#3B5947 331px 520px,#34503F 521px 730px,transparent 731px);pointer-events:none}
+/* ===== نسخة مضغوطة: الجزء العلوي أصغر والخطوط أصغر علشان الجدول ييجي في شريحة واحدة ===== */
+.mgs.rsd{padding:16px 32px 0}
+.rsd-top{min-height:66px;gap:16px}
+.rsd-top h1{font-size:clamp(20px,2vw,26px)!important;gap:10px}
+.rsd-top h1 small{font-size:15px}
+.rsd-top h1 em{font-size:12.5px;padding:2px 10px}
+.rsd-kpis{gap:10px}
+.rsd-kpi{width:212px;padding:8px 12px;border-radius:10px}
+.rsd-kpi>span{font-size:11.5px;margin-bottom:4px}
+.rsd-kpi b{font-size:21px;min-width:58px}
+.rsd-kpi u{height:7px}
+.rsd-rule{height:5px;margin:4px 0 8px}
+.rsd-mid{grid-template-columns:minmax(0,1fr) 210px;gap:10px}
+.rsd-band{min-height:0;padding:9px 0 7px}
+.rsd-bk{gap:4px}
+.rsd-bk em{font-size:13.5px}.rsd-bk b{font-size:14.5px}.rsd-bk i{font-size:14.5px}.rsd-bk s{font-size:10.5px}
+.rsd-ch{padding:0 16px 22px}
+.rsd-ch em{font-size:12.5px;margin-bottom:2px}
+.rsd-bars{min-height:62px;padding-top:2px}
+.rsd-bars span b{font-size:12px;margin-bottom:2px}
+.rsd-bars span i{max-height:44px}
+.rsd-bars span u{font-size:9.5px}
+.rsd-ho{gap:4px;padding:8px 8px}
+.rsd-ho em{font-size:13px}.rsd-ho b{font-size:14.5px}.rsd-ho i{font-size:14.5px}.rsd-ho s{font-size:10.5px}
+.rsd-tb{margin-top:8px;padding:4px 12px 4px;margin-bottom:8px}
+.rsd-tr{grid-template-columns:2.7fr .9fr 1fr .6fr .85fr 3.9fr;min-height:24px;gap:5px}
+.rsd-th{min-height:32px}
+.rsd-th>span{font-size:12.5px}
+.rsd-th>span small{font-size:9px}
+.rsd-tr>span{font-size:10px;line-height:1.25}
+.rsd-tr .c1 b{font-size:10px}
+.rsd-tr .c3 b{font-size:12px}
+.rsd-tr .c4{font-size:12.5px!important}
+.rsd-pill{font-size:9.5px!important;padding:2px 10px!important}
+.rsd-tr .c6,.rsd-tr .c6:not(:focus){font-size:9px;line-height:1.25}
+.rsd-th .c6{font-size:12.5px!important}
+.rsd-rows>.rsd-tr{flex:1 1 24px}
+.rsd-tb.few .rsd-rows>.rsd-tr{min-height:38px}
+#wkReport.mgr.mg-fs .rsd-rows>.rsd-tr>span,#wkReport.mgr.mg-fs .rsd-rows .c1 b{font-size:11px}
+.rsd-ft{min-height:40px;padding:4px 0 6px;border-top-width:5px}.rsd-ft img{top:6px;height:28px}
+.rsd-rows>.rsd-tr{flex:1 1 auto}
+.rsd-tr .c6,.rsd-tr .c6:not(:focus){line-height:1.2}
+</style>
+<script id="rsdJs">/* ===== تقرير «المشاريع المتعثرة والمتأخرة» — نفس قالب شريحة العرض الشهري (16:9) ===== */
+(function(){
+var RSN={map:null};
+try{ RSN.local=JSON.parse(localStorage.getItem("reef_rsn")||"{}")||{}; }catch(e){ RSN.local={}; }
+function E(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function cloudOK(){ try{ return location.protocol!=="file:"&&!!_shKey(); }catch(e){ return false; } }
+function viewTok(){ try{ return (typeof SHARE!=="undefined"&&SHARE&&SHARE.token)?SHARE.token:""; }catch(e){ return ""; } }
+function canEdit(){ return cloudOK()&&!viewTok(); }
+function loadRS(){ if(RSN.map!==null||location.protocol==="file:") return; var q=cloudOK()?{action:"rs_get",key:_shKey()}:(viewTok()?{action:"rs_pub",token:viewTok()}:null); if(!q) return; RSN.map={}; _shareApi(q).then(function(j){ if(j&&j.map){ RSN.map=j.map; rsdRefresh(); } }).catch(function(){}); }
+function cnt(n){ return n===0?"لا يوجد":(n===1?"مشروع واحد":(n===2?"مشروعان":(n<=10?n+" مشاريع":n+" مشروعاً"))); }
+function money(v){ return (+v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function cntN(n){ return n===1?"مشروع واحد":(n===2?"مشروعان":(n<=10?n+" مشاريع":n+" مشروعاً")); }
+function pc(x){ return Math.round((+x||0)*100)+"%"; }
+function baseOf(p){ return String((p&&(p.last_note||p.exec_summary||p.stop_reason))||"").replace(/\s+/g," ").trim(); }
+/* سبب التأخر: من ملف المحفظة تلقائياً · التعديل اليدوي يبقى فقط ما دام نص المحفظة لم يتغيّر */
+function reasonOf(p){ var k=String(p.code), b=baseOf(p), o=RSN.local[k]!=null?RSN.local[k]:(RSN.map?RSN.map[k]:null); if(o!=null&&typeof o!=="object") o={t:String(o),b:null};
+  if(o&&(o.b===b||(!b&&o.b==null))) return o.t; if(b) return b; return o?o.t:""; }
+var SAR='<span class="rsd-sar">\u20C1</span>';
+
+function slides(L,ttl){ var X=_mgrData(L), B=X.bad.filter(function(x){ return !_isStopped(x.p); }), st=X.c.stumb, lt=X.c.late;
+  var DN=X.rows.filter(function(x){ return x.st==="done"; }), dnV=DN.reduce(function(a,x){ return a+(x.v||0); },0);
+  var HO=X.rows.filter(function(x){ return String(x.p.handover||"")==="1"&&x.st!=="done"; }), hoV=HO.reduce(function(a,x){ return a+(x.v||0); },0), yr=(typeof MONTHLBL!=="undefined"&&String(MONTHLBL).match(/\d{4}/))?String(MONTHLBL).match(/\d{4}/)[0]:String(new Date().getFullYear());
+  /* المؤشران العلويان: متوسط مرجّح بالقيمة */
+  var sA=0,wA=0,sR=0,wR=0; X.rows.forEach(function(x){ var v=x.v||0; if(!v) return; wA+=v; sA+=(x.a||0)*v; if(x.cat!=="ns"&&(x.st==="run"||x.st==="done")){ wR+=v; sR+=(x.a||0)*v; } });
+  var kAll=wA?sA/wA:0, kRun=wR?sR/wR:0;
+  var reg={}; B.forEach(function(x){ var r=String(x.p.region||"—").replace(/^منطقة\s+/,""); reg[r]=(reg[r]||0)+1; });
+  var RK=Object.keys(reg).sort(function(a,b){ return reg[b]-reg[a]||a.localeCompare(b,"ar"); }).slice(0,8), mx=Math.max.apply(null,RK.map(function(r){ return reg[r]; }).concat([1]));
+  var mon=(typeof MONTHLBL!=="undefined"&&MONTHLBL)?MONTHLBL:"";
+  var kpi=function(l,v){ return '<div class="rsd-kpi"><span>'+l+'</span><div><b>'+pc(v)+'</b><u><i style="width:'+Math.min(100,v*100).toFixed(0)+'%"></i></u></div></div>'; };
+  var head=function(no){ return '<div class="rsd-top"><h1>'+(ttl&&ttl!=="كل المشاريع"?'':'1- ')+'المشاريع المتعثرة والمتأخرة <small>( '+E(mon)+' )</small>'+(ttl&&ttl!=="كل المشاريع"?'<em>'+E(ttl)+'</em>':'')+'</h1><div class="rsd-kpis"><div class="rsd-kpi dn"><span>المشاريع المنتهية ('+cntN(DN.length)+')</span><div><b>'+money(dnV)+' '+SAR+'</b></div></div>'+kpi("نسبة الإنجاز من إجمالي المشاريع",kAll)+kpi("نسبة الإنجاز من المشاريع القائمة",kRun)+'</div></div><div class="rsd-rule"></div>'; };
+  var band='<div class="rsd-mid"><div class="rsd-band"><div class="rsd-bk"><em>المشاريع المتعثرة</em><b>'+cnt(st.n)+'</b><i>'+money(st.v)+' '+SAR+'</i><s>حيود أكبر من 35%</s></div>'
+    +'<div class="rsd-bk"><em>المشاريع المتأخرة</em><b>'+cnt(lt.n)+'</b><i>'+money(lt.v)+' '+SAR+'</i><s>حيود من 25% إلى 35%</s></div>'
+    +'<div class="rsd-ch"><em>المشاريع المتعثرة والمتأخرة حسب المنطقة</em><div class="rsd-bars">'+(RK.length?RK.map(function(r){ return '<span><b>'+reg[r]+'</b><i style="height:'+(reg[r]/mx*100).toFixed(0)+'%"></i><u>'+E(r)+'</u></span>'; }).join(""):'<p>—</p>')+'</div></div></div><div class="rsd-ho"><em>المشاريع الجاهزة للتسليم بنهاية '+E(yr)+'</em><b>'+cnt(HO.length)+'</b><i>'+money(hoV)+' '+SAR+'</i><s>في إجراءات التسليم الابتدائي</s></div></div>';
+  var th='<div class="rsd-tr rsd-th"><span class="c1">المشروع</span><span class="c2">القطاع</span><span class="c3">الإنجاز<small>الفعلي / المخطط</small></span><span class="c4">الحيود</span><span class="c5">التصنيف</span><span class="c6">سبب التأخر / المعالجة</span></div>';
+  var row=function(x){ var k=x.cat==="stumb", rs=reasonOf(x.p);
+    return '<div class="rsd-tr"><span class="c1"><b>'+E(x.p.name||x.p.alias||"")+'</b></span><span class="c2">'+E(x.p.sector||"—")+'</span><span class="c3"><b dir="ltr">'+pc(x.pl||0)+' / '+pc(x.a)+'</b></span><span class="c4 '+(k?"r":"g")+'">'+(x.dev!=null?Math.round(x.dev*100)+'%':'—')+'</span><span class="c5"><i class="rsd-pill '+(k?"r":"g")+'">'+(k?"متعثر":"متأخر")+'</i></span>'
+      +(canEdit()?'<span class="c6" contenteditable="true" spellcheck="false" data-code="'+E(x.p.code)+'" onblur="rsdReason(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" title="اضغط لتعديل سبب التأخر">'+(rs?E(rs):'<em class="rsd-ph">اكتب سبب التأخر…</em>')+'</span>':'<span class="c6 rdo">'+(rs?E(rs):'—')+'</span>')+'</div>'; };
+  var foot=function(no){ return '<div class="rsd-ft"><span>متابعة المشاريع</span><img src="'+(typeof LOGO!=="undefined"?LOGO:"")+'" alt="ريف"><b>'+no+'</b></div>'; };
+  var units=function(x){ var r=String(reasonOf(x.p)||"").length, m=String(x.p.name||x.p.alias||"").length; return Math.max(1,Math.ceil(r/120),Math.ceil(m/70)); };
+  var PER1=7, PER=11, pages=[], i=0, no=0;
+  if(!B.length) pages.push(head()+band+'<div class="rsd-tb"><div class="rsd-empty">لا توجد مشاريع متعثرة أو متأخرة ✓</div></div>');
+  while(i<B.length){ var cap=no===0?17:24, used=0, n=0; while(i+n<B.length){ var u=units(B[i+n]); if(n&&used+u>cap) break; used+=u; n++; } var ch=B.slice(i,i+n); i+=n;
+    pages.push((no===0?head()+band:'<div class="rsd-top"><h1>المشاريع المتعثرة والمتأخرة <small>( '+E(mon)+' ) — تابع</small></h1></div><div class="rsd-rule"></div>')+'<div class="rsd-tb'+(no?' tall':'')+(ch.length<6?' few':'')+'">'+th+'<div class="rsd-rows">'+ch.map(row).join("")+'</div></div>'); no++; }
+  var cover='<section class="mgs rsd rsd-cv"><s class="cc"></s><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><div class="rsd-cvm"><span>المشاريع المتعثرة والمتأخرة</span><h1>إدارة المشاريع</h1><b>'+E(mon)+'</b>'+(ttl&&ttl!=="كل المشاريع"?'<em>'+E(ttl)+'</em>':'')+'</div><img src="'+(typeof LOGO_W!=="undefined"?LOGO_W:"")+'" alt="ريف"></section>';
+  return cover+pages.map(function(h,j){ return '<section class="mgs rsd">'+h+foot(2+j)+'</section>'; }).join(""); }
+
+window.rsdReason=function(el){ var code=el.getAttribute("data-code"), t=el.innerText.replace(/\s+/g," ").trim(); if(el.querySelector(".rsd-ph")&&!t) return;
+  if(t==="اكتب سبب التأخر…") t=""; var P=(DATA||[]).find(function(x){ return String(x.code)===code; }), b=baseOf(P); if(t===b){ delete RSN.local[code]; if(RSN.map) delete RSN.map[code]; } var o={t:t,b:b}; if(t!==b) RSN.local[code]=o; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){}
+  if(RSN.map&&t!==b) RSN.map[code]=o; if(!t&&!b) el.innerHTML='<em class="rsd-ph">اكتب سبب التأخر…</em>';
+  if(cloudOK()) _shareApi({action:"rs_put",key:_shKey(),code:code,text:t===b?"":t,base:b,keepEmpty:!t&&!!b}).then(function(j){ if(j&&j.ok){ delete RSN.local[code]; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){} } }).catch(function(){}); };
+
+/* تحديث في المكان (يحافظ على ملء الشاشة والشريحة الحالية) — يُستدعى مع كل تحديث لبيانات المحفظة */
+window.rsdRefresh=function(){ var w=document.querySelector(".rsd-wrap"); if(!w) return; if(w.querySelector("[contenteditable]:focus")){ setTimeout(rsdRefresh,1500); return; }
+  var L=_rpList(); if(!L.length) L=(DATA||[]).slice(); var cur=(typeof MGF!=="undefined")?MGF.i:0, keepFs=w.classList.contains("mg-fs");
+  w.querySelectorAll(".mgs.rsd").forEach(function(s){ s.remove(); }); var d=document.createElement("div"); d.innerHTML=slides(L,_rpTitle());
+  var nav=w.querySelector(".mgf-nav"); Array.prototype.slice.call(d.children).forEach(function(c){ w.insertBefore(c,nav||null); });
+  try{ if(keepFs) MGF.i=cur; _mgrFit(); }catch(e){} };
+window.stalledOpen=function(L,ttl){ try{ setNavActive("report"); }catch(e){} IS_REPORT=true; ANSWER_TITLE="المشاريع المتعثرة والمتأخرة"; PRINT_NAME="المشاريع المتعثرة والمتأخرة - "+(typeof MONTHLBL!=="undefined"?MONTHLBL:"");
+  L=L||_rpList(); ttl=ttl||_rpTitle(); RERENDER=function(){ rsdRefresh(); }; RERENDER._inplace=true;
+  var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">'+_rpBackLbl()+'</button><span>المشاريع المتعثرة والمتأخرة · '+E(ttl)+(canEdit()?' · <small>سبب التأخر قابل للتعديل بالضغط عليه ويُحفظ تلقائياً</small>':'')+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button></div>';
+  show(bar+'<div class="report mgr rsd-wrap" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+slides(L,ttl)+'</div>'); setTimeout(_mgrFit,30);
+  loadRS(); };
+
+/* إضافته لأنواع التقارير */
+try{ RP2_IC.stalled='<path d="M12 3 2 20h20z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6"/>';
+  var T=["stalled","المشاريع المتعثرة والمتأخرة","شريحة المتابعة الشهرية: المتعثرة والمتأخرة بالحيود والقيمة والمنطقة وسبب التأخر","مؤشرات · حسب المنطقة · جدول بسبب التأخر","شريحة"];
+  [RP2_TYPES.all,RP2_TYPES.f].forEach(function(A){ if(!A) return; var o=A.findIndex(function(x){ return x[0]==="stalled"; }); if(o>=0) A.splice(o,1); var g=A.findIndex(function(x){ return x[0]==="general"; }); A.splice(g<0?1:g+1,0,T); });
+  if(typeof SIM_TYPES!=="undefined"&&!SIM_TYPES.some(function(x){ return x[0]==="stalled"; })){ var sg=SIM_TYPES.findIndex(function(x){ return x[0]==="general"; }); SIM_TYPES.splice(sg<0?3:sg+1,0,["stalled","المشاريع المتعثرة والمتأخرة","شريحة المتابعة الشهرية بسبب التأخر","rp"]); }
+  var g0=window.rpGo; window.rpGo=function(type){ if(type==="stalled"){ try{ mselFlushRP(); }catch(e){} var L=_rpList(); if(!L.length) return; stalledOpen(L,_rpTitle()); return; } return g0.apply(this,arguments); };
+  try{ rpGo=window.rpGo; }catch(e){}
+}catch(e){ console.error(e); }
+})();
+
+/* ملاءمة الجدول للشريحة: يصغّر خط اسم المشروع وسبب التأخر تدريجياً حتى يظهر كل النص بدون قص */
+function _rsdShrink(){ document.querySelectorAll(".rsd-wrap .rsd-rows").forEach(function(el){ el.style.removeProperty("--rz");
+  if(!el.offsetParent&&!el.closest(".mg-fs")) return;
+  for(var z=1, k=0; k<3 && el.scrollHeight>el.clientHeight+1; k++){ z=Math.round((z-0.05)*100)/100; el.style.setProperty("--rz",z); } }); }
+(function(){ var f0=window._mgrFit; if(typeof f0!=="function"||f0._rsd) return; var f1=function(){ var r=f0.apply(this,arguments); try{ _rsdShrink(); requestAnimationFrame(_rsdShrink); }catch(e){} return r; }; f1._rsd=1; window._mgrFit=f1; try{ _mgrFit=f1; }catch(e){} })();
 </script>
 </body>
 </html>
