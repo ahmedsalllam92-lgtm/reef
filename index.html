@@ -9641,7 +9641,9 @@ function _cancelCodeSet(){ var s={}; try{ var L=(typeof CANCELLED_BASE!=="undefi
   L.forEach(function(c){ if(c&&c.code&&c.src==="portfolio") s[c.code]=1; });
   if(typeof PF!=="undefined"&&PF&&PF.data) PF.data.forEach(function(p){ delete s[p.code]; });
   /* ورقة «المشاريع الملغاة» هي المرجع: المشروع المُضاف لها يخرج من المشاريع القائمة حتى لو بقي في ورقة المشاريع */
-  L.forEach(function(c){ var k=c&&String(c.code||"").trim(); if(k&&c.src==="sheet"&&/^[A-Z]{2}-\d+$/i.test(k)) s[k]=1; }); }catch(e){} return s; }
+  /* ورقة الإلغاء من آخر محفظة مرفوعة تحل محل النسخة المدمجة — مشروع رجع للمحفظة وخرج من ورقة الإلغاء يظهر قائماً */
+  var _pfS=((typeof PF!=="undefined"&&PF&&PF.cancelled)||[]).filter(function(c){ return c&&c.src==="sheet"; }), LS=_pfS.length?_pfS:L;
+  LS.forEach(function(c){ var k=c&&String(c.code||"").trim(); if(k&&c.src==="sheet"&&/^[A-Z]{2}-\d+$/i.test(k)) s[k]=1; }); }catch(e){} return s; }
 /* المشاريع قيد التسليم: خلية الكود ملوّنة #548235 في المحفظة ولم تنتهِ */
 function _hoN(L){ try{ return (L||[]).filter(function(x){ var p=x&&x.p?x.p:x; return String(p.handover||"")==="1"&&!isFinishedP(p); }).length; }catch(e){ return 0; } }
 /* قيمة المشاريع القائمة (قيد التنفيذ + المنتهية) — أساس نسبة الصرف في كل المنصة */
