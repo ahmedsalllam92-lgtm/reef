@@ -16295,7 +16295,10 @@ function _hubBoot(){ try{ _applyEdits(DATA); }catch(e){} try{ setTimeout(_pePull
   try{ _tbMount(); }catch(e){} try{ _sbMount(); }catch(e){} try{ _sbFx(); }catch(e){}
   try{ _autoView(); window.addEventListener("resize",function(){ clearTimeout(window._avT); window._avT=setTimeout(_autoView,200); }); }catch(e){}
   try{ setInterval(_cldAutoRefresh,180000); }catch(e){} try{ _raMount(); }catch(e){} try{ _setHero(false); }catch(e){}
-  try{ var h=(location.hash||"").replace(/^#/,""); if(h==="projects") projRegOpen(); else if(h==="cancelled") cancelledOpen(); else if(!h){ SILENT_RENDER=true; homeOpen(); SILENT_RENDER=false; } }catch(e){ SILENT_RENDER=false; } }
+  try{ var h=(location.hash||"").replace(/^#/,""); if(h==="projects") projRegOpen(); else if(h==="cancelled") cancelledOpen(); else if(!h){ SILENT_RENDER=true; homeOpen(); SILENT_RENDER=false; } }catch(e){ SILENT_RENDER=false; _bootFail(e); }
+  /* حارس: لو الصفحة لسه فاضية بعد التحميل (رابط # غير معروف أو خطأ صامت) نفتح الرئيسية بدل شاشة بيضا */
+  try{ setTimeout(function(){ var a=document.getElementById("answer"); if(a&&!a.children.length&&!/\S/.test(a.textContent||"")){ try{ SILENT_RENDER=true; homeOpen(); SILENT_RENDER=false; }catch(e){ SILENT_RENDER=false; _bootFail(e); } } },2500); }catch(e){} }
+function _bootFail(e){ try{ console.error("Reef boot:",e); var a=document.getElementById("answer"); if(!a||a.children.length) return; a.innerHTML='<div style="max-width:520px;margin:60px auto;padding:22px 24px;border-radius:16px;border:1px solid #E6D3B0;background:#FFF9EE;color:#5A4A2A;text-align:center;font-size:14px;line-height:1.8"><b style="font-size:16px">تعذّر فتح الرئيسية</b><br>حصل خطأ أثناء التحميل. جرّب مرة تانية، ولو اتكرر ابعت صورة من السطر ده:<div dir="ltr" style="margin:10px 0;font:12px monospace;color:#8A5A2A;word-break:break-all">'+String((e&&e.message)||e).replace(/[<>&]/g,"")+'</div><button onclick="location.hash=\'\';location.reload()" style="margin-top:6px;padding:8px 18px;border-radius:10px;border:0;background:#0B3D27;color:#fff;font:inherit;cursor:pointer">إعادة التحميل</button></div>'; }catch(x){} }
 try{ _onReady(function(){ setTimeout(_hubBoot,10); }); }catch(e){}
 
 /* ======================= اللوحة العامة ======================= */
