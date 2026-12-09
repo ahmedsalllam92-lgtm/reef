@@ -9744,11 +9744,19 @@ function rowsToData(rows){ if(!rows.length)return[];
   if(head.indexOf("contract_after")<0){
     for(let c=0;c<rows[hr].length;c++){ if(head[c]) continue; const k=hkey(rows[hr][c]);
       if(k.indexOf("قيمهالعقدبعد")>-1 || (k.indexOf("بعدالتخفيض")>-1&&k.indexOf("قيمه")>-1) || (k.indexOf("بعدالزياده")>-1&&k.indexOf("قيمه")>-1)){ head[c]="contract_after"; break; } } }
-  const out=[],seen={};
+  const out=[],seen={},warn=[];
   for(let r=hr+1;r<rows.length;r++){const o={}; rows[r].forEach((cell,ci)=>{const k=head[ci]; if(!k) return; const sv=String(cell).trim();
       if(!(k in o) || (o[k]==="" && sv!=="")) o[k]=sv;});
-    if(!o.code||!o.name)continue; if(seen[o.code])continue; seen[o.code]=1;
-    let _v=""; for(const cand of [o.value,o.contract_after,o.est_value,o.contract]){ const n=toNum(cand); if(n!=null&&n!==0){ _v=cand; break; } } o.value=_v; out.push(o);} return out; }
+    /* صف مشروع بلا كود (له اسم وقيمة) لا يُسقط بصمت: يُعطى كوداً مؤقتاً ويُنبَّه عليه */
+    if(!o.code && o.name && [o.value,o.contract_after,o.est_value,o.contract].some(function(c){ var n=toNum(c); return n!=null&&n>0; })){
+      let k=1; while(seen["بدون كود-"+k]) k++; o.code="بدون كود-"+k; o._nocode=1; warn.push({t:"nocode",row:r+1,code:o.code,name:o.name}); }
+    if(!o.code)continue;
+    if(!o.name){ if(Object.keys(o).filter(function(k){ return k!=="code"&&o[k]!==""; }).length>=3) warn.push({t:"noname",row:r+1,code:o.code}); continue; }
+    if(seen[o.code]){ if(clean(seen[o.code])===clean(o.name)){ warn.push({t:"dup",row:r+1,code:o.code,name:o.name}); continue; }
+      /* كود مكرر لمشروع مختلف: يبقى المشروعان ويُميَّز الثاني */
+      let k=2; while(seen[o.code+"/"+k]) k++; warn.push({t:"dupcode",row:r+1,code:o.code,code2:o.code+"/"+k,name:o.name}); o._dupOf=o.code; o.code=o.code+"/"+k; }
+    seen[o.code]=o.name;
+    let _v=""; for(const cand of [o.value,o.contract_after,o.est_value,o.contract]){ const n=toNum(cand); if(n!=null&&n!==0){ _v=cand; break; } } o.value=_v; out.push(o);} try{ window._ROWS_WARN=warn; }catch(e){} return out; }
 function renderFooter(live){ try{ if(typeof _dataStamp==="function") _dataStamp(); }catch(e){} const f=document.querySelector("footer"); if(!f)return;
   const _ft=function(d){ return d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"}); };
   const t=(LAST_REFRESH?(' \u00B7 آخر سحب '+_ft(LAST_REFRESH)):'')+((typeof LAST_CHANGE!=="undefined"&&LAST_CHANGE)?(' \u00B7 آخر تغيير في البيانات '+_ft(LAST_CHANGE)):'')
@@ -13492,12 +13500,12 @@ function _pfParse(file){ return loadXLSX().then(function(){ return file.arrayBuf
     if(_has){ if(_ci<0){ _ci=head.length; head.push("الإحداثيات"); best.grid[best.hr]=head; fields.coords="الإحداثيات"; }
       for(var r3=best.hr+1;r3<best.grid.length;r3++){ var row=best.grid[r3]; while(row.length<=_ci) row.push(""); var cur=String(row[_ci]||"").trim();
         var L1=_lk(r3,_ci).replace(/&amp;/g,"&"), L2=_lk(r3,_li).replace(/&amp;/g,"&"); if(L1&&!/^https?:/i.test(cur)&&!parseLatLng(cur)) row[_ci]=L1; else if(!cur&&L2) row[_ci]=L2; } } }catch(e){}
-  var d=rowsToData(best.grid);
+  var d=rowsToData(best.grid), rw=(window._ROWS_WARN||[]).slice();
   if(!d.length) throw new Error("قُرئت العناوين لكن لا توجد صفوف مشاريع (يلزم عمودا «الكود» و«مسمى المشروع»).");
   var cs=[]; try{ cs=_pfCancelledFrom(wb); }catch(e){}
   var cb=null; try{ cb=_pfBudgetFrom(wb); }catch(e){}
   var hoN=_pfHandoverMark(best,head,d); try{ _pfWithdrawMark(best,head,d); }catch(e){}
-  return {name:file.name, sheet:best.sheet, headerRow:best.hr+1, fields:fields, data:d, cols:head.length, cancelSheet:cs, headRow:head, hoN:hoN, capBudget:cb}; }); }
+  return {name:file.name, sheet:best.sheet, headerRow:best.hr+1, fields:fields, data:d, cols:head.length, cancelSheet:cs, headRow:head, hoN:hoN, capBudget:cb, rowWarn:rw}; }); }
 /* المشاريع الجاري تسليمها وإغلاقها: خلية الرقم/الكود ملوّنة بالأخضر الداكن #548235 (Green Accent 6, Darker 25%) */
 function _pfIsHoCell(c){ var s=c&&c.s, f=s&&(s.fgColor||(s.fill&&s.fill.fgColor)); if(!f) return false;
   if(f.rgb&&/548235$/i.test(String(f.rgb))) return true; return f.theme===9&&f.tint!=null&&f.tint<-0.2&&f.tint>-0.3; }
@@ -13569,13 +13577,20 @@ function _pfRender(){ var o=document.getElementById("pfOut"), R=PF_PENDING; if(!
   o.innerHTML='<div class="pf-res">'
     +'<div class="pf-kpis"><div><b>'+ar(R.data.length)+'</b><span>مشروع في الملف</span></div><div><b>'+ar(D.changed.length)+'</b><span>مشروع تغيّرت بياناته</span></div><div class="ok"><b>'+ar(D.added.length)+'</b><span>مشروع جديد</span></div><div class="'+(D.removed.length?"bad":"")+'"><b>'+ar(D.removed.length)+'</b><span>غير موجود في الملف</span></div><div><b>'+ar(extra)+'</b><span>عمود مطابق</span></div></div>'
     +'<div class="pf-meta">الورقة: <b>'+_lcEsc(R.sheet)+'</b> · صف العناوين: <b>'+R.headerRow+'</b> · <bdi dir="ltr">'+_lcEsc(R.name)+'</bdi></div>'
-    +_pfHoPanel(R)
+    +_pfRowWarn(R)+_pfHoPanel(R)
     +(miss.length?'<div class="pf-msg bad">⚠ أعمدة أساسية غير موجودة: '+miss.map(function(k){ return _lcEsc(PF_FIELDS[k]); }).join("، ")+' — ستظهر فارغة في المنصة.</div>':'')
     +(D.removed.length?'<div class="pf-msg warn">مشاريع موجودة حالياً وغير موجودة في الملف ('+ar(D.removed.length)+') — ستنتقل إلى «سجل المشاريع الملغاة»: '+D.removed.slice(0,12).map(function(p){ return _lcEsc(p.alias||p.name); }).join("، ")+(D.removed.length>12?"…":"")+'</div>':'')
     +_pfMapPanel(R)+'<div class="pf-grid"><div class="pf-box"><h4>مطابقة الأعمدة الأساسية</h4><table class="pf-t">'+cols+'</table></div>'
     +'<div class="pf-box"><h4>أبرز التغييرات</h4>'+(chRows?'<div class="pf-scroll"><table class="pf-t ch">'+chRows+'</table></div>'+(D.changed.length>40?'<div class="pf-note">و'+_arPrj(D.changed.length-40,'آخر','أخرى')+'…</div>':''):'<div class="pf-note">لا توجد فروق في الحقول الرئيسية.</div>')
       +(D.added.length?'<h4 style="margin-top:12px">مشاريع جديدة</h4><div class="pf-note">'+D.added.slice(0,20).map(function(p){ return _lcEsc(p.alias||p.name); }).join("، ")+'</div>':'')+'</div></div>'
     +'<div class="pf-act"><button class="pf-btn" onclick="pfApply()">اعتماد المحفظة وتحديث كل البيانات</button><button class="pf-btn ghost" onclick="PF_PENDING=null;pfOpen()">إلغاء</button></div></div>'; }
+function _pfRowWarn(R){ var W=R.rowWarn||[]; if(!W.length) return "";
+  var L=W.map(function(w){ var nm=_lcEsc(String(w.name||"").trim().slice(0,70));
+    if(w.t==="nocode") return '<li>صف '+ar(w.row)+': «'+nm+'» بلا كود — أُضيف بكود مؤقت <b>'+_lcEsc(w.code)+'</b>. أضف له كوداً في الملف.</li>';
+    if(w.t==="dupcode") return '<li>صف '+ar(w.row)+': الكود <b dir="ltr">'+_lcEsc(w.code)+'</b> مكرر لمشروع آخر («'+nm+'») — أُضيف بكود <b dir="ltr">'+_lcEsc(w.code2)+'</b>. صحّح الكود في الملف.</li>';
+    if(w.t==="dup") return '<li>صف '+ar(w.row)+': المشروع <b dir="ltr">'+_lcEsc(w.code)+'</b> مكرر بنفس الاسم — اعتُمد الصف الأول فقط.</li>';
+    return '<li>صف '+ar(w.row)+': الكود <b dir="ltr">'+_lcEsc(w.code)+'</b> بلا «مسمى المشروع» — لم يُضف.</li>'; }).join("");
+  return '<div class="pf-msg warn">⚠ صفوف تحتاج مراجعة في الملف ('+ar(W.length)+'):<ul style="margin:6px 0 0;padding-inline-start:20px">'+L+'</ul></div>'; }
 function _pfHoPanel(R){ var D=R.data||[], fin=D.filter(isFinishedP), G=D.filter(function(p){ return p.handover==="1"; }), ho=G.filter(function(p){ return !isFinishedP(p); }), gF=G.filter(isFinishedP);
   var V=function(L){ return _dxM(L.reduce(function(a,p){ return a+_dxBase(p); },0)); }, nm=function(p){ return '<span class="pf-hoi"><b>'+_lcEsc(p.code)+'</b>'+_lcEsc(String(p.alias||p.name||"").trim().slice(0,60))+' <em>'+_dxPct(pct(p.actual)||0)+'</em></span>'; };
   if(!R.hoN) return '<div class="pf-ho"><div class="pf-hoh"><b>المشاريع الجاري تسليمها وإغلاقها</b></div><div class="pf-note">لم أجد في الملف خلايا رقم/كود ملوّنة بالأخضر الداكن <bdi dir="ltr">#548235</bdi> — سيُستخدم معيار «الإنجاز أعلى من 85%» لتحديد المشاريع قيد الإغلاق.</div><div class="pf-hok"><div><b>'+ar(fin.length)+'</b><span>مشروع منتهٍ · '+V(fin)+'</span></div></div></div>';
