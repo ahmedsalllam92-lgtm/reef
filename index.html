@@ -9763,7 +9763,7 @@ function renderFooter(live){ try{ if(typeof _dataStamp==="function") _dataStamp(
     +((typeof LAST_ERR!=="undefined"&&LAST_ERR)?(' <span style="color:#B02A37;font-weight:800">\u00B7 تعذّر التحديث: '+esc(LAST_ERR)+'</span>'):'')
     +((typeof REFRESH_PENDING!=="undefined"&&REFRESH_PENDING)?(' <button class="ff-mini" onclick="applyPendingRefresh()" title="توجد بيانات أحدث — لم تُطبَّق للحفاظ على تعديلاتك">تطبيق البيانات الجديدة</button>'):'');
   const toggle=live?('<div class="arbar"><label class="arlbl"><input type="checkbox" '+(AUTO_REFRESH?"checked":"")+' onchange="toggleAutoRefresh(this)"> تحديث تلقائي كل 15 ثانية</label><span class="arstate">(<span id="arState">'+(AUTO_REFRESH?"مُفعّل":"متوقف")+'</span>)</span>'+t+' <button id="arNow" class="ff-mini" onclick="refreshNow()">تحديث الآن</button></div>'):'';
-  if(typeof PF!=="undefined"&&PF){ f.innerHTML='<span style="color:#1E5B3A;font-weight:800">\u25CF مصدر البيانات: محفظة Excel مرفوعة</span> \u2014 <bdi dir="ltr">'+esc(PF.name)+'</bdi> \u00B7 '+_pfWhen(PF.at)+' <button class="ff-mini" onclick="pfOpen()">تحديث المحفظة</button><br><b>'+ar(DATA.length)+'</b> مشروع \u00B7 القيمة <b>'+fmtMs(sumF("value"))+'</b> \u00B7 المنصرف <b>'+fmtMs(sumF("disbursed"))+'</b> \u2014 أداة استعلام محفظة مشاريع ريف'; return; }
+  if(typeof PF!=="undefined"&&PF){ f.innerHTML='<span style="color:#1E5B3A;font-weight:800">\u25CF مصدر البيانات: محفظة Excel مرفوعة</span> \u2014 <bdi dir="ltr">'+esc(PF.name)+'</bdi> \u00B7 '+_pfWhen(PF.at)+' <button class="ff-mini" onclick="pfOpen()">تحديث المحفظة</button>'+((PF.rowWarn&&PF.rowWarn.length)?' <span style="color:#9A5B00;font-weight:800" title="'+esc(PF.rowWarn.map(function(w){ return "صف "+w.row+": "+(w.t==="nocode"?"بلا كود":w.t==="dupcode"?"كود مكرر "+w.code:w.t==="dup"?"مكرر "+w.code:"بلا اسم "+w.code); }).join(" · "))+'">⚠ '+ar(PF.rowWarn.length)+' صف يحتاج مراجعة في الملف</span>':'')+'<br><b>'+ar(DATA.length)+'</b> مشروع \u00B7 القيمة <b>'+fmtMs(sumF("value"))+'</b> \u00B7 المنصرف <b>'+fmtMs(sumF("disbursed"))+'</b> \u2014 أداة استعلام محفظة مشاريع ريف'; return; }
   f.innerHTML=(live?'<span style="color:var(--green-700);font-weight:800">\u25CF مصدر حيّ من Google Sheets</span> \u2014 يتحدّث تلقائياً عند تعديل الشيت<br>':'<span style="color:#1E5B3A;font-weight:800">\u25CF مصدر البيانات: محفظة Excel</span> \u2014 نسخة '+((typeof SNAPSHOT_DATE!=="undefined")?fmtDateTxt(SNAPSHOT_DATE):"")+' <button class="ff-mini" onclick="pfOpen()">رفع محفظة أحدث</button><br>')
    +'<b>'+ar(DATA.length)+'</b> مشروع \u00B7 القيمة <b>'+fmtMs(sumF("value"))+'</b> \u00B7 المنصرف <b>'+fmtMs(sumF("disbursed"))+'</b> \u2014 أداة استعلام محفظة مشاريع ريف'+toggle;
 }
@@ -13500,6 +13500,11 @@ function _pfParse(file){ return loadXLSX().then(function(){ return file.arrayBuf
     if(_has){ if(_ci<0){ _ci=head.length; head.push("الإحداثيات"); best.grid[best.hr]=head; fields.coords="الإحداثيات"; }
       for(var r3=best.hr+1;r3<best.grid.length;r3++){ var row=best.grid[r3]; while(row.length<=_ci) row.push(""); var cur=String(row[_ci]||"").trim();
         var L1=_lk(r3,_ci).replace(/&amp;/g,"&"), L2=_lk(r3,_li).replace(/&amp;/g,"&"); if(L1&&!/^https?:/i.test(cur)&&!parseLatLng(cur)) row[_ci]=L1; else if(!cur&&L2) row[_ci]=L2; } } }catch(e){}
+  /* الخلايا المدمجة: Excel يضع القيمة في أول خلية فقط — نملأ بقية الصفوف في أعمدة الكود/الاسم/القطاع/المنطقة حتى لا يسقط مشروع */
+  try{ var MF=/^(code|name|sector|region|ptype|contractor|consultant|pm)$/; (best.ws["!merges"]||[]).forEach(function(m){ if(m.e.r<=m.s.r) return;
+      for(var c=m.s.c;c<=m.e.c;c++){ var gi=c-best.ref.s.c, f=HMAP[hkey(head[gi])]; if(!f||!MF.test(f)) continue;
+        var g0=m.s.r-best.ref.s.r, v=(best.grid[g0]||[])[gi]; if(!v) continue;
+        for(var rr=g0+1;rr<=m.e.r-best.ref.s.r;rr++){ var row=best.grid[rr]; if(!row) continue; while(row.length<=gi) row.push(""); if(!String(row[gi]).trim()) row[gi]=v; } } }); }catch(e){}
   var d=rowsToData(best.grid), rw=(window._ROWS_WARN||[]).slice();
   if(!d.length) throw new Error("قُرئت العناوين لكن لا توجد صفوف مشاريع (يلزم عمودا «الكود» و«مسمى المشروع»).");
   var cs=[]; try{ cs=_pfCancelledFrom(wb); }catch(e){}
@@ -13604,7 +13609,7 @@ function pfApply(){ var R=PF_PENDING; if(!R) return; try{ if(window._STG_PENDING
   D.removed.forEach(function(p){ canc.push({src:"portfolio",code:p.code,sector:p.sector||"",name:p.name,value:String(_dxBase(p)||""),duration:String(p.duration||""),status:_hbStatus(p),
     reason:"غير موجود في محفظة «"+R.name+"»",date:new Date().toISOString().slice(0,10),purchase_req:String(p.purchase_req||""),competition_no:String(p.competition_no||"")}); });
   if(R.cancelSheet&&R.cancelSheet.length) canc=canc.filter(function(c){ return c.src!=="sheet"; }).concat(R.cancelSheet);
-  var rec={name:R.name, sheet:R.sheet, at:new Date().toISOString(), data:R.data, cancelled:canc, capBudget:R.capBudget||(PF&&PF.capBudget)||null};
+  var rec={name:R.name, sheet:R.sheet, at:new Date().toISOString(), data:R.data, cancelled:canc, capBudget:R.capBudget||(PF&&PF.capBudget)||null, rowWarn:R.rowWarn||[]};
   try{ localStorage.setItem(PF_KEY,JSON.stringify(rec)); }catch(e){ alert("تم التحديث لهذه الجلسة فقط — تعذّر الحفظ في المتصفح (المساحة ممتلئة؟)."); }
   PF=rec; PF_PENDING=null; DATA=capPlannedData(R.data.map(function(x){ return Object.assign({},x); })); try{ _chgRun(); }catch(e){} try{ _pfPush(); }catch(e){}
   try{ if(typeof cldInvalidate==="function") cldInvalidate(); }catch(e){}
