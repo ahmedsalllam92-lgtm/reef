@@ -22027,6 +22027,7 @@ try{ ["remLibOpen","remProdView","remProdEdit","remProdSave","remProdRevert","re
 .rp3-seg button.on{background:#0E4A2F;border-color:#0E4A2F;color:#fff}.rp3-seg button.on .ic{color:#E9D29A}
 .rp3-note{font-size:12px;color:#6B7A71;font-weight:600;padding:0 2px}.rp3-note.warn{color:#A5631A}
 .rp3-fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px}
+.rp3-fs>.rp-f:nth-child(even) .msel-p{inset-inline-start:auto;inset-inline-end:0}.rp3-fs .msel-p{width:min(250px,calc(100vw - 40px))}
 .rp3-fs .rp-f{display:flex;flex-direction:column;gap:3px}
 .rp3-fs .rp-f>span{font-size:11.5px;font-weight:700;color:#6B7A71}
 .rp3-fs .msel{width:100%;min-width:0!important}.rp3-fs .msel>button,.rp3-fs .msel-b{width:100%!important;min-width:0!important;height:32px!important;min-height:32px!important;font-size:12px!important;padding:0 8px!important}
@@ -22100,8 +22101,21 @@ function _rp3Go(){ if(!RP2.type||!_rp3Ready()){ reportPrepOpen(true); return; } 
   try{ rp2Go(); }catch(e){ console.error(e); } setTimeout(function(){ try{ setNavActive("report"); }catch(e){} _rp3Mount(); try{ window.scrollTo(0,0); }catch(e){} },30); }
 function rp3Type(t){ RP2.type=t; _rp3Go(); }
 function rp3Scope(s){ RP2.scope=s; var T=RP2_TYPES[s]||[]; if(!T.some(function(x){ return x[0]===RP2.type; })) RP2.type=""; rp3Refresh(); }
-function rp3Refresh(){ if(RP2.type&&_rp3Ready()) _rp3Go(); else reportPrepOpen(true); }
+function _rp3Def(){ var T=RP2_TYPES[RP2.scope]||[]; if(RP2.type&&T.some(function(x){ return x[0]===RP2.type; })) return; var g=T.filter(function(x){ return x[0]==="general"; })[0]; RP2.type=g?g[0]:(T[0]?T[0][0]:""); }
+function rp3Refresh(){ if(_rp3Ready()) _rp3Def(); if(RP2.type&&_rp3Ready()) _rp3Go(); else reportPrepOpen(true); }
 function rpMSet(k,val,w){ RP.f[k]=Array.isArray(val)?val:(val?[val]:[]); rp3Refresh(); }
+/* الفلاتر في لوحة التقارير تُطبَّق فوراً مع كل علامة صح، والقائمة تفضل مفتوحة */
+var _rp3LT=null;
+function _rp3Live(inp){ var w=inp&&inp.closest&&inp.closest('.rp3-side .msel[data-ns="rp"]'); if(!w) return; var k=w.getAttribute("data-k");
+  clearTimeout(_rp3LT); _rp3LT=setTimeout(function(){ var p=w.querySelector(".msel-p"); if(!p||!document.body.contains(w)) return;
+    var side=w.closest(".rp3-side"), st=side?side.scrollTop:0, ls=(w.querySelector(".msel-l")||{}).scrollTop||0;
+    var all=p.querySelectorAll(".msel-l input"), ck=[].slice.call(p.querySelectorAll(".msel-l input:checked")).map(function(x){ return x.value; });
+    if(!ck.length) return; w._init=null; rpMSet(k,(ck.length===all.length||!ck.length)?"":ck,w);
+    setTimeout(function(){ var s2=document.querySelector(".rp3-side"); if(!s2) return; s2.scrollTop=st; var w2=s2.querySelector('.msel[data-ns="rp"][data-k="'+k+'"]'); if(!w2) return;
+      w2.classList.add("open"); w2._init=_mselCk(w2); var l2=w2.querySelector(".msel-l"); if(l2) l2.scrollTop=ls; },60); },250); }
+(function(){ if(window._rp3LiveHooked) return; window._rp3LiveHooked=true;
+  ["mselSync","mselAll","mselNone"].forEach(function(n){ var f0=window[n]; if(typeof f0!=="function") return; var f1=function(el){ var r=f0.apply(this,arguments); try{ _rp3Live(el); }catch(e){} return r; }; window[n]=f1; });
+  try{ mselSync=window.mselSync; mselAll=window.mselAll; mselNone=window.mselNone; }catch(e){} })();
 /* ربط: كل عرض جديد أثناء جلسة التقارير يُضاف له الشريط الجانبي */
 (function(){ if(window._rp3Hooked) return; window._rp3Hooked=true;
   var s0=window.show; if(typeof s0==="function"){ var s1=function(html){ var r=s0.apply(this,arguments); _rp3Mount(); return r; }; window.show=s1; try{ show=s1; }catch(e){} }
