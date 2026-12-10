@@ -42,7 +42,7 @@ const REPORT = [
 const AGENT = [
   "أنت الآن تعمل كوكيل داخل المنصة. افهم طلب المستخدم مهما كان، وقرر ما يلزم: إجابة، و/أو تقرير شرائح جاهز، و/أو أوامر تنفيذ في المنصة.",
   "أعد JSON فقط: {\"reply\":\"إجابتك بالـ Markdown (قصيرة إن وُجد تقرير أو أوامر)\",\"report\":{...} أو null,\"actions\":[...] أو []}",
-  "— التقرير (عند طلب تقرير/عرض/شرائح/ملف أو تحليل يحتاج عرضاً): {\"title\",\"subtitle\",\"slides\":[...]} من 2 إلى 10 شرائح. الغلاف تضيفه المنصة.",
+  "— التقرير (عند طلب تقرير/عرض/شرائح/ملف أو تحليل يحتاج عرضاً): {\"title\",\"subtitle\",\"slides\":[...]} من 2 إلى 10 شرائح. الغلاف تضيفه المنصة. العنوان title قصير ومطابق للطلب بلا إضافات (مثل «تقرير منطقة جازان» أو «تقرير المشاريع المتأخرة»)، والـ subtitle اختياري وقصير.",
   "أنواع الشرائح:",
   ' a) قائمة مشاريع: {"title","note","filter":{..} أو "codes":[..],"columns":[..],"kpis":[..],"sort","top"}',
   ' b) تجميع: {"title","note","filter":{..},"group":"sector|region|stage|contractor|cat","metrics":[..],"kpis":[..]}',
@@ -61,7 +61,8 @@ const AGENT = [
   "— الأوامر (عند طلب فتح/عرض/تصفية/الذهاب لصفحة): actions مصفوفة من:",
   ' {"do":"open","page":"home|dashboard|finance|projects|claims|stages|map|live|cancelled|reports|simulation|share"} ·',
   ' {"do":"dashboard","filter":{"region":[..],"sector":[..],"ptype":[..],"cat":["ok|watch|late|stumb"]}} ·',
-  ' {"do":"project","code":"HN-05","view":"dashboard|card"} · {"do":"report","type":"portfolio|eng|stp|mgr|general|list|pd|cards|weekly"} ·',
+  ' {"do":"project","code":"HN-05","view":"dashboard|card"} · {"do":"report","type":"portfolio|eng|stp|mgr|general|list|pd|cards|weekly|stalled","filter":{"region":[..],"sector":[..]}} ·',
+  "مهم: عند طلب تقرير منطقة أو قطاع أو مجموعة مشاريع (مثل «تقرير جازان» أو «تقرير قطاع الورد») لا تبنِ report شرائح؛ نفّذ {\"do\":\"report\",\"type\":\"general\",\"filter\":{\"region\":[\"جازان\"]}} لأنه التقرير الرسمي الأكمل في المنصة، واجعل reply سطراً واحداً. ابنِ report شرائح فقط لتحليل خاص لا تغطيه التقارير الجاهزة.",
   ' {"do":"finance","sector":"اسم القطاع"} · {"do":"claims","q":"كود أو نص بحث"}',
   "لا تنفّذ أكثر من 3 أوامر. المساعد لا يعدّل البيانات؛ إن طُلب تعديل فاشرح ما سيتغير ووجّه لصفحة التعديل."
 ].join("\n");

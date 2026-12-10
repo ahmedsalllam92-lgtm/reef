@@ -14334,7 +14334,13 @@ function _rpList(){ return (DATA||[]).filter(function(p){ var F=RP.f;
   if((F.contractor||[]).length&&F.contractor.indexOf(_dxTxt(p.contractor))<0) return false;
   if((F.consultant||[]).length&&F.consultant.indexOf(_dxTxt(p.consultant))<0) return false;
   return true; }); }
-function _rpTitle(){ var parts=[]; RP_FIELDS.forEach(function(x){ var a=RP.f[x[0]]||[]; if(!a.length) return; var l=x[0]==="cat"?a.map(function(c){ return DX_CAT[c]?DX_CAT[c].l:c; }):a; var PL={sector:"قطاعات",region:"مناطق",ptype:"أنواع",status:"حالات",cat:"حالات جدول",contractor:"مقاولين",consultant:"استشاريين"}; parts.push(l.length<=2?l.join("، "):ar(l.length)+" "+(PL[x[0]]||x[1])); }); return parts.length?parts.join(" · "):"كل المشاريع"; }
+function _rpTitle(){ var parts=[], F=RP.f||{}, PL={sector:"قطاعات",region:"مناطق",ptype:"أنواع",status:"حالات",cat:"حالات جدول",contractor:"مقاولين",consultant:"استشاريين"};
+  var one=function(k,v){ v=String(v); if(k==="region") return /^(منطقة|مناطق)/.test(v)?v:"منطقة "+v; if(k==="sector") return /^قطاع/.test(v)?v:"قطاع "+v; if(k==="contractor") return "المقاول "+v; if(k==="consultant") return "الاستشاري "+v; return v; };
+  var two={region:"منطقتي ",sector:"قطاعي "};
+  ["sector","region","ptype","status","cat","contractor","consultant"].forEach(function(k){ var a=F[k]||[]; if(!a.length) return; var l=k==="cat"?a.map(function(c){ return DX_CAT[c]?DX_CAT[c].l:c; }):a;
+    if(l.length===1) parts.push(one(k,l[0])); else if(l.length===2) parts.push((two[k]||"")+l[0]+(two[k]?" و":"، ")+l[1]); else parts.push(ar(l.length)+" "+(PL[k]||k)); });
+  return parts.length?parts.join(" · "):"كل المشاريع"; }
+function _rpRepTitle(t){ t=t||_rpTitle(); return t==="كل المشاريع"?"تقرير المحفظة كاملة":"تقرير "+t; }
 function rpMSet(k,val,w){ RP.f[k]=Array.isArray(val)?val:(val?[val]:[]); reportPrepOpen(true); }
 function _rpCount(){ var n=_rpList().length, e=document.getElementById("rpN"); if(e) e.textContent=_arPrj(n)+""; return n; }
 function reportPrepOpen(keep){ RP.mode="f"; try{ setNavActive("report"); }catch(e){} RERENDER=null; PRINT_NAME=""; IS_REPORT=false; ANSWER_TITLE=""; if(!keep) RP.f={};
@@ -15138,7 +15144,7 @@ var BRF={i:0,sc:[],t:null,map:null,paused:false,el:null,keys:null};
 var MGR_LBL="تقرير مدير الإدارة";
 function _genSlides(L,title,dim){ var X=_mgrData(L), M=_dxM, pages=[], N=X.n;
   /* 1) الملخص */
-  pages.push(["ملخص "+title,_arPrj(N)+" · القيمة والمنصرف والإنجاز وتوزيع الحالات",_mgrP1(X)]);
+  pages.push(["ملخص "+(title==="كل المشاريع"?"المحفظة":title),_arPrj(N)+" · القيمة والمنصرف والإنجاز وتوزيع الحالات",_mgrP1(X)]);
   /* 2) التوزيع والأداء */
   var dimLbl=dim==="region"?"المنطقة":"القطاع", G={}; X.rows.forEach(function(x){ var k=(dim==="region"?x.p.region:x.p.sector)||"—"; G[k]=G[k]||[]; G[k].push(x); });
   var K=Object.keys(G).sort(function(a,b){ return G[b].reduce(function(s,x){ return s+x.v; },0)-G[a].reduce(function(s,x){ return s+x.v; },0); });
@@ -15171,12 +15177,12 @@ function _genSlides(L,title,dim){ var X=_mgrData(L), M=_dxM, pages=[], N=X.n;
     PH.forEach(function(o){ var p=o.x.p, n=o.u.length;
       pages.push([esc(p.alias||p.name||""),"",'<div class="gph4 n'+n+'">'+o.u.map(function(u){ return '<figure><img src="'+esc(u)+'" alt="" loading="eager" onerror="this.parentNode.classList.add(\'err\')"></figure>'; }).join("")+'</div><div class="gph-m"><span>'+esc(p.code||"")+'</span><span>'+esc(p.sector||"")+'</span><span>'+esc(p.region||"")+'</span><span>الإنجاز <b>'+_dxPct(o.x.a||0)+'</b></span><span>'+esc(_hbStatus(p))+'</span></div>']); }); }
   /* الغلاف */
-  pages.unshift({raw:function(no,tot){ return '<section class="mgs m5 gcv"><div class="gcv-in"><img class="gcv-lg" src="'+LOGO_W+'" alt="ريف"><span class="gcv-k">برنامج التنمية الريفية الزراعية المستدامة</span><h1>التقرير العام بالمؤشرات</h1><h2>'+esc(title)+'</h2>'
+  pages.unshift({raw:function(no,tot){ return '<section class="mgs m5 gcv"><div class="gcv-in"><img class="gcv-lg" src="'+LOGO_W+'" alt="ريف"><span class="gcv-k">برنامج التنمية الريفية الزراعية المستدامة</span><h1>'+esc(_rpRepTitle(title))+'</h1>'
     +'<div class="gcv-kp"><div><b>'+ar(N)+'</b><span>مشروع</span></div><div><b>'+_dxM(X.val)+'</b><span>القيمة التعاقدية</span></div><div><b>'+_dxM(X.dis)+'</b><span>المنصرف</span></div><div><b>'+_dxPct(X.w.a)+'</b><span>متوسط الإنجاز</span></div></div></div>'
     +'<div class="gcv-ft"><span>'+esc(MONTHLBL)+'</span><b>'+ar(no)+' / '+ar(tot)+'</b></div></section>'; }});
   return pages.map(function(pg,i){ return pg.raw?pg.raw(i+1,pages.length):_mgrShell(i+1,pg[0],pg[1],pg[2],pages.length); }).join(""); }
-function genReportOpen(L,title,dim){ MGR_LBL="التقرير العام · "+title; IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE="تقرير عام — "+title; PRINT_NAME="تقرير عام - "+title+" - "+MONTHLBL;
-  var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">→ تعديل الاختيار</button><span>التقرير العام بالمؤشرات — '+esc(title)+' · '+_arPrj(L.length)+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>';
+function genReportOpen(L,title,dim){ var RT=_rpRepTitle(title); MGR_LBL=RT; IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE=RT; PRINT_NAME=RT+" - "+MONTHLBL;
+  var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">→ تعديل الاختيار</button><span>'+esc(RT)+' · '+_arPrj(L.length)+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>';
   show(bar+'<div class="report mgr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+_genSlides(L,title,dim)+'</div>'); MGR_LBL="تقرير مدير الإدارة"; setTimeout(_mgrFit,30); }
 try{ window.genReportOpen=genReportOpen; }catch(e){}
 
@@ -17002,6 +17008,7 @@ function answer(raw){ const q=norm(raw); if(!q) return; if(!QX.busy){ try{ REREN
 
   // region / sector report (PPTX-style, printable)
   if(!proj && has(q,["تقرير","عرض سير"])){
+    if((regs.length||secs.length)&&typeof rpOpenFor==="function"){ var _rf={}; if(regs.length) _rf.region=regs.slice(); if(secs.length) _rf.sector=secs.slice(); return rpOpenFor(_rf,"general"); }
     if(regs.length) return report('region',regs[0]);
     if(secs.length) return report('sector',secs[0]);
   }
@@ -22041,6 +22048,15 @@ try{ ["remLibOpen","remProdView","remProdEdit","remProdSave","remProdRevert","re
 .rp3-ps span{font-size:11px;color:#7D8A82;white-space:nowrap}
 .rp3-pl{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:3px}
 .rp3-pl .rp1-it{font-size:12px}
+.rp3-chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.rp3-chips button{display:flex;align-items:center;justify-content:space-between;gap:6px;font:inherit;font-size:12.5px;padding:7px 9px;border-radius:9px;border:1px solid #E2E8E3;background:#F7F9F7;color:#1B2A21;cursor:pointer;text-align:start}
+.rp3-chips button b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp3-chips button em{font-style:normal;font-size:11px;font-weight:800;color:#6B7A71;background:#fff;border-radius:6px;padding:0 6px}
+.rp3-chips button:hover{border-color:#9CC5AD}.rp3-chips button.on{background:#0E4A2F;border-color:#0E4A2F;color:#fff}.rp3-chips button.on em{background:rgba(255,255,255,.16);color:#E9D29A}
+.rp3-more{border:1px dashed #D8E1DA;border-radius:10px;padding:6px 8px}.rp3-more>summary{cursor:pointer;font-size:12px;font-weight:800;color:#0E4A2F}.rp3-more>summary small{font-weight:600;color:#7D8A82;font-size:11px}.rp3-more[open]>summary{margin-bottom:6px}
+.rp3-ap{display:flex;flex-wrap:wrap;gap:4px}.rp3-ap button{font:inherit;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;border:1px solid #CFE0D5;background:#F2F7F3;color:#0E4A2F;border-radius:999px;padding:3px 9px;cursor:pointer}.rp3-ap small{color:#7D8A82;font-weight:600}.rp3-ap i{font-style:normal;color:#A5631A}
+body[data-theme="dark"] .rp3-chips button{background:#182A33;border-color:rgba(205,228,217,.12);color:#E4ECE7}body[data-theme="dark"] .rp3-chips button em{background:#14222A;color:#A3B5AC}
+body[data-theme="dark"] .rp3-chips button.on{background:#22343D;border-color:#D6B25E}body[data-theme="dark"] .rp3-chips button.on em{color:#E3C77F}
+body[data-theme="dark"] .rp3-ap button{background:#182A33;border-color:rgba(205,228,217,.14);color:#8ED2AE}body[data-theme="dark"] .rp3-more{border-color:rgba(205,228,217,.14)}body[data-theme="dark"] .rp3-more>summary{color:#8ED2AE}
 .rp3-types{display:flex;flex-direction:column;gap:5px}
 .rp3-types button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;text-align:start;font:inherit;padding:8px 10px;border-radius:11px;border:1px solid #E2E8E3;background:#fff;cursor:pointer;color:#1B2A21}
 .rp3-types button .ic{width:34px;height:34px;border-radius:9px;background:#F4EFE2;color:#8A6A22;display:flex;align-items:center;justify-content:center}
@@ -22074,33 +22090,54 @@ body[data-theme="dark"] .rp3-adv{color:#8ED2AE;border-color:rgba(142,210,174,.3)
 </style>
 <script id="rp3Js">/* ================= التقارير: لوحة جانبية ثابتة + عرض التقرير فوراً بجانبها ================= */
 var RP3={on:false,until:0,nav:""};
-function _rp3Ready(){ return RP2.scope==="p"?!!RP.one:_rpList().length>0; }
+function _rp3Ready(){ var sc=RP2.scope; if(sc==="p") return !!RP.one; if(sc==="r") return !!(RP.f.region||[]).length&&_rpList().length>0; if(sc==="s") return !!(RP.f.sector||[]).length&&_rpList().length>0; return _rpList().length>0; }
+if(typeof RP2_IC==="object"){ RP2_IC.r='<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'; RP2_IC.s='<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'; }
+RP2_TYPES.r=RP2_TYPES.f; RP2_TYPES.s=RP2_TYPES.f;
+var RP3_BASIC=["sector","region","ptype","status"], RP3_MORE=["cat","contractor","consultant"];
+function _rp3Chips(k){ var cur=(RP.f[k]||[])[0]||"", O=_rpOpts(k).slice().sort(function(a,b){ return b.n-a.n; });
+  return '<div class="rp3-chips">'+O.map(function(o){ return '<button class="'+(o.v===cur?'on':'')+'" onclick="rp3Pick(\''+k+'\',this.dataset.v)" data-v="'+esc(o.v)+'"><b>'+esc(o.l)+'</b><em>'+ar(o.n)+'</em></button>'; }).join("")+'</div>'; }
+function _rp3Fld(k){ var x=RP_FIELDS.filter(function(f){ return f[0]===k; })[0]; if(!x) return ""; return '<div class="rp-f"><span>'+x[1]+'</span>'+_mselHTML("rp",x[0],x[2],_rpOpts(x[0]),RP.f[x[0]]||[],x[0]==="cat"?(RP.f.cat||[]).map(function(c){ return DX_CAT[c]?DX_CAT[c].l:c; }).join("، "):"")+'</div>'; }
+function _rp3Applied(){ var out=[]; RP_FIELDS.forEach(function(x){ (RP.f[x[0]]||[]).forEach(function(v){ var l=x[0]==="cat"&&DX_CAT[v]?DX_CAT[v].l:v; out.push('<button onclick="rp3Rm(\''+x[0]+'\',this.dataset.v)" data-v="'+esc(v)+'" title="إزالة"><small>'+x[1]+'</small>'+esc(l)+' <i>✕</i></button>'); }); });
+  return out.length?'<div class="rp3-ap">'+out.join("")+'</div>':''; }
 function _rp3Side(){ var sc=RP2.scope, L=_rpList(), any=Object.keys(RP.f).some(function(k){ return (RP.f[k]||[]).length; }), ready=_rp3Ready(), T=RP2_TYPES[sc]||[];
-  var S=[["all","المحفظة كاملة"],["f","مجموعة مشاريع"],["p","مشروع واحد"]];
+  var S=[["all","المحفظة كاملة"],["r","تقارير المناطق"],["s","تقارير القطاعات"],["f","فلاتر مخصّصة"],["p","مشروع واحد"]];
   var h='<aside class="rp3-side noprint"><div class="rp3-h"><b>التقارير</b><span>اختر النطاق ونوع التقرير ويظهر فوراً</span></div>'
-    +'<div class="rp3-g"><span class="rp3-l">التقرير عن</span><div class="rp3-seg">'+S.map(function(x){ return '<button class="'+(sc===x[0]?'on':'')+'" onclick="rp3Scope(\''+x[0]+'\')"><span class="ic">'+_rp2Ic(x[0],16)+'</span>'+x[1]+'</button>'; }).join("")+'</div>';
-  if(sc==="all") h+='<div class="rp3-note">كل مشاريع البرنامج ('+_arPrj(DATA.length)+')</div>';
-  if(sc==="f") h+='<div class="rp3-fs">'+RP_FIELDS.map(function(x){ return '<div class="rp-f"><span>'+x[1]+'</span>'+_mselHTML("rp",x[0],x[2],_rpOpts(x[0]),RP.f[x[0]]||[],x[0]==="cat"?(RP.f.cat||[]).map(function(c){ return DX_CAT[c]?DX_CAT[c].l:c; }).join("، "):"")+'</div>'; }).join("")+'</div>'
-      +'<div class="rp3-cnt"><b>'+_arPrj(L.length)+'</b><span>'+esc(_rpTitle())+'</span>'+(any?'<button onclick="RP.f={};rp3Refresh()">✕ مسح</button>':'')+'</div>';
-  if(sc==="p"){ var p=RP.one?DATA.find(function(x){ return String(x.code)===RP.one; }):null;
+    +'<div class="rp3-g"><span class="rp3-l">١ · التقرير عن</span><div class="rp3-seg">'+S.map(function(x){ return '<button class="'+(sc===x[0]?'on':'')+'" onclick="rp3Scope(\''+x[0]+'\')"><span class="ic">'+_rp2Ic(x[0],16)+'</span>'+x[1]+'</button>'; }).join("")+'</div></div>';
+  if(sc==="all") h+='<div class="rp3-g"><div class="rp3-note">كل مشاريع البرنامج ('+_arPrj(DATA.length)+')</div></div>';
+  if(sc==="r"||sc==="s") h+='<div class="rp3-g"><span class="rp3-l">٢ · '+(sc==="r"?'اختر المنطقة':'اختر القطاع')+'</span>'+_rp3Chips(sc==="r"?"region":"sector")+'</div>';
+  if(sc==="f"){ var moreOn=RP3_MORE.some(function(k){ return (RP.f[k]||[]).length; });
+    h+='<div class="rp3-g"><span class="rp3-l">٢ · حدّد المشاريع</span><div class="rp3-fs">'+RP3_BASIC.map(_rp3Fld).join("")+'</div>'
+      +'<details class="rp3-more"'+(moreOn?' open':'')+'><summary>فلاتر إضافية <small>حالة الجدول · المقاول · الاستشاري</small></summary><div class="rp3-fs">'+RP3_MORE.map(_rp3Fld).join("")+'</div></details>'
+      +_rp3Applied()
+      +'<div class="rp3-cnt"><b>'+_arPrj(L.length)+'</b><span>'+esc(_rpTitle())+'</span>'+(any?'<button onclick="RP.f={};rp3Refresh()">✕ مسح الكل</button>':'')+'</div></div>'; }
+  if(sc==="p"){ var p=RP.one?DATA.find(function(x){ return String(x.code)===RP.one; }):null; h+='<div class="rp3-g"><span class="rp3-l">٢ · اختر المشروع</span>';
     if(p) h+='<div class="rp3-pp"><em>'+esc(p.code)+'</em><b>'+esc(p.alias||p.name||"")+'</b><button onclick="RP.one=null;rp3Refresh()">تغيير</button></div>';
     else h+='<div class="rp3-ps"><input id="rp1Q" type="search" placeholder="ابحث بالاسم أو الكود…" oninput="rpOneFilter(this.value)" autocomplete="off"><span id="rp1N">'+_arPrj(DATA.length)+'</span></div><div class="rp1-l rp3-pl" id="rp1L">'
-      +DATA.slice().sort(function(a,b){ return String(a.code).localeCompare(String(b.code),"en",{numeric:true}); }).map(function(x){ return '<button class="rp1-it" data-q="'+esc(_normAr([x.code,x.name,x.sector,x.region,x.contractor].join(" ")).toLowerCase())+'" onclick="RP.one=\''+esc(String(x.code)).replace(/'/g,"\\'")+'\';rp3Refresh()"><em>'+esc(x.code)+'</em><span><b>'+esc(x.name||"")+'</b><small>'+esc(x.sector||"")+' · '+esc(x.region||"")+'</small></span></button>'; }).join("")+'</div>'; }
-  h+='</div><div class="rp3-g"><span class="rp3-l">نوع التقرير</span>'+(ready?'':'<div class="rp3-note warn">'+(sc==="p"?'اختر المشروع أولاً':'لا توجد مشاريع مطابقة للفلاتر')+'</div>')+'<div class="rp3-types">'
+      +DATA.slice().sort(function(a,b){ return String(a.code).localeCompare(String(b.code),"en",{numeric:true}); }).map(function(x){ return '<button class="rp1-it" data-q="'+esc(_normAr([x.code,x.name,x.sector,x.region,x.contractor].join(" ")).toLowerCase())+'" onclick="RP.one=\''+esc(String(x.code)).replace(/'/g,"\\'")+'\';rp3Refresh()"><em>'+esc(x.code)+'</em><span><b>'+esc(x.name||"")+'</b><small>'+esc(x.sector||"")+' · '+esc(x.region||"")+'</small></span></button>'; }).join("")+'</div>';
+    h+='</div>'; }
+  var wait={p:'اختر المشروع أولاً',r:'اختر المنطقة أولاً',s:'اختر القطاع أولاً'}[sc]||'لا توجد مشاريع مطابقة للفلاتر';
+  h+='<div class="rp3-g"><span class="rp3-l">'+(sc==="all"?'٢':'٣')+' · نوع التقرير</span>'+(ready?'':'<div class="rp3-note warn">'+wait+'</div>')+'<div class="rp3-types">'
     +T.map(function(x){ return '<button class="'+(RP2.type===x[0]?'on':'')+'" '+(ready?'':'disabled ')+'onclick="rp3Type(\''+x[0]+'\')"><span class="ic">'+_rp2Ic(x[0],18)+'</span><span class="tx"><b>'+x[1]+'</b><em>'+x[2]+'</em></span></button>'; }).join("")+'</div></div>'
     +'<button class="rp3-adv" onclick="RP3.on=false;reportBuilder()">تقرير مخصّص متقدم ←</button></aside>';
   return h; }
+function rp3Pick(k,v){ RP.f={}; RP.f[k]=[v]; rp3Refresh(); }
+function rp3Rm(k,v){ RP.f[k]=(RP.f[k]||[]).filter(function(x){ return x!==v; }); rp3Refresh(); }
+/* فتح تقرير جاهز لمنطقة/قطاع/مجموعة من أي مكان (المساعد، الروابط…) */
+function rpOpenFor(f,type){ f=f||{}; var F={}; Object.keys(f).forEach(function(k){ var v=[].concat(f[k]||[]).map(String).filter(Boolean); if(v.length) F[k]=v; });
+  var ks=Object.keys(F); RP.f=F; RP.one=null; RP2.scope=!ks.length?"all":(ks.length===1&&ks[0]==="region"&&F.region.length===1)?"r":(ks.length===1&&ks[0]==="sector"&&F.sector.length===1)?"s":"f";
+  var T=RP2_TYPES[RP2.scope]||[]; RP2.type=(type&&T.some(function(x){ return x[0]===type; }))?type:"general"; reportPrepOpen(true); }
+try{ window.rpOpenFor=rpOpenFor; window.rp3Pick=rp3Pick; window.rp3Rm=rp3Rm; }catch(e){}
 function _rp3Mount(){ try{ if(!RP3.on) return; if(!(Date.now()<RP3.until||RP3.nav==="report")) { RP3.on=false; return; }
   var c=A&&A.querySelector(".acard"); if(!c||c.querySelector(".rp3-side")) return;
   var d=document.createElement("div"); d.innerHTML=_rp3Side(); c.classList.add("rp-split"); c.insertBefore(d.firstChild,c.firstChild); }catch(e){} }
 function reportPrepOpen(keep){ RP.mode="f"; RP.back=null; try{ setNavActive("report"); }catch(e){} RERENDER=null; PRINT_NAME=""; IS_REPORT=false; ANSWER_TITLE=""; if(!keep){ RP.f={}; RP2.type=""; }
   RP3.on=true; RP3.until=Date.now()+3000;
   if(RP2.type&&_rp3Ready()){ _rp3Go(); return; }
-  show('<div class="hb-page rp"><div class="rp3-main"><div class="rp3-empty"><span class="ic">'+_rp2Ic("general",34)+'</span><b>اختر نوع التقرير من القائمة</b><span>يظهر التقرير هنا مباشرة، وتقدر تغيّر النطاق أو الفلاتر من الجنب ويتحدّث التقرير فوراً</span></div></div></div>'); }
+  show('<div class="hb-page rp"><div class="rp3-main"><div class="rp3-empty"><span class="ic">'+_rp2Ic("general",34)+'</span><b>'+({r:'اختر المنطقة من القائمة',s:'اختر القطاع من القائمة',p:'اختر المشروع من القائمة'}[RP2.scope]||'اختر نوع التقرير من القائمة')+'</b><span>يظهر التقرير هنا مباشرة، وتقدر تغيّر النطاق أو الفلاتر من الجنب ويتحدّث التقرير فوراً</span></div></div></div>'); }
 function _rp3Go(){ if(!RP2.type||!_rp3Ready()){ reportPrepOpen(true); return; } RP3.on=true; RP3.until=Date.now()+6000; RP.back=null;
   try{ rp2Go(); }catch(e){ console.error(e); } setTimeout(function(){ try{ setNavActive("report"); }catch(e){} _rp3Mount(); try{ window.scrollTo(0,0); }catch(e){} },30); }
 function rp3Type(t){ RP2.type=t; _rp3Go(); }
-function rp3Scope(s){ RP2.scope=s; var T=RP2_TYPES[s]||[]; if(!T.some(function(x){ return x[0]===RP2.type; })) RP2.type=""; rp3Refresh(); }
+function rp3Scope(s){ var F=RP.f||{}; if(s==="r") RP.f=((F.region||[]).length===1)?{region:F.region.slice()}:{}; if(s==="s") RP.f=((F.sector||[]).length===1)?{sector:F.sector.slice()}:{}; RP2.scope=s; var T=RP2_TYPES[s]||[]; if(!T.some(function(x){ return x[0]===RP2.type; })) RP2.type=""; rp3Refresh(); }
 function _rp3Def(){ var T=RP2_TYPES[RP2.scope]||[]; if(RP2.type&&T.some(function(x){ return x[0]===RP2.type; })) return; var g=T.filter(function(x){ return x[0]==="general"; })[0]; RP2.type=g?g[0]:(T[0]?T[0][0]:""); }
 function rp3Refresh(){ if(_rp3Ready()) _rp3Def(); if(RP2.type&&_rp3Ready()) _rp3Go(); else reportPrepOpen(true); }
 function rpMSet(k,val,w){ RP.f[k]=Array.isArray(val)?val:(val?[val]:[]); rp3Refresh(); }
@@ -23312,6 +23349,8 @@ function _agtAct(a){ a=a||{}; var d=a["do"], ok=function(f){ return typeof windo
     if(d==="project"){ var p=(DATA||[]).find(function(x){ return String(x.code).toUpperCase()===String(a.code||"").toUpperCase(); }); if(!p) return "لم أجد المشروع "+esc(a.code||"");
       if(a.view==="card") projCard(p.code); else projDash(p.code); return "فتحت "+(a.view==="card"?"بطاقة":"لوحة")+" المشروع "+esc(p.code); }
     if(d==="report"){ var t=String(a.type||""); if(t==="mgr"&&ok("mgrReportOpen")){ mgrReportOpen(); return "فتحت تقرير مدير الإدارة"; }
+      var _af=a.filter||{}, _hf=["region","sector","ptype","contractor","consultant"].some(function(k){ return [].concat(_af[k]||[]).length; });
+      if(_hf&&typeof rpOpenFor==="function"&&(t==="general"||(RP2_TYPES.f||[]).some(function(x){ return x[0]===t; }))){ var _ff={}; ["region","sector","ptype","contractor","consultant"].forEach(function(k){ var v=[].concat(_af[k]||[]).map(String).filter(Boolean); if(v.length) _ff[k]=v; }); rpOpenFor(_ff,t||"general"); return "فتحت «"+esc(_rpRepTitle())+"»"; }
       if(RP2_TYPES.all.some(function(x){ return x[0]===t; })){ RP2.scope="all"; RP.f={}; RP2.type=t; reportPrepOpen(true); return "فتحت التقرير المطلوب"; } }
     if(d==="finance"&&ok("finDashOpen")){ finDashOpen(); if(a.sector){ FD.sec=String(a.sector); finDashOpen(true); } return "فتحت لوحة الأداء المالية"+(a.sector?" لقطاع "+esc(a.sector):""); }
     if(d==="claims"&&ok("payRegOpen")){ PY.q=String(a.q||""); payRegOpen(true); return "فتحت سجل المستخلصات"+(a.q?" بالبحث عن «"+esc(a.q)+"»":""); }
