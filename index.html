@@ -10511,7 +10511,7 @@ function _cldFillGalleries(){ try{
 function _cldSwap(btn){ try{ var cell=btn.parentNode; var g=cell.parentNode; var all=g._cldAll||[]; if(all.length<2)return; var img=cell.querySelector("img"); var cur=img.getAttribute("data-full"); var shown=Array.prototype.map.call(g.querySelectorAll("img"),function(x){return x.getAttribute("data-full");}); var next=all.filter(function(u){return shown.indexOf(u)<0;})[0]; if(!next){ var ci=all.indexOf(cur); next=all[(ci+1)%all.length]; } img.setAttribute("data-full",next); img.src=_cldThumb(next,600); }catch(e){} }
 try{ window._cldFillGalleries=_cldFillGalleries; window._cldSwap=_cldSwap; }catch(e){}
 function cardHTML(p,gallery){ CUR_PROJECT=p; if(!gallery) ANSWER_TITLE=p.name;
-  const imgs=[p.img1,p.img2,p.img3,p.img4].map(driveImg).filter(Boolean);
+  const imgs=_repImgs(p);
   let g='<div class="gallery" data-proj="'+esc(p.name||"")+'">'+(imgs.length?imgs.map(u=>`<img loading="lazy" referrerpolicy="no-referrer" src="${u}" onerror="this.style.display='none'">`).join(""):"")+'</div>';
   let comp=p.components?`<div class="comp"><b>مكوّنات المشروع:</b>\n${clean(p.components)}</div>`:"";
   const kindTag=p.kind?`<span class="tag">${p.kind}</span>`:"";
@@ -10852,8 +10852,7 @@ function renderReportFrom(projects,title,opts){ opts=opts||{}; REPORT_EDITING=fa
     withImg.forEach(x=>{ const p=x.p, imgs=x.imgs;
       pages.push(`<section class="rpage light"><div class="rp-head"><i></i><span>${p.name}</span></div><div class="rgal" data-proj="${(p.name||'').replace(/"/g,'')}">${imgs.map(u=>`<img loading="lazy" referrerpolicy="no-referrer" src="${u}" onerror="this.style.visibility='hidden'">`).join("")}</div><div class="rp-foot"><span>برنامج ريف · ${monthLbl}</span></div></section>`); });
   }
-  try{ if(!_CLDIDX && typeof cldWarmAll==="function" && !_CLDRERAN){ cldWarmAll().then(function(){ _CLDRERAN=true;
-        if(IS_REPORT && typeof RERENDER==="function" && RERENDER){ SILENT_RENDER=true; try{ RERENDER(); }catch(e){} SILENT_RENDER=false; } }); } }catch(e){}
+  try{ _cldHook(); }catch(e){}
   PRINT_NAME="تقرير "+title+" - "+monthLbl;
   REPORT_CTX={title,cols,projects,dim,dn,monthLbl,total,stopped,running,secRows,top,tv,kind:opts.kind,name:opts.name,isCustom:!!opts.isCustom,detailed:!!opts.detailed,componentsMode:!!opts.componentsMode}; IS_REPORT=true;
   const editBtn=`<button class="rbedit" onclick="editReport()" title="إضافة أو حذف مشاريع من التقرير">تعديل المشاريع</button>`;
@@ -11234,8 +11233,7 @@ function constructionImagePages(monthLbl){
   const withImg=DATA.map(p=>({p,imgs:_imgsOf(p),v:pct(p.actual)||0}))
                     .filter(x=>x.imgs.length)
                     .sort((a,b)=>(b.v-a.v)||String(a.p.name||"").localeCompare(String(b.p.name||"")));
-  try{ if(!_CLDIDX && typeof cldWarmAll==="function" && !_CLDRERAN){ cldWarmAll().then(function(){ _CLDRERAN=true;
-      if(typeof RERENDER==="function" && RERENDER){ SILENT_RENDER=true; try{ RERENDER(); }catch(e){} SILENT_RENDER=false; } }); } }catch(e){}
+  try{ _cldHook(); }catch(e){}
   if(!withImg.length) return [];
   let pages=[`<section class="rpage cover divider">${_CORNERS}<div class="cv-mid"><div class="cv-title sm">صور المشاريع</div></div></section>`];
   withImg.forEach((x,i)=>{ const p=x.p, imgs=x.imgs;
@@ -11555,8 +11553,7 @@ function cardsReport(codes){
   var pages=[];
   if(PC.cover) pages.push('<section class="rpage cover divider">'+_CORNERS+'<div class="cv-mid"><div class="cv-title sm">'+esc(PC.cover)+'</div><div class="cv-sub">'+esc(monthLbl)+'</div></div></section>');
   projects.forEach(function(p){ pages.push(_pcCard(p,monthLbl)); });
-  try{ if(!_CLDIDX && typeof cldWarmAll==="function" && !_CLDRERAN){ cldWarmAll().then(function(){ _CLDRERAN=true;
-      if(typeof RERENDER==="function" && RERENDER){ SILENT_RENDER=true; try{ RERENDER(); }catch(e){} SILENT_RENDER=false; } }); } }catch(e){}
+  try{ _cldHook(); }catch(e){}
   IS_REPORT=true; WEEKLY_MODE=false; PRINT_NAME="بطاقات المشاريع — "+monthLbl;
   REPORT_CTX=ctxFromProjects(projects, PC.cover||("بطاقات المشاريع — "+monthLbl), {cards:true});
   PC.ctx={projects:projects};
@@ -11646,7 +11643,7 @@ function _drV(p){ var a=pct(p.actual), pl=pct(p.planned_adj); if(pl==null||isNaN
   return {a:a==null?0:Math.min(1,a), pl:pl==null?null:Math.min(1,pl), dev:dev, t:t, v:v, dis:dis, sp:sp, done:done, st:st, R:R, cat:done?"done":_dxCatOf(R)}; }
 var DR_COL={done:"#1E7A4D",ok:"#00703C",watch:"#C99A2E",late:"#D2606F",stumb:"#B96A5B",ns:"#8E9A93"};
 function _drDate(v){ var s=fmtDateTxt(v); return (!s||s==="لا يوجد")?"—":s; }
-function _drCover(p,lbl){ var V=_drV(p), col=DR_COL[V.cat]||"#00703C", img=[p.img1,p.img2,p.img3,p.img4].map(driveImg).filter(Boolean)[0]||"";
+function _drCover(p,lbl){ var V=_drV(p), col=DR_COL[V.cat]||"#00703C", img=_repImgs(p)[0]||"";
   var C=2*Math.PI*46, ring='<svg viewBox="0 0 108 108" class="drcv-ring"><circle cx="54" cy="54" r="46" class="bg"/><circle cx="54" cy="54" r="46" class="fg" style="stroke-dasharray:'+(C*V.a).toFixed(1)+' '+C.toFixed(1)+'"/></svg><div class="drcv-rv"><b>'+ar(Math.round(V.a*100))+'<small>%</small></b><span>الإنجاز الفعلي</span>'+(V.pl!=null?'<em>المخطط '+_dxPct(V.pl)+'</em>':'')+'</div>';
   var f=function(l,v,s){ return '<div><span>'+l+'</span><b>'+v+'</b>'+(s?'<em>'+s+'</em>':'')+'</div>'; };
   var t=V.t, left=t.ok?(V.done?"منتهٍ":(t.left<0?"متجاوز "+ar(-t.left)+" يوم":ar(t.left)+" يوم متبقٍ")):"—";
@@ -11789,7 +11786,7 @@ function weeklyPages(p,per,detailed){
         ${wkRow("رقم المنافسة",clean(p.competition_no))}${wkRow("المغايرات",vr)}${wkRow("البنود المستحدثة",ni)}</div></div>
     ${foot}</section>`;
   // PAGE 3 — summary & images
-  const imgs=[p.img1,p.img2,p.img3,p.img4].map(driveImg).filter(Boolean);
+  const imgs=_repImgs(p);
   const gal=`<div class="wgal" data-proj="${(p.name||'').replace(/"/g,'')}">${imgs.map(u=>`<img loading="lazy" referrerpolicy="no-referrer" src="${u}" onerror="this.style.visibility='hidden'">`).join("")}</div>`;
   const wkClip=(s,max)=>{ s=clean(s); if(!s||s==="لا يوجد")return ""; s=s.replace(/\s+/g," ").trim(); return s.length<=max?s:s.slice(0,max).replace(/\s+\S*$/,"").trim()+" …"; };
   const es=wkClip(p.exec_summary,300);
@@ -13995,7 +13992,7 @@ var PM={code:null,edit:false};
 function pmOpen(code,edit){ var p=(DATA||[]).find(function(x){ return String(x.code)===String(code); }); if(!p) return; PM.code=p.code; PM.edit=!!edit;
   var ov=document.getElementById("pmModal"); if(!ov){ ov=document.createElement("div"); ov.id="pmModal"; ov.className="pm-ov noprint"; ov.onclick=function(e){ if(e.target===ov) pmClose(); }; document.body.appendChild(ov); }
   var r=analyzeProject(p), cat=_dxCatOf(r), dev=_dxDev(p), v=_dxBase(p), sp=v?_dxN(p.disbursed)/v:null;
-  var imgs=[p.img1,p.img2,p.img3,p.img4].map(driveImg).filter(Boolean);
+  var imgs=_repImgs(p);
   var kp=function(l,val,cls){ return '<div class="pm-k'+(cls?" "+cls:"")+'"><span>'+l+'</span><b>'+val+'</b></div>'; };
   var secs=PE_FIELDS.map(function(s){ return '<section class="pm-sec'+(s[0]==="آخر المستجدات"?" wide":"")+'"><h4>'+s[0]+'</h4><div class="pm-rows">'+s[1].map(function(f){ var ed=p._orig&&(f[0] in p._orig);
       return '<div class="pm-r'+(f[2]==="a"?" a":"")+(ed?" ed":"")+'"><span>'+f[1]+(ed?' <i title="معدّل يدوياً">●</i>':'')+'</span>'+(PM.edit?_peInput(f[0],f[2],p[f[0]]):'<b>'+_peShow(f[2],p[f[0]])+'</b>')+'</div>'; }).join("")+'</div></section>'; }).join("");
@@ -14059,7 +14056,7 @@ function projCard(code,tab){ var p=(DATA||[]).find(function(x){ return String(x.
   try{ setNavActive("projreg"); }catch(e){} PCARD.code=p.code; PCARD._p=p; if(tab) PCARD.tab=tab; else if(PCARD._last!==p.code) PCARD.tab="ov"; PCARD._last=p.code;
   RERENDER=function(){ projCard(p.code,PCARD.tab); }; ANSWER_TITLE=""; IS_REPORT=false; REPORT_CTX=null; PRINT_NAME="بطاقة مشروع — "+(p.alias||p.name); _dxSetHash("card="+encodeURIComponent(p.code));
   var r=analyzeProject(p), cat=_dxCatOf(r), dev=_dxDev(p), t=_dxTime(p), v=_dxBase(p), orig=_dxOrig(p), dis=_dxN(p.disbursed), und=_dxN(p.under_proc), sp=v?dis/v:0, a=r.a||0, pl=r.pl;
-  var q=esc(p.code).replace(/'/g,"\\'"), imgs=[p.img1,p.img2,p.img3,p.img4].map(driveImg).filter(Boolean);
+  var q=esc(p.code).replace(/'/g,"\\'"), imgs=_repImgs(p);
   var ico=function(n){ var I={sec:'<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/>',reg:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/>',ctr:'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/>',cns:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',pm:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/>',typ:'<path d="M4 7h16M4 12h16M4 17h10"/>'}; return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(I[n]||"")+'</svg>'; };
   var pmName=(String(p.pm||"").split(/\n|\|/).map(function(s){ return s.trim(); }).filter(function(s){ return /[؀-ۿA-Za-z]/.test(s); })[0])||"";
   var ringC=2*Math.PI*34, ring='<svg class="pc4-ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" class="bg"/><circle cx="42" cy="42" r="34" class="fg" style="stroke-dasharray:'+(ringC*Math.min(1,a)).toFixed(1)+' '+ringC.toFixed(1)+'"/></svg><div class="pc4-rv"><b>'+Math.round(a*100)+'<small>%</small></b><span>الإنجاز</span></div>';
@@ -14580,7 +14577,7 @@ function _hmgRing(p){ var a=0; try{ a=analyzeProject(p).a||0; }catch(e){ a=pct(p
   var ticks=""; for(var i=0;i<36;i++){ var ang=i*10*Math.PI/180, r1=31, r2=i%3?33:34.5; ticks+='<line x1="'+(36+r1*Math.sin(ang)).toFixed(1)+'" y1="'+(36-r1*Math.cos(ang)).toFixed(1)+'" x2="'+(36+r2*Math.sin(ang)).toFixed(1)+'" y2="'+(36-r2*Math.cos(ang)).toFixed(1)+'"/>'; }
   return '<span class="hmg-rg" title="الإنجاز الفعلي '+Math.round(a*100)+'%"><svg viewBox="0 0 72 72"><defs><linearGradient id="'+id+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F0D9A0"/><stop offset="1" stop-color="#B8954F"/></linearGradient></defs><g class="tk">'+ticks+'</g><circle cx="36" cy="36" r="'+R+'" class="bg"/><circle cx="36" cy="36" r="'+R+'" class="fg" stroke="url(#'+id+')" stroke-dasharray="'+(C*a).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/></svg><b>'+Math.round(a*100)+'<small>%</small></b><em>الإنجاز</em></span>'; }
 function _hmgHTML(D){ var projs=[], slides=[];
-  D.forEach(function(p){ var u=[p.img1,p.img2,p.img3,p.img4].map(driveImg).filter(Boolean); if(!u.length) return; var pi=projs.length; projs.push({p:p,u:u}); u.forEach(function(x){ slides.push({pi:pi,u:x}); }); });
+  D.forEach(function(p){ var u=_repImgs(p); if(!u.length) return; var pi=projs.length; projs.push({p:p,u:u}); u.forEach(function(x){ slides.push({pi:pi,u:x}); }); });
   HMG.slides=slides; HMG.projs=projs; HMG.i=0;
   var head='<header><h3>صور المشاريع</h3><div class="hmg-tl">'+(slides.length?'<button class="hmg-pj" onclick="hmgProj(-1)" title="المشروع السابق">›</button><div class="hmg-dd"><button class="hmg-ddb" onclick="event.stopPropagation();hmgDD()" title="اختر مشروعاً"><span id="hmgDDl">'+esc(projs[0].p.code)+'</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="hmg-ddm" id="hmgDDm" onclick="event.stopPropagation()"><input placeholder="ابحث عن مشروع…" oninput="hmgDDf(this.value)"><div class="hmg-ddl">'+projs.map(function(o,j){ return '<button data-j="'+j+'" data-s="'+esc(_lcNorm((o.p.code||"")+" "+(o.p.alias||o.p.name)+" "+(o.p.sector||"")))+'" onclick="hmgGoProj('+j+');hmgDD(false)"><b>'+esc(o.p.code)+'</b><span>'+esc(o.p.alias||o.p.name)+'</span><em>'+ar(o.u.length)+' صور</em></button>'; }).join("")+'</div></div></div><button class="hmg-pj" onclick="hmgProj(1)" title="المشروع التالي">‹</button>':'')+'<span class="hmg-cnt" id="hmgCnt">'+(slides.length?ar(1)+' / '+ar(slides.length):'')+'</span></div></header>';
   if(!slides.length) return '<section class="hm-card hmg">'+head+'<div class="hb-empty">لا توجد صور مشاريع في البيانات الحالية.</div></section>';
@@ -14632,7 +14629,7 @@ function _rxFoot(t){ return '<footer class="rx-end"><img src="'+LOGO_W+'" alt="�
 function rxProject(p){
   var r=analyzeProject(p), a=r.a||0, pl=r.pl, d=_rxDev(p), cat=_dxCatOf(r), C=DX_CAT[cat], t=_dxTime(p);
   var orig=_dxOrig(p), after=_dxBase(p), chg=after-orig, dis=_dxN(p.disbursed), under=_dxN(p.under_proc), remain=toNum(p.remaining); if(remain==null) remain=Math.max(0,after-dis-under);
-  var imgs=[p.img1,p.img2,p.img3,p.img4].map(driveImg).filter(Boolean);
+  var imgs=_repImgs(p);
   var peers=DATA.filter(function(x){ return x.sector===p.sector; }).map(analyzeProject), sA=_wProg(peers).a||0;
   var rank=peers.slice().sort(function(x,y){ return (y.a||0)-(x.a||0); }).findIndex(function(x){ return x.p===p; })+1;
   var spend=after?dis/after:0;
@@ -15186,7 +15183,7 @@ function _genSlides(L,title,dim){ var X=_mgrData(L), M=_dxM, N=X.n, SEC={}, _cur
   var row4=function(x,i){ var s=SL[x.st]||["—",""]; return '<tr><td class="n">'+ar(i+1)+'</td><td class="nm"><b>'+esc(x.p.name||"")+'</b><small>'+esc(x.p.code)+'</small></td><td>'+esc(x.p.sector||"—")+'<small>'+esc(x.p.region||"")+'</small></td><td class="ct">'+esc(clean(x.p.contractor))+'</td><td class="vv">'+M(x.v)+'</td><td class="pg"><b>'+_dxPct(x.a)+'</b> / '+(x.pl!=null?_dxPct(x.pl):"—")+'<u><i style="width:'+(x.a*100).toFixed(0)+'%"></i><s style="right:'+((x.pl||0)*100).toFixed(0)+'%"></s></u></td><td class="c">'+_mgrPct(x.d,x.v)+'</td><td class="c dt">'+esc(fmtDateTxt(endDateOf(x.p))||"—")+'</td><td><i class="gx-s '+s[1]+'">'+s[0]+'</i>'+(x.st==="run"&&x.cat!=="ok"&&x.cat!=="ns"?_mgrPill(x.cat):'')+'</td></tr>'; };
   var P4=8; for(var j=0;j<A.length;j+=P4){ var c4=A.slice(j,j+P4), n4=Math.ceil(A.length/P4); pages.push(["قائمة المشاريع"+(n4>1?' <em>('+ar(j/P4+1)+' من '+ar(n4)+')</em>':''),_arPrj(A.length)+" مرتبة حسب الحالة ثم القيمة",'<table class="mg-tb">'+'<thead>'+head4+'</thead><tbody>'+c4.map(function(x,k){ return row4(x,j+k); }).join("")+'</tbody></table>']); }
   /* صور المشاريع: فاصل ثم شريحة لكل مشروع (حتى 4 صور) */ _cur="photos";
-  var PH=X.rows.map(function(x){ var u=[x.p.img1,x.p.img2,x.p.img3,x.p.img4].map(function(v){ try{ return driveImg(v); }catch(e){ return ""; } }).filter(Boolean); return {x:x,u:u.filter(function(v,k){ return u.indexOf(v)===k; }).slice(0,4)}; }).filter(function(o){ return o.u.length; });
+  var PH=X.rows.map(function(x){ var u=_repImgs(x.p); return {x:x,u:u.filter(function(v,k){ return u.indexOf(v)===k; }).slice(0,4)}; }).filter(function(o){ return o.u.length; });
   if(PH.length){ pages.push({raw:function(no,tot){ return '<section class="mgs m5 gcv gdv"><div class="gcv-in"><img class="gcv-lg" src="'+LOGO_W+'" alt="ريف"><span class="gcv-k">'+esc(MGR_LBL)+'</span><h1>صور المشاريع</h1><p>'+_arPrj(PH.length)+' · من سجل التصوير الميداني</p></div><div class="gcv-ft"><span>'+esc(MONTHLBL)+'</span><b>'+ar(no)+' / '+ar(tot)+'</b></div></section>'; }});
     PH.forEach(function(o){ var p=o.x.p, n=o.u.length;
       pages.push([esc(p.alias||p.name||""),"",'<div class="gph4 g2ph n'+n+'">'+o.u.map(function(u){ return '<figure><img src="'+esc(u)+'" alt="" loading="eager" onerror="this.parentNode.classList.add(\'err\')"></figure>'; }).join("")+'</div>']); }); }
@@ -15710,7 +15707,7 @@ function _brfBody(s,X){ var pc=function(x){ return _dxPct(x); };
     return '<div class="brf-st"><div class="brf-dn" style="background:conic-gradient('+stops+')"><div><b>'+ar(X.n)+'</b><span>مشروع</span></div></div><div class="brf-stl">'
       +order.map(function(k,i){ return '<div style="--d:'+(0.3+i*0.12)+'s"><i style="background:'+DX_CAT[k].c+'"></i><span>'+DX_CAT[k].l+'</span><b>'+ar(X.cnt[k])+'</b><em>'+_dxPct(X.cnt[k]/tot)+'<small>'+_dxM(X.catV[k]||0)+'</small></em></div>'; }).join("")
       +'<div class="brf-split"><span>ضمن المسار <b>'+ar(X.cnt.ok)+'</b></span><span class="bad">خارج المسار <b>'+ar(X.cnt.late+X.cnt.stumb)+'</b></span></div></div></div>'; }
-  if(s.k==="att"){ var r=s.r, p=r.p, imgs=[p.img1,p.img2,p.img3,p.img4].map(function(u){ try{ return driveImg(u); }catch(e){ return u; } }).filter(Boolean), dv=_dxDev(p);
+  if(s.k==="att"){ var r=s.r, p=r.p, imgs=_repImgs(p), dv=_dxDev(p);
     return '<div class="brf-att"><div class="brf-ph">'+(imgs[0]?'<img referrerpolicy="no-referrer" src="'+imgs[0]+'" onerror="this.remove()">':'')+'<span>'+esc(p.code||"")+'</span></div><div class="brf-ai">'
       +'<div class="brf-chips"><span class="c-'+r.cat+'">'+DX_CAT[r.cat].l+'</span><span>'+esc(_brfRegOf(p))+'</span><span>'+esc(p.sector||"")+'</span></div><h2>'+esc(p.name||p.code)+'</h2>'
       +'<div class="brf-pr"><div><span>الإنجاز الفعلي</span><b>'+pc(r.a||0)+'</b><i><u style="--w:'+((r.a||0)*100).toFixed(1)+'%"></u></i></div><div><span>المخطط</span><b>'+pc(r.pl||0)+'</b><i><u class="pl" style="--w:'+((r.pl||0)*100).toFixed(1)+'%"></u></i></div>'+(dv!=null?'<div class="dv"><span>الحيود</span><b>'+(dv<0?'−':'')+_dxPct(Math.abs(dv))+'</b></div>':'')+'</div>'
@@ -16875,7 +16872,7 @@ function projDash(code){ try{setNavActive("pdash");}catch(e){} try{ _initDashGro
   var ntBody=notes.length?('<div class="pd-notes nt2" style="--ntc:'+(_nL.map(function(){ return "minmax(0,1.5fr)"; }).concat(_nS.length?["minmax(0,1fr)"]:[]).join(" "))+'">'+_nL.map(function(x){ return '<div class="pd-note'+(String(x[1]).length>260?" long":"")+'" onclick="this.classList.toggle(\'open\')"><span>'+esc(x[0])+'</span><p>'+hlAppr(esc(x[1]).replace(/\|/g," · ")).replace(/\n+/g,"<br>")+'</p></div>'; }).join("")
     +(_nS.length?'<div class="pd-note pd-short">'+_nS.map(function(x){ return '<div><span>'+esc(x[0])+'</span><b>'+_pdNoteV(x[0],x[1])+'</b></div>'; }).join("")+'</div>':'')+'</div>'):'<div class="dx-empty">لا توجد ملاحظات مسجّلة</div>';
   /* --- الصور --- */
-  var imgs=[p.img1,p.img2,p.img3,p.img4].map(driveImg).filter(Boolean);
+  var imgs=_repImgs(p);
   var galBody='<div class="pds-host" id="pdsHost" data-pds="'+esc(p.name||"")+'">'+_pdsHTML(imgs)+'</div>';
   setTimeout(function(){ pdsStart(); try{ if(typeof cldProjectImages==="function"&&p.name) cldProjectImages(p.name).then(function(u){ var h=document.getElementById("pdsHost"); if(!u||!u.length||!h||h.getAttribute("data-pds")!==String(p.name||"")) return; var L=u.slice(0,12).map(function(x){ return typeof _cldThumb==="function"?_cldThumb(x,1600):x; }); h.innerHTML=_pdsHTML(L); var c=document.querySelector(".g-ph .dx-ch em, .g-ph .dx-cs"); if(c) c.textContent=ar(L.length)+" صور"; pdsStart(); }).catch(function(){}); }catch(e){} },60);
   _dxShow('<div class="dash dash3 dx dx-land pd pdl dxf pdx">'+'<div class="dx-canvas">'+'<div class="dxf-head pd-hd"><div class="dxf-ht"><div class="dxf-tr"><h1>لوحة المشروع</h1>'+tools+'</div></div><div class="dxf-hl"><img class="dxf-logo" src="'+LOGO+'" alt="ريف"></div></div>'+head+kpis
@@ -21342,7 +21339,7 @@ function _cldUpload(file,tag){ var fd=new FormData(); fd.append("file",file); fd
 function _cldList(tag,retry){ // قائمة عامة بالوسم (تتطلب تفعيل Resource list في إعدادات Cloudinary)
   var u="https://res.cloudinary.com/"+CLOUD.name+"/image/list/"+tag+".json?_="+Date.now();
   return fetch(u,{cache:"no-store"}).then(function(r){ if(r.status===404) return {resources:[]}; if(!r.ok)throw new Error("http "+r.status); return r.json(); })
-    .then(function(j){ return (j.resources||[]).map(function(x){ return { url:"https://res.cloudinary.com/"+CLOUD.name+"/image/upload/"+x.public_id+"."+(x.format||"jpg"), pid:x.public_id, at:x.created_at, w:x.width||0, h:x.height||0, tags:(x.tags||[]), cap:(x.context&&x.context.custom&&(x.context.custom.caption||x.context.custom.alt))||"" }; }); })
+    .then(function(j){ return (j.resources||[]).map(function(x){ return { url:"https://res.cloudinary.com/"+CLOUD.name+"/image/upload/"+x.public_id+"."+(x.format||"jpg"), pid:x.public_id, at:x.created_at, w:x.width||0, h:x.height||0, tags:(x.tags||[]), cap:(x.context&&x.context.custom&&(x.context.custom.caption||x.context.custom.alt))||"", pick:(+(x.context&&x.context.custom&&x.context.custom.rpick)||0) }; }); })
     .catch(function(e){ if(retry>0) return new Promise(function(rs){ setTimeout(rs,1500); }).then(function(){ return _cldList(tag,retry-1); }); throw e; }); }
 /* دمج الصور المرفوعة محليًا مع فهرس Cloudinary (الفهرس يتأخر ثوانٍ بعد الرفع) */
 function _cphMerge(items){ var seen={},out=[];
@@ -21376,7 +21373,7 @@ function _cphLoad(quiet){ if(!CPH.proj)return; CPH.loading=true; if(!quiet){ _cp
     else _cphStat("⚠ تعذّر جلب قائمة الصور ("+((err&&err.message)||"خطأ")+") — اضغط «تحديث القائمة» بعد لحظات.","warn");
     _cphRender(); }); }
 function _cphRender(){ var g=document.getElementById("cphGallery"); if(!g)return;
-  var pickedSet={}; CPH.items.forEach(function(it){ if((it.tags||[]).indexOf(_cldTag(CPH.proj)+"_pick")>=0) pickedSet[it.pid]=1; });
+  var pickedSet={}; CPH.items.filter(function(it){ return _cldIsPick(it,_cldTag(CPH.proj)); }).sort(function(a,b){ return (a.pick||9)-(b.pick||9); }).forEach(function(it){ pickedSet[it.pid]=1; });
   CPH._picked=CPH._picked||pickedSet;
   var cnt=Object.keys(CPH._picked).length;
   var localSet={}; (CPH.local||[]).forEach(function(x){ localSet[x.pid]=1; });
@@ -21394,10 +21391,11 @@ function _cphSavePicks(){ if(CPH._saving)return; if(!CPH.proj){ _cphStat("اخت
   var picked=Object.keys(CPH._picked||{}); var all=(CPH.items||[]).map(function(x){return x.pid;});
   if(!all.length){ _cphStat("لا توجد صور لهذا المشروع بعد.","warn"); return; }
   var pickTag=_cldTag(CPH.proj)+"_pick"; CPH._saving=true; _cphStat("● جارٍ حفظ التحديد…","ok");
-  fetch("/.netlify/functions/pick-images",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({projTag:_cldTag(CPH.proj),picked:picked,all:all})})
+  fetch("/.netlify/functions/pick-images",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({projTag:_cldTag(CPH.proj),picked:picked,clear:(CPH.items||[]).concat(CPH.local||[]).filter(function(x){ return _cldIsPick(x,_cldTag(CPH.proj))&&picked.indexOf(x.pid)<0; }).map(function(x){ return x.pid; })})})
   .then(function(r){ return r.json().catch(function(){ throw new Error("رد غير صالح من الخادم ("+r.status+")"); }); })
   .then(function(j){ CPH._saving=false;
-    if(j&&j.ok){ (CPH.items||[]).forEach(function(it){ var t=(it.tags||[]).filter(function(x){return x!==pickTag;}); if(CPH._picked&&CPH._picked[it.pid]) t.push(pickTag); it.tags=t; });
+    if(j&&j.ok){ (CPH.items||[]).concat(CPH.local||[]).forEach(function(it){ var k=picked.indexOf(it.pid); it.pick=k>=0?k+1:0; });
+      (CPH.items||[]).forEach(function(it){ var t=(it.tags||[]).filter(function(x){return x!==pickTag;}); if(CPH._picked&&CPH._picked[it.pid]) t.push(pickTag); it.tags=t; });
       (CPH.local||[]).forEach(function(it){ var t=(it.tags||[]).filter(function(x){return x!==pickTag;}); if(CPH._picked&&CPH._picked[it.pid]) t.push(pickTag); it.tags=t; });
       try{ cldInvalidate(CPH.proj); }catch(e){}
       _cphStat("✓ تم حفظ "+ar(picked.length)+" صورة للتقارير (قد تستغرق لحظات للظهور في التقارير).","ok"); _cphRender(); }
@@ -21429,9 +21427,11 @@ function _cphUploadPick(inp){ var fs=inp&&inp.files;
   } next(); }
 function _iaCompressFile(file){ return new Promise(function(res){ try{ var url=URL.createObjectURL(file); var img=new Image(); img.onload=function(){ var MAX=1920,w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,MAX/Math.max(w,h)); var cv=document.createElement("canvas"); cv.width=Math.round(w*sc); cv.height=Math.round(h*sc); cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url); cv.toBlob(function(b){ res(b||file); },"image/jpeg",0.82); }; img.onerror=function(){ URL.revokeObjectURL(url); res(file); }; img.src=url; }catch(e){ res(file); } }); }
 /* اختيار أفضل 4 صور من قائمة موسومة: المختارة للتقارير أولًا ثم الأحدث */
-function _cldPickFrom(items,tag){ var arr=items||[];
-  var pk=arr.filter(function(x){ return (x.tags||[]).indexOf(tag+"_pick")>=0; });
-  return (pk.length?pk:arr).sort(function(a,b){ return (b.at||"").localeCompare(a.at||""); }).slice(0,4).map(function(x){ return x.url; }); }
+function _cldIsPick(x,tag){ return !!(x&&(x.pick>0||(x.tags||[]).indexOf(tag+"_pick")>=0)); }
+function _cldPickFrom(items,tag){ var arr=(items||[]).slice();
+  var pk=arr.filter(function(x){ return _cldIsPick(x,tag); }).sort(function(a,b){ return ((a.pick||9)-(b.pick||9))||(b.at||"").localeCompare(a.at||""); });
+  if(pk.length) return pk.slice(0,4).map(function(x){ return x.url; });
+  return arr.sort(function(a,b){ return (b.at||"").localeCompare(a.at||""); }).slice(0,4).map(function(x){ return x.url; }); }
 /* فهرس صور كل المشاريع — طلب واحد للوسم العام ثم فحص المتبقّي بتزامن محدود */
 function cldWarmAll(force){ if(_CLDWARM && !force) return _CLDWARM;
   var names=((typeof DATA!=="undefined"&&DATA)?DATA:[]).map(function(p){return p&&p.name;}).filter(Boolean);
@@ -21453,7 +21453,16 @@ function cldWarmAll(force){ if(_CLDWARM && !force) return _CLDWARM;
       pump(); });
   });
   return _CLDWARM; }
-function cldImgsFor(p){ try{ var tg=_cldTag(p&&p.name); var u=_CLDCACHE[tg]; return (u&&u.length)?u.slice():[]; }catch(e){ return []; } }
+/* بعد اكتمال فهرس الصور: يُعاد رسم التقرير المفتوح مرة واحدة لتظهر الصور المختارة بدل البديلة */
+var _CLDHK=false;
+function _cldHook(){ if(_CLDIDX||_CLDHK||typeof cldWarmAll!=="function") return; _CLDHK=true;
+  cldWarmAll().then(function(){ _CLDHK=false; _CLDRERAN=true;
+    if(typeof RERENDER==="function" && RERENDER){ SILENT_RENDER=true; try{ RERENDER(); }catch(e){} SILENT_RENDER=false; } }); }
+/* المصدر الموحّد لصور المشروع في كل التقارير: الصور الأربع المختارة من «صور المشاريع (سحابية)» أولًا، ثم صور الشيت */
+function _repImgs(p){ var c=[]; try{ c=cldImgsFor(p)||[]; }catch(e){ c=[]; }
+  if(!c.length){ try{ c=[p.img1,p.img2,p.img3,p.img4].map(function(v){ try{ return driveImg(v); }catch(e){ return ""; } }).filter(Boolean); }catch(e){ c=[]; } }
+  return c.filter(function(v,k){ return v&&c.indexOf(v)===k; }).slice(0,4); }
+function cldImgsFor(p){ try{ _cldHook(); }catch(e){} try{ var tg=_cldTag(p&&p.name); var u=_CLDCACHE[tg]; return (u&&u.length)?u.slice():[]; }catch(e){ return []; } }
 function cldInvalidate(projName){ try{ if(projName) delete _CLDCACHE[_cldTag(projName)]; else _CLDCACHE={}; }catch(e){} _CLDIDX=null; _CLDWARM=null; _CLDRERAN=false; }
 // جلب صور مشروع للتقارير (يرجّع Promise بمصفوفة روابط)
 function cldProjectImages(projName){ var pt=_cldTag(projName);
@@ -21466,7 +21475,7 @@ function cldProjectImages(projName){ var pt=_cldTag(projName);
 (function _cldBootWarm(n){ try{ if(typeof DATA!=="undefined"&&DATA&&DATA.length){ cldWarmAll(); return; } }catch(e){}
   if(n<25) setTimeout(function(){ _cldBootWarm(n+1); },1000); })(0);
 function _cldListPick(projTag){ return fetch("https://res.cloudinary.com/"+CLOUD.name+"/image/list/"+projTag+"_pick.json?_="+Date.now(),{cache:"no-store"}).then(function(r){ if(!r.ok)throw 0; return r.json(); }).then(function(j){ return (j.resources||[]).map(function(x){ return { url:"https://res.cloudinary.com/"+CLOUD.name+"/image/upload/"+x.public_id+"."+(x.format||"jpg"), pid:x.public_id }; }); }).catch(function(){ return []; }); }
-try{ window.cloudPhotosOpen=cloudPhotosOpen; window._cphPick=_cphPick; window._cphUploadPick=_cphUploadPick; window.cldProjectImages=cldProjectImages; window._cphToggle=_cphToggle; window._cphSavePicks=_cphSavePicks; window._cphLoad=_cphLoad; window.cldWarmAll=cldWarmAll; window.cldImgsFor=cldImgsFor; window.cldInvalidate=cldInvalidate; }catch(e){}
+try{ window.cloudPhotosOpen=cloudPhotosOpen; window._cphPick=_cphPick; window._cphUploadPick=_cphUploadPick; window.cldProjectImages=cldProjectImages; window._cphToggle=_cphToggle; window._cphSavePicks=_cphSavePicks; window._cphLoad=_cphLoad; window.cldWarmAll=cldWarmAll; window.cldImgsFor=cldImgsFor; window._repImgs=_repImgs; window.cldInvalidate=cldInvalidate; }catch(e){}
 
 </script>
 
