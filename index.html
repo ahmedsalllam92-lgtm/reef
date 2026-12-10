@@ -15176,7 +15176,7 @@ function _genSlides(L,title,dim){ var X=_mgrData(L), M=_dxM, pages=[], N=X.n;
     +'<div class="gcv-ft"><span>'+esc(MONTHLBL)+'</span><b>'+ar(no)+' / '+ar(tot)+'</b></div></section>'; }});
   return pages.map(function(pg,i){ return pg.raw?pg.raw(i+1,pages.length):_mgrShell(i+1,pg[0],pg[1],pg[2],pages.length); }).join(""); }
 function genReportOpen(L,title,dim){ MGR_LBL="التقرير العام · "+title; IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE="تقرير عام — "+title; PRINT_NAME="تقرير عام - "+title+" - "+MONTHLBL;
-  var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">→ تعديل الاختيار</button><span>التقرير العام بالمؤشرات — '+esc(title)+' · '+_arPrj(L.length)+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button></div>';
+  var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">→ تعديل الاختيار</button><span>التقرير العام بالمؤشرات — '+esc(title)+' · '+_arPrj(L.length)+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>';
   show(bar+'<div class="report mgr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+_genSlides(L,title,dim)+'</div>'); MGR_LBL="تقرير مدير الإدارة"; setTimeout(_mgrFit,30); }
 try{ window.genReportOpen=genReportOpen; }catch(e){}
 
@@ -15264,7 +15264,7 @@ function _mgrSlides(){ var X=_mgrData(), out=[], M=_dxM;
   pages.push(["المشاريع في إجراءات السحب","المشاريع المحدّدة في ملف المحفظة بلون #595959 في خلية اسم المشروع",band5+cards5]);
   return pages.map(function(pg,i){ return _mgrShell(i+1,pg[0],pg[1],pg[2],pages.length); }).join(""); }
 function mgrReportOpen(){ try{ setNavActive("report"); }catch(e){} IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE="تقرير مدير الإدارة"; PRINT_NAME="تقرير مدير الإدارة - "+MONTHLBL; RERENDER=function(){ mgrReportOpen(); }; RERENDER._inplace=true;
-  var bar='<div class="rp-ready noprint mg-bar"><button onclick="navHome()">→ الرئيسية</button><span>تقرير مدير الإدارة — '+esc(MONTHLBL)+' · '+_arPrj(DATA.length)+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button></div>';
+  var bar='<div class="rp-ready noprint mg-bar"><button onclick="navHome()">→ الرئيسية</button><span>تقرير مدير الإدارة — '+esc(MONTHLBL)+' · '+_arPrj(DATA.length)+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>';
   show(bar+'<div class="report mgr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+_mgrSlides()+'</div>'); setTimeout(_mgrFit,30); }
 function _mgrFit(){ try{ var r=document.querySelector(".mgr"); if(!r) return; var w=r.clientWidth-(parseFloat(getComputedStyle(r).paddingLeft)||0)*2; var fs=document.fullscreenElement===r||document.webkitFullscreenElement===r; var k=fs?Math.min(innerWidth/1280,innerHeight/720):Math.min(1,w/1280); r.style.setProperty("--mgz",k.toFixed(4)); }catch(e){} }
 function mgrPrint(){ document.body.classList.add("mgr-print"); try{ printAnswer(); }catch(e){ window.print(); } setTimeout(function(){ document.body.classList.remove("mgr-print"); },1500); }
@@ -27898,7 +27898,7 @@ window.rsdRefresh=function(){ var w=document.querySelector(".rsd-wrap"); if(!w) 
   try{ if(keepFs) MGF.i=cur; _mgrFit(); }catch(e){} };
 window.stalledOpen=function(L,ttl){ try{ setNavActive("report"); }catch(e){} IS_REPORT=true; ANSWER_TITLE="المشاريع المتعثرة والمتأخرة"; PRINT_NAME="المشاريع المتعثرة والمتأخرة - "+(typeof MONTHLBL!=="undefined"?MONTHLBL:"");
   L=L||_rpList(); ttl=ttl||_rpTitle(); RERENDER=function(){ rsdRefresh(); }; RERENDER._inplace=true;
-  var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">'+_rpBackLbl()+'</button><span>المشاريع المتعثرة والمتأخرة · '+E(ttl)+(canEdit()?' · <small>سبب التأخر قابل للتعديل بالضغط عليه ويُحفظ تلقائياً</small>':'')+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button></div>';
+  var bar='<div class="rp-ready noprint mg-bar"><button onclick="_rpBack()">'+_rpBackLbl()+'</button><span>المشاريع المتعثرة والمتأخرة · '+E(ttl)+(canEdit()?' · <small>سبب التأخر قابل للتعديل بالضغط عليه ويُحفظ تلقائياً</small>':'')+'</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>';
   show(bar+'<div class="report mgr rsd-wrap" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+slides(L,ttl)+'</div>'); setTimeout(_mgrFit,30);
   loadRS(); };
 
