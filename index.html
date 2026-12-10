@@ -15290,11 +15290,13 @@ function _gen2Scope(X){ var R=X.rows.map(function(x){ var p=x.p, pl=null, sc=[];
     return {x:x,cap:cap,wk:wk,wl:wl}; }).filter(function(o){ return o.cap||o.wk; }).sort(function(a,b){ return String(a.x.p.sector||"").localeCompare(String(b.x.p.sector||""),"ar")||(b.x.v-a.x.v); });
   if(!R.length) return []; var secs={}; R.forEach(function(o){ secs[o.x.p.sector||"—"]=1; }); var SK=Object.keys(secs), nS=SK.length, pages=[];
   /* ارتفاع تقديري لكل كارت حسب طول النص وعرض الصندوق (يمتدّ الصندوق على العرض كله إن لم يوجد الآخر) ثم توزيع الكروت على الشرائح بلا قصّ */
-  R.forEach(function(o){ var both=o.wk&&o.cap, cpl=both?58:112;
-    var ln=function(t){ return t?Math.min(7,Math.max(1,Math.ceil(String(t).length/cpl))):0; };
-    o.lw=ln(o.wk); o.lc=ln(o.cap);
-    o.h=Math.max(122,52+Math.max(o.lw,o.lc)*20.5); });
-  var CH=[], cur=[], used=0, BUD=790, GAP=10;
+  /* عدد الأسطر يُقاس فعلياً بخط الشريحة (13px) على عرض كل صندوق: الكارت 1184px، العمود الأول 290px، والصندوقان 467/373px أو 852px منفرداً */
+  var _cx=null; try{ _cx=document.createElement("canvas").getContext("2d"); _cx.font='600 13px '+(getComputedStyle(document.body).fontFamily||"sans-serif"); }catch(e){ _cx=null; }
+  var lines=function(t,w){ if(!t) return 0; t=String(t); if(!_cx) return Math.max(1,Math.ceil(t.length*6.6/w)); var W=t.split(" "), n=1, cur=""; W.forEach(function(x){ var c=cur?cur+" "+x:x; if(_cx.measureText(c).width>w&&cur){ n++; cur=x; } else cur=c; }); return n; };
+  R.forEach(function(o){ var both=o.wk&&o.cap;
+    o.lw=Math.min(20,lines(o.wk,both?440:826)); o.lc=Math.min(20,lines(o.cap,both?346:826));
+    o.h=Math.max(96,62+Math.max(o.lw,o.lc)*20.2); });
+  var CH=[], cur=[], used=0, BUD=536, GAP=10;
   R.forEach(function(o){ var add=o.h+(cur.length?GAP:0); if(cur.length&&(used+add>BUD||cur.length>=5)){ CH.push(cur); cur=[]; used=0; add=o.h; } cur.push(o); used+=add; });
   if(cur.length) CH.push(cur); var np=CH.length;
   var PAL=["#1E6B45","#B8862B","#3F6E8C","#A4533A","#6B5B95","#2E7D7A","#8A6A22","#5B7F3A"], col=function(sc){ var i=SK.indexOf(sc||"—"); return PAL[(i<0?0:i)%PAL.length]; };
