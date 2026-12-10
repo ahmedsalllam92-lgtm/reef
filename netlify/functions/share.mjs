@@ -24,6 +24,7 @@ function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L 
   if (o.visitors.length) { o.by = o.visitors.map(x => x.n).join("، "); if (!o.role) o.role = o.visitors[0].r || ""; }
   if (!o.code && !o.name) return null; return Object.assign({}, prev || {}, o); }
 // الحضور: متجر مستقل · ملف الشخص p_<فريق>_<بصمة الاسم> (الصورة المرجعية + بصمة الوجه) · سجل r_<يوم>_<وقت>_<عشوائي>
+const pickStore = () => globalThis.__REEF_PICK_STORE || getStore({ name: "reef-picks", consistency: "strong" });
 const attStore = () => globalThis.__REEF_ATT_STORE || getStore({ name: "reef-att", consistency: "strong" });
 /* الجهات قابلة للتعديل من صفحة الإدارة (المتجر: ents) — office: مبنى ثابت · project: موقع المشروع الذي يختاره عند أول تسجيل */
 const ATT_DEF = [{ g: 1, name: "إدارة المشاريع", kind: "office", r: 100, ll: null }, { g: 2, name: "المنظور الشامل", kind: "project", r: 200, ll: null }, { g: 3, name: "مدارات", kind: "project", r: 200, ll: null }];
@@ -286,6 +287,15 @@ export default async (req) => {
       if (used >= HD_DAY) return J(200, { ok: false, error: "تم استخدام الحد اليومي للصور عالية الدقة (" + HD_DAY + " مرات) — يتجدد غدًا" });
       await G.setJSON(dk, { n: used + 1 }).catch(() => {});
       return J(200, { ok: true, key: k, used: used + 1, max: HD_DAY, tiles: 300 });
+    }
+    // ===== صور التقارير المختارة لكل مشروع (حتى 4، بالترتيب) — مصدر واحد يقرؤه كل التقارير =====
+    if (d.action === "pick_get") { const m = (await pickStore().get("map", { type: "json" }).catch(() => null)) || {}; return J(200, { ok: true, map: m }); }
+    if (d.action === "pick_put") {
+      const tag = clean(d.tag, 40); if (!/^reef_[a-z0-9_]{2,30}$/.test(tag) || /_pick$/.test(tag)) return J(400, { error: "وسم المشروع غير صالح" });
+      const ids = (Array.isArray(d.picked) ? d.picked : []).map(x => String(x || "")).filter(x => /^[A-Za-z0-9_\-\/.]{3,200}$/.test(x));
+      const L = [...new Set(ids)].slice(0, 4), P = pickStore(), m = (await P.get("map", { type: "json" }).catch(() => null)) || {};
+      if (L.length) m[tag] = { p: L, at: Date.now() }; else delete m[tag];
+      await P.setJSON("map", m); return J(200, { ok: true, picked: L.length });
     }
     if (d.action === "geo_fix_get") { const f = (await geoStore().get("fix", { type: "json" }).catch(() => null)) || {}; return J(200, { ok: true, fix: f }); }
     if (d.action === "geo_fix_put") {

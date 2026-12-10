@@ -15287,16 +15287,25 @@ function _gen2Scope(X){ var R=X.rows.map(function(x){ var p=x.p, pl=null, sc=[];
     var cap=pl&&pl.cap?String(pl.cap).replace(/\s+/g," ").trim():"", wk=sc.map(function(c){ return String(c.idea||"").replace(/\s+/g," ").trim(); }).filter(Boolean).join(" · "), wl="نطاق العمل";
     if(!wk){ var cm=_dxTxt(p.components); if(cm){ wk=String(cm).replace(/\s+/g," ").trim(); wl="مكوّنات المشروع"; } }
     return {x:x,cap:cap,wk:wk,wl:wl}; }).filter(function(o){ return o.cap||o.wk; }).sort(function(a,b){ return String(a.x.p.sector||"").localeCompare(String(b.x.p.sector||""),"ar")||(b.x.v-a.x.v); });
-  if(!R.length) return []; var secs={}; R.forEach(function(o){ secs[o.x.p.sector||"—"]=1; }); var SK=Object.keys(secs), nS=SK.length, PER=4, pages=[], np=Math.ceil(R.length/PER);
+  if(!R.length) return []; var secs={}; R.forEach(function(o){ secs[o.x.p.sector||"—"]=1; }); var SK=Object.keys(secs), nS=SK.length, pages=[];
+  /* ارتفاع تقديري لكل كارت حسب طول النص وعرض الصندوق (يمتدّ الصندوق على العرض كله إن لم يوجد الآخر) ثم توزيع الكروت على الشرائح بلا قصّ */
+  R.forEach(function(o){ var both=o.wk&&o.cap, cpl=both?58:112;
+    var ln=function(t){ return t?Math.min(7,Math.max(1,Math.ceil(String(t).length/cpl))):0; };
+    o.lw=ln(o.wk); o.lc=ln(o.cap);
+    o.h=Math.max(122,52+Math.max(o.lw,o.lc)*20.5); });
+  var CH=[], cur=[], used=0, BUD=790, GAP=10;
+  R.forEach(function(o){ var add=o.h+(cur.length?GAP:0); if(cur.length&&(used+add>BUD||cur.length>=5)){ CH.push(cur); cur=[]; used=0; add=o.h; } cur.push(o); used+=add; });
+  if(cur.length) CH.push(cur); var np=CH.length;
   var PAL=["#1E6B45","#B8862B","#3F6E8C","#A4533A","#6B5B95","#2E7D7A","#8A6A22","#5B7F3A"], col=function(sc){ var i=SK.indexOf(sc||"—"); return PAL[(i<0?0:i)%PAL.length]; };
   var nW=R.filter(function(o){ return o.wk; }).length, nC=R.filter(function(o){ return o.cap; }).length;
-  for(var i=0;i<R.length;i+=PER){ var ch=R.slice(i,i+PER);
+  CH.forEach(function(ch,pi){
     var kp='<div class="g2-sk"><div><b>'+ar(nW)+'</b><span>مشروع بنطاق عمل محدد</span></div><div><b>'+ar(nC)+'</b><span>مشروع بطاقة إنتاجية</span></div><div><b>'+ar(nS)+'</b><span>'+(nS>2&&nS<11?"قطاعات":"قطاع")+'</span></div></div>';
     var cards=ch.map(function(o){ var p=o.x.p, a=Math.min(1,o.x.a||0);
-      return '<div class="g2-sc" style="--c:'+col(p.sector)+'"><div class="in"><b>'+_g2Nm(p)+'</b><small><i>'+esc(p.sector||"")+'</i>'+esc(p.code)+' · '+esc(p.region||"")+'</small><div class="mv"><em>'+_dxM(o.x.v)+'</em><span>الإنجاز <b>'+_dxPct(a)+'</b></span></div><u><i style="width:'+(a*100).toFixed(0)+'%"></i></u></div>'
-        +'<div class="bx wk"><span class="lb">'+_g2Ic("doc",15)+o.wl+'</span><p>'+(o.wk?esc(o.wk):'<span class="na">غير محدد</span>')+'</p></div>'
-        +'<div class="bx cp"><span class="lb">'+_g2Ic("trend",15)+'الطاقة الإنتاجية</span><p>'+(o.cap?esc(o.cap):'<span class="na">لا تنطبق / غير محددة</span>')+'</p></div></div>'; }).join("");
-    pages.push(["نطاق المشاريع"+(np>1?' <em>('+ar(i/PER+1)+' من '+ar(np)+')</em>':''),"نطاق العمل = ما ينفّذه المشروع · الطاقة الإنتاجية = ما ينتجه — "+ar(nW)+" بنطاق عمل · "+ar(nC)+" بطاقة إنتاجية",'<div class="g2-scg">'+cards+'</div>']); }
+      return '<div class="g2-sc'+(o.cap&&o.wk?'':' one')+'" style="--c:'+col(p.sector)+';--lw:'+(o.lw||1)+';--lc:'+(o.lc||1)+'"><div class="in"><b>'+_g2Nm(p)+'</b><small><i>'+esc(p.sector||"")+'</i>'+esc(p.code)+' · '+esc(p.region||"")+'</small><div class="mv"><em>'+_dxM(o.x.v)+'</em><span>الإنجاز <b>'+_dxPct(a)+'</b></span></div><u><i style="width:'+(a*100).toFixed(0)+'%"></i></u></div>'
+        +(o.wk?'<div class="bx wk"><span class="lb">'+_g2Ic("doc",15)+o.wl+'</span><p>'+esc(o.wk)+'</p></div>':'')
+        +(o.cap?'<div class="bx cp"><span class="lb">'+_g2Ic("trend",15)+'الطاقة الإنتاجية</span><p>'+esc(o.cap)+'</p></div>':'')+'</div>'; }).join("");
+    var rows=ch.map(function(o){ return 'minmax(0,'+o.h.toFixed(0)+'fr)'; }).join(" ");
+    pages.push(["نطاق المشاريع"+(np>1?' <em>('+ar(pi+1)+' من '+ar(np)+')</em>':''),"نطاق العمل = ما ينفّذه المشروع · الطاقة الإنتاجية = ما ينتجه — "+ar(nW)+" بنطاق عمل · "+ar(nC)+" بطاقة إنتاجية",'<div class="g2-scg" style="grid-template-rows:'+rows+'">'+cards+'</div>']); });
   return pages; }
 /* ===== قائمة «أقسام التقرير» ===== */
 function _gen2Dd(){ var ord=_gen2Order(), ex=_gen2Ex(), on=ord.filter(function(k){ return !ex[k]&&GEN2.cnt[k]; }).length, av=ord.filter(function(k){ return GEN2.cnt[k]; }).length;
@@ -21365,15 +21374,15 @@ function _cphPick(){ var idx=(document.getElementById("cphProj")||{}).value; var
   if(idx===""){ CPH.proj=""; if(inp)inp.disabled=true; document.getElementById("cphGallery").innerHTML=""; return; }
   CPH.proj=DATA[+idx].name||("مشروع"+idx); CPH._picked=null; CPH.local=[]; if(inp)inp.disabled=false; _cphLoad(); }
 function _cphStat(m,cls){ var e=document.getElementById("cphStat"); if(e)e.innerHTML=m?('<span class="mst '+(cls||"")+'">'+m+'</span>'):""; }
-function _cphLoad(quiet){ if(!CPH.proj)return; CPH.loading=true; if(!quiet){ _cphStat("● جارٍ تحميل صور المشروع…","ok"); var _g=document.getElementById("cphGallery"); if(_g&&!(CPH.local&&CPH.local.length)) _g.innerHTML=""; }
-  _cldList(_cldTag(CPH.proj),1).then(function(items){ CPH.loading=false; CPH.items=_cphMerge(items);
+function _cphLoad(quiet){ if(!CPH.proj)return; CPH.loading=true; _cldPkLoad(true); if(!quiet){ _cphStat("● جارٍ تحميل صور المشروع…","ok"); var _g=document.getElementById("cphGallery"); if(_g&&!(CPH.local&&CPH.local.length)) _g.innerHTML=""; }
+  _cldPkLoad().then(function(){ return _cldList(_cldTag(CPH.proj),1); }).then(function(items){ CPH.loading=false; CPH.items=_cphMerge(items);
     _cphStat(CPH.items.length?("✓ "+ar(CPH.items.length)+" صورة"):"لا صور بعد لهذا المشروع — ارفع صورًا.","ok"); _cphRender(); })
   .catch(function(err){ CPH.loading=false; CPH.items=_cphMerge([]);
     if(CPH.items.length) _cphStat("✓ "+ar(CPH.items.length)+" صورة · الفهرس السحابي يتأخّر لحظات بعد الرفع.","ok");
     else _cphStat("⚠ تعذّر جلب قائمة الصور ("+((err&&err.message)||"خطأ")+") — اضغط «تحديث القائمة» بعد لحظات.","warn");
     _cphRender(); }); }
 function _cphRender(){ var g=document.getElementById("cphGallery"); if(!g)return;
-  var pickedSet={}; CPH.items.filter(function(it){ return _cldIsPick(it,_cldTag(CPH.proj)); }).sort(function(a,b){ return (a.pick||9)-(b.pick||9); }).forEach(function(it){ pickedSet[it.pid]=1; });
+  var pickedSet={}; CPH.items.filter(function(it){ return _cldIsPick(it,_cldTag(CPH.proj)); }).sort(function(a,b){ var t=_cldTag(CPH.proj); return (_cldPkOrd(t,a.pid)||a.pick||9)-(_cldPkOrd(t,b.pid)||b.pick||9); }).forEach(function(it){ pickedSet[it.pid]=1; });
   CPH._picked=CPH._picked||pickedSet;
   var cnt=Object.keys(CPH._picked).length;
   var localSet={}; (CPH.local||[]).forEach(function(x){ localSet[x.pid]=1; });
@@ -21391,10 +21400,13 @@ function _cphSavePicks(){ if(CPH._saving)return; if(!CPH.proj){ _cphStat("اخت
   var picked=Object.keys(CPH._picked||{}); var all=(CPH.items||[]).map(function(x){return x.pid;});
   if(!all.length){ _cphStat("لا توجد صور لهذا المشروع بعد.","warn"); return; }
   var pickTag=_cldTag(CPH.proj)+"_pick"; CPH._saving=true; _cphStat("● جارٍ حفظ التحديد…","ok");
-  fetch("/.netlify/functions/pick-images",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({projTag:_cldTag(CPH.proj),picked:picked,clear:(CPH.items||[]).concat(CPH.local||[]).filter(function(x){ return _cldIsPick(x,_cldTag(CPH.proj))&&picked.indexOf(x.pid)<0; }).map(function(x){ return x.pid; })})})
+  var _tg=_cldTag(CPH.proj), _clr=(CPH.items||[]).concat(CPH.local||[]).filter(function(x){ return _cldIsPick(x,_tg)&&picked.indexOf(x.pid)<0; }).map(function(x){ return x.pid; });
+  picked=picked.slice(0,4);
+  fetch("/.netlify/functions/share",{method:"POST",headers:{"content-type":"application/json"},cache:"no-store",body:JSON.stringify({action:"pick_put",tag:_tg,picked:picked})})
   .then(function(r){ return r.json().catch(function(){ throw new Error("رد غير صالح من الخادم ("+r.status+")"); }); })
   .then(function(j){ CPH._saving=false;
-    if(j&&j.ok){ (CPH.items||[]).concat(CPH.local||[]).forEach(function(it){ var k=picked.indexOf(it.pid); it.pick=k>=0?k+1:0; });
+    if(j&&j.ok){ _CLDPK=_CLDPK||{}; if(picked.length) _CLDPK[_tg]={p:picked.slice(),at:Date.now()}; else delete _CLDPK[_tg];
+      try{ fetch("/.netlify/functions/pick-images",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({projTag:_tg,picked:picked,clear:_clr})}).catch(function(){}); }catch(e){} (CPH.items||[]).concat(CPH.local||[]).forEach(function(it){ var k=picked.indexOf(it.pid); it.pick=k>=0?k+1:0; });
       (CPH.items||[]).forEach(function(it){ var t=(it.tags||[]).filter(function(x){return x!==pickTag;}); if(CPH._picked&&CPH._picked[it.pid]) t.push(pickTag); it.tags=t; });
       (CPH.local||[]).forEach(function(it){ var t=(it.tags||[]).filter(function(x){return x!==pickTag;}); if(CPH._picked&&CPH._picked[it.pid]) t.push(pickTag); it.tags=t; });
       try{ cldInvalidate(CPH.proj); }catch(e){}
@@ -21427,9 +21439,19 @@ function _cphUploadPick(inp){ var fs=inp&&inp.files;
   } next(); }
 function _iaCompressFile(file){ return new Promise(function(res){ try{ var url=URL.createObjectURL(file); var img=new Image(); img.onload=function(){ var MAX=1920,w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,MAX/Math.max(w,h)); var cv=document.createElement("canvas"); cv.width=Math.round(w*sc); cv.height=Math.round(h*sc); cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url); cv.toBlob(function(b){ res(b||file); },"image/jpeg",0.82); }; img.onerror=function(){ URL.revokeObjectURL(url); res(file); }; img.src=url; }catch(e){ res(file); } }); }
 /* اختيار أفضل 4 صور من قائمة موسومة: المختارة للتقارير أولًا ثم الأحدث */
-function _cldIsPick(x,tag){ return !!(x&&(x.pick>0||(x.tags||[]).indexOf(tag+"_pick")>=0)); }
+/* خريطة الصور المختارة لكل مشروع (متجر المنصة) — {وسم: {p:[public_id بالترتيب]}} */
+var _CLDPK=null, _CLDPKP=null;
+function _cldPkLoad(force){ if(_CLDPKP&&!force) return _CLDPKP;
+  if(location.protocol==="file:"){ _CLDPK=_CLDPK||{}; return (_CLDPKP=Promise.resolve(_CLDPK)); }
+  _CLDPKP=fetch("/.netlify/functions/share",{method:"POST",headers:{"content-type":"application/json"},cache:"no-store",body:JSON.stringify({action:"pick_get"})})
+    .then(function(r){ return r.json(); }).then(function(j){ _CLDPK=(j&&j.ok&&j.map)||{}; return _CLDPK; })
+    .catch(function(){ _CLDPKP=null; _CLDPK=_CLDPK||{}; return _CLDPK; });
+  return _CLDPKP; }
+function _cldPkOrd(tag,pid){ var m=_CLDPK&&_CLDPK[tag]; if(!m||!m.p) return 0; var k=m.p.indexOf(pid); return k>=0?k+1:0; }
+function _cldIsPick(x,tag){ if(!x) return false; if(_CLDPK&&_CLDPK[tag]) return _cldPkOrd(tag,x.pid)>0; return !!(x.pick>0||(x.tags||[]).indexOf(tag+"_pick")>=0); }
 function _cldPickFrom(items,tag){ var arr=(items||[]).slice();
-  var pk=arr.filter(function(x){ return _cldIsPick(x,tag); }).sort(function(a,b){ return ((a.pick||9)-(b.pick||9))||(b.at||"").localeCompare(a.at||""); });
+  var ord=function(x){ return _cldPkOrd(tag,x.pid)||x.pick||9; };
+  var pk=arr.filter(function(x){ return _cldIsPick(x,tag); }).sort(function(a,b){ return (ord(a)-ord(b))||(b.at||"").localeCompare(a.at||""); });
   if(pk.length) return pk.slice(0,4).map(function(x){ return x.url; });
   return arr.sort(function(a,b){ return (b.at||"").localeCompare(a.at||""); }).slice(0,4).map(function(x){ return x.url; }); }
 /* فهرس صور كل المشاريع — طلب واحد للوسم العام ثم فحص المتبقّي بتزامن محدود */
@@ -21437,7 +21459,7 @@ function cldWarmAll(force){ if(_CLDWARM && !force) return _CLDWARM;
   var names=((typeof DATA!=="undefined"&&DATA)?DATA:[]).map(function(p){return p&&p.name;}).filter(Boolean);
   try{ window._CLOUDHAS=window._CLOUDHAS||{}; }catch(e){}
   _CLDWARM=new Promise(function(done){
-    _cldList("reef_all",0).catch(function(){ return []; }).then(function(items){
+    _cldPkLoad().then(function(){ return _cldList("reef_all",0); }).catch(function(){ return []; }).then(function(items){
       var by={}; (items||[]).forEach(function(x){ (x.tags||[]).forEach(function(t){ if(/^reef_/.test(t)&&!/_pick$/.test(t)&&t!=="reef_all"){ (by[t]=by[t]||[]).push(x); } }); });
       var rest=[];
       names.forEach(function(n){ var tg=_cldTag(n); if(_CLDCACHE[tg]&&_CLDCACHE[tg].length){ return; }
@@ -21468,7 +21490,7 @@ function cldInvalidate(projName){ try{ if(projName) delete _CLDCACHE[_cldTag(pro
 function cldProjectImages(projName){ var pt=_cldTag(projName);
   try{ if(_CLDCACHE[pt]&&_CLDCACHE[pt].length) return Promise.resolve(_CLDCACHE[pt].slice()); }catch(e){}
   var keep=function(u){ if(u&&u.length){ _CLDCACHE[pt]=u.slice(0,4); try{ window._CLOUDHAS=window._CLOUDHAS||{}; window._CLOUDHAS[pt]=true; }catch(e){} } return u; };
-  return _cldList(pt,0).then(function(items){ var u=_cldPickFrom(items,pt); if(u.length) return keep(u);
+  return _cldPkLoad().then(function(){ return _cldList(pt,0); }).then(function(items){ var u=_cldPickFrom(items,pt); if(u.length) return keep(u);
       var ct=_cldCodeTag(projName); if(!ct) return u; return _cldList(ct,0).then(function(it2){ return keep(_cldPickFrom(it2,pt)); }).catch(function(){ return u; }); })
     .catch(function(){ return []; }); }
 /* تسخين الفهرس بعد تحميل البيانات */
@@ -22306,7 +22328,10 @@ html body[data-theme="dark"] #wkReport.mgr .g2-ft b{color:#8ED2AE}
 .g2-sc .bx{min-width:0;min-height:0;display:flex;flex-direction:column;gap:3px;border-radius:10px;padding:8px 12px;overflow:hidden}
 .g2-sc .bx.wk{background:#EEF5F0}.g2-sc .bx.cp{background:#FBF5E6}
 .g2-sc .bx .lb{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900}.g2-sc .bx.wk .lb{color:#1E6B45}.g2-sc .bx.cp .lb{color:#946E14}
-.g2-sc .bx p{margin:0;min-width:0;font-size:13px;font-weight:600;line-height:1.55;color:var(--g2tx);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.g2-sc.one .bx{grid-column:span 2}
+.g2-sc .bx.wk p{-webkit-line-clamp:var(--lw,4)}
+.g2-sc .bx.cp p{-webkit-line-clamp:var(--lc,4)}
+.g2-sc .bx p{margin:0;min-width:0;font-size:13px;font-weight:600;line-height:1.55;color:var(--g2tx);display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .g2-sc .bx .na{color:var(--g2mu);font-weight:600}
 html body[data-theme="dark"] #wkReport.mgr .g2-sc{background:#14222A}html body[data-theme="dark"] #wkReport.mgr .g2-sc .bx.wk{background:rgba(30,107,69,.18)}html body[data-theme="dark"] #wkReport.mgr .g2-sc .bx.cp{background:rgba(184,134,43,.15)}
 /* قائمة أقسام التقرير */
