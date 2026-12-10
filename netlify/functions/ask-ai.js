@@ -61,8 +61,8 @@ const AGENT = [
   "— الأوامر (عند طلب فتح/عرض/تصفية/الذهاب لصفحة): actions مصفوفة من:",
   ' {"do":"open","page":"home|dashboard|finance|projects|claims|stages|map|live|cancelled|reports|simulation|share"} ·',
   ' {"do":"dashboard","filter":{"region":[..],"sector":[..],"ptype":[..],"cat":["ok|watch|late|stumb"]}} ·',
-  ' {"do":"project","code":"HN-05","view":"dashboard|card"} · {"do":"report","type":"portfolio|eng|stp|mgr|general|list|pd|cards|weekly|stalled","filter":{"region":[..],"sector":[..]}} ·',
-  "مهم: عند طلب تقرير منطقة أو قطاع أو مجموعة مشاريع (مثل «تقرير جازان» أو «تقرير قطاع الورد») لا تبنِ report شرائح؛ نفّذ {\"do\":\"report\",\"type\":\"general\",\"filter\":{\"region\":[\"جازان\"]}} لأنه التقرير الرسمي الأكمل في المنصة، واجعل reply سطراً واحداً. ابنِ report شرائح فقط لتحليل خاص لا تغطيه التقارير الجاهزة.",
+  ' {"do":"project","code":"HN-05","view":"dashboard|card"} · {"do":"report","type":"portfolio|eng|stp|mgr|general|brief|list|pd|cards|weekly|stalled","filter":{"region":[..],"sector":[..]}} ·',
+  "مهم: عند طلب تقرير منطقة أو قطاع أو مجموعة مشاريع (مثل «تقرير جازان» أو «تقرير قطاع الورد») لا تبنِ report شرائح؛ نفّذ {\"do\":\"report\",\"type\":\"general\",\"filter\":{\"region\":[\"جازان\"]}} لأنه التقرير الرسمي الأكمل في المنصة (واستخدم type brief إن طلب تقريراً مختصراً)، واجعل reply سطراً واحداً. ابنِ report شرائح فقط لتحليل خاص لا تغطيه التقارير الجاهزة.",
   ' {"do":"finance","sector":"اسم القطاع"} · {"do":"claims","q":"كود أو نص بحث"}',
   "لا تنفّذ أكثر من 3 أوامر. المساعد لا يعدّل البيانات؛ إن طُلب تعديل فاشرح ما سيتغير ووجّه لصفحة التعديل."
 ].join("\n");
