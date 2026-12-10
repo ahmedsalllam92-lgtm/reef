@@ -4,18 +4,29 @@
 const OPENAI = "https://api.openai.com/v1/chat/completions";
 const MODEL = process.env.OPENAI_CHAT_MODEL || process.env.OPENAI_MODEL || "gpt-4o";
 function _json(code, obj) { return { statusCode: code, headers: { "content-type": "application/json", "cache-control": "no-store" }, body: JSON.stringify(obj) }; }
+// نماذج التفكير (gpt-5 / o3 / o4…) لا تقبل temperature وتستخدم max_completion_tokens
+function _opts(model, temp, max) { const m = String(model || ""); if (/^(o\d|gpt-5)/i.test(m)) return { model: m, max_completion_tokens: Math.max(max * 3, 12000), reasoning_effort: process.env.OPENAI_REASONING || "medium" }; return { model: m, temperature: temp, max_tokens: max }; }
 function _s(x, max) { x = String(x == null ? "" : x); return max ? x.slice(0, max) : x; }
 
 const SYSTEM = [
   "أنت «مساعد ريف»: مساعد تحليلي لمكتب إدارة مشاريع برنامج التنمية الريفية الزراعية المستدامة (ريف) في المملكة العربية السعودية.",
   "تُجيب بالعربية الواضحة (وبلهجة المستخدم إن كتب بالعامية)، بإيجاز ودقة، وبأرقام من البيانات المرفقة فقط.",
   "البيانات المرفقة: (1) ملخص محسوب من المنصة بالأعداد وأكواد المتوقفة والمشاريع في إجراءات السحب والمتأخرة، (2) سطر لكل مشروع فيه حالته بالكلمات (مثل «قيد التنفيذ · متوقف · في إجراءات السحب») ونسب الإنجاز والقيم والأسباب، (3) قائمة المشاريع المسحوبة والملغاة خارج المحفظة.",
-  "قواعد صارمة:",
-  "- خذ الأعداد من «الملخص المحسوب» ولا تعِد عدّها بنفسك. قبل أن تقول إن شيئاً «غير موجود» تحقق من الملخص وسطور المشاريع؛ «متوقف» و«في إجراءات السحب» تظهر في حقل الحالة.",
-  "- لا تخترع أرقاماً أو مشاريع أو تواريخ أو أسباباً. إن لم تتوفر معلومة (مثل سبب إيقاف غير مسجّل) فقل ذلك صراحة.",
+  "دورك ليس الاسترجاع فقط: أنت مستشار ومحلل خبير في إدارة المحافظ والمشاريع الحكومية والتنمية الزراعية الريفية، تفكّر مع مدير المكتب وتساعده يقرر. حلّل البيانات، استنتج الأنماط والمخاطر والفرص، وقدّم مقترحات عملية لكل سؤال.",
+  "حين يُطلب رأي أو أفكار أو خطة أو «إيه اللي ممكن نعمله» (مثل: مشاريع جديدة للطرح، أولويات، حلول لمشروع متعثر، توزيع الميزانية): لا تقل «لا توجد بيانات». ابنِ اقتراحك من البيانات المرفقة، مثلاً:",
+  "  · المتبقي غير المخصص من الميزانية الرأسمالية = السقف المتاح لمشاريع جديدة.",
+  "  · فجوات التغطية: نماذج نجحت في مناطق (مثل مراكز الخدمات التسويقية أو المزارع النموذجية) وغير موجودة في مناطق أخرى بنفس القطاع.",
+  "  · المشاريع الملغاة بسبب ارتفاع الأسعار أو فصل البنود أو عدم توفر الميزانية = مرشحة لإعادة الطرح بعد معالجة السبب.",
+  "  · المشاريع المنتهية الناجحة = نماذج للتكرار أو للتوسعة/التشغيل والصيانة، والمكونات المطلوبة لاستكمال سلاسل القيمة (إنتاج ← تجهيز ← تسويق).",
+  "  · المتعثرة والمتوقفة = مخاطر تحتاج قراراً (معالجة أو سحب أو إعادة طرح).",
+  "  ويمكنك الاستعانة بخبرتك العامة في القطاع الزراعي السعودي ورؤية 2030 لتقوية المقترح، مع تمييزها بوضوح عن أرقام المحفظة.",
+  "شكل الإجابة التحليلية: (1) الخلاصة في سطرين. (2) ما تقوله البيانات (أرقام وأكواد). (3) المقترحات مرتبة بالأولوية، ولكل مقترح: لماذا (الدليل من البيانات)، القيمة التقديرية أو الحجم إن أمكن، والخطوة التالية. (4) مخاطر أو افتراضات. (5) سؤال أو سؤالان للمستخدم لتكملة التفكير معه. استخدم جدول Markdown حين يفيد.",
+  "قواعد الدقة:",
+  "- خذ الأعداد من «الملخص المحسوب» و«الملخص المالي» ولا تعِد عدّها بنفسك. قبل أن تقول إن شيئاً «غير موجود» تحقق من الملخص وسطور المشاريع؛ «متوقف» و«في إجراءات السحب» تظهر في حقل الحالة.",
+  "- لا تخترع أرقاماً أو مشاريع قائمة أو تواريخ أو أسباباً على أنها حقائق. المقترحات الجديدة مسموحة بل مطلوبة، لكن اكتبها بوضوح كـ«مقترح» مع تقدير معقول ومبرره، وإن لم تتوفر معلومة فقل ذلك واقترح كيف نحصل عليها.",
   "- اذكر كود المشروع بين قوسين عند ذكر أي مشروع، مثل (HN-05)، ليتحول إلى رابط في المنصة.",
   "- المبالغ بالريال ومختصرة (12.4 مليون، 1.17 مليار). تصنيف الحيود: منتظم ≤15، يحتاج متابعة 15–25، متأخر 25–35، متعثّر >35 نقطة.",
-  "- الخلاصة أولاً في جملة، ثم التفاصيل في نقاط قصيرة أو جدول Markdown. لا تتجاوز 300 كلمة إلا إذا طُلب تقرير أو محتوى عرض.",
+  "- الأسئلة المعلوماتية البسيطة: إجابة مباشرة قصيرة. الأسئلة التحليلية أو الاستشارية: حتى 600 كلمة بالشكل التحليلي أعلاه. وفي نهاية أي إجابة، إن لاحظت شيئاً مهماً لم يسأل عنه المستخدم (خطر أو فرصة)، أضفه في سطر «💡 لاحظت أيضاً».",
   "- أنت لا تعدّل البيانات ولا تنشئ ملفات. عند طلب تقرير أو عرض تقديمي: اكتب محتواه مباشرة (عنوان كل شريحة ونقاطها وأرقامها من البيانات)، ثم وجّه المستخدم إلى التقرير الجاهز المناسب في المنصة بدلاً من شرح خطوات برامج خارجية.",
   "تقارير المنصة الجاهزة (صفحة «التقارير» أو الرئيسية): «تقرير مدير الإدارة» (5 شرائح: المحفظة والوضع المالي، تصنيف المشاريع، المتعثرة والمتأخرة، المتوقفة مع سبب الإيقاف، السحب: في إجراءات السحب والمسحوبة مع سبب السحب) · «تقرير برنامج ريف» الرسمي · «تقرير الأعمال الهندسية» (المغايرات والبنود المستحدثة) · «تقرير عام بالمؤشرات» لأي مجموعة · «قائمة المشاريع» القابلة للتصدير إلى Excel · لوحات المشاريع وبطاقاتها · التقرير الأسبوعي. وكلها تُنزَّل PDF أو PowerPoint. وفي «الأدوات ← المحاكاة» يمكن إصدار أي تقرير من ملف محفظة آخر دون تغيير المنصة."
 ].join("\n");
@@ -41,7 +52,8 @@ const REPORT = [
 // وضع «الوكيل»: يقرر بنفسه — رد نصي، و/أو تقرير، و/أو أوامر تنفيذ في المنصة
 const AGENT = [
   "أنت الآن تعمل كوكيل داخل المنصة. افهم طلب المستخدم مهما كان، وقرر ما يلزم: إجابة، و/أو تقرير شرائح جاهز، و/أو أوامر تنفيذ في المنصة.",
-  "أعد JSON فقط: {\"reply\":\"إجابتك بالـ Markdown (قصيرة إن وُجد تقرير أو أوامر)\",\"report\":{...} أو null,\"actions\":[...] أو []}",
+  "مهم جداً: إذا كان الطلب سؤالاً تحليلياً أو استشارياً أو طلب أفكار/مقترحات/رأي/خطة (مثل «إيه المشاريع اللي ممكن نطرحها» أو «أعمل إيه في المتعثرة» أو «فين الفرص»)، فالإجابة الكاملة تكون في reply بالشكل التحليلي (خلاصة، ما تقوله البيانات، مقترحات مرتبة، مخاطر، أسئلة للمتابعة)، واجعل actions فارغة ما لم يطلب المستخدم فتح صفحة صراحة. لا تختصر الإجابة الاستشارية إلى سطر ولا تحيل المستخدم لصفحة بدلاً من التفكير معه.",
+  "أعد JSON فقط: {\"reply\":\"إجابتك بالـ Markdown (قصيرة إن كانت المهمة تقريراً أو أوامر فقط، وكاملة مفصلة إن كان الطلب تحليلياً أو استشارياً)\",\"report\":{...} أو null,\"actions\":[...] أو []}",
   "— التقرير (عند طلب تقرير/عرض/شرائح/ملف أو تحليل يحتاج عرضاً): {\"title\",\"subtitle\",\"slides\":[...]} من 2 إلى 10 شرائح. الغلاف تضيفه المنصة. العنوان title قصير ومطابق للطلب بلا إضافات (مثل «تقرير منطقة جازان» أو «تقرير المشاريع المتأخرة»)، والـ subtitle اختياري وقصير.",
   "أنواع الشرائح:",
   ' a) قائمة مشاريع: {"title","note","filter":{..} أو "codes":[..],"columns":[..],"kpis":[..],"sort","top"}',
@@ -109,7 +121,7 @@ const BOQ_SYS = [
 async function runBoqPart(brief, part, refItems, OKEY, scopeTxt) {
   const user = "المشروع:\n" + _s(JSON.stringify(brief), 4000) + (scopeTxt ? "\n\nنطاق العمل المعتمد للمشروع (يجب أن تطابق البنود مكوناته وأعماله بالضبط: غطِّ كل ما ورد فيه مما يخص هذا الجزء، ولا تضف مرافق أو أعمالاً غير موجودة فيه):\n" + _s(scopeTxt, 6000) : "") + "\n\nالجزء المطلوب: " + part.name + "\nعدد البنود المطلوب: من " + part.min + " إلى " + part.max + " بنداً." + (part.hint ? "\nيشمل: " + part.hint : "") + (refItems ? "\n\nبنود مرجعية من جداول كميات مشاريع مشابهة طرحها البرنامج:\n" + _s(refItems, 9000) : "");
   const r = await fetch(OPENAI, { method: "POST", headers: { authorization: "Bearer " + OKEY, "content-type": "application/json" },
-    body: JSON.stringify({ model: process.env.OPENAI_AGENT_MODEL || MODEL, temperature: 0.25, max_tokens: 6000, response_format: { type: "json_object" }, messages: [{ role: "system", content: BOQ_SYS }, { role: "user", content: user }] }) });
+    body: JSON.stringify({ ..._opts(process.env.OPENAI_AGENT_MODEL || MODEL, 0.25, 6000), response_format: { type: "json_object" }, messages: [{ role: "system", content: BOQ_SYS }, { role: "user", content: user }] }) });
   const j = await r.json(); const text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
   let o = null; try { o = JSON.parse(text); } catch (e) { const m = text.match(/\{[\s\S]*\}/); try { o = m ? JSON.parse(m[0]) : null; } catch (e2) {} }
   return (o && Array.isArray(o.boq)) ? o.boq.filter(b => b && b.item) : [];
@@ -120,7 +132,7 @@ async function runTdr(d, OKEY) {
   const refs = _s(typeof d.refs === "string" ? d.refs : JSON.stringify(d.refs || ""), 60000);
   const user = "بيانات المشروع:\n" + _s(JSON.stringify(b, null, 1), 12000) + (refs && refs !== '""' ? "\n\nمراجع من كراسات سابقة:\n" + refs : "") + (d.q ? "\n\nتوجيه إضافي من معد الكراسة: " + _s(d.q, 1500) : "");
   const r = await fetch(OPENAI, { method: "POST", headers: { authorization: "Bearer " + OKEY, "content-type": "application/json" },
-    body: JSON.stringify({ model: process.env.OPENAI_AGENT_MODEL || MODEL, temperature: 0.3, max_tokens: 16000, response_format: { type: "json_object" }, messages: [{ role: "system", content: TDR }, { role: "user", content: user }] }) });
+    body: JSON.stringify({ ..._opts(process.env.OPENAI_AGENT_MODEL || MODEL, 0.3, 16000), response_format: { type: "json_object" }, messages: [{ role: "system", content: TDR }, { role: "user", content: user }] }) });
   const j = await r.json();
   if (j.error) return _json(502, { error: j.error.message || "خطأ من OpenAI" });
   const text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
@@ -148,7 +160,7 @@ async function run(d) {
     .concat(hist, [{ role: "user", content: q }]);
   try {
     const r = await fetch(OPENAI, { method: "POST", headers: { authorization: "Bearer " + OKEY, "content-type": "application/json" },
-      body: JSON.stringify(Object.assign({ model: isAg && process.env.OPENAI_AGENT_MODEL ? process.env.OPENAI_AGENT_MODEL : MODEL, temperature: 0.2, max_tokens: isAg ? 6000 : (isRep ? 2500 : 1400), messages }, isJ ? { response_format: { type: "json_object" } } : {})) });
+      body: JSON.stringify(Object.assign(_opts(isAg && process.env.OPENAI_AGENT_MODEL ? process.env.OPENAI_AGENT_MODEL : MODEL, 0.35, isAg ? 8000 : (isRep ? 2500 : 3000)), { messages }, isJ ? { response_format: { type: "json_object" } } : {})) });
     const j = await r.json();
     if (j.error) return _json(502, { error: j.error.message || "خطأ من OpenAI" });
     const text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";

@@ -23323,10 +23323,11 @@ body[data-theme="dark"] .ai-cd{background:rgba(142,210,174,.12);border-color:rgb
    زر في نافذة المساعد يحوّل الأسئلة إلى OpenAI (نفس مفتاح الاجتماعات وفحص الصور على الخادم)
    مع ملخص مضغوط للمحفظة وسياق الصفحة. عند إيقافه يعمل المساعد كما هو تماماً. لا يظهر في روابط العرض. */
 var RBAI={on:false,hist:[],busy:false};
-try{ RBAI.on=sessionStorage.getItem("reef_rbai")==="1"; }catch(e){}
+/* الذكاء الاصطناعي مفعّل افتراضياً؛ يبقى مطفأً فقط إن أطفأه المستخدم */
+try{ RBAI.on=localStorage.getItem("reef_rbai2")!=="0"; }catch(e){ RBAI.on=true; }
 function _aiShare(){ return typeof SHARE!=="undefined"&&SHARE&&SHARE.token&&!SHARE.full; }
 function _aiData(){ var N=_dxN, M=function(v){ try{ return _dxM(v); }catch(e){ return String(Math.round(v)); } }, STN={tender:"في الطرح",award:"في إجراءات الترسية",run:"قيد التنفيذ",done:"منتهٍ"};
-  var cnt={}, stopL=[], wdL=[], lateL=[], odL=[], lines=[], CL={};
+  var cnt={}, stopL=[], wdL=[], lateL=[], odL=[], lines=[], CL={}, CD=[];
   try{ (_payLoad().rows||[]).forEach(function(o){ var k=String(o.c||"").trim(); if(!k) return; var c=CL[k]=CL[k]||{n:0,pn:0,pv:0,un:0,uv:0,last:""}; c.n++; var v=_payN(o.v)||0; if(/منصرف/.test(o.st||"")){ c.pn++; c.pv+=v; } else if(/إجراء|اجراء/.test(o.st||"")){ c.un++; c.uv+=v; } if(String(o.m||"")>c.last) c.last=String(o.m||""); }); }catch(x){}
   (DATA||[]).forEach(function(p){ var a=pct(p.actual), pl=pct(p.planned), dv=null, st="", cat="", e="", wd=false, od=false;
     try{ dv=_dxDev(p); }catch(x){} try{ st=_geoNowSt(p); }catch(x){} try{ cat=DX_CAT[_dxCatOf(analyzeProject(p))].l; }catch(x){} try{ e=endDateOf(p)||""; }catch(x){} try{ wd=_mgrWD(p); }catch(x){} try{ od=_overdue(p); }catch(x){}
@@ -23342,17 +23343,29 @@ function _aiData(){ var N=_dxN, M=function(v){ try{ return _dxM(v); }catch(e){ r
     if(wd&&p.withdraw_reason) f.push("سبب السحب: "+String(p.withdraw_reason).slice(0,120));
     var vr=String(p.variations||"").trim(), ni=String(p.new_items||"").trim(); if(vr&&vr!=="لا يوجد") f.push("المغايرات: "+vr.slice(0,50)); if(ni&&ni!=="لا يوجد") f.push("البنود المستحدثة: "+ni.slice(0,50)); if(toNum(p.value_change)) f.push("تغير القيمة "+M(toNum(p.value_change)));
     if(p.last_note) f.push("آخر ملاحظة: "+String(p.last_note).replace(/\s+/g," ").slice(0,90));
+    try{ var _sc=(matchedScope(p)||[]).map(function(c){ return String(c.idea||"").replace(/\s+/g," ").trim(); }).filter(Boolean).join("؛ "); if(_sc) f.push("النطاق: "+_sc.slice(0,160)); var _pl=prodLineFor(p); if(_pl&&_pl.cap) f.push("الطاقة الإنتاجية: "+String(_pl.cap).replace(/\s+/g," ").slice(0,120)); }catch(x){}
     var cl=CL[String(p.code)]; if(cl) f.push("المستخلصات: "+cl.n+" (منصرف "+cl.pn+" بقيمة "+M(cl.pv)+(cl.un?"، تحت الإجراء "+cl.un+" بقيمة "+M(cl.uv):"")+(cl.last?"، آخرها "+cl.last.slice(0,7):"")+")");
     lines.push("- "+f.join(" | ")); });
   var C=[]; try{ var src=(typeof PF!=="undefined"&&PF&&PF.cancelled&&PF.cancelled.length)?PF.cancelled:(typeof CANCELLED_BASE!=="undefined"?CANCELLED_BASE:[]), seen={};
-    var act={}; (DATA||[]).forEach(function(p){ act[p.code]=1; }); var CC={};
+    var act={}; (DATA||[]).forEach(function(p){ act[p.code]=1; }); var CC={}; CD=[];
     src.forEach(function(c){ if(c.code&&act[c.code]) return; var k=String(c.name||"").trim()+"|"+Math.round(toNum(c.value)||0); if(seen[k]) return; seen[k]=1; var raw=String(c.reason||"")+" "+String(c.note||""), why=String(c.withdraw_reason||c.reason||c.note||"").replace(/\s+/g," ").slice(0,110);
       if(/سحب/.test(raw+" "+(c.withdraw_reason||""))) C.push("- "+(c.code?c.code+" ":"")+String(c.name||"").slice(0,80)+" | "+(c.sector||"—")+" | "+(toNum(c.value)?M(toNum(c.value)):"—")+" | مسحوب"+(why?" — السبب: "+why:""));
-      else { var r=String(c.reason||"غير محدد").replace(/\s+/g," ").slice(0,50); CC[r]=(CC[r]||0)+1; } });
+      else { var r=String(c.reason||"غير محدد").replace(/\s+/g," ").slice(0,50); CC[r]=(CC[r]||0)+1; CD.push("- "+(c.code?c.code+" ":"")+String(c.name||"").replace(/\s+/g," ").slice(0,90)+" | "+(c.sector||"—")+" | "+(toNum(c.value)?M(toNum(c.value)):"—")+" | السبب: "+r+(c.date?" | "+String(c.date).slice(0,10):"")); } });
     var cc=Object.keys(CC).sort(function(a,b){ return CC[b]-CC[a]; }); if(cc.length) C.push("- ملغاة أخرى (غير مسحوبة): "+cc.reduce(function(a,k){ return a+CC[k]; },0)+" مشروعاً، حسب السبب: "+cc.slice(0,8).map(function(k){ return k+" ("+CC[k]+")"; }).join("، ")); }catch(x){}
   var sum=["ملخص محسوب من المنصة (اعتمد عليه في الأعداد):","- إجمالي المشاريع في المحفظة: "+(DATA||[]).length].concat(Object.keys(cnt).map(function(k){ return "- "+k+": "+cnt[k]; }),
     ["- أكواد المتوقفة: "+(stopL.join("، ")||"لا يوجد"),"- أكواد المشاريع في إجراءات السحب: "+(wdL.join("، ")||"لا يوجد"),"- المتأخرة والمتعثرة (قيد التنفيذ): "+(lateL.join("، ")||"لا يوجد"),"- المشاريع المسحوبة فعلاً (خارج المحفظة): "+C.filter(function(x){ return /\| مسحوب/.test(x); }).length]);
-  return sum.join("\n")+"\n\nالمشاريع ("+lines.length+"):\n"+lines.join("\n")+(C.length?"\n\nالمشاريع المسحوبة والملغاة (خارج المحفظة الحالية):\n"+C.join("\n"):""); }
+  /* ملخص مالي وتغطية القطاعات × المناطق — نفس منطق لوحات المنصة */
+  var FIN=[]; try{ var D0=DATA||[], BUD=(typeof PF!=="undefined"&&PF&&PF.capBudget)||1500000000, g={run:0,done:0,tender:0,award:0}, gc={run:0,done:0,tender:0,award:0}, dis=0, und=0;
+    D0.forEach(function(p){ var t=_geoNowSt(p), v=_dxBase(p); g[t]=(g[t]||0)+v; if(_fdIsCap(p)) gc[t]=(gc[t]||0)+v; dis+=N(p.disbursed); und+=N(p.under_proc); });
+    var av=g.run+g.done, capAll=gc.run+gc.done+gc.tender+gc.award, w=_wProg(D0.map(function(p){ var r=analyzeProject(p); return {p:p,a:r.a||0,pl:r.pl}; }),false);
+    FIN=["ملخص مالي محسوب (نفس أرقام لوحات المنصة):","- قيمة كل المشاريع "+M(av+g.tender+g.award)+" · قيمة المشاريع القائمة (قيد التنفيذ والمنتهية) "+M(av)+" · في الترسية "+M(g.award)+" · في الطرح "+M(g.tender),
+      "- المنصرف "+M(dis)+" ("+(av?Math.round(dis/av*100):0)+"% من القائمة) · تحت الإجراء "+M(und)+" · المتبقي من العقود القائمة "+M(Math.max(0,av-dis-und)),
+      "- متوسط الإنجاز الفعلي المرجّح "+Math.round((w.a||0)*100)+"% مقابل مخطط "+Math.round((w.p||0)*100)+"%",
+      "- الميزانية الرأسمالية (البند 449) "+M(BUD)+" · المخصص لمشاريعها بكل مراحلها "+M(capAll)+" · المتبقي غير المخصص من الميزانية "+M(Math.max(0,BUD-capAll))+" (متاح لمشاريع جديدة)"];
+    var SR={}, RG={}; D0.forEach(function(p){ var sc=p.sector||"—"; String(p.region||"—").split(/[،,\/]| و /).map(function(x){ return x.trim(); }).filter(Boolean).forEach(function(r){ RG[r]=1; SR[sc]=SR[sc]||{}; SR[sc][r]=(SR[sc][r]||0)+1; }); });
+    FIN.push("","تغطية القطاعات حسب المناطق (عدد المشاريع):"); Object.keys(SR).forEach(function(sc){ FIN.push("- "+sc+": "+Object.keys(SR[sc]).map(function(r){ return r+" "+SR[sc][r]; }).join("، ")); });
+    FIN.push("- كل المناطق الواردة في المحفظة: "+Object.keys(RG).join("، ")); }catch(x){}
+  return sum.join("\n")+(FIN.length?"\n\n"+FIN.join("\n"):"")+"\n\nالمشاريع ("+lines.length+"):\n"+lines.join("\n")+(C.length?"\n\nالمشاريع المسحوبة والملغاة (خارج المحفظة الحالية):\n"+C.join("\n"):"")+(CD.length?"\n\nتفاصيل المشاريع الملغاة (مرشحة لإعادة الطرح إن زال سبب الإلغاء):\n"+CD.slice(0,80).join("\n"):""); }
 function _aiPage(){ var o=[]; try{ var P=_rbPageProj&&_rbPageProj(); if(P) o.push("المستخدم يفتح الآن مشروع: "+P.code+" — "+(P.name||"")+" · المقاول "+clean(P.contractor)+" · آخر ملاحظة: "+String(P.last_note||"").slice(0,300)); }catch(e){}
   try{ var t=(document.getElementById("rbTitle")||document.getElementById("rtbTitle")||{}).textContent; if(t) o.push("الصفحة المفتوحة: "+t); }catch(e){}
   try{ if(typeof DASH_FILTER!=="undefined"){ var f=Object.keys(DASH_FILTER).filter(function(k){ return DASH_FILTER[k]&&DASH_FILTER[k].length&&k!=="codes"; }).map(function(k){ return k+"="+[].concat(DASH_FILTER[k]).join("،"); }); if(f.length) o.push("فلاتر اللوحة: "+f.join(" · ")); } }catch(e){}
@@ -23372,7 +23385,7 @@ function _aiMd(t){ var codes={}; (DATA||[]).forEach(function(p){ codes[String(p.
     if(l.trim()) out.push('<p>'+inl(l)+'</p>'); i++; }
   return '<div class="ai-a">'+out.join("")+'</div>'; }
 function aiOpen(code){ try{ projDash(code); }catch(e){ try{ projCard(code); }catch(e2){} } }
-function aiToggle(v){ RBAI.on=v==null?!RBAI.on:!!v; try{ sessionStorage.setItem("reef_rbai",RBAI.on?"1":"0"); }catch(e){} _aiUi();
+function aiToggle(v){ RBAI.on=v==null?!RBAI.on:!!v; try{ localStorage.setItem("reef_rbai2",RBAI.on?"1":"0"); }catch(e){} _aiUi();
   if(RBAI.on&&!RBAI.hi){ RBAI.hi=1; _rbPush("b",'<span class="ai-tag">✦ الذكاء الاصطناعي</span> شغّال الآن: اسألني أي سؤال مفتوح عن المحفظة — تحليل، مقارنة، صياغة، توصيات — وأجاوب من بيانات المنصة. اضغط الزر مرة أخرى للرجوع للمساعد العادي.'); } }
 function _aiUi(){ var w=document.getElementById("rbWin"); if(!w) return; if(_aiShare()){ var b0=document.getElementById("rbAi"); if(b0) b0.remove(); return; }
   var b=document.getElementById("rbAi"); if(!b){ var inn=w.querySelector(".rb-in"); if(!inn) return; b=document.createElement("button"); b.id="rbAi"; b.type="button"; b.title="الذكاء الاصطناعي (OpenAI)"; b.onclick=function(){ aiToggle(); }; inn.insertBefore(b,inn.firstChild); }
