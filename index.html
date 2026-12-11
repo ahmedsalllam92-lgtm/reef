@@ -12226,7 +12226,7 @@ async function buildWeeklyPptx(){
 
   // pre-fetch images
   const imgMap={};
-  await Promise.all(projects.map(async pj=>{ const us=[pj.img1,pj.img2,pj.img3,pj.img4].map(driveImg).filter(Boolean); imgMap[pj.code]=[]; for(const u of us){ try{ const d=await fetchImgData(u); if(d) imgMap[pj.code].push(d); }catch(e){} } }));
+  await Promise.all(projects.map(async pj=>{ let us=[]; try{ if(typeof cldProjectImages==="function") us=(await cldProjectImages(pj.name))||[]; }catch(e){ us=[]; } if(!us.length) us=[pj.img1,pj.img2,pj.img3,pj.img4].map(driveImg).filter(Boolean); us=us.slice(0,4).map(u=>typeof _repSz==="function"?_repSz(u):u); imgMap[pj.code]=[]; for(const u of us){ try{ const d=await fetchImgData(u); if(d) imgMap[pj.code].push(d); }catch(e){} } }));
 
   projects.forEach(pj=>{
     const ev=wkEvals(pj);
@@ -12776,7 +12776,7 @@ async function buildReportPptx(){ const ctx=REPORT_CTX; if(!ctx||!window.PptxGen
     /* top-20 construction images */
     const isCon=pj=>String(pj.ptype||"").indexOf("إنشاء")>-1;
     const top20=DATA.filter(isCon).map(pj=>({pj,v:pct(pj.actual)||0})).sort((a,b)=>b.v-a.v).slice(0,20).map(o=>o.pj);
-    const conImg=top20.filter(pj=>[pj.img1,pj.img2,pj.img3,pj.img4].map(driveImg).filter(Boolean).length);
+    const conImg=[]; for(const pj of top20){ try{ if(((await imgUrlsFor(pj))||[]).length) conImg.push(pj); }catch(e){} }
     if(conImg.length){ divider("صور أعلى ٢٠ مشروعاً إنشائياً إنجازاً");
       for(let i=0;i<conImg.length;i++){ const pj=conImg[i]; await imgSlide(A(i+1)+". "+pj.name+" — "+A(Math.round((pct(pj.actual)||0)*100))+"%",pj); } }
     return p;
@@ -14397,7 +14397,7 @@ function rpOneOpen(code){ RP.mode="p"; if(code!=null) RP.one=String(code); try{ 
   var list=DATA.slice().sort(function(a,b){ return String(a.code).localeCompare(String(b.code),"en",{numeric:true}); }).map(function(x){ var r=analyzeProject(x), k=_dxCatOf(r);
     return '<button class="rp1-it'+(p&&x===p?' on':'')+'" data-q="'+esc(_normAr([x.code,x.name,x.sector,x.region,x.contractor].join(" ")).toLowerCase())+'" onclick="rpOneOpen(\''+esc(String(x.code)).replace(/'/g,"\\'")+'\')"><em>'+esc(x.code)+'</em><span><b>'+esc(x.name||"")+'</b><small>'+esc(x.sector||"")+' · '+esc(x.region||"")+'</small></span><i class="rp1-c c-'+k+'">'+DX_CAT[k].l+'</i></button>'; }).join("");
   var sel="";
-  if(p){ var r=analyzeProject(p), k=_dxCatOf(r), img=""; try{ img=p.img1?driveImg(p.img1):""; }catch(e){}
+  if(p){ var r=analyzeProject(p), k=_dxCatOf(r), img=""; try{ img=(_repImgs(p)||[])[0]||""; }catch(e){}
     var T=[["detail","التقرير التفصيلي","كل بيانات المشروع: الجدول الزمني، المالية والمستخلصات، الجودة، المخاطر، والمستجدات"],["pd","لوحة المشروع","صفحة أفقية واحدة بكل مؤشرات المشروع — مناسبة للعرض"],["cards","بطاقة المشروع","بطاقة مختصرة بالصور والمؤشرات"],["weekly","التقرير الأسبوعي","تقرير أسبوعي للمشروع"]];
     sel='<section class="rp-card"><h3>2 · المشروع المختار</h3><div class="rp1-sel">'+(img?'<img referrerpolicy="no-referrer" src="'+img+'" onerror="this.remove()">':'')+'<div class="rp1-si"><div class="rp1-sk"><em>'+esc(p.code)+'</em><i class="rp1-c c-'+k+'">'+DX_CAT[k].l+'</i></div><h4>'+esc(p.name||"")+'</h4><div class="rp1-sm">'+esc(p.sector||"")+' · '+esc(p.region||"")+(p.contractor?' · '+esc(p.contractor):'')+'</div>'
       +'<div class="rp1-kp"><span>الإنجاز الفعلي <b>'+_dxPct(r.a||0)+'</b></span><span>المخطط <b>'+_dxPct(r.pl||0)+'</b></span><span>القيمة <b>'+_dxM(_dxBase(p))+'</b></span><span>النهاية <b>'+esc(fmtDateTxt(endDateOf(p))||"—")+'</b></span></div></div><button class="hb-clr" onclick="RP.one=null;rpOneOpen()">✕ تغيير المشروع</button></div></section>'
@@ -15948,8 +15948,8 @@ function _lwImgHTML(v){ if(!v) return ""; if(typeof v==="string") v={u:v,fit:"co
   return v.fit==="contain"?'<img class="bk" src="'+(v.bg||v.u)+'" referrerpolicy="no-referrer" alt=""><img class="fg" src="'+v.u+'" referrerpolicy="no-referrer" alt="">':'<img src="'+v.u+'" referrerpolicy="no-referrer" alt="">'; }
 function _lwImgFind(p){ var drive=[p.img1,p.img2,p.img3,p.img4].map(driveImg).filter(Boolean), cl=Promise.resolve([]);
   try{ if(location.protocol!=="file:"&&typeof _cldList==="function"&&typeof _cldTag==="function"){ var pt=_cldTag(p.name), ct=(typeof _cldCodeTag==="function")?_cldCodeTag(p.name):null;
-    cl=_cldList(pt,0).catch(function(){ return []; }).then(function(a){ if(a.length||!ct) return a; return _cldList(ct,0).catch(function(){ return []; }); }); } }catch(e){}
-  return cl.then(function(items){ items=(items||[]).slice().sort(function(a,b){ return (b.at||"").localeCompare(a.at||""); }).slice(0,20);
+    cl=_cldPkLoad().catch(function(){}).then(function(){ return _cldList(pt,0); }).catch(function(){ return []; }).then(function(a){ if(a.length||!ct) return a; return _cldList(ct,0).catch(function(){ return []; }); }); } }catch(e){}
+  return cl.then(function(items){ items=(items||[]).slice(); try{ var _ok=_cldPickFrom(items,_cldTag(p.name)); items=items.filter(function(x){ return _ok.indexOf(x.url)>-1; }).sort(function(a,b){ return _ok.indexOf(a.url)-_ok.indexOf(b.url); }); }catch(e){ items=items.sort(function(a,b){ return (b.at||"").localeCompare(a.at||""); }).slice(0,4); }
     if(items.length){ var r=function(x){ return x.w&&x.h?x.w/x.h:0; };
       var best=items.filter(function(x){ return r(x)>=1.3&&x.w>=1300; })[0]||items.filter(function(x){ return r(x)>=1.3&&x.w>=1100; })[0]||items.filter(function(x){ return r(x)>=1.15; }).sort(function(a,b){ return (b.w||0)-(a.w||0); })[0]||items[0];
       if(best.w&&best.w<1300||r(best)<1.15){ var bg=_lwCldBg(best.url); return _lwPre(_lwCldLim(best.url)).then(function(o){ _lwPre(bg).catch(function(){}); return {u:o.u,fit:"contain",bg:bg}; }).catch(function(){ return null; }); }
@@ -24211,7 +24211,9 @@ function _v2SpotRun(s){ var L=LV2.spL||[], D=LV2.D, idx=0, phT=null, phI=0, laye
     var start=function(){ if(!urls.length) return; setPh(urls[0]); phT=setInterval(function(){ if(!s.isConnected){ clearInterval(phT); return; } phI=(phI+1)%urls.length; setPh(urls[phI]); },V2_PH_MS); LV2.sc.push(phT); };
     var gen=function(){ try{ if(typeof cldProjectImages==="function") cldProjectImages(sp.p.name).then(function(u){ if(L[idx]!==sp) return; urls=(u||[]).slice(0,6).map(function(x){ return typeof _cldThumb==="function"?_cldThumb(x,1600):x; }); if(urls.length) start(); else fb(); }).catch(function(){ fb(); }); else fb(); }catch(e){ fb(); } };
     /* الصورة المعتمدة لشاشة العرض (1800×1200) أولاً، وإن لم توجد فصور المشروع العامة */
-    try{ if(typeof lvPhList==="function") lvPhList(sp.p).then(function(u){ if(L[idx]!==sp) return; if(u&&u.length){ urls=u.slice(0,4); start(); } else gen(); }).catch(gen); else gen(); }catch(e){ gen(); }
+    var wall=function(){ try{ if(typeof lvPhList==="function") lvPhList(sp.p).then(function(u){ if(L[idx]!==sp) return; if(u&&u.length){ urls=u.slice(0,4); start(); } else fb(); }).catch(fb); else fb(); }catch(e){ fb(); } };
+    /* الصور الأربع المختارة للتقارير، وإن لم يُختر شيء فأحدث 4 صور سحابية؛ وصورة شاشة العرض فقط إن لم توجد صور للمشروع */
+    try{ if(typeof cldProjectImages==="function") cldProjectImages(sp.p.name).then(function(u){ if(L[idx]!==sp) return; urls=(u||[]).slice(0,4).map(function(x){ return typeof _cldThumb==="function"?_cldThumb(x,1600):x; }); if(urls.length) start(); else wall(); }).catch(wall); else wall(); }catch(e){ wall(); }
     function fb(){ try{ _lwImgFor(sp.p).then(function(v){ if(L[idx]!==sp) return; var src=v&&(typeof v==="string"?v:v.u); if(src){ urls=[src]; start(); } }); }catch(e){} } };
   show(0); LV2.sc.push(setInterval(function(){ if(!s.isConnected) return; idx=(idx+1)%L.length; show(idx); },V2_SPOT_MS)); }
 /* المشهد 7: المواعيد القادمة — خط زمني لنهايات المشاريع قيد التنفيذ حسب القطاع */
