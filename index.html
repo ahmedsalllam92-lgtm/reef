@@ -28903,6 +28903,10 @@ try{ window._atcShowToday=_atcShowToday; window._atcForm=_atcForm; window._atcLo
 html body .acard:has(>.pgp){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media print{ .pgp{display:none} }
 @media (prefers-reduced-motion:reduce){ .pg-im,.pg-grain,.pg-leak{animation:none!important} }
+/* الكروت الخضراء في الرئيسية بنفس تدرّج القائمة الجانبية */
+body:not([data-theme="dark"]) .hm-hero{background:radial-gradient(520px 240px at 8% 0%,rgba(201,169,110,.12),transparent 62%),linear-gradient(165deg,#03170C 0%,#082A16 36%,#0D3A20 66%,#14502E 100%)!important;border-color:#03170C!important}
+body:not([data-theme="dark"]) .hm-rep.pf{background:linear-gradient(165deg,#03170C 0%,#082A16 40%,#0D3A20 75%,#14502E 100%)!important;border-color:transparent!important}
+body:not([data-theme="dark"]) .hmg-c.on{background:linear-gradient(165deg,#03170C 0%,#082A16 40%,#0D3A20 75%,#14502E 100%)!important}
 </style>
 <script id="pgJs">/* معرض الصور — عرض سينمائي لصور التقارير (4 صور لكل مشروع) مرتّب من الأعلى إنجازًا */
 var PG={list:[],i:0,j:0,play:true,t:null,tk:0,DUR:6200,MON:4600,lay:0,ph:"ph",introDone:false,ui:null,tr:0};
