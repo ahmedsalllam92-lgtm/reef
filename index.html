@@ -5074,6 +5074,7 @@ html.ro-wait body>*:not(#roGate){visibility:hidden!important}
 #roBanner{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99990;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:rgba(5,30,18,.88);backdrop-filter:blur(8px);color:#EAF2EC;font-size:12.5px;box-shadow:0 10px 26px -12px rgba(0,0,0,.5);white-space:nowrap}
 #roBanner b{color:#F0D9A8}#roBanner .rob-e{color:#A9C2B3}
 html.ro.ro-cons:not(.ro-full) [data-nav="td"].ro-na{display:flex!important}html.ro-cons .hm-mgr{display:none!important}.navitem.ro-na{opacity:.55;cursor:not-allowed}.navitem.ro-na .ro-na-b{margin-inline-start:auto;font-style:normal;font-size:10px;font-weight:700;background:#E9E4DA;color:#7A6A55;border-radius:999px;padding:2px 8px;white-space:nowrap}#rbAi.ro-na{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
+.pj-lnk{position:absolute;inset:0;z-index:1;border-radius:inherit;background:transparent}tr>td>.pj-lnk{display:block}
 .ro-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483001;background:#7A2E26;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
 html.ro:not(.ro-full) .cph-pick,html.ro:not(.ro-full) .cph-tools button,html.ro:not(.ro-full) .cph-tools b,html.ro:not(.ro-full) .cph-tools .cph-cnt,html.ro [data-grp="grpData"],html.ro #grpData,html.ro:not(.ro-full) [data-nav="upload"],html.ro [data-nav="share"],html.ro:not(.ro-full) .pc3-b.pri,html.ro:not(.ro-full) .pcg-cf,html.ro:not(.ro-full) .cph-del,html.ro:not(.ro-full) .cph-upl,html.ro:not(.ro-full) .pcg-del,html.ro:not(.ro-full) [onclick*="pmOpen"],html.ro:not(.ro-full) [onclick*="pcgDelete"],html.ro:not(.ro-full) [onclick*="pcTab('ph')"],html.ro:not(.ro-full) [onclick*="uploadReport"],html.ro [onclick*="pfOpen"]{display:none!important}
 @media print{#roBanner{display:none!important}}
@@ -13439,9 +13440,20 @@ function dxCopyLink(){ var u=location.href; var done=function(){ var b=document.
   prompt("انسخ الرابط:",u); }
 function _dxRoute(){ try{ var h=decodeURIComponent((location.hash||"").replace(/^#/,"")); if(!h) return false;
   var m=h.match(/^project=(.+)$/); if(m){ var p=DATA.find(function(x){ return String(x.code)===m[1]; }); if(p){ projDash(p.code); return true; } }
+  var mc=h.match(/^card=(.+)$/); if(mc){ var pc=DATA.find(function(x){ return String(x.code)===mc[1]; }); if(pc){ projCard(pc.code); return true; } }
   if(h==="dashboard"){ execDashboard(); return true; }
   if(h==="live"){ liveWallOpen(); return true; }
   if(h==="payments"){ payRegOpen(); return true; } if(h==="finance"){ finDashOpen(); return true; } }catch(e){} return false; }
+/* كروت وصفوف المشاريع تصبح روابط حقيقية: كليك يمين «فتح في علامة تبويب جديدة» · Ctrl/الزر الأوسط يفتح تبويباً جديداً */
+function _pjLnkify(root){ try{ (root||document).querySelectorAll('[onclick^="projCard(\'"],[onclick^="projDash(\'"]').forEach(function(el){ if(el._lnk||el.tagName==="BUTTON"||el.tagName==="A") return;
+    var m=String(el.getAttribute("onclick")).match(/^(projCard|projDash)\('([^']+)'\)/); if(!m) return; el._lnk=1;
+    var a=document.createElement("a"); a.className="pj-lnk"; a.href=location.pathname+location.search+"#"+(m[1]==="projCard"?"card=":"project=")+encodeURIComponent(m[2]); a.setAttribute("aria-label","فتح المشروع "+m[2]); a.tabIndex=-1;
+    a.onclick=function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey){ e.stopPropagation(); return; } e.preventDefault(); };
+    el.querySelectorAll("button,a,input,select,textarea,label,[onclick]").forEach(function(x){ var cs=getComputedStyle(x); if(cs.position==="static") x.style.position="relative"; if(cs.zIndex==="auto") x.style.zIndex="2"; });
+    var host=el; if(el.tagName==="TR"){ host=el.cells&&el.cells[0]; if(!host) return; } if(getComputedStyle(el).position==="static") el.style.position="relative";
+    host.appendChild(a); }); }catch(e){} }
+(function(){ var t=null, go=function(){ clearTimeout(t); t=setTimeout(function(){ _pjLnkify(document.getElementById("answer")); },60); };
+  _onReady(function(){ var A=document.getElementById("answer"); if(A&&window.MutationObserver) new MutationObserver(go).observe(A,{childList:true,subtree:true}); go(); }); })();
 if(!window._dxRouteBound){ window._dxRouteBound=true;
   _onReady(function(){ setTimeout(_dxRoute,120); });
   window.addEventListener("hashchange",function(){ _dxRoute(); }); }
