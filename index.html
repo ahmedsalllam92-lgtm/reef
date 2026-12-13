@@ -14056,7 +14056,7 @@ function _pcRows(list,title){ var p=PCARD._p; return '<div class="pc3-rows">'+(t
   return '<div class="pc3-r'+(f[2]==="a"?" a":"")+(ed?" ed":"")+(nil?" nil":"")+(wide?" wide":"")+'"><span>'+f[1]+(ed?' <i title="معدّل يدوياً">●</i>':'')+'</span><b>'+_peShow(f[2],raw)+'</b></div>'; }).join("")+'</div>'; }
 function _pcSecF(name){ for(var i=0;i<PE_FIELDS.length;i++) if(PE_FIELDS[i][0]===name) return PE_FIELDS[i][1]; return []; }
 function projCard(code,tab){ var p=(DATA||[]).find(function(x){ return String(x.code)===String(code); }); if(!p) return;
-  try{ setNavActive("projreg"); }catch(e){} PCARD.code=p.code; PCARD._p=p; if(tab) PCARD.tab=tab; else if(PCARD._last!==p.code) PCARD.tab="ov"; PCARD._last=p.code;
+  try{ setNavActive("projreg"); }catch(e){} PCARD.code=p.code; PCARD._p=p; if(tab) PCARD.tab=tab; else if(PCARD._last!==p.code) PCARD.tab="ov"; if(PCARD._last!==p.code) PCARD.vadd=false; PCARD._last=p.code;
   RERENDER=function(){ projCard(p.code,PCARD.tab); }; ANSWER_TITLE=""; IS_REPORT=false; REPORT_CTX=null; PRINT_NAME="بطاقة مشروع — "+(p.alias||p.name); _dxSetHash("card="+encodeURIComponent(p.code));
   var r=analyzeProject(p), cat=_dxCatOf(r), dev=_dxDev(p), t=_dxTime(p), v=_dxBase(p), orig=_dxOrig(p), dis=_dxN(p.disbursed), und=_dxN(p.under_proc), sp=v?dis/v:0, a=r.a||0, pl=r.pl;
   var q=esc(p.code).replace(/'/g,"\\'"), imgs=_repImgs(p);
@@ -14085,7 +14085,7 @@ function projCard(code,tab){ var p=(DATA||[]).find(function(x){ return String(x.
           +'<div class="pv-bar"><u style="width:'+(Math.max(0,Math.min(1,A))*100).toFixed(1)+'%;background:'+col+'"></u>'+(Pl!=null?'<s style="inset-inline-start:'+(Math.max(0,Math.min(1,Pl))*100).toFixed(1)+'%"></s>':'')+'</div>'
           +'<div class="pv-leg"><span><i style="background:'+col+'"></i>الفعلي <b>'+_dxPct(A)+'</b></span><span><i class="pl"></i>المخطط <b>'+(Pl==null?'—':_dxPct(Pl))+'</b></span><span class="'+(g==null?'':(g<0?'dn':'up'))+'">الحيود <b><bdi dir="ltr">'+(g==null?'—':((g<0?'−':'+')+ar(Math.abs(Math.round(g*100)))))+'</bdi></b> نقطة</span></div></div>'; })()
     +kp("","الإنجاز الفعلي",_dxPct(a),'المخطط '+(pl==null?'—':_dxPct(pl)),a,pl)+'</div>';
-  var photos='<div class="pc4-ph"><div class="pc4-sh"><h3>صور التقارير</h3><span class="pc4-shb"><button class="pc3-b sm noprint" onclick="lvPhOpen(\''+esc(String(p.code)).replace(/'/g,"")+'\')" title="اختيار صورة المشروع في شاشة العرض المباشر (1800×1200)">صورة شاشة العرض</button><button class="pc3-b sm noprint" onclick="pcTab(\'ph\')">إدارة الصور ←</button></span></div><div class="pc4-rep" id="pc4Rep">'+_pc4RepHTML(imgs)+'</div></div>';
+  var photos='<div class="pc4-ph"><div class="pc4-sh"><h3>صور التقارير</h3><span class="pc4-shb"><button class="pc3-b sm noprint" onclick="lvPhOpen(\''+esc(String(p.code)).replace(/'/g,"")+'\')" title="اختيار صورة المشروع في شاشة العرض المباشر (1800×1200)">صورة شاشة العرض</button><button class="pc3-b sm noprint'+(PCARD.vadd?' on':'')+'" id="pcVaddB" onclick="pcVadd()">إدارة الصور ←</button></span></div><div class="pc4-rep" id="pc4Rep">'+_pc4RepHTML(imgs)+'</div></div>';
   var TABS=[["ov","نظرة عامة"],["data","البيانات والتعاقد"],["fin","المالية والمستخلصات"],["tl","الجدول الزمني"],["nt","المستجدات"],["rk","المخاطر"],["ph","إدارة الصور والفيديو"]];
   var tabs='<div class="pc3-tabs noprint">'+TABS.map(function(x){ return '<button class="'+(PCARD.tab===x[0]?"on":"")+'" onclick="pcTab(\''+x[0]+'\')">'+x[1]+'</button>'; }).join("")+'</div>';
   var tlBox='<div class="pc3-tl"><div class="pc3-tlg">'
@@ -14257,8 +14257,12 @@ function _pcvRender(p){ if(!p||PCARD.code!==p.code) return; var v=vidFor(p), box
   if(n) n.textContent=v&&v.dur?(" · "+_vidFmt(v.dur)):""; if(ut) ut.textContent=v?"استبدال الفيديو":"رفع فيديو";
   if(box) box.innerHTML=v?('<div class="pcv-wrap">'+player(1280)+'<button class="pcg-del noprint" onclick="pcvDelete()">حذف</button></div>'):'<div class="pc3-noimg pcv-empty">'+_pcIco("img")+'<span>لا يوجد فيديو لهذا المشروع — ارفع فيديو التسليم ليظهر هنا وفي شاشة العرض.</span></div>';
   var canUp=(function(){ try{ var st=_geoNowSt(p); return st==="run"||st==="done"; }catch(e){ return true; } })();
-  if(top&&!v){ top.innerHTML=canUp?'<label class="pc6-vadd noprint"><input type="file" accept="video/mp4,video/quicktime,video/webm,video/*" hidden onchange="pcvUpload(this)"><i>▶</i><span><b>رفع فيديو التسليم</b><em>فيديو واحد للمشروع (MP4 حتى '+VID_MAX_MB+' م.ب) — يظهر هنا وفي شاشة العرض الحية</em></span><u>اختيار فيديو</u></label><div class="pcg-msg" id="pcvMsgTop"></div>':''; return; }
+  if(top&&!v){ top.innerHTML=(canUp&&PCARD.vadd)?'<label class="pc6-vadd noprint"><input type="file" accept="video/mp4,video/quicktime,video/webm,video/*" hidden onchange="pcvUpload(this)"><i>▶</i><span><b>رفع فيديو التسليم</b><em>فيديو واحد للمشروع (MP4 حتى '+VID_MAX_MB+' م.ب) — يظهر هنا وفي شاشة العرض الحية</em></span><u>اختيار فيديو</u></label><div class="pcg-msg" id="pcvMsgTop"></div>':''; return; }
   if(top) top.innerHTML=v?('<section class="pc6-vid"><div class="pc6-h"><h3>فيديو التسليم</h3>'+(v.dur?'<span class="pc6-upd">'+_vidFmt(v.dur)+' دقيقة</span>':'')+'</div>'+player(1600)+'</section>'):''; }
+/* زر «إدارة الصور»: يُظهر شريط رفع فيديو التسليم ويخفيه عند الضغط مرة أخرى */
+function pcVadd(){ var p=PCARD._p; if(!p) return; PCARD.vadd=!PCARD.vadd; if(PCARD.vadd) pcTab('ph'); _pcvRender(p);
+  var b=document.getElementById("pcVaddB"); if(b) b.classList.toggle("on",!!PCARD.vadd);
+  var e=PCARD.vadd&&document.querySelector("#pc6Vid .pc6-vadd"); if(e){ try{ e.scrollIntoView({behavior:"smooth",block:"center"}); }catch(er){} } }
 function _pcvInit(p){ _pcvRender(p); vidLoad(true).then(function(){ _pcvRender(p); }); }
 function _pcvMsg(m,bad){ ["pcvMsg","pcvMsgTop"].forEach(function(id){ var e=document.getElementById(id); if(e){ e.textContent=m||""; e.className="pcg-msg"+(bad?" bad":""); } }); }
 function pcvUpload(inp){ var p=PCARD._p, f=inp&&inp.files&&inp.files[0]; try{ inp.value=""; }catch(e){} if(!p||!f||PCARD._vbusy) return;
@@ -28987,6 +28991,7 @@ html.ro:not(.ro-full) .pcv-up,html.ro:not(.ro-full) .pcv-wrap .pcg-del{display:n
 .pc6-vadd u{text-decoration:none;flex:none;padding:8px 16px;border-radius:10px;background:#0D3A20;color:#fff;font-size:13px;font-weight:700}
 body[data-theme="dark"] .pc6-vadd{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.03)}body[data-theme="dark"] .pc6-vadd b{color:#E8F2EC}
 html.ro:not(.ro-full) .pc6-vadd{display:none!important}
+#pcVaddB.on{background:#0D3A20;color:#fff;border-color:#0D3A20}
 </style>
 <script id="pgJs">/* معرض الصور — عرض سينمائي لصور التقارير (4 صور لكل مشروع) مرتّب من الأعلى إنجازًا */
 var PG={list:[],i:0,j:0,play:true,t:null,tk:0,DUR:6200,MON:4600,lay:0,ph:"ph",introDone:false,ui:null,tr:0};
