@@ -14121,6 +14121,7 @@ function projCard(code,tab){ var p=(DATA||[]).find(function(x){ return String(x.
   var extr=_miniF([["عدد المستخلصات",p.claims_count],["إجمالي المستخلصات المعتمدة",p.approved,"m"],["المنصرف",p.disbursed,"m"],["تحت الإجراء",p.under_proc,"m"],["الإنجاز حسب المستخلصات",p.claims_pct!=null&&String(p.claims_pct).trim()!==""?_dxPct(pct(p.claims_pct)):""],["المتبقي من العقد",p.remaining,"m"]]);
   var claims='<div class="pc3-mini">'+[["إجمالي الاعتمادات",p.total_claims],["معتمد",p.approved_claims],["تحت الدراسة",p.under_study],["يُعاد التسليم",p.returned_claims],["الإنذارات",p.warn_count]].map(function(x){ return '<div><span>'+x[0]+'</span><b>'+(x[1]===""||x[1]==null?"—":(typeof x[1]==="string"&&/%/.test(x[1])?esc(x[1]):ar(_dxN(x[1]))))+'</b></div>'; }).join("")+'</div>';
   var rkBox='<div class="pc3-rk"><div class="pc3-rkh">'+_dxLevel(r.level)+'<em>درجة المخاطر '+ar(r.score)+' نقطة · عالي ≥ 4 · متوسط 2–3 · منخفض 1</em></div>'+(r.reasons.length?'<ul class="rk-pts">'+r.reasons.map(function(x,i){ return '<li><b>+'+ar((r.pts||[])[i]||0)+'</b>'+esc(x)+'</li>'; }).join("")+'</ul>':'<div class="dx-empty ok">✓ لا توجد مؤشرات خطر على المشروع</div>')+'<div class="note">النقاط: متوقف +3 · تجاوز تاريخ النهاية +3 · حيود 15% فأكثر +2 · الصرف أعلى من الإنجاز بأكثر من 10 نقاط +2 · إنذارات +1 · تقارير عدم مطابقة +1</div></div>';
+  var vsec='<div class="pc3-ph pcv-box"><div class="pc3-phh"><h3>فيديو التسليم<small id="pcvN"></small></h3><label class="pc3-b sm noprint pcv-up" title="رفع فيديو التسليم لهذا المشروع على السحابة">'+_pcIco("plus")+' <span id="pcvUpT">رفع فيديو</span><input type="file" accept="video/mp4,video/quicktime,video/webm,video/*" hidden onchange="pcvUpload(this)"></label></div><div id="pcvBox"></div><div class="pcg-msg" id="pcvMsg"></div><div class="note">فيديو واحد لكل مشروع (MP4 حتى '+VID_MAX_MB+' م.ب) — يظهر في بطاقة المشروع وفي شاشة العرض الحية للمشاريع قيد التسليم والمنتهية.</div></div>';
   var gal='<div class="pc3-ph pc4-mg"><div class="pc3-phh"><h3>كل صور المشروع<small id="pc3GalN"></small></h3><label class="pc3-b sm noprint" title="رفع صور جديدة لهذا المشروع على السحابة">'+_pcIco("plus")+' إضافة صور<input type="file" accept="image/*" multiple hidden onchange="pcgUpload(this)"></label></div><div class="pc3-gal" id="pc3Gal"></div><div class="note">الصور المختارة للتقارير تُحدَّد من صفحة «صور المشاريع (سحابية)» — حتى 4 صور.</div></div>';
   var pane=function(id,title,body,pb){ return '<section class="pc3-pane pc4-pane'+(PCARD.tab===id?" on":"")+(pb?" pb":"")+'" data-tab="'+id+'"><h3>'+title+'</h3>'+body+'</section>'; };
   var panes=pane("ov","نظرة عامة",tlBox+(notes.length?'<div class="pc3-sub">آخر المستجدات</div>'+ntBox:''))
@@ -14129,7 +14130,7 @@ function projCard(code,tab){ var p=(DATA||[]).find(function(x){ return String(x.
     +pane("tl","الجدول الزمني",tlBox+_p8Tl(p,t),true)
     +pane("nt","المستجدات",ntBox)
     +pane("rk","المخاطر",_p8Rk(r))
-    +pane("ph","إدارة الصور",gal);
+    +pane("ph","إدارة الصور والفيديو",vsec+gal);
   /* ===== البطاقة v6: الأداء (قصة الزمن مقابل الإنجاز) + الصور، ثم المالية، ثم بيانات المشروع ===== */
   var col6=(DX_CAT[cat]||{}).c||"#1E5B3A", tf=t.ok?Math.max(0,Math.min(1,t.frac)):null, g6=(pl==null)?null:a-pl, P6=function(x){ return (Math.max(0,Math.min(1,x))*100).toFixed(1)+"%"; };
   var gapT=(tf==null)?null:a-tf, done6=_isDone(p);
@@ -14155,9 +14156,9 @@ function projCard(code,tab){ var p=(DATA||[]).find(function(x){ return String(x.
     +'<div><i>'+_pcIco("cal")+'</i><div><span>المدة</span><b>'+(t.ok?ar(t.total)+' يوم':'—')+'</b></div></div>'
     +'<div><i>'+_pcIco("cal")+'</i><div><span>التمديد</span><b>'+esc(_dxExtTxt(p).replace(/\s*\(.*\)$/,"")||"—")+'</b></div></div>'
     +'</div></section>';
-  var html='<div class="pc3 pc4 pc6">'+acts+'<div class="pc4-card">'+hero+'<div class="pc6-body"><div class="pc6-row1">'+perf6+photos+'</div>'+fin6+info6+'</div></div>'
+  var html='<div class="pc3 pc4 pc6">'+acts+'<div class="pc4-card">'+hero+'<div class="pc6-body"><div class="pc6-row1">'+perf6+photos+'</div><div id="pc6Vid"></div>'+fin6+info6+'</div></div>'
     +tabs+'<div class="pc3-panes">'+panes+'</div><div class="pc4-foot onlyprint">برنامج ريف · بطاقة مشروع '+esc(p.code)+' · '+esc(MONTHLBL)+'</div></div>';
-  show(html); try{ _pcgInit(p); }catch(e){}
+  show(html); try{ _pcgInit(p); }catch(e){} try{ _pcvInit(p); }catch(e){}
   try{ if(typeof cldProjectImages==="function"&&p.name) cldProjectImages(p.name).then(function(u){ if(!u||!u.length||PCARD.code!==p.code) return; var g=document.getElementById("pc4Rep"); if(g) g.innerHTML=_pc4RepHTML(u.slice(0,4).map(function(x){ return typeof _cldThumb==="function"?_cldThumb(x,1000):x; })); }).catch(function(){}); }catch(e){}
   try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){} }
 /* ===== بطاقة المشروع: تبويبات v8 (البيانات · المالية · الجدول الزمني · المخاطر) ===== */
@@ -14251,6 +14252,22 @@ function pcgUpload(inp){ var p=PCARD._p, fs=inp&&inp.files; if(!p||!fs||!fs.leng
     _iaCompressFile(arr[k]).then(function(b){ return _cldUpload(b,tag); }).then(function(j){ if(j&&j.secure_url){ done++; PCG.list.unshift({url:j.secure_url,pid:j.public_id,at:j.created_at||new Date().toISOString(),cap:"",cloud:true}); PCG.i=0; } else fail++; })
     .catch(function(){ fail++; }).then(function(){ next(k+1); }); };
   next(0); }
+function _pcvRender(p){ if(!p||PCARD.code!==p.code) return; var v=vidFor(p), box=document.getElementById("pcvBox"), top=document.getElementById("pc6Vid"), n=document.getElementById("pcvN"), ut=document.getElementById("pcvUpT");
+  var player=function(w){ return '<video class="pcv-pl" controls playsinline preload="none" poster="'+esc(_vidPoster(v,w))+'" src="'+esc(_vidSrc(v,w))+'" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\''+esc(_vidRaw(v))+'\';}"></video>'; };
+  if(n) n.textContent=v&&v.dur?(" · "+_vidFmt(v.dur)):""; if(ut) ut.textContent=v?"استبدال الفيديو":"رفع فيديو";
+  if(box) box.innerHTML=v?('<div class="pcv-wrap">'+player(1280)+'<button class="pcg-del noprint" onclick="pcvDelete()">حذف</button></div>'):'<div class="pc3-noimg pcv-empty">'+_pcIco("img")+'<span>لا يوجد فيديو لهذا المشروع — ارفع فيديو التسليم ليظهر هنا وفي شاشة العرض.</span></div>';
+  if(top) top.innerHTML=v?('<section class="pc6-vid"><div class="pc6-h"><h3>فيديو التسليم</h3>'+(v.dur?'<span class="pc6-upd">'+_vidFmt(v.dur)+' دقيقة</span>':'')+'</div>'+player(1600)+'</section>'):''; }
+function _pcvInit(p){ _pcvRender(p); vidLoad(true).then(function(){ _pcvRender(p); }); }
+function _pcvMsg(m,bad){ var e=document.getElementById("pcvMsg"); if(e){ e.textContent=m||""; e.className="pcg-msg"+(bad?" bad":""); } }
+function pcvUpload(inp){ var p=PCARD._p, f=inp&&inp.files&&inp.files[0]; try{ inp.value=""; }catch(e){} if(!p||!f||PCARD._vbusy) return;
+  var old=vidFor(p); if(old&&!confirm("سيحل الفيديو الجديد محل الفيديو الحالي لهذا المشروع. متابعة؟")) return;
+  PCARD._vbusy=true; _pcvMsg("● جارٍ رفع الفيديو ("+(f.size/1048576).toFixed(1)+" م.ب)… لا تغلق الصفحة");
+  vidUpload(p,f,function(k){ _pcvMsg("● جارٍ رفع الفيديو… "+k+"%"+(k>=100?" — تتم المعالجة على السحابة":"")); }).then(function(it){ PCARD._vbusy=false;
+      if(old&&old.pid!==it.pid){ _pcgApi({action:"delete",publicId:old.pid,type:"video"}).catch(function(){}); }
+      _pcvRender(p); _pcvMsg("✓ تم رفع الفيديو"+(it.dur?(" ("+_vidFmt(it.dur)+")"):"")+" — سيظهر في شاشة العرض الحية."); })
+    .catch(function(e){ PCARD._vbusy=false; _pcvMsg("⚠ "+((e&&e.message)||"تعذّر رفع الفيديو"),true); }); }
+function pcvDelete(){ var p=PCARD._p; if(!p||PCARD._vbusy||!vidFor(p)) return; if(!confirm("حذف فيديو التسليم نهائياً من السحابة؟ لن يظهر لأي مستخدم.")) return;
+  PCARD._vbusy=true; _pcvMsg("● جارٍ حذف الفيديو…"); vidDelete(p).then(function(){ PCARD._vbusy=false; _pcvRender(p); _pcvMsg("✓ تم حذف الفيديو"); }).catch(function(e){ PCARD._vbusy=false; _pcvMsg("⚠ "+((e&&e.message)||"تعذّر الحذف"),true); }); }
 function _pcgInit(p){ PCG.code=p.code; PCG.i=0; PCG.list=_pcgSheet(p); _pcgRender();
   _pcgLoad(p).then(function(L){ if(PCG.code!==p.code) return; if(L.length){ PCG.list=L; PCG.i=0; _pcgRender(); } }).catch(function(){}); }
 try{ document.addEventListener("keydown",function(e){ if(!document.getElementById("pc3Gal")||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")||document.body.classList.contains("pm-on")) return; if(e.key==="ArrowLeft") pcgGo(1); else if(e.key==="ArrowRight") pcgGo(-1); }); }catch(e){}
@@ -21467,6 +21484,40 @@ function _cldPkLoad(force){ if(_CLDPKP&&!force) return _CLDPKP;
     .then(function(r){ return r.json(); }).then(function(j){ _CLDPK=(j&&j.ok&&j.map)||{}; return _CLDPK; })
     .catch(function(){ _CLDPKP=null; _CLDPK=_CLDPK||{}; return _CLDPK; });
   return _CLDPKP; }
+/* ===== فيديو التسليم للمشروع (Cloudinary — نفس حساب المنصة) =====
+   الفيديو يُرفع بوسم reef_vid وسياق ptag/code/dur، ويُقرأ كل الفهرس بطلب واحد */
+var VID={map:null,pr:null,local:{}};
+try{ (function(){ var o=JSON.parse(localStorage.getItem("reef_vidmap")||"null"); if(o&&typeof o==="object") VID.map=o; })(); }catch(e){}
+function _vidList(){ return fetch("https://res.cloudinary.com/"+CLOUD.name+"/video/list/reef_vid.json?_="+Date.now(),{cache:"no-store"}).then(function(r){ if(r.status===404) return {resources:[]}; if(!r.ok) throw new Error("http "+r.status); return r.json(); })
+  .then(function(j){ var m={}; (j.resources||[]).forEach(function(x){ var c=(x.context&&x.context.custom)||{}, t=c.ptag; if(!t) return; var it={pid:x.public_id,at:x.created_at||"",w:x.width||0,h:x.height||0,dur:+c.dur||0,code:c.code||""}; if(!m[t]||String(it.at)>String(m[t].at)) m[t]=it; }); return m; }); }
+function _vidSave(){ try{ localStorage.setItem("reef_vidmap",JSON.stringify(VID.map||{})); }catch(e){} }
+function vidLoad(force){ if(VID.pr&&!force) return VID.pr; if(location.protocol==="file:"){ VID.map=VID.map||{}; return (VID.pr=Promise.resolve(VID.map)); }
+  VID.pr=_vidList().then(function(m){ Object.keys(VID.local).forEach(function(k){ var l=VID.local[k]; if(l===null) delete m[k]; else if(!m[k]||String(l.at)>=String(m[k].at)) m[k]=l; }); VID.map=m; _vidSave(); return m; })
+    .catch(function(){ VID.pr=null; VID.map=VID.map||{}; return VID.map; });
+  return VID.pr; }
+function vidFor(p){ var m=VID.map; if(!m||!p) return null; var t=_cldTag(p.name); if(m[t]) return m[t]; var c=String(p.code||""); if(!c) return null; for(var k in m){ if(m[k]&&m[k].code===c) return m[k]; } return null; }
+function _vidSrc(v,w){ return "https://res.cloudinary.com/"+CLOUD.name+"/video/upload/c_limit,w_"+(w||1280)+",q_auto,vc_auto/"+v.pid+".mp4"; }
+function _vidRaw(v){ return "https://res.cloudinary.com/"+CLOUD.name+"/video/upload/"+v.pid+".mp4"; }
+function _vidPoster(v,w){ return "https://res.cloudinary.com/"+CLOUD.name+"/video/upload/so_2,c_limit,w_"+(w||1280)+",q_auto/"+v.pid+".jpg"; }
+function _vidDur(file){ return new Promise(function(res){ try{ var u=URL.createObjectURL(file), v=document.createElement("video"); v.preload="metadata"; var end=function(d){ try{ URL.revokeObjectURL(u); }catch(e){} res(d||0); };
+  v.onloadedmetadata=function(){ end(isFinite(v.duration)?v.duration:0); }; v.onerror=function(){ end(0); }; setTimeout(function(){ end(0); },6000); v.src=u; }catch(e){ res(0); } }); }
+var VID_MAX_MB=100;
+function vidUpload(p,file,onp){ if(!file) return Promise.reject(new Error("لم يتم اختيار ملف"));
+  if(!/^video\//.test(file.type||"")&&!/\.(mp4|mov|m4v|webm)$/i.test(file.name||"")) return Promise.reject(new Error("الملف المختار ليس فيديو"));
+  if(file.size>VID_MAX_MB*1048576) return Promise.reject(new Error("حجم الفيديو "+Math.round(file.size/1048576)+" م.ب — الحد الأقصى "+VID_MAX_MB+" م.ب. اضغطه أو قصّره ثم أعد الرفع."));
+  if(location.protocol==="file:") return Promise.reject(new Error("رفع الفيديو متاح على الموقع المنشور فقط"));
+  var tag=_cldTag(p.name), code=String(p.code||"").replace(/[^A-Za-z0-9_-]/g,"");
+  return _vidDur(file).then(function(d){ return new Promise(function(res,rej){ var fd=new FormData(); fd.append("file",file); fd.append("upload_preset",CLOUD.preset);
+    fd.append("tags","reef_vid,"+tag+(code?",reef_c_"+code:"")); fd.append("context","ptag="+tag+(code?"|code="+code:"")+(d?"|dur="+Math.round(d):""));
+    var x=new XMLHttpRequest(); x.open("POST","https://api.cloudinary.com/v1_1/"+CLOUD.name+"/video/upload");
+    x.upload.onprogress=function(e){ if(e.lengthComputable&&onp) onp(Math.round(e.loaded/e.total*100)); };
+    x.onload=function(){ var j={}; try{ j=JSON.parse(x.responseText); }catch(e){} if(!j.public_id) return rej(new Error((j.error&&j.error.message)||"تعذّر رفع الفيديو"));
+      var it={pid:j.public_id,at:j.created_at||new Date().toISOString(),w:j.width||0,h:j.height||0,dur:Math.round(j.duration||d||0),code:code};
+      VID.local[tag]=it; VID.map=VID.map||{}; VID.map[tag]=it; _vidSave(); res(it); };
+    x.onerror=function(){ rej(new Error("انقطع الاتصال أثناء رفع الفيديو")); }; x.send(fd); }); }); }
+function vidDelete(p){ var v=vidFor(p); if(!v) return Promise.resolve();
+  return _pcgApi({action:"delete",publicId:v.pid,type:"video"}).then(function(){ var m=VID.map||{}; Object.keys(m).forEach(function(k){ if(m[k]&&m[k].pid===v.pid){ delete m[k]; VID.local[k]=null; } }); VID.local[_cldTag(p.name)]=null; _vidSave(); }); }
+function _vidFmt(s){ s=Math.round(s||0); return s?(Math.floor(s/60)+":"+String(s%60).padStart(2,"0")):""; }
 function _cldPkOrd(tag,pid){ var m=_CLDPK&&_CLDPK[tag]; if(!m||!m.p) return 0; var k=m.p.indexOf(pid); return k>=0?k+1:0; }
 function _cldIsPick(x,tag){ if(!x) return false; if(_CLDPK&&_CLDPK[tag]) return _cldPkOrd(tag,x.pid)>0; return !!(x.pick>0||(x.tags||[]).indexOf(tag+"_pick")>=0); }
 function _cldPickFrom(items,tag){ var arr=(items||[]).slice();
@@ -21475,7 +21526,7 @@ function _cldPickFrom(items,tag){ var arr=(items||[]).slice();
   if(pk.length) return pk.slice(0,4).map(function(x){ return x.url; });
   return arr.sort(function(a,b){ return (b.at||"").localeCompare(a.at||""); }).slice(0,4).map(function(x){ return x.url; }); }
 /* فهرس صور كل المشاريع — طلب واحد للوسم العام ثم فحص المتبقّي بتزامن محدود */
-function cldWarmAll(force){ if(_CLDWARM && !force) return _CLDWARM;
+function cldWarmAll(force){ if(_CLDWARM && !force) return _CLDWARM; try{ vidLoad(); }catch(e){}
   var names=((typeof DATA!=="undefined"&&DATA)?DATA:[]).map(function(p){return p&&p.name;}).filter(Boolean);
   try{ window._CLOUDHAS=window._CLOUDHAS||{}; }catch(e){}
   _CLDWARM=new Promise(function(done){
@@ -24186,8 +24237,13 @@ function _v2S4(D){ var L=D.SEC.slice(0,8), mx=Math.max(1,Math.max.apply(null,L.m
       +'<div class="c"><b>'+_v2Cnt('secn',D.SEC.length)+'</b><span>'+_v2Pl(D.SEC.length,'قطاع','قطاعات','قطاعاً')+'</span></div></div>'
       +'<div class="v2scap" id="v2SecCap"></div></section></main>'; }
 /* المشهد 5: تحت المجهر — عدة مشاريع متتالية: صور المشروع تتحرك في معرض كبير، وبطاقة مدمجة بها الخريطة */
-var V2_SPOT_MS=8000, V2_SPOT_N=5, V2_PH_MS=2600;
+var V2_SPOT_MS=8000, V2_SPOT_N=5, V2_PH_MS=2600, V2_VID_MAX=90000;
+/* مدة عرض المشروع في «تحت المجهر»: مدة فيديو التسليم (حتى 90 ثانية) أو 8 ثوانٍ */
+function _v2SpotMs(sp){ try{ var v=sp&&vidFor(sp.p); if(v) return Math.max(V2_SPOT_MS,Math.min(V2_VID_MAX,(v.dur?v.dur*1000:45000)+600)); }catch(e){} return V2_SPOT_MS; }
 function _v2SpotList(D){ var L=[]; try{ L=_lwSpotList(D.R)||[]; }catch(e){} var seen={}; L=L.filter(function(x){ return x&&!seen[x.p.code]&&(seen[x.p.code]=1); });
+  /* المشاريع قيد التسليم والمنتهية التي لها فيديو تسليم تتصدّر «تحت المجهر» */
+  try{ var VL=(D.R||[]).filter(function(x){ return x&&x.p&&vidFor(x.p)&&(String(x.p.handover||"")==="1"||x.st==="done"||x.fin); }).sort(function(a,b){ return String(vidFor(b.p).at).localeCompare(String(vidFor(a.p).at)); }).slice(0,3);
+    if(VL.length){ var vs={}; VL.forEach(function(x){ vs[x.p.code]=1; }); L=VL.concat(L.filter(function(x){ return !vs[x.p.code]; })); seen={}; L.forEach(function(x){ seen[x.p.code]=1; }); } }catch(e){}
   D.top.concat(D.HO||[]).forEach(function(x){ if(L.length<V2_SPOT_N&&!seen[x.p.code]){ seen[x.p.code]=1; L.push(x); } }); return L.slice(0,V2_SPOT_N); }
 function _v2SpotCard(D,sp,idx,n){ var p=sp.p, tp=sp.tf==null?null:sp.tf*100, ac=sp.a*100, dlt=tp==null?null:ac-tp, st=_dxTxt(p.last_note)||_dxTxt(p.build_status), endD=(function(){ try{ return endDateOf(p); }catch(e){ return ""; } })();
   var hlR=KSA_REG.r.filter(function(r){ return _regionHas(p.region,r.ar); }).map(function(r){ return r.ar; });
@@ -24209,16 +24265,23 @@ function _v2SpotRun(s){ var L=LV2.spL||[], D=LV2.D, idx=0, phT=null, phI=0, laye
   var show=function(i){ var sp=L[i]; if(!sp) return; clearInterval(phT); var card=s.querySelector(".v2spc");
     if(i>0){ card.classList.add("sw"); setTimeout(function(){ if(!s.isConnected) return; card.innerHTML=_v2SpotCard(D,sp,i,L.length); card.classList.remove("sw"); card.classList.remove("go"); _v2Anim(card); },380); }
     var t=s.querySelector("#v2GalT"), nn=s.querySelector("#v2GalN"); if(t) t.textContent=sp.p.alias||sp.p.name||""; if(nn) nn.textContent=(sp.p.sector||"")+" · "+(sp.p.region||"");
-    s.querySelectorAll(".gdots i").forEach(function(d,k){ d.classList.toggle("on",k===i); d.classList.toggle("pa",k<i); var u=d.querySelector("u"); if(k===i&&u){ u.style.animation="none"; void u.offsetWidth; u.style.animation=""; u.style.animationDuration=V2_SPOT_MS+"ms"; } });
-    var urls=[]; phI=0; s.querySelector(".v2gal").classList.remove("has");
+    s.querySelectorAll(".gdots i").forEach(function(d,k){ d.classList.toggle("on",k===i); d.classList.toggle("pa",k<i); var u=d.querySelector("u"); if(k===i&&u){ u.style.animation="none"; void u.offsetWidth; u.style.animation=""; u.style.animationDuration=_v2SpotMs(sp)+"ms"; } });
+    var urls=[]; phI=0; var gal=s.querySelector(".v2gal"); gal.classList.remove("has");
+    gal.querySelectorAll("video.vd").forEach(function(o){ o.classList.remove("on"); setTimeout(function(){ try{ o.pause(); o.removeAttribute("src"); o.load(); }catch(e){} o.remove(); },900); });
+    var vd=null; try{ vd=vidFor(sp.p); }catch(e){}
+    if(vd){ var ve=document.createElement("video"); ve.className="vd"; ve.muted=true; ve.defaultMuted=true; ve.playsInline=true; ve.setAttribute("playsinline",""); ve.setAttribute("muted",""); ve.loop=true; ve.preload="auto"; ve.poster=_vidPoster(vd,1600);
+      ve.oncanplay=function(){ if(!s.isConnected||L[idx]!==sp) return; ve.classList.add("on"); gal.classList.add("has"); };
+      ve.onerror=function(){ if(!ve.dataset.f){ ve.dataset.f=1; ve.src=_vidRaw(vd); return; } ve.remove(); if(L[idx]===sp&&!urls.length) gen(); };
+      ve.src=_vidSrc(vd,1920); gal.insertBefore(ve,gal.querySelector(".phg")); try{ var pr=ve.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} }
     var start=function(){ if(!urls.length) return; setPh(urls[0]); phT=setInterval(function(){ if(!s.isConnected){ clearInterval(phT); return; } phI=(phI+1)%urls.length; setPh(urls[phI]); },V2_PH_MS); LV2.sc.push(phT); };
     var gen=function(){ try{ if(typeof cldProjectImages==="function") cldProjectImages(sp.p.name).then(function(u){ if(L[idx]!==sp) return; urls=(u||[]).slice(0,6).map(function(x){ return typeof _cldThumb==="function"?_cldThumb(x,1600):x; }); if(urls.length) start(); else fb(); }).catch(function(){ fb(); }); else fb(); }catch(e){ fb(); } };
     /* الصورة المعتمدة لشاشة العرض (1800×1200) أولاً، وإن لم توجد فصور المشروع العامة */
     var wall=function(){ try{ if(typeof lvPhList==="function") lvPhList(sp.p).then(function(u){ if(L[idx]!==sp) return; if(u&&u.length){ urls=u.slice(0,4); start(); } else fb(); }).catch(fb); else fb(); }catch(e){ fb(); } };
     /* الصور الأربع المختارة للتقارير، وإن لم يُختر شيء فأحدث 4 صور سحابية؛ وصورة شاشة العرض فقط إن لم توجد صور للمشروع */
+    if(vd){ if(nn) nn.textContent=(sp.p.sector||"")+" · "+(sp.p.region||"")+" · ▶ فيديو التسليم"; return; }
     try{ if(typeof cldProjectImages==="function") cldProjectImages(sp.p.name).then(function(u){ if(L[idx]!==sp) return; urls=(u||[]).slice(0,4).map(function(x){ return typeof _cldThumb==="function"?_cldThumb(x,1600):x; }); if(urls.length) start(); else wall(); }).catch(wall); else wall(); }catch(e){ wall(); }
     function fb(){ try{ _lwImgFor(sp.p).then(function(v){ if(L[idx]!==sp) return; var src=v&&(typeof v==="string"?v:v.u); if(src){ urls=[src]; start(); } }); }catch(e){} } };
-  show(0); LV2.sc.push(setInterval(function(){ if(!s.isConnected) return; idx=(idx+1)%L.length; show(idx); },V2_SPOT_MS)); }
+  show(0); var nxt=function(){ var t=setTimeout(function(){ if(!s.isConnected) return; idx=(idx+1)%L.length; show(idx); nxt(); },_v2SpotMs(L[idx])); LV2.sc.push(t); }; nxt(); }
 /* المشهد 7: المواعيد القادمة — خط زمني لنهايات المشاريع قيد التنفيذ حسب القطاع */
 function _v2S7(D){ var now=Date.now(), DAY=864e5, from=now-90*DAY, to=now+300*DAY;
   var R=D.R.filter(function(x){ return !x.fin&&x.st==="run"; }).map(function(x){ var e=_dxDt((function(){ try{ return endDateOf(x.p); }catch(er){ return ""; } })()); return e?{x:x,e:+e}:null; }).filter(Boolean);
@@ -24263,7 +24326,7 @@ function _v2Show(i,dir){ if(!LV2.el) return; LV2.sc.forEach(clearInterval); LV2.
   var u=LV2.el.querySelector(".v2rail .scn span.on u"); if(u){ u.style.animation="none"; void u.offsetWidth; u.style.animation=""; u.style.animationDuration=LV2.dur+"ms"; }
   var _cyc={1:[".v2rr",2200],3:[".v2hi",1500],4:[".v2sr",2400]}[LV2.i], dur=LV2.dur;
   if(_cyc){ var _n=s.querySelectorAll(_cyc[0]).length; if(_n) dur=Math.max(LV2.dur,900+_n*_cyc[1]+700); }
-  if(LV2.i===5) dur=Math.max(LV2.dur,(LV2.spL||[]).length*V2_SPOT_MS+400);
+  if(LV2.i===5) dur=Math.max(LV2.dur,(LV2.spL||[]).reduce(function(a,x){ return a+_v2SpotMs(x); },0)+400);
   if(u) u.style.animationDuration=dur+"ms";
   LV2.t0=Date.now(); LV2.left=dur;
   if(LV2.i===1){ var R=[].slice.call(s.querySelectorAll(".v2rr")), k=0, step=function(){ var r=R[k%(R.length||1)]; if(!r) return; var nm=r.dataset.r; s.querySelectorAll(".v2rr.on,.v2regs path.hl,.v2lbl g.hl").forEach(function(x){ x.classList.remove("hl","on"); }); r.classList.add("on"); s.querySelectorAll('[data-r="'+(window.CSS&&CSS.escape?CSS.escape(nm):nm)+'"]').forEach(function(x){ if(x!==r) x.classList.add("hl"); }); k++; };
@@ -28911,6 +28974,12 @@ body:not([data-theme="dark"]) .hm-hero{background:radial-gradient(520px 240px at
 body:not([data-theme="dark"]) .hm-rep.pf{background:linear-gradient(165deg,#03170C 0%,#082A16 40%,#0D3A20 75%,#14502E 100%)!important;border-color:transparent!important}
 body:not([data-theme="dark"]) .hmg-c.on{background:linear-gradient(165deg,#03170C 0%,#082A16 40%,#0D3A20 75%,#14502E 100%)!important}
 .hmg-ld{min-height:220px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mu,#7a8a80);font-size:13px;background:linear-gradient(100deg,rgba(0,0,0,.04) 30%,rgba(0,0,0,.08) 50%,rgba(0,0,0,.04) 70%);background-size:300% 100%;animation:hmgSh 1.4s linear infinite}.hmg-ld i{width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:hmgSp .8s linear infinite}@keyframes hmgSh{to{background-position:-300% 0}}@keyframes hmgSp{to{transform:rotate(360deg)}}
+.v2gal video.vd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;background:#0B1C18}.v2gal video.vd.on{opacity:1}
+.pcv-wrap{position:relative;border-radius:14px;overflow:hidden;background:#0B1C18}.pcv-pl{display:block;width:100%;max-height:520px;background:#0B1C18}.pcv-wrap .pcg-del{position:absolute;top:12px;left:12px;right:auto;bottom:auto;width:auto;z-index:2}
+.pcv-box{margin-bottom:16px}.pcv-empty span{max-width:420px;text-align:center}
+.pc6-vid{margin:14px 0;padding:16px;border-radius:18px;background:var(--card,#fff);border:1px solid rgba(0,0,0,.06)}.pc6-vid video{display:block;width:100%;max-height:560px;border-radius:12px;background:#0B1C18}
+html.ro:not(.ro-full) .pcv-up,html.ro:not(.ro-full) .pcv-wrap .pcg-del{display:none!important}
+@media print{.pc6-vid{display:none!important}}
 </style>
 <script id="pgJs">/* معرض الصور — عرض سينمائي لصور التقارير (4 صور لكل مشروع) مرتّب من الأعلى إنجازًا */
 var PG={list:[],i:0,j:0,play:true,t:null,tk:0,DUR:6200,MON:4600,lay:0,ph:"ph",introDone:false,ui:null,tr:0};

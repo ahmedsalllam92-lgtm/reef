@@ -1,5 +1,5 @@
 // netlify/functions/photo-edit.js
-// تعديل صور المشاريع على Cloudinary: حذف صورة أو حفظ وصفها (caption)
+// تعديل صور المشاريع على Cloudinary: حذف صورة/فيديو تسليم أو حفظ وصف الصورة (caption)
 // المفاتيح: CLOUDINARY_API_KEY , CLOUDINARY_API_SECRET (نفس مفاتيح pick-images — سرّية على الخادم)
 const crypto = require("crypto");
 const CLOUD_NAME = "exm0p8kg";
@@ -9,12 +9,12 @@ function sign(params, secret){
   var str=keys.map(function(k){return k+"="+params[k];}).join("&");
   return crypto.createHash("sha1").update(str+secret).digest("hex");
 }
-async function call(path, params, KEY, SECRET){
+async function call(path, params, KEY, SECRET, rtype){
   var ts=Math.floor(Date.now()/1000); params.timestamp=ts;
   var signature=sign(params, SECRET);
   var body=new URLSearchParams(); Object.keys(params).forEach(function(k){ body.append(k,params[k]); });
   body.append("api_key",KEY); body.append("signature",signature);
-  var r=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/image/"+path,{method:"POST",body:body});
+  var r=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/"+(rtype==="video"?"video":"image")+"/"+path,{method:"POST",body:body});
   return r.json();
 }
 // يقبل فقط صور مشاريع ريف (وسوم reef_) لتقليل إساءة الاستخدام
@@ -28,7 +28,7 @@ exports.handler = async function(event){
   if(!okId(pid)) return _json(400,{error:"معرّف الصورة غير صالح"});
   try{
     if(action==="delete"){
-      var r=await call("destroy",{ public_id:pid, invalidate:"true" }, KEY, SECRET);
+      var r=await call("destroy",{ public_id:pid, invalidate:"true" }, KEY, SECRET, data.type==="video"?"video":"image");
       if(r && r.result==="ok") return _json(200,{ ok:true });
       return _json(400,{ error:(r&&(r.error&&r.error.message||r.result))||"تعذّر الحذف" });
     }
