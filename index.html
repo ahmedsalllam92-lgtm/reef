@@ -13802,7 +13802,7 @@ function homeOpen(){ try{setNavActive("home");}catch(e){} try{ _setHero(false); 
       ["weekly","التقرير الأسبوعي","تقرير أسبوعي لكل مشروع","wk"],
       ["eng","الأعمال الهندسية","حالة الأعمال الهندسية بالمواقع","en"],
       ["portfolio","تقرير برنامج ريف","التقرير الشامل للبرنامج","pf"]
-    ].map(function(r){ return '<button class="hm-rep '+r[3]+'" onclick="_hmRep(\''+r[0]+'\')"><i></i><b>'+r[1]+'</b><span>'+r[2]+'</span></button>'; }).join("")+'</div></section>';
+    ].filter(function(r){ return !(CONS&&r[0]==="portfolio"); }).map(function(r){ if(CONS&&r[0]==="general") r=[r[0],"التقرير العام لمشاريعي","وضع كل مشاريعك",r[3]]; return '<button class="hm-rep '+r[3]+'" onclick="_hmRep(\''+r[0]+'\')"><i></i><b>'+r[1]+'</b><span>'+r[2]+'</span></button>'; }).join("")+'</div></section>';
   var bySec=_dxGroup(rows,function(r){ return r.p.sector; });
   var secs=Object.keys(bySec).map(function(s){ var rs=bySec[s]; return {s:s,n:rs.length,a:_wProg(rs).a||0,v:rs.reduce(function(x,r){ return x+_dxBase(r.p); },0)}; }).sort(function(a,b){ return b.v-a.v; });
   var sec='<section class="hm-card"><header><h3>القطاعات</h3><button onclick="execDashboard()">التفاصيل ←</button></header><div class="hm-secs">'
@@ -13820,7 +13820,7 @@ function homeOpen(){ try{setNavActive("home");}catch(e){} try{ _setHero(false); 
   var mnav='<div class="hm-mnav noprint">'+MQ.map(function(q){ return '<button type="button" onclick="'+q[1]+'"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+q[2]+'</svg></i><span>'+esc(q[0])+'</span></button>'; }).join("")+'</div>';
   var quick='<div class="hm-qrow noprint"><span class="hm-qt">الوصول السريع</span>'+Q.map(function(q){ return '<button onclick="'+q[1]+'" title="'+esc(q[2])+'">'+esc(q[0])+'</button>'; }).join("")+'</div>';
   var html='<div class="hb-page hm">'
-    +'<div class="hm-hero"><i class="hm-fx"></i><div class="hm-ht"><div class="hm-greet">'+greet+' · '+esc(fmtDateTxt(new Date().toISOString().slice(0,10)))+'</div><h1>ملخص مشاريع برنامج ريف</h1><div class="hm-sub">برنامج التنمية الريفية الزراعية المستدامة · '+esc(MONTHLBL)+'</div></div>'
+    +'<div class="hm-hero"><i class="hm-fx"></i><div class="hm-ht"><div class="hm-greet">'+greet+' · '+esc(fmtDateTxt(new Date().toISOString().slice(0,10)))+'</div><h1>'+(CONS?'ملخص مشاريع الاستشاري: '+esc(SHARE.cons||''):'ملخص مشاريع برنامج ريف')+'</h1><div class="hm-sub">برنامج التنمية الريفية الزراعية المستدامة · '+esc(MONTHLBL)+'</div></div>'
       +'<div class="hm-hr">'+'<div class="hb-hb noprint"><button class="hb-btn sm ic" onclick="wkFullscreen()" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></div><button class="hm-brf hm-lw" onclick="liveWallOpen()" title="لوحة حية للعرض الدائم على شاشة — تتحدث تلقائياً"><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i>شاشة العرض المباشر</button><button class="hm-brf hm-mgr" onclick="mgrReportOpen()" title="تقرير رسمي من 5 شرائح لمدير الإدارة"><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M9 13h6M9 17h4"/></svg></i>تقرير مدير الإدارة</button><button class="hm-brf" onclick="briefOpen(1)" title="عرض سينمائي للمحفظة يُبنى من البيانات الحالية"><i><svg viewBox="0 0 24 24" width="12" height="12"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></i>رحلة المحفظة</button><button class="hm-ask" onclick="raOpen(true)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg> اسأل مساعد ريف</button></div></div>'
     +kpis+mnav+'<div class="hm-row r1">'+_hmgHTML(D)+hl+'</div>'+sec+quick+'</div>';
   show(html); try{ document.querySelectorAll('#answer .hm-hero .hb-rt, #answer .hm-hero .rtool').forEach(function(b){ b.remove(); }); }catch(e){} hmgStart(); }
@@ -14384,7 +14384,7 @@ function _rpTitle(){ var parts=[], F=RP.f||{}, PL={sector:"قطاعات",region:
   ["sector","region","ptype","status","cat","contractor","consultant"].forEach(function(k){ var a=F[k]||[]; if(!a.length) return; var l=k==="cat"?a.map(function(c){ return DX_CAT[c]?DX_CAT[c].l:c; }):a;
     if(l.length===1) parts.push(one(k,l[0])); else if(l.length===2) parts.push((two[k]||"")+l[0]+(two[k]?" و":"، ")+l[1]); else if(l.length<=4&&(k==="region"||k==="sector")) parts.push((k==="region"?"مناطق ":"قطاعات ")+l.slice(0,-1).join("، ")+" و"+l[l.length-1]); else parts.push(ar(l.length)+" "+(PL[k]||k)); });
   return parts.length?parts.join(" · "):"كل المشاريع"; }
-function _rpRepTitle(t){ t=t||_rpTitle(); return t==="كل المشاريع"?"تقرير المحفظة كاملة":"تقرير "+t; }
+function _rpRepTitle(t){ t=t||_rpTitle(); return t==="كل المشاريع"?(CONS?"التقرير العام لمشاريع الاستشاري "+(SHARE.cons||""):"تقرير المحفظة كاملة"):"تقرير "+t; }
 function rpMSet(k,val,w){ RP.f[k]=Array.isArray(val)?val:(val?[val]:[]); reportPrepOpen(true); }
 function _rpCount(){ var n=_rpList().length, e=document.getElementById("rpN"); if(e) e.textContent=_arPrj(n)+""; return n; }
 function reportPrepOpen(keep){ RP.mode="f"; try{ setNavActive("report"); }catch(e){} RERENDER=null; PRINT_NAME=""; IS_REPORT=false; ANSWER_TITLE=""; if(!keep) RP.f={};
@@ -16370,6 +16370,9 @@ function _roCons(S){ CONS=_consNorm(S.c); SHARE.cons=S.c||""; _consApply();
   document.documentElement.classList.add("ro-cons");
   /* أدوات الذكاء الاصطناعي (API) تظهر للاستشاري «غير متاحة» */
   ["meetOpen","imgAuditOpen","tdOpen","tdOpenDraft","aiToggle","_aiSend","aipOpen","meetMinutes","_iaGenReport"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roNA(); }; }catch(e){} });
+  /* لا تقارير عامة للمحفظة كلها: التقرير العام يغطي مشاريع الاستشاري فقط */
+  try{ ["all","f"].forEach(function(k){ RP2_TYPES[k]=RP2_TYPES[k].filter(function(x){ return x[0]!=="portfolio"; }).map(function(x){ return x[0]==="general"?[x[0],"التقرير العام لمشاريعي","وضع كل مشاريعك: الحيود والجدول الزمني والمالي والمقاولون والمتابعة",x[3],x[4]]:x; }); }); }catch(e){}
+  ["programReport"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roNA(1); }; }catch(e){} });
   /* الصور السحابية والزيارات الميدانية: غير متاحة للاستشاري */
   ["mgrReportOpen","cloudPhotosOpen","fvOpen","fvCal","fvReport","fvTrip","fvAllPdf","fvBrief","fvPlanOpen","fvPlanReport","fvGalOpen"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roNA(1); }; }catch(e){} });
   try{ var _f=window.fetch; window.fetch=function(u){ if(/\/\.netlify\/functions\/(ask-ai|ask-ai-background|ai-job|analyze-image|transcribe)\b/.test(String(u&&u.url||u||""))){ _roNA(); return Promise.resolve(new Response(JSON.stringify({ok:false,error:"غير متاح في رابط الاستشاري"}),{status:403,headers:{"content-type":"application/json"}})); } return _f.apply(this,arguments); }; }catch(e){}
@@ -22496,10 +22499,10 @@ function _rp3Fld(k){ var x=RP_FIELDS.filter(function(f){ return f[0]===k; })[0];
 function _rp3Applied(){ var out=[]; RP_FIELDS.forEach(function(x){ (RP.f[x[0]]||[]).forEach(function(v){ var l=x[0]==="cat"&&DX_CAT[v]?DX_CAT[v].l:v; out.push('<button onclick="rp3Rm(\''+x[0]+'\',this.dataset.v)" data-v="'+esc(v)+'" title="إزالة"><small>'+x[1]+'</small>'+esc(l)+' <i>✕</i></button>'); }); });
   return out.length?'<div class="rp3-ap">'+out.join("")+'</div>':''; }
 function _rp3Side(){ var sc=RP2.scope, L=_rpList(), any=Object.keys(RP.f).some(function(k){ return (RP.f[k]||[]).length; }), ready=_rp3Ready(), T=RP2_TYPES[sc]||[];
-  var S=[["all","المحفظة كاملة"],["r","تقارير المناطق"],["s","تقارير القطاعات"],["f","فلاتر مخصّصة"],["p","مشروع واحد"]];
+  var S=[["all",CONS?"كل مشاريعي":"المحفظة كاملة"],["r","تقارير المناطق"],["s","تقارير القطاعات"],["f","فلاتر مخصّصة"],["p","مشروع واحد"]];
   var h='<aside class="rp3-side noprint"><div class="rp3-h"><b>التقارير</b><span>اختر النطاق ونوع التقرير ويظهر فوراً</span></div>'
     +'<div class="rp3-g"><span class="rp3-l">1 · التقرير عن</span><div class="rp3-seg">'+S.map(function(x){ return '<button class="'+(sc===x[0]?'on':'')+'" onclick="rp3Scope(\''+x[0]+'\')"><span class="ic">'+_rp2Ic(x[0],16)+'</span>'+x[1]+'</button>'; }).join("")+'</div></div>';
-  if(sc==="all") h+='<div class="rp3-g"><div class="rp3-note">كل مشاريع البرنامج ('+_arPrj(DATA.length)+')</div></div>';
+  if(sc==="all") h+='<div class="rp3-g"><div class="rp3-note">'+(CONS?'كل مشاريع الاستشاري «'+esc(SHARE.cons||'')+'»':'كل مشاريع البرنامج')+' ('+_arPrj(DATA.length)+')</div></div>';
   if(sc==="r"||sc==="s") h+='<div class="rp3-g"><span class="rp3-l">2 · '+(sc==="r"?'اختر المنطقة':'اختر القطاع')+'</span>'+_rp3Chips(sc==="r"?"region":"sector")+'</div>';
   if(sc==="f"){ var moreOn=RP3_MORE.some(function(k){ return (RP.f[k]||[]).length; });
     h+='<div class="rp3-g"><span class="rp3-l">2 · حدّد المشاريع</span><div class="rp3-fs">'+RP3_BASIC.map(_rp3Fld).join("")+'</div>'
