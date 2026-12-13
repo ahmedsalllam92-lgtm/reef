@@ -189,8 +189,10 @@ export default async (req) => {
       if (d.action === "fv_names") { const n = (await F.get("names", { type: "json" })) || []; return J(200, { ok: true, names: n }); }
       if (d.action === "fv_name_add") { if (who === "view") return J(403, { ok: false, error: "غير مصرح" }); const nm = clean(d.name, 80).replace(/\s+/g, " "); if (nm.length < 3) return J(400, { error: "اكتب الاسم كاملاً" });
         const n = (await F.get("names", { type: "json" })) || []; if (!n.some(x => x === nm)) { n.push(nm); if (n.length > 300) n.shift(); await F.setJSON("names", n); } return J(200, { ok: true, names: n }); }
-      if (d.action === "fv_list") { if (who === "visit") return J(403, { ok: false, error: "غير مصرح" });
+      if (d.action === "fv_list") {
         const { blobs } = await F.list({ prefix: "fv_" }); let all = (await Promise.all((blobs || []).map(b => F.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
+        /* رابط الزيارة: ما أُرسل من نفس الرابط فقط، بملخص بسيط (يستخدمه أكثر من شخص فيرى كلٌّ ما أُرسل) */
+        if (who === "visit") { const pre = tok.slice(0, 8); return J(200, { ok: true, visits: all.filter(v => v.link === pre && !v.plan).slice(0, 60).map(v => ({ id: v.id, no: v.no || "", code: v.code, name: v.name, date: v.date, by: v.by, rating: v.rating || "", n: (v.photos || []).length, ph: (v.cover || ((v.photos || [])[0] || {}).u || "") })) }); }
         if (isCons(link)) { const cs = await consCodes(link); all = all.filter(v => cs.has(String(v.code || "").trim())); }
         return J(200, { ok: true, visits: all }); }
       if (who === "view") return J(403, { ok: false, error: "هذا الرابط للعرض فقط" });
