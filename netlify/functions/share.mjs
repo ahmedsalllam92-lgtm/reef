@@ -14,6 +14,7 @@ const actStore = () => globalThis.__REEF_ACT_STORE || getStore({ name: "reef-sha
 const tdrStore = () => globalThis.__REEF_TDR_STORE || getStore({ name: "reef-tdr", consistency: "strong" });
 const fvStore = () => globalThis.__REEF_FV_STORE || getStore({ name: "reef-visits", consistency: "strong" });
 const _url = (u) => { u = String(u || "").trim(); return /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/image\/upload\/[^\s"'<>]{1,400}$/.test(u) ? u : ""; };
+function dkHash(k) { k = String(k || ""); return /^[A-Za-z0-9]{24,64}$/.test(k) ? crypto.createHash("sha256").update("fvdk:" + k).digest("hex") : ""; }
 function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L = (x, n) => clean(x, n).replace(/\s+/g, " "), T = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
   const o = { code: L(v.code, 30), name: L(v.name, 200), sector: L(v.sector, 60), region: L(v.region, 80), date: L(v.date, 20), time: L(v.time, 10), timeTo: L(v.timeTo, 10), headline: L(v.headline, 160), objectives: T(v.objectives, 1200), directives: T(v.directives, 2000), needs: T(v.needs, 1500), approver: L(v.approver, 80), approverRole: L(v.approverRole, 80), imp: L(v.imp, 60), cover: _url(v.cover), plan: !!v.plan, planNote: T(v.planNote, 800), by: L(v.by, 80), role: L(v.role, 80), org: L(v.org, 120),
     purpose: L(v.purpose, 80), attendees: T(v.attendees, 600), observed: Math.max(0, Math.min(100, +v.observed || 0)) || null, works: T(v.works, 2500), notes: T(v.notes, 2500), quality: L(v.quality, 30),
@@ -192,12 +193,14 @@ export default async (req) => {
       if (d.action === "fv_list") {
         const { blobs } = await F.list({ prefix: "fv_" }); let all = (await Promise.all((blobs || []).map(b => F.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
         /* رابط الزيارة: ما أُرسل من نفس الرابط فقط، بملخص بسيط (يستخدمه أكثر من شخص فيرى كلٌّ ما أُرسل) */
-        if (who === "visit") { const pre = tok.slice(0, 8); return J(200, { ok: true, visits: all.filter(v => v.link === pre && !v.plan).slice(0, 60).map(v => ({ id: v.id, no: v.no || "", code: v.code, name: v.name, date: v.date, by: v.by, rating: v.rating || "", n: (v.photos || []).length, ph: (v.cover || ((v.photos || [])[0] || {}).u || "") })) }); }
+        if (who === "visit") { const pre = tok.slice(0, 8), dh = dkHash(d.dk); return J(200, { ok: true, visits: all.filter(v => v.link === pre && !v.plan).slice(0, 60).map(v => { const mine = !!(dh && v.dkh && safeEq(dh, v.dkh)); const o = { id: v.id, no: v.no || "", code: v.code, name: v.name, date: v.date, by: v.by, rating: v.rating || "", n: (v.photos || []).length, ph: (v.cover || ((v.photos || [])[0] || {}).u || ""), mine }; if (mine) { const f = Object.assign({}, v); delete f.dkh; o.full = f; } return o; }) }); }
+        all = all.map(v => { if (!v.dkh) return v; const f = Object.assign({}, v); delete f.dkh; return f; });
         if (isCons(link)) { const cs = await consCodes(link); all = all.filter(v => cs.has(String(v.code || "").trim())); }
         return J(200, { ok: true, visits: all }); }
       if (who === "view") return J(403, { ok: false, error: "هذا الرابط للعرض فقط" });
       let id = clean(d.id, 40), prev = null;
-      if (id) { if (who !== "admin" || !/^[A-Za-z0-9]{8,40}$/.test(id)) return J(403, { ok: false, error: "التعديل للمسؤول فقط" }); prev = await F.get("fv_" + id, { type: "json" }); if (!prev) return J(404, { error: "الزيارة غير موجودة" }); }
+      if (id) { if (!/^[A-Za-z0-9]{8,40}$/.test(id)) return J(400, { ok: false, error: "معرّف غير صالح" }); prev = await F.get("fv_" + id, { type: "json" }); if (!prev) return J(404, { error: "الزيارة غير موجودة" });
+        if (who !== "admin") { const dh = dkHash(d.dk); if (!(who === "visit" && prev.link === tok.slice(0, 8) && dh && prev.dkh && safeEq(dh, prev.dkh))) return J(403, { ok: false, error: "تعديل الزيارة متاح فقط من نفس الجهاز الذي أرسلها" }); } }
       else id = crypto.randomBytes(9).toString("hex");
       const v = cleanVisit(d.visit, prev); if (!v) return J(400, { error: "اختر المشروع" });
       if (who === "visit" && link.scope && link.scope.code && v.code !== link.scope.code) return J(403, { error: "هذا الرابط مخصص لمشروع آخر" });
@@ -205,7 +208,8 @@ export default async (req) => {
       if (prev && prev.no) v.no = prev.no;
       else if (v.plan) { /* زيارة مخططة: بلا رقم تقرير حتى يُكتب تقريرها */ }
       else { const y = String(new Date().getFullYear()), sq = (await F.get("seq", { type: "json" })) || {}; sq[y] = (+sq[y] || 0) + 1; await F.setJSON("seq", sq); v.no = "FV-" + y + "-" + String(sq[y]).padStart(3, "0"); }
-      v.id = id; v.at = prev ? prev.at : Date.now(); v.upd = Date.now(); v.via = prev ? prev.via : (who === "admin" ? "المنصة" : clean(link.label, 80) || "رابط زيارة"); if (!prev && link) v.link = tok.slice(0, 8);
+      v.id = id; v.at = prev ? prev.at : Date.now(); v.upd = Date.now(); v.via = prev ? prev.via : (who === "admin" ? "المنصة" : clean(link.label, 80) || "رابط زيارة"); if (!prev && link) v.link = tok.slice(0, 8); if (prev && prev.link) v.link = prev.link;
+      if (prev && prev.dkh) v.dkh = prev.dkh; else if (!prev && who === "visit") { const dh = dkHash(d.dk); if (dh) v.dkh = dh; }
       await F.setJSON("fv_" + id, v); return J(200, { ok: true, visit: v });
     }
     // ===== الحضور برابط (بدون مفتاح): بيانات الرابط · تسجيل الحضور مع مطابقة الوجه والموقع =====
