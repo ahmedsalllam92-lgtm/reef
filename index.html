@@ -16350,7 +16350,7 @@ function _roCons(S){ CONS=_consNorm(S.c); SHARE.cons=S.c||""; _consApply();
   try{ _roBanner(); }catch(e){}
   try{ if(typeof RERENDER==="function"){ SILENT_RENDER=true; RERENDER(); SILENT_RENDER=false; } else if(typeof homeOpen==="function") homeOpen(); }catch(e){ SILENT_RENDER=false; } }
 /* خيارات «يظهر في الرابط»: المنصة كاملة أو مشاريع استشاري واحد */
-function _shConsOpts(){ var m={}; try{ (DATA||[]).forEach(function(p){ var c=String(p&&p.consultant||"").replace(/\s+/g," ").trim(); if(!c||!/[؀-ۿA-Za-z]/.test(c)) return; m[c]=(m[c]||0)+1; }); }catch(e){}
+function _shConsOpts(){ var m={}; try{ (DATA||[]).forEach(function(p){ var c=String(p&&p.consultant||"").replace(/\s+/g," ").trim(); if(!c||!/[ء-يA-Za-z]/.test(c.replace(/ـ/g,""))) return; m[c]=(m[c]||0)+1; }); }catch(e){}
   return '<option value="">المنصة كاملة — كل المشاريع</option>'+Object.keys(m).sort(function(a,b){ return m[b]-m[a]; }).map(function(c){ return '<option value="'+esc(c)+'">استشاري: '+esc(c)+' ('+ar(m[c])+' مشروع)</option>'; }).join(""); }
 /* ---------- صفحة إدارة الروابط ---------- */
 var SHM={links:[],busy:false};
