@@ -5073,7 +5073,7 @@ html.ro-wait body>*:not(#roGate){visibility:hidden!important}
 #roGate.blocked h2{color:#F0D9A8}
 #roBanner{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99990;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:rgba(5,30,18,.88);backdrop-filter:blur(8px);color:#EAF2EC;font-size:12.5px;box-shadow:0 10px 26px -12px rgba(0,0,0,.5);white-space:nowrap}
 #roBanner b{color:#F0D9A8}#roBanner .rob-e{color:#A9C2B3}
-html.ro.ro-cons:not(.ro-full) [data-nav="td"].ro-na{display:flex!important}.navitem.ro-na{opacity:.55;cursor:not-allowed}.navitem.ro-na .ro-na-b{margin-inline-start:auto;font-style:normal;font-size:10px;font-weight:700;background:#E9E4DA;color:#7A6A55;border-radius:999px;padding:2px 8px;white-space:nowrap}#rbAi.ro-na{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
+html.ro.ro-cons:not(.ro-full) [data-nav="td"].ro-na{display:flex!important}html.ro-cons .hm-mgr{display:none!important}.navitem.ro-na{opacity:.55;cursor:not-allowed}.navitem.ro-na .ro-na-b{margin-inline-start:auto;font-style:normal;font-size:10px;font-weight:700;background:#E9E4DA;color:#7A6A55;border-radius:999px;padding:2px 8px;white-space:nowrap}#rbAi.ro-na{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
 .ro-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483001;background:#7A2E26;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
 html.ro:not(.ro-full) .cph-pick,html.ro:not(.ro-full) .cph-tools button,html.ro:not(.ro-full) .cph-tools b,html.ro:not(.ro-full) .cph-tools .cph-cnt,html.ro [data-grp="grpData"],html.ro #grpData,html.ro:not(.ro-full) [data-nav="upload"],html.ro [data-nav="share"],html.ro:not(.ro-full) .pc3-b.pri,html.ro:not(.ro-full) .pcg-cf,html.ro:not(.ro-full) .cph-del,html.ro:not(.ro-full) .cph-upl,html.ro:not(.ro-full) .pcg-del,html.ro:not(.ro-full) [onclick*="pmOpen"],html.ro:not(.ro-full) [onclick*="pcgDelete"],html.ro:not(.ro-full) [onclick*="pcTab('ph')"],html.ro:not(.ro-full) [onclick*="uploadReport"],html.ro [onclick*="pfOpen"]{display:none!important}
 @media print{#roBanner{display:none!important}}
@@ -16371,7 +16371,7 @@ function _roCons(S){ CONS=_consNorm(S.c); SHARE.cons=S.c||""; _consApply();
   /* أدوات الذكاء الاصطناعي (API) تظهر للاستشاري «غير متاحة» */
   ["meetOpen","imgAuditOpen","tdOpen","tdOpenDraft","aiToggle","_aiSend","aipOpen","meetMinutes","_iaGenReport"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roNA(); }; }catch(e){} });
   /* الصور السحابية والزيارات الميدانية: غير متاحة للاستشاري */
-  ["cloudPhotosOpen","fvOpen","fvCal","fvReport","fvTrip","fvAllPdf","fvBrief","fvPlanOpen","fvPlanReport","fvGalOpen"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roNA(1); }; }catch(e){} });
+  ["mgrReportOpen","cloudPhotosOpen","fvOpen","fvCal","fvReport","fvTrip","fvAllPdf","fvBrief","fvPlanOpen","fvPlanReport","fvGalOpen"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roNA(1); }; }catch(e){} });
   try{ var _f=window.fetch; window.fetch=function(u){ if(/\/\.netlify\/functions\/(ask-ai|ask-ai-background|ai-job|analyze-image|transcribe)\b/.test(String(u&&u.url||u||""))){ _roNA(); return Promise.resolve(new Response(JSON.stringify({ok:false,error:"غير متاح في رابط الاستشاري"}),{status:403,headers:{"content-type":"application/json"}})); } return _f.apply(this,arguments); }; }catch(e){}
   try{ _roNAMark(); _aiUi(); }catch(e){}
   try{ _roBanner(); }catch(e){}
@@ -16800,12 +16800,12 @@ function execDashboard(){ try{setNavActive("dashboard");}catch(e){} RERENDER=_dx
   var finF=(function(){ var BUD=(typeof PF!=="undefined"&&PF&&PF.capBudget)||1500000000, C=D.filter(function(p){ return /^449/.test(String(p.budget_item||"").trim()); }), cv=C.reduce(function(a,p){ return a+_dxBase(p); },0);
     var g={run:0,done:0,tender:0,award:0}, cd=0, cu=0, ca=0, oth=0; D.forEach(function(p){ var st=_geoNowSt(p), v=_dxBase(p), cap=/^449/.test(String(p.budget_item||"").trim()); if(st==="done"||st==="run"){ if(cap){ ca+=v; cd+=_dxN(p.disbursed); cu+=_dxN(p.under_proc); } else oth+=v; } if(cap) g[st]=(g[st]||0)+v; });
     /* الصرف من المشاريع الرأسمالية (البند 449) فقط؛ المشاريع القائمة على بنود أخرى في سطر مستقل */
-    var act=g.run+g.done, rest=Math.max(0,ca-cd-cu), all=act+g.tender+g.award, filt=D.length!==DATA.length, base=filt?(all||1):BUD, left=Math.max(0,BUD-all);
+    var act=g.run+g.done, rest=Math.max(0,ca-cd-cu), all=act+g.tender+g.award, filt=D.length!==DATA.length||!!CONS, base=filt?(all||1):BUD, left=Math.max(0,BUD-all);
     var cl=cd+cu, rem=Math.max(0,act-cl);
     var tip='<span class="capt"><b>المطالبات المعتمدة</b><span><i style="background:'+DX.g+'"></i>المنصرف<em>'+_dxM(cd)+'</em></span><span><i style="background:'+DX.blue+'"></i>تحت الإجراء<em>'+_dxM(cu)+'</em></span><small>من المشاريع الرأسمالية (البند 449)</small></span>';
     var segs=[{l:"المطالبات المعتمدة",v:cl,c:DX.g,t:tip},{l:"المتبقي من عقود المشاريع القائمة",v:rem,c:"#B9CDBF",h:oth?"لا يشمل "+_dxM(oth)+" لمشاريع قائمة على بنود أخرى غير البند 449":""},{l:"في إجراءات الترسية",v:g.award,c:"#F3C4BE"},{l:"في إجراءات الطرح",v:g.tender,c:"#C9A54E"}].concat(filt?[]:[{l:"المتبقي من الميزانية",v:left,c:"#E4DFD3"}]);
     var P=function(v){ return _dxPct(base?v/base:0); };
-    capNote='<b class="capbud">'+String(_dxM(base)).replace(/(\.\d*?)0+(\s)/,"$1$2").replace(/\.(\s)/,"$1")+' '+RYL+'</b>'+(filt?'<small class="capbud-s">ضمن التصفية</small>':'');
+    capNote='<b class="capbud">'+String(_dxM(base)).replace(/(\.\d*?)0+(\s)/,"$1$2").replace(/\.(\s)/,"$1")+' '+RYL+'</b>'+(filt?'<small class="capbud-s">'+(CONS&&D.length===DATA.length?'مشاريع الاستشاري':'ضمن التصفية')+'</small>':'');
     return '<div class="dxf-fin cap">'
       +'<div class="dxf-capq"><span>المشاريع القائمة والمنتهية</span><b>'+_dxM(act)+'</b><em>'+P(act)+'</em></div>'
       +'<div class="dxf-stk">'+segs.map(function(x){ return x.v>0?'<i style="flex:'+x.v+';background:'+x.c+'"></i>':''; }).join("")+'</div>'
@@ -16831,7 +16831,7 @@ function execDashboard(){ try{setNavActive("dashboard");}catch(e){} RERENDER=_dx
       +kpiF
       +'<div class="dx-gr dxf-g3">'+fBox("g-sec","المشاريع حسب القطاع",ar(secs.length)+" قطاعات · اضغط للتصفية",secF)+fBox("g-sch","وضع المشاريع","",schF)
         +fBox("g-reg","التوزيع الجغرافي عبر الزمن","حرّك الشريط للعودة بالزمن · اضغط منطقة للتصفية",geoBox(_dashFiltExcept("region"),DASH_FILTER.region))
-        +fBox("g-fin","الميزانية الرأسمالية",capNote,finF)+fBox("g-cl","إحصائيات الجودة والاعتمادات",_arPrj(D.length)+"",clBody)+'</div>'
+        +fBox("g-fin",CONS?"القيمة المالية للمشاريع":"الميزانية الرأسمالية",capNote,finF)+fBox("g-cl","إحصائيات الجودة والاعتمادات",_arPrj(D.length)+"",clBody)+'</div>'
     +'</div></div>');
 }
 
@@ -24414,7 +24414,7 @@ function liveWallOpen(){ liveWallClose(true); try{ setNavActive("live"); }catch(
   var topo='<svg class="v2topo" viewBox="0 0 1920 1080" preserveAspectRatio="none">'+Array.from({length:22},function(_,k){ var d=""; for(var x=0;x<=1920;x+=24){ var y=60+k*48+Math.sin(x/(180+k*9)+k)*22+Math.sin(x/67+k*2)*6; d+=(x?"L":"M")+x+" "+y.toFixed(1); } return '<path d="'+d+'" class="'+(k%4?'a':'b')+'"/>'; }).join("")+'</svg>';
   var el=document.createElement("div"); el.className="v2"; el.id="lv2"; el.setAttribute("dir","rtl"); LV2.el=el; var tk=_v2Ticker(D);
   el.innerHTML='<div class="v2box"><div class="v2bg"></div>'+topo+'<div class="v2dust">'+Array.from({length:26},function(_,i){ return '<i style="left:'+((i*37.3)%100).toFixed(1)+'%;top:'+((i*61.7)%100).toFixed(1)+'%;--o:'+(0.15+(i%5)*0.1).toFixed(2)+';--t:'+(6+(i%7)*1.3).toFixed(1)+'s;--dl:-'+((i*0.7)%9).toFixed(1)+'s"></i>'; }).join("")+'</div>'
-    +'<header class="v2top"><div class="v2brand"><img class="lg-w" src="'+LOGO_W+'" alt="ريف"><img class="lg-c" src="'+LOGO+'" alt="ريف"><span class="sp"></span><div><b>غرفة المتابعة الحية</b><small>برنامج التنمية الريفية الزراعية المستدامة · بث مباشر من بيانات المنصة</small></div></div>'
+    +'<header class="v2top"><div class="v2brand"><img class="lg-w" src="'+LOGO_W+'" alt="ريف"><img class="lg-c" src="'+LOGO+'" alt="ريف"><span class="sp"></span><div><b>غرفة المتابعة الحية</b><small>'+(CONS?'مشاريع الاستشاري: '+esc(SHARE.cons||'')+' · بث مباشر من بيانات المنصة':'برنامج التنمية الريفية الزراعية المستدامة · بث مباشر من بيانات المنصة')+'</small></div></div>'
       +'<div class="v2live"><span class="pulse"></span><b>مباشر</b><em></em></div><div class="v2clock"></div></header>'
     +'<div class="v2stg"></div>'
     +'<footer class="v2rail"><div class="scn">'+LV2_SC.map(function(t,k){ return '<span data-k="'+k+'"><i>'+String(k+1).padStart(2,"0")+'</i>'+t+'<u></u></span>'; }).join("")+'</div>'
@@ -24926,7 +24926,7 @@ function finDashOpen(keep){ try{ setNavActive("findash"); }catch(e){} try{ _init
   var k=function(l,v,s,cls,bar){ return '<div class="fd-k'+(cls?' '+cls:'')+'"><span class="l">'+l+'</span><span class="v">'+v+'</span>'+(bar!=null?'<i class="bar"><u style="width:'+Math.min(100,bar*100).toFixed(1)+'%"></u></i>':'')+'<span class="s">'+s+'</span></div>'; };
   var BUDBAR=''; var gK=function(l,x,s,tone){ var m=_dxMs(x); return '<div class="dxf-k'+(tone?' '+tone:'')+'" title="'+_fdNum(x)+' ريال"><span class="dxf-kl">'+esc(l)+'</span><span class="dxf-kv">'+m[0]+'<small>'+_rU(m[1])+'</small></span><span class="dxf-ks">'+s+'</span></div>'; };
   var kpis='<div class="fd-kpis dxf-kpis kfx"><i class="hx-fx" aria-hidden="true"><i></i><i></i><i></i></i>'
-    +gK("إجمالي العقود",contracts,_arPrj(ACT.length)+" · الرأسمالي منها "+pc(ACT.filter(_fdIsCap).reduce(function(a,p){ return a+_dxBase(p); },0),BUD)+" من الميزانية")
+    +gK("إجمالي العقود",contracts,_arPrj(ACT.length)+(CONS?"":" · الرأسمالي منها "+pc(ACT.filter(_fdIsCap).reduce(function(a,p){ return a+_dxBase(p); },0),BUD)+" من الميزانية"))
     +(function(){ var C=D.filter(function(p){ var t=st(p); return _fdIsCap(p)&&(t==="run"||t==="done"); }), cdd=C.reduce(function(a,p){ return a+_dxN(p.disbursed); },0), cuu=C.reduce(function(a,p){ return a+_dxN(p.under_proc); },0);
       return gK("المبالغ المنصرفة · جميع المشاريع",dis,pc(dis,contracts)+" من القائمة · منها "+_dxM(cdd)+" رأسمالية")
         +gK("تحت الإجراء · جميع المشاريع",und,pc(und,contracts)+" من القائمة · منها "+_dxM(cuu)+" رأسمالية"); })()
@@ -24936,7 +24936,7 @@ function finDashOpen(keep){ try{ setNavActive("findash"); }catch(e){} try{ _init
   /* ---- إحصائيات الميزانية الرأسمالية ---- */
   var g={run:0,done:0,tender:0,award:0}, cd=0, cu=0, capN=0, capV=0;
   D.forEach(function(p){ var s=st(p), v=_dxBase(p), cap=_fdIsCap(p); if(cap){ capN++; capV+=v; } if((s==="done"||s==="run")&&cap){ cd+=_dxN(p.disbursed); cu+=_dxN(p.under_proc); } if(cap) g[s]=(g[s]||0)+v; });
-  var act=g.run+g.done, rem=Math.max(0,act-cd-cu), all=act+g.tender+g.award, filt=!!(FD.sec||FD.reg), base=filt?(all||1):BUD, bleft=Math.max(0,BUD-all);
+  var act=g.run+g.done, rem=Math.max(0,act-cd-cu), all=act+g.tender+g.award, filt=!!(FD.sec||FD.reg||CONS), base=filt?(all||1):BUD, bleft=Math.max(0,BUD-all);
   var segs=[{l:"المنصرف",v:cd,c:"var(--c-dis)"},{l:"تحت الإجراء",v:cu,c:"var(--c-und)"},{l:"المتبقي من العقود القائمة",v:rem,c:"var(--c-rem)"},{l:"في إجراءات الترسية",v:g.award,c:"var(--c-awd)"},{l:"في إجراءات الطرح",v:g.tender,c:"var(--c-tnd)"}].concat(filt?[]:[{l:"المتبقي من الميزانية",v:bleft,c:"var(--c-left)"}]);
   var tot=segs.reduce(function(a,x){ return a+x.v; },0)||1, r=78, sw=24, Cc=2*Math.PI*r, off=0;
   var donut='<div class="fd-dw"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="'+r+'" class="fd-dtr" style="stroke-width:'+sw+'"/>'+segs.map(function(x){ if(!(x.v>0)) return ""; var L=Cc*x.v/tot, gp=Math.min(2,L*0.3), o='<circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+x.c+'" stroke-width="'+sw+'" stroke-dasharray="'+Math.max(0,L-gp).toFixed(2)+' '+Cc.toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 100 100)"><title>'+esc(x.l)+': '+_fdNum(x.v)+' ريال</title></circle>'; off+=L; return o; }).join("")
@@ -24956,7 +24956,7 @@ function finDashOpen(keep){ try{ setNavActive("findash"); }catch(e){} try{ _init
   var cum=0, segT=segs.reduce(function(a,x){ return a+x.v; },0)||1;
   var lab=segs.map(function(x,k){ var w=x.v/segT*100, c=cum+w/2; cum+=w; if(!(x.v>0)) return ''; var m=_dxMs(x.v);
     return '<div class="fd-bl l'+(k%2)+'" style="right:'+c.toFixed(2)+'%" title="'+_fdNum(x.v)+' ريال"><i></i><span><b style="--c:'+x.c+'">'+esc(x.l)+'</b>'+m[0]+' '+_rU(String(m[1]).replace(/\s*ريال\s*/,''))+' · '+pc(x.v,base)+'</span></div>'; }).join("");
-  BUDBAR='<section class="fd-bs"><div class="fd-bsh"><span>إجمالي الميزانية الرأسمالية</span><b>'+_dxMs(BUD)[0]+'<small>'+_rU(_dxMs(BUD)[1])+'</small></b><em>البند 449 · '+_arPrj(capN)+'</em></div>'
+  BUDBAR='<section class="fd-bs"><div class="fd-bsh"><span>'+(CONS?'قيمة مشاريع الاستشاري':'إجمالي الميزانية الرأسمالية')+'</span><b>'+_dxMs(CONS?all:BUD)[0]+'<small>'+_rU(_dxMs(CONS?all:BUD)[1])+'</small></b><em>'+(CONS?esc(SHARE.cons||'')+' · ':'البند 449 · ')+_arPrj(capN)+'</em></div>'
     +'<div class="fd-bsw"><div class="fd-bsb">'+segs.map(function(x){ return x.v>0?'<i style="flex:'+x.v+';background:'+x.c+'" title="'+esc(x.l)+': '+_fdNum(x.v)+' ريال ('+pc(x.v,base)+')"></i>':''; }).join("")+'</div><div class="fd-bsl">'+lab+'</div></div></section>';
   /* ---- إحصائيات القطاعات ---- */
   var S={}; ALL.forEach(function(p){ var kk=String(p.sector||"غير محدد").trim(); S[kk]=S[kk]||{d:0,u:0}; S[kk].d+=_dxN(p.disbursed); S[kk].u+=_dxN(p.under_proc); });
