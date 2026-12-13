@@ -5073,6 +5073,7 @@ html.ro-wait body>*:not(#roGate){visibility:hidden!important}
 #roGate.blocked h2{color:#F0D9A8}
 #roBanner{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99990;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:rgba(5,30,18,.88);backdrop-filter:blur(8px);color:#EAF2EC;font-size:12.5px;box-shadow:0 10px 26px -12px rgba(0,0,0,.5);white-space:nowrap}
 #roBanner b{color:#F0D9A8}#roBanner .rob-e{color:#A9C2B3}
+html.ro.ro-cons:not(.ro-full) [data-nav="td"].ro-na{display:flex!important}.navitem.ro-na{opacity:.55;cursor:not-allowed}.navitem.ro-na .ro-na-b{margin-inline-start:auto;font-style:normal;font-size:10px;font-weight:700;background:#E9E4DA;color:#7A6A55;border-radius:999px;padding:2px 8px;white-space:nowrap}#rbAi.ro-na{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
 .ro-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483001;background:#7A2E26;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
 html.ro:not(.ro-full) .cph-pick,html.ro:not(.ro-full) .cph-tools button,html.ro:not(.ro-full) .cph-tools b,html.ro:not(.ro-full) .cph-tools .cph-cnt,html.ro [data-grp="grpData"],html.ro #grpData,html.ro:not(.ro-full) [data-nav="upload"],html.ro [data-nav="share"],html.ro:not(.ro-full) .pc3-b.pri,html.ro:not(.ro-full) .pcg-cf,html.ro:not(.ro-full) .cph-del,html.ro:not(.ro-full) .cph-upl,html.ro:not(.ro-full) .pcg-del,html.ro:not(.ro-full) [onclick*="pmOpen"],html.ro:not(.ro-full) [onclick*="pcgDelete"],html.ro:not(.ro-full) [onclick*="pcTab('ph')"],html.ro:not(.ro-full) [onclick*="uploadReport"],html.ro [onclick*="pfOpen"]{display:none!important}
 @media print{#roBanner{display:none!important}}
@@ -16326,6 +16327,8 @@ function _shDate(ms){ try{ return new Date(ms).toLocaleString("ar-SA-u-nu-latn",
 function _roGate(html,blocked){ var g=document.getElementById("roGate"); if(!g){ g=document.createElement("div"); g.id="roGate"; document.body.appendChild(g); }
   g.innerHTML='<i class="hx-fx" aria-hidden="true"><i></i><i></i><i></i></i><i class="rog-glow" aria-hidden="true"></i><div class="rog-box">'+(typeof LOGO==="string"&&LOGO?'<img src="'+LOGO+'" alt="">':'')+html+'</div>'; g.className=blocked?"blocked":""; }
 function _roDeny(){ try{ var t=document.createElement("div"); t.className="ro-toast"; t.textContent="هذا رابط عرض فقط — لا يمكن التعديل أو الرفع"; document.body.appendChild(t); setTimeout(function(){ t.remove(); },2600); }catch(e){} }
+function _roNA(){ try{ var t=document.createElement("div"); t.className="ro-toast"; t.textContent="أدوات الذكاء الاصطناعي غير متاحة في هذا الرابط"; document.body.appendChild(t); setTimeout(function(){ t.remove(); },2600); }catch(e){} }
+function _roNAMark(){ ["meet","imgaudit","td"].forEach(function(k){ try{ var b=document.querySelector('.side-nav [data-nav="'+k+'"],[data-nav="'+k+'"].navitem'); if(!b||b.classList.contains("ro-na")) return; b.classList.add("ro-na"); b.setAttribute("onclick","_roNA()"); b.title="غير متاح في هذا الرابط"; var e=document.createElement("em"); e.className="ro-na-b"; e.textContent="غير متاح"; b.appendChild(e); }catch(x){} }); }
 function _roLock(){ (SHARE.full?["pfOpen","pfApply","shareOpen"]:["pmOpen","pfOpen","pfApply","uploadReport","pcgDelete","pcgSaveCap","_cphDelete","_cphUploadPick","_cphSavePicks","pcAddPhotos","shareOpen","analysisAnswer"]).forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roDeny(); }; }catch(e){} }); }
 function _roFail(j){ var why=(j&&j.why)||"error", m={expired:"انتهت صلاحية هذا الرابط"+(j&&j.exp?(" في "+_shDate(j.exp)):""),revoked:"تم إيقاف صلاحية هذا الرابط",notfound:"هذا الرابط غير صحيح أو حُذف"}[why]||"تعذّر التحقق من الرابط — حاول مرة أخرى لاحقاً";
   if(SHARE.timer){ clearInterval(SHARE.timer); SHARE.timer=null; }
@@ -16365,6 +16368,10 @@ function _roCons(S){ CONS=_consNorm(S.c); SHARE.cons=S.c||""; _consApply();
   try{ stgRows=function(){ return []; }; }catch(e){}
   ["cancelledOpen","stageTrackOpen","meetOpen","attOpen","pmOpen","fvLinks","simOpen","raOpen"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roDeny(); }; }catch(e){} });
   document.documentElement.classList.add("ro-cons");
+  /* أدوات الذكاء الاصطناعي (API) تظهر للاستشاري «غير متاحة» */
+  ["meetOpen","imgAuditOpen","tdOpen","tdOpenDraft","aiToggle","_aiSend","aipOpen","meetMinutes","_iaGenReport"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roNA(); }; }catch(e){} });
+  try{ var _f=window.fetch; window.fetch=function(u){ if(/\/\.netlify\/functions\/(ask-ai|ask-ai-background|ai-job|analyze-image|transcribe)\b/.test(String(u&&u.url||u||""))){ _roNA(); return Promise.resolve(new Response(JSON.stringify({ok:false,error:"غير متاح في رابط الاستشاري"}),{status:403,headers:{"content-type":"application/json"}})); } return _f.apply(this,arguments); }; }catch(e){}
+  try{ _roNAMark(); _aiUi(); }catch(e){}
   try{ _roBanner(); }catch(e){}
   try{ if(typeof RERENDER==="function"){ SILENT_RENDER=true; RERENDER(); SILENT_RENDER=false; } else if(typeof homeOpen==="function") homeOpen(); }catch(e){ SILENT_RENDER=false; } }
 /* خيارات «يظهر في الرابط»: المنصة كاملة أو مشاريع استشاري واحد */
@@ -23486,7 +23493,7 @@ function _aiMd(t){ var codes={}; (DATA||[]).forEach(function(p){ codes[String(p.
 function aiOpen(code){ try{ projDash(code); }catch(e){ try{ projCard(code); }catch(e2){} } }
 function aiToggle(v){ RBAI.on=v==null?!RBAI.on:!!v; try{ localStorage.setItem("reef_rbai2",RBAI.on?"1":"0"); }catch(e){} _aiUi();
   if(RBAI.on&&!RBAI.hi){ RBAI.hi=1; _rbPush("b",'<span class="ai-tag">✦ الذكاء الاصطناعي</span> شغّال الآن: اسألني أي سؤال مفتوح عن المحفظة — تحليل، مقارنة، صياغة، توصيات — وأجاوب من بيانات المنصة. اضغط الزر مرة أخرى للرجوع للمساعد العادي.'); } }
-function _aiUi(){ var w=document.getElementById("rbWin"); if(!w) return; if(_aiShare()){ var b0=document.getElementById("rbAi"); if(b0) b0.remove(); return; }
+function _aiUi(){ var w=document.getElementById("rbWin"); if(!w) return; if(_aiShare()){ var b0=document.getElementById("rbAi"); if(document.documentElement.classList.contains("ro-cons")){ var in0=w.querySelector(".rb-in"); if(!b0&&in0){ b0=document.createElement("button"); b0.id="rbAi"; b0.type="button"; in0.insertBefore(b0,in0.firstChild); } if(b0){ b0.className="ro-na"; b0.title="غير متاح في هذا الرابط"; b0.onclick=function(){ _roNA(); }; b0.innerHTML='<span>✦</span><em>AI</em>'; } return; } if(b0) b0.remove(); return; }
   var b=document.getElementById("rbAi"); if(!b){ var inn=w.querySelector(".rb-in"); if(!inn) return; b=document.createElement("button"); b.id="rbAi"; b.type="button"; b.title="الذكاء الاصطناعي (OpenAI)"; b.onclick=function(){ aiToggle(); }; inn.insertBefore(b,inn.firstChild); }
   b.innerHTML='<span>✦</span><em>AI</em>'; b.title=RBAI.on?"الذكاء الاصطناعي مفعّل — اضغط للرجوع للمساعد العادي":"تشغيل الذكاء الاصطناعي (OpenAI)"; b.classList.toggle("on",RBAI.on); w.classList.toggle("ai-on",RBAI.on);
   var q=document.getElementById("rbQ"); if(q) q.placeholder=RBAI.on?"اسأل الذكاء الاصطناعي أي سؤال عن المحفظة…":"مثال: كام الحيود لمزاد الرايس؟"; }
