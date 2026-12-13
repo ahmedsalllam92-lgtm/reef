@@ -16313,7 +16313,7 @@ function _roFail(j){ var why=(j&&j.why)||"error", m={expired:"انتهت صلا�
   if(SHARE.timer){ clearInterval(SHARE.timer); SHARE.timer=null; }
   document.documentElement.classList.add("ro-wait"); _roGate('<h2>'+esc(m)+'</h2>',true); }
 function _roBanner(){ var b=document.getElementById("roBanner"); if(!b){ b=document.createElement("div"); b.id="roBanner"; document.body.appendChild(b); }
-  b.innerHTML='<span class="rob-i">👁</span><b>رابط عرض</b>'+(SHARE.label?'<span>· '+esc(SHARE.label)+'</span>':''); }
+  b.innerHTML='<span class="rob-i">👁</span><b>رابط عرض</b>'+(SHARE.label?'<span>· '+esc(SHARE.label)+'</span>':'')+(SHARE.cons?'<span>· مشاريع '+esc(SHARE.cons)+' فقط</span>':''); }
 /* هوية الجهاز (عشوائية محفوظة محلياً) ووصف مختصر له — لعدّ الأجهزة ومدة آخر فتح */
 function _shDev(){ try{ var d=localStorage.getItem("reef_dev"); if(!d){ d="d"+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem("reef_dev",d); } return d.slice(0,40); }catch(e){ return ""; } }
 function _shUA(){ var u=navigator.userAgent||"", os=/iPhone|iPad/.test(u)?(/iPad/.test(u)?"iPad":"iPhone"):(/Android/.test(u)?"Android":(/Windows/.test(u)?"Windows":(/Mac OS X|Macintosh/.test(u)?"Mac":(/Linux/.test(u)?"Linux":"جهاز")))), br=/Edg\//.test(u)?"Edge":(/OPR\//.test(u)?"Opera":(/Chrome\//.test(u)?"Chrome":(/Firefox\//.test(u)?"Firefox":(/Safari\//.test(u)?"Safari":"متصفح")))); return os+" · "+br; }
@@ -16326,13 +16326,32 @@ window.addEventListener("pageshow",function(e){ if(e.persisted) _shReopen(); });
 function _roCheck(first){ if(first&&!SHARE._beat){ SHARE._beat=setInterval(_shBeat,60000); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"){ if(SHARE._hid&&Date.now()-SHARE._hid>30*60000) _shReopen(); SHARE._hid=0; } if(document.visibilityState==="hidden"){ SHARE._hid=Date.now(); try{ navigator.sendBeacon&&navigator.sendBeacon("/.netlify/functions/share",new Blob([JSON.stringify({action:"beat",token:SHARE.token,sid:SH_SID,dev:_shDev()})],{type:"application/json"})); }catch(e){} } }); }
   return _shareApi({action:"check",token:SHARE.token,count:first?1:0,dev:first?_shDev():"",sid:first?SH_SID:"",ua:first?_shUA():""}).then(function(j){
     if(!j||!j.ok){ _roFail(j); return; } SHARE.exp=j.exp; SHARE.label=j.label||"";
-    if(first){ document.documentElement.classList.remove("ro-wait"); var g=document.getElementById("roGate"); if(g) g.remove(); SHARE.full=!j.scope; if(SHARE.full){ document.documentElement.classList.add("ro-full"); try{ _aiUi(); }catch(e){} } _roLock(); if(j.scope) _roKiosk(j.scope);  setTimeout(function(){ try{ var sc=j.scope||{}, lb=sc.v==="dash"?"لوحة الأداء العامة":(sc.v==="pd"?"لوحة المشروع · "+(sc.code||"")+(sc.name?" "+sc.name:""):(sc.v==="live"?"شاشة العرض المباشر":(sc.v==="visit"?"رابط تسجيل زيارة":"الرئيسية"))); _shVisit(lb); }catch(e){} },1200); }
+    if(first){ document.documentElement.classList.remove("ro-wait"); var g=document.getElementById("roGate"); if(g) g.remove(); SHARE.full=!j.scope; if(SHARE.full){ document.documentElement.classList.add("ro-full"); try{ _aiUi(); }catch(e){} } _roLock(); if(j.scope&&j.scope.v==="cons") _roCons(j.scope); else if(j.scope) _roKiosk(j.scope);  setTimeout(function(){ try{ var sc=j.scope||{}, lb=sc.v==="dash"?"لوحة الأداء العامة":(sc.v==="pd"?"لوحة المشروع · "+(sc.code||"")+(sc.name?" "+sc.name:""):(sc.v==="live"?"شاشة العرض المباشر":(sc.v==="visit"?"رابط تسجيل زيارة":(sc.v==="cons"?"الرئيسية · استشاري "+(sc.c||""):"الرئيسية")))); _shVisit(lb); }catch(e){} },1200); }
     _roBanner();
     var left=SHARE.exp-Date.now(); if(left>0 && left<36e5*6) setTimeout(function(){ _roCheck(false); },Math.min(left+1500,2147483000)); })
   .catch(function(e){ if(first) _roFail({why:"error"}); }); }
 (function(){ try{ var m=location.search.match(/[?&]s=([A-Za-z0-9_-]{16,64})/); if(!m) return; SHARE.token=m[1];
   document.documentElement.classList.add("ro","ro-wait"); var go=function(){ _roGate('<h2>جارٍ التحقق من رابط المشاركة…</h2>',false); _roCheck(true); SHARE.timer=setInterval(function(){ _roCheck(false); },180000); try{ setTimeout(_pfPull,1500); setTimeout(function(){ try{ _pePull(); }catch(e){} },2200); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"&&Date.now()-(SHARE._vt||0)>15000){ SHARE._vt=Date.now(); try{ _pfPull(); _pePull(); }catch(e){} } }); if(!SHARE._pft) SHARE._pft=setInterval(function(){ _pfPull(); try{ _pePull(); }catch(e){} },60000); }catch(e){} };
   if(document.body) go(); else document.addEventListener("DOMContentLoaded",go); }catch(e){} })();
+/* ---------- رابط الاستشاري: المنصة للعرض فقط بمشاريع استشاري واحد ---------- */
+var CONS="";
+function _consNorm(s){ return String(s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim(); }
+function _consOk(p){ return !!CONS&&_consNorm(p&&p.consultant)===CONS; }
+function _consCodes(){ var o={}; (DATA||[]).forEach(function(p){ if(p&&p.code) o[String(p.code).trim()]=1; }); return o; }
+function _consApply(){ if(!CONS) return; try{ DATA=(DATA||[]).filter(_consOk); }catch(e){} try{ if(typeof PF!=="undefined"&&PF){ if(PF.data) PF.data=PF.data.filter(_consOk); PF.cancelled=[]; } }catch(e){} }
+function _roCons(S){ CONS=_consNorm(S.c); SHARE.cons=S.c||""; _consApply();
+  /* سجل المستخلصات والتغييرات: مشاريع الاستشاري فقط · المراحل والملغاة لا تخصّه */
+  try{ var _pl=_payLoad; _payLoad=function(){ var d=_pl()||{}, cs=_consCodes(); return Object.assign({},d,{rows:(d.rows||[]).filter(function(r){ return cs[String(r&&r.c||"").trim()]; })}); }; }catch(e){}
+  try{ var _cl=_chgList; _chgList=function(){ var cs=_consCodes(); return (_cl()||[]).filter(function(x){ return cs[String(x&&x.c||"").trim()]; }); }; }catch(e){}
+  try{ cancelledAll=function(){ return []; }; }catch(e){}
+  try{ stgRows=function(){ return []; }; }catch(e){}
+  ["cancelledOpen","stageTrackOpen","meetOpen","attOpen","pmOpen","fvLinks","simOpen","raOpen"].forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roDeny(); }; }catch(e){} });
+  document.documentElement.classList.add("ro-cons");
+  try{ _roBanner(); }catch(e){}
+  try{ if(typeof RERENDER==="function"){ SILENT_RENDER=true; RERENDER(); SILENT_RENDER=false; } else if(typeof homeOpen==="function") homeOpen(); }catch(e){ SILENT_RENDER=false; } }
+/* خيارات «يظهر في الرابط»: المنصة كاملة أو مشاريع استشاري واحد */
+function _shConsOpts(){ var m={}; try{ (DATA||[]).forEach(function(p){ var c=String(p&&p.consultant||"").replace(/\s+/g," ").trim(); if(!c||!/[؀-ۿA-Za-z]/.test(c)) return; m[c]=(m[c]||0)+1; }); }catch(e){}
+  return '<option value="">المنصة كاملة — كل المشاريع</option>'+Object.keys(m).sort(function(a,b){ return m[b]-m[a]; }).map(function(c){ return '<option value="'+esc(c)+'">استشاري: '+esc(c)+' ('+ar(m[c])+' مشروع)</option>'; }).join(""); }
 /* ---------- صفحة إدارة الروابط ---------- */
 var SHM={links:[],busy:false};
 function _shKey(){ try{ return localStorage.getItem("reef_share_key")||""; }catch(e){ return ""; } }
@@ -16341,6 +16360,7 @@ function shareOpen(){ try{setNavActive("share");}catch(e){} RERENDER=null; ANSWE
   show('<div class="hb-page sh-page"><div class="hb-head"><div><div class="hb-kick">المشاركة</div><h1>روابط المشاركة المؤقتة</h1><div class="hb-sub">أنشئ رابط عرض فقط لمدة محددة لترسله لأي شخص — يمكنك تمديده أو إيقافه في أي وقت</div></div></div>'
     +'<div class="sh-key"><label>مفتاح الإدارة<input id="shKey" type="password" value="'+esc(k)+'" placeholder="المفتاح المضبوط في Netlify باسم SHARE_ADMIN_KEY" autocomplete="off"></label><button class="mt-btn" onclick="shSaveKey()">حفظ على هذا الجهاز</button></div>'
     +'<div class="sh-new"><div class="sh-nt">رابط جديد</div><div class="sh-ng"><label>اسم الرابط (لمن؟)<input id="shLabel" placeholder="مثال: الاستشاري — مراجعة نوفمبر" maxlength="80"></label>'
+      +'<label>يظهر في الرابط<select id="shCons">'+_shConsOpts()+'</select></label>'
       +'<label>المدة<select id="shDur" onchange="document.getElementById(\'shUntilW\').style.display=this.value===\'until\'?\'\':\'none\'"><option value="1">يوم واحد</option><option value="3">3 أيام</option><option value="7" selected>أسبوع</option><option value="14">أسبوعان</option><option value="30">شهر</option><option value="90">3 أشهر</option><option value="until">حتى تاريخ محدد…</option></select></label>'
       +'<label id="shUntilW" style="display:none">حتى تاريخ<input id="shUntil" type="date"></label>'
       +'<button class="mt-btn sh-go" onclick="shCreate()">🔗 إنشاء الرابط</button></div><div id="shMsg" class="sh-msg"></div></div>'
@@ -16410,7 +16430,8 @@ function _shVisit(label){ try{ if(!(typeof SHARE!=="undefined"&&SHARE&&SHARE.tok
 function _shNavLabel(k){ var M={home:"الرئيسية",dashboard:"لوحة الأداء العامة",findash:"لوحة الأداء المالية",pdash:"لوحة المشروع",live:"شاشة العرض المباشر",report:"التقارير",payreg:"سجل المستخلصات",projreg:"سجل المشاريع",stages:"تتبع المراحل",cancelled:"المشاريع الملغاة"};
   var b=document.querySelector('[data-nav="'+k+'"]'); var t=b?(b.innerText||b.textContent||"").trim():""; return t||M[k]||k; }
 function shCreate(){ if(SHM.busy) return; var g=function(id){ return ((document.getElementById(id)||{}).value||"").trim(); };
-  var dur=g("shDur"), body={action:"create",key:_shK(),label:g("shLabel")||"رابط مشاركة"};
+  var dur=g("shDur"), body={action:"create",key:_shK(),label:g("shLabel")||"رابط مشاركة"}, cons=g("shCons");
+  if(cons) body.scope={v:"cons",c:cons};
   if(dur==="until"){ if(!g("shUntil")){ _shMsg("اختر تاريخ الانتهاء.",true); return; } body.until=g("shUntil"); } else body.days=+dur;
   SHM.busy=true; _shMsg("● جارٍ إنشاء الرابط…");
   _shareApi(body).then(function(j){ SHM.busy=false; if(j.error) throw new Error(j.error); var u=_shareUrl(j.link.token);
@@ -19790,7 +19811,7 @@ try{ window.meetRender=meetRender; window.meetMode=meetMode; window.meetAttAdd=m
 /* ===== مشاركة لوحة (عرض فقط · ملء الشاشة · بلا تنقّل) ===== */
 function _dxShareScope(){ if(document.getElementById("lw")) return {v:"live"}; var pd=document.querySelector("#answer .pdl"); if(pd&&typeof PD!=="undefined"&&PD.code){ var p=DATA.find(function(x){ return String(x.code)===String(PD.code); }); return {v:"pd",code:String(PD.code),name:p?(p.alias||p.name||""):""}; }
   var f={}; try{ ["region","sector","ptype","cat"].forEach(function(k){ var v=DASH_FILTER[k]; if(Array.isArray(v)?v.length:v) f[k]=v; }); }catch(e){} return {v:"dash",f:f}; }
-function _dxScopeTitle(s){ if(!s) return "المنصة كاملة"; if(s.v==="live") return "شاشة العرض المباشر"; if(s.v==="pd") return "لوحة مشروع "+(s.code||"")+(s.name?" — "+s.name:"");
+function _dxScopeTitle(s){ if(!s) return "المنصة كاملة"; if(s.v==="cons") return "مشاريع الاستشاري فقط — "+(s.c||""); if(s.v==="live") return "شاشة العرض المباشر"; if(s.v==="pd") return "لوحة مشروع "+(s.code||"")+(s.name?" — "+s.name:"");
   var parts=[]; try{ Object.keys(s.f||{}).forEach(function(k){ var v=s.f[k]; parts.push(Array.isArray(v)?v.join("، "):v); }); }catch(e){} return "لوحة الأداء العامة"+(parts.length?" — "+parts.join(" · "):""); }
 function dxCopyLink(){ var S=_dxShareScope(), k=_shKey(), old=document.getElementById("dxShM"); if(old) old.remove();
   var m=document.createElement("div"); m.id="dxShM"; m.setAttribute("dir","rtl");
@@ -19825,7 +19846,7 @@ function _pfPush(force,quiet){ try{ if(typeof SHARE!=="undefined"&&SHARE&&SHARE.
 function _pfExtras(pf){ try{ if(pf&&pf.stg&&pf.stg.rows&&pf.stg.rows.length) _stgSave(pf.stg); }catch(e){} try{ if(pf&&pf.pay&&pf.pay.rows&&pf.pay.rows.length) _paySave(pf.pay); }catch(e){} }
 function _pfPull(){ try{ if(typeof SHARE==="undefined"||!SHARE.token||location.protocol==="file:") return;
   _shareApi({action:"pf_get",token:SHARE.token,since:(typeof PF!=="undefined"&&PF&&PF.at)||""}).then(function(j){ if(!j||!j.ok||j.none||j.same||!j.pf||!j.pf.data) return;
-    PF={name:j.pf.name,sheet:j.pf.sheet,at:j.pf.at,data:j.pf.data,cancelled:j.pf.cancelled||[],capBudget:j.pf.capBudget||null}; DATA=capPlannedData(j.pf.data.map(function(x){ return Object.assign({},x); })); _pfExtras(j.pf);
+    PF={name:j.pf.name,sheet:j.pf.sheet,at:j.pf.at,data:j.pf.data,cancelled:j.pf.cancelled||[],capBudget:j.pf.capBudget||null}; DATA=capPlannedData(j.pf.data.map(function(x){ return Object.assign({},x); })); _pfExtras(j.pf); try{ if(CONS) _consApply(); }catch(e){}
     try{ _chgRun(); }catch(e){} try{ if(typeof RERENDER==="function"){ SILENT_RENDER=true; RERENDER(); SILENT_RENDER=false; } }catch(e){ SILENT_RENDER=false; } }).catch(function(){}); }catch(e){} }
 function _roKiosk(S){ if(!S||SHARE._kiosk) return; SHARE._kiosk=true; try{ _pfPull(); if(!SHARE._pft) SHARE._pft=setInterval(function(){ _pfPull(); try{ _pePull(); }catch(e){} },60000); }catch(e){} SHARE.scope=S; document.documentElement.classList.add("kiosk");
   _KO.projDash=window.projDash; _KO.execDashboard=window.execDashboard;

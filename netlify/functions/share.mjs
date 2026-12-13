@@ -106,7 +106,17 @@ function expiryFrom(d, base) {
 }
 function safeEq(a, b) { a = Buffer.from(String(a || "")); b = Buffer.from(String(b || "")); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 // نطاق الرابط: لوحة الأداء العامة (بفلاترها) أو لوحة مشروع واحد — بدونه يفتح المنصة كاملة للعرض فقط
-function cleanScope(s) { if (!s || typeof s !== "object") return null; const v = clean(s.v, 8); if (v !== "dash" && v !== "pd" && v !== "live" && v !== "visit" && v !== "att") return null;
+// رابط الاستشاري: المنصة كاملة للعرض فقط لكن بمشاريع هذا الاستشاري فقط (تُفلتر البيانات على الخادم)
+const cNorm = (s) => String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+const isCons = (r) => !!(r && r.scope && r.scope.v === "cons" && r.scope.c);
+function consPf(pf, c) { c = cNorm(c); const data = (pf.data || []).filter(p => p && cNorm(p.consultant) === c), codes = new Set(data.map(p => String(p.code || "").trim()));
+  const o = Object.assign({}, pf, { data, cancelled: [] });
+  if (pf.pay && Array.isArray(pf.pay.rows)) o.pay = Object.assign({}, pf.pay, { rows: pf.pay.rows.filter(r => r && codes.has(String(r.c || "").trim())) });
+  if (pf.stg) o.stg = Object.assign({}, pf.stg, { rows: [] });
+  return o; }
+async function consCodes(r) { const pf = await pfStore().get("pf", { type: "json" }).catch(() => null); return new Set(consPf(pf || {}, r.scope.c).data.map(p => String(p.code || "").trim())); }
+function cleanScope(s) { if (!s || typeof s !== "object") return null; const v = clean(s.v, 8); if (v !== "dash" && v !== "pd" && v !== "live" && v !== "visit" && v !== "att" && v !== "cons") return null;
+  if (v === "cons") { const c = clean(s.c, 80); return c ? { v, c } : null; }
   if (v === "att") { const g = parseInt(s.g, 10); if (!(g >= 1 && g <= 99)) return null; const ll = attLL(s.ll); return { v, g, ll, r: ll ? Math.max(30, Math.min(5000, parseInt(s.r, 10) || 200)) : 0, place: clean(s.place, 120), by: clean(s.by, 80) }; }
   if (v === "visit") { const o = { v }; const c = clean(s.code, 30); if (c) { o.code = c; o.name = clean(s.name, 160); } return o; }
   const o = { v }; if (v === "pd") { o.code = clean(s.code, 30); if (!o.code) return null; o.name = clean(s.name, 160); }
@@ -180,7 +190,8 @@ export default async (req) => {
       if (d.action === "fv_name_add") { if (who === "view") return J(403, { ok: false, error: "غير مصرح" }); const nm = clean(d.name, 80).replace(/\s+/g, " "); if (nm.length < 3) return J(400, { error: "اكتب الاسم كاملاً" });
         const n = (await F.get("names", { type: "json" })) || []; if (!n.some(x => x === nm)) { n.push(nm); if (n.length > 300) n.shift(); await F.setJSON("names", n); } return J(200, { ok: true, names: n }); }
       if (d.action === "fv_list") { if (who === "visit") return J(403, { ok: false, error: "غير مصرح" });
-        const { blobs } = await F.list({ prefix: "fv_" }); const all = (await Promise.all((blobs || []).map(b => F.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
+        const { blobs } = await F.list({ prefix: "fv_" }); let all = (await Promise.all((blobs || []).map(b => F.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
+        if (isCons(link)) { const cs = await consCodes(link); all = all.filter(v => cs.has(String(v.code || "").trim())); }
         return J(200, { ok: true, visits: all }); }
       if (who === "view") return J(403, { ok: false, error: "هذا الرابط للعرض فقط" });
       let id = clean(d.id, 40), prev = null;
@@ -309,13 +320,15 @@ export default async (req) => {
     // ===== آخر نسخة من المحفظة المرفوعة: يقرؤها الزائر برابط صالح (أو المسؤول بالمفتاح) =====
     if (d.action === "pf_get") {
       let ok = false;
-      if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); ok = !!(r && !r.revoked && r.exp >= Date.now() && !(r.scope && r.scope.v === "att")); }
+      let lk = null;
+      if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); ok = !!(r && !r.revoked && r.exp >= Date.now() && !(r.scope && r.scope.v === "att")); if (ok) lk = r; }
       if (!ok && process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY)) ok = true;
       if (!ok) return J(403, { ok: false, error: "غير مصرح" });
       const P = pfStore(); const meta = await P.get("meta", { type: "json" });
       if (!meta) return J(200, { ok: true, none: true });
       if (d.since && String(d.since) === String(meta.at)) return J(200, { ok: true, same: true, at: meta.at });
-      const pf = await P.get("pf", { type: "json" });
+      let pf = await P.get("pf", { type: "json" });
+      if (pf && isCons(lk)) pf = consPf(pf, lk.scope.c);
       // ضغط الرد (حد Netlify للرد ~6MB): يفكّه المتصفح بـ DecompressionStream
       if (d.gzok && pf) return J(200, { ok: true, at: meta.at, gz: zlib.gzipSync(Buffer.from(JSON.stringify(pf))).toString("base64") });
       return J(200, { ok: true, pf });
@@ -351,8 +364,8 @@ export default async (req) => {
       if (!/^[A-Za-z0-9_-]{16,64}$/.test(tok)) return J(403, { ok: false });
       const r = await S.get(tok, { type: "json" }).catch(() => null);
       if (!r || r.revoked || r.exp < Date.now()) return J(403, { ok: false });
-      const m = (await mtStore().get("rsn", { type: "json" }).catch(() => null)) || {}, out = {};
-      Object.keys(m).forEach(k => { const o = m[k]; if (o && typeof o === "object") out[k] = { t: String(o.t || ""), b: o.b == null ? null : String(o.b) }; });
+      const m = (await mtStore().get("rsn", { type: "json" }).catch(() => null)) || {}, out = {}, cs = isCons(r) ? await consCodes(r) : null;
+      Object.keys(m).forEach(k => { if (cs && !cs.has(String(k).trim())) return; const o = m[k]; if (o && typeof o === "object") out[k] = { t: String(o.t || ""), b: o.b == null ? null : String(o.b) }; });
       return J(200, { ok: true, map: out });
     }
     // ===== عمليات الإدارة (تتطلب المفتاح) =====
