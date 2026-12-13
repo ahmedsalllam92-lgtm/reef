@@ -25483,6 +25483,29 @@ html.ro:not(.ro-full) [onclick*="fvImportPick"]{display:none!important}
 body[data-theme="dark"] .fv-cal,body[data-theme="dark"] .fv-cside,body[data-theme="dark"] .fv-mc{background:#14222A;border-color:rgba(205,228,217,.1)}body[data-theme="dark"] .fv-cd{border-color:rgba(205,228,217,.07)}body[data-theme="dark"] .fv-cd.out,body[data-theme="dark"] .fv-cd.we{background:#111D24}
 body[data-theme="dark"] .fv-cnav>b,body[data-theme="dark"] .fv-cside h3,body[data-theme="dark"] .fv-up .tx b,body[data-theme="dark"] .fv-mh b,body[data-theme="dark"] .fv-pi2 h3{color:#F1F6F3}body[data-theme="dark"] .fv-up{background:#182A33;border-color:rgba(205,228,217,.1)}
 html.ro:not(.ro-full) [onclick*="fvPlan"]{display:none!important}
+
+/* رابط الزيارة على الموبايل: نسخة مضغوطة (نصوص وكروت أصغر) */
+@media (max-width:600px){
+ html.fv-mode .fva-h{padding:9px 14px;gap:10px}html.fv-mode .fva-h img{height:28px}html.fv-mode .fva-h b{font-size:14.5px}html.fv-mode .fva-h span{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+ .fvs{padding:10px 10px 88px;gap:10px}
+ .fvs-c{padding:13px 13px 14px;border-radius:15px}.fvs-c>header{gap:9px;margin-bottom:10px}.fvs-c>header .ic{width:30px;height:30px;border-radius:9px}.fvs-c>header .ic svg{width:15px;height:15px}
+ .fvs-c>header b{font-size:13.5px}.fvs-c>header em{font-size:10.5px}
+ .fvs-g,.fvs-g3{gap:9px 10px}.fvs-f{gap:4px}.fvs-f>span{font-size:11px}.fvs-f small{font-size:10px}
+ .fvs input:not([type=range]):not([type=file]),.fvs select,.fvs textarea{font-size:14px;padding:8px 10px;border-radius:10px}.fvs textarea{min-height:44px;line-height:1.6}
+ .fvs-vis{gap:8px;margin-top:11px;padding-top:11px}.fvs-vr .av{width:30px;height:30px;font-size:13px}.fvs-vr>.nm{gap:8px}.fvs-vr>.rl{padding-inline-start:38px}.fvs-vr .rm{width:30px;height:30px}
+ .fvs-add{font-size:12px;padding:7px 11px;margin-top:8px}
+ .fvs-ch{gap:6px}.fvs-ch button{font-size:12.5px;padding:6px 12px}
+ .fvs-rng b{font-size:14px;min-width:44px}
+ .fvs .fv-phs{gap:8px}.fvs .fv-cam,.fvs .fv-drop{min-height:64px;flex-direction:row;gap:8px;border-radius:12px;padding:8px}.fvs .fv-cam b,.fvs .fv-drop b{font-size:20px}.fvs .fv-cam span,.fvs .fv-drop span{font-size:12.5px}.fvs .fv-cam em,.fvs .fv-drop em{display:none}
+ .fvs .fv-pc textarea{font-size:13.5px}
+ .fvs-pj{padding:12px 13px;border-radius:15px;gap:5px}.fvs-pj>b{font-size:14px}.fvs-pj i{font-size:10.5px;padding:1px 8px}.fvs-pj>span{font-size:10.5px}
+ .fvs-more{border-radius:15px;padding:0 13px}.fvs-more>summary{padding:11px 0;gap:8px}.fvs-more>summary b{font-size:13.5px}.fvs-more>summary em{font-size:10.5px}.fvs-more>summary::before{width:24px;height:24px}
+ .fvs-bar{padding:8px 10px;gap:8px}.fvs-msg{font-size:11px}.fvs-cam{width:42px;height:40px;font-size:17px;border-radius:12px}.fvs-send{font-size:14px;padding:10px 16px;border-radius:12px}.fvs-send.lg{font-size:14.5px;padding:11px 18px}
+ .fvs-hi{padding:16px 15px;border-radius:16px;gap:7px}.fvs-hi>b{font-size:17px}.fvs-hi>span{font-size:12px;line-height:1.6}
+ .fvs-note{font-size:10.5px;margin:-4px 0 8px}.fvs-list{gap:6px}.fvs-it{padding:6px;gap:9px;border-radius:12px}.fvs-it img,.fvs-it>i{width:48px;height:40px;border-radius:8px}.fvs-it b{font-size:12.5px}.fvs-it span{font-size:11px}.fvs-it em{font-size:10.5px}.fvs-ed{font-size:11.5px;padding:6px 10px}
+ .fvs-draft,.fvs-edit{font-size:12px;padding:8px 10px;border-radius:12px}.fvs-draft button,.fvs-edit button{font-size:11.5px;padding:6px 10px}
+ .fva-ok{margin:16px 10px;padding:22px 16px;border-radius:16px}.fva-ok h2{font-size:18px}.fva-ok p{font-size:13px}
+}
 </style>
 <script id="fvJs">/* ================= الزيارات الميدانية =================
    صفحة في الأدوات: الزيارات المسجّلة · زيارة جديدة (نموذج كامل بالصور) · تقرير الزيارة (PDF و PowerPoint) · روابط الزيارات (بمدة).
@@ -25768,7 +25791,7 @@ function _fvHome(){ var r=document.getElementById("fvRoot"); if(!r) return; var 
   .catch(function(){ var c=document.getElementById("fvsCnt"); if(c) c.textContent=''; }); }
 function _fvTop(){ var r=document.getElementById("fvRoot"); if(r) r.scrollTop=0; try{ window.scrollTo(0,0); }catch(e){} }
 function _fvDone(s){ var r=document.getElementById("fvRoot"); if(!r) return; r.querySelector(".fva-b").innerHTML='<div class="fva-ok"><i>✓</i><h2>'+(s.upd&&s.at&&s.upd-s.at>3000?'تم حفظ التعديلات':'تم إرسال الزيارة')+'</h2><p>شكراً لك — وصلت زيارة «'+_fvE(s.name||s.code)+'» بتاريخ '+_fvE(_fvDate(s.date))+' إلى المنصة.</p><div class="fv-cm"><span>📷 '+ar((s.photos||[]).length)+' صور</span><span>📝 '+ar((s.recs||[]).length)+' إجراءات</span></div><div class="fvs-ok-b"><button class="fvs-send lg" onclick="fvNew();_fvTop()">＋ تسجيل زيارة أخرى</button><button class="fvs-ghost" onclick="_fvHome();_fvTop()">الزيارات المرسلة</button></div></div>'; r.scrollTop=0; }
-(function(){ var m=location.search.match(/[?&]fv=([A-Za-z0-9_-]{16,64})/); if(!m) return; FV.token=m[1]; document.documentElement.classList.add("fv-mode");
+(function(){ var m=location.search.match(/[?&]fv=([A-Za-z0-9_-]{16,64})/); if(!m) return; FV.token=m[1]; document.documentElement.classList.add("fv-mode"); try{ var vp=document.querySelector('meta[name="viewport"]'); if(vp&&/iPhone|iPad|iPod/.test(navigator.userAgent)) vp.setAttribute("content","width=device-width, initial-scale=1.0, maximum-scale=1.0"); }catch(e){}
   var go=function(){ var r=document.createElement("div"); r.id="fvRoot"; r.setAttribute("dir","rtl");
     r.innerHTML='<div class="fva-h"><img src="'+LOGO_W+'" alt="ريف"><div><b>نموذج زيارة ميدانية</b><span id="fvaL">برنامج التنمية الريفية الزراعية المستدامة</span></div></div><div class="fva-b"><div class="hb-empty">● جارٍ التحقق من الرابط…</div></div>'; document.body.appendChild(r);
     if(location.protocol==="file:"){ r.querySelector(".fva-b").innerHTML='<div class="fva-ok bad"><h2>الرابط يعمل على الموقع المنشور فقط</h2></div>'; return; }
