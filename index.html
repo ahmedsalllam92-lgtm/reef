@@ -10585,13 +10585,13 @@ function capitalView(secs,regs){ const cap=subsetOf(secs,regs,null,null,null).fi
   const vt=tarh.reduce((a,p)=>a+v(p),0), vn=non.reduce((a,p)=>a+v(p),0);
   const where=(secs.length||regs.length)?(" — "+filterTitle(secs,regs,null,null,null)):"";
   show(label("الميزانية الرأسمالية"+where)+
-   `<div class="atext">عدد المشاريع الرأسمالية: <strong>${ar(cap.length)}</strong> · سقف الميزانية <strong>${fmtM(CAP_CEIL)}</strong>.</div>
+   `<div class="atext">عدد المشاريع الرأسمالية: <strong>${ar(cap.length)}</strong>${CONS?'':` · سقف الميزانية <strong>${fmtM(CAP_CEIL)}</strong>`}.</div>
     <div class="stats" style="margin-top:10px">
       <div class="stat"><div class="n">${fmtMs(total)}</div><div class="l">إجمالي قيمة المشاريع</div></div>
       <div class="stat"><div class="n">${fmtMs(vn)}</div><div class="l">كل المراحل عدا الطرح (${ar(non.length)})</div></div>
       <div class="stat"><div class="n">${fmtMs(vt)}</div><div class="l">مرحلة الطرح فقط (${ar(tarh.length)})</div></div>
-      <div class="stat"><div class="n">${fmtMs(CAP_CEIL-vn)}</div><div class="l">المتبقي من السقف (بعد المعتمد)</div></div>
-      <div class="stat"><div class="n">${fmtMs(CAP_CEIL-total)}</div><div class="l">المتبقي (شامل الطرح)</div></div>
+      ${CONS?'':`<div class="stat"><div class="n">${fmtMs(CAP_CEIL-vn)}</div><div class="l">المتبقي من السقف (بعد المعتمد)</div></div>
+      <div class="stat"><div class="n">${fmtMs(CAP_CEIL-total)}</div><div class="l">المتبقي (شامل الطرح)</div></div>`}
     </div>
     <div style="margin-top:16px">`+label("مشاريع الميزانية الرأسمالية")+tableBlock(cap,'sector')+`</div>`); }
 
@@ -11281,7 +11281,7 @@ function programReport(){ RERENDER=()=>programReport(); WEEKLY_MODE=false; CUR_P
       <div class="rbar"><span class="rbar-k wide">منتهية</span><div class="rbar-tr"><i style="width:${Math.round(cFin/total*100)}%;background:#0E6B45"></i></div><span class="rbar-v">${ar(cFin)}</span></div>
       <div class="rbar"><span class="rbar-k wide">لم تبدأ</span><div class="rbar-tr"><i style="width:${Math.round(cNs/total*100)}%;background:#C9A227"></i></div><span class="rbar-v">${ar(cNs)}</span></div>
       <div class="rbar"><span class="rbar-k wide">متوقفة</span><div class="rbar-tr"><i style="width:${Math.round(cStp/total*100)}%;background:#B5552F"></i></div><span class="rbar-v">${ar(cStp)}</span></div></div>
-      <div class="rp-box"><div class="rp-bx-t">الميزانية الرأسمالية</div><div class="capbar"><div class="capbar-h"><span>المعتمد من السقف</span><b>${capUtil}%</b></div><div class="capbar-tr"><i style="width:${Math.min(100,capUtil)}%"></i></div></div><div class="capkv"><span>سقف الميزانية</span><b>${fmtMs(CAP_CEIL)}</b></div><div class="capkv"><span>إجمالي قيمة الرأسمالي (${ar(capN)} مشروع)</span><b>${fmtMs(capTotal)}</b></div><div class="capkv"><span>المعتمد (عدا الطرح)</span><b>${fmtMs(capVn)}</b></div><div class="capkv"><span>مرحلة الطرح</span><b>${fmtMs(capVt)}</b></div><div class="capkv save"><span>المتبقي من السقف (بعد الطرح)</span><b>${fmtMs(capSave)}</b></div></div></div>
+      <div class="rp-box"><div class="rp-bx-t">الميزانية الرأسمالية</div>${CONS?'':`<div class="capbar"><div class="capbar-h"><span>المعتمد من السقف</span><b>${capUtil}%</b></div><div class="capbar-tr"><i style="width:${Math.min(100,capUtil)}%"></i></div></div><div class="capkv"><span>سقف الميزانية</span><b>${fmtMs(CAP_CEIL)}</b></div>`}<div class="capkv"><span>إجمالي قيمة الرأسمالي (${ar(capN)} مشروع)</span><b>${fmtMs(capTotal)}</b></div><div class="capkv"><span>المعتمد (عدا الطرح)</span><b>${fmtMs(capVn)}</b></div><div class="capkv"><span>مرحلة الطرح</span><b>${fmtMs(capVt)}</b></div>${CONS?'':`<div class="capkv save"><span>المتبقي من السقف (بعد الطرح)</span><b>${fmtMs(capSave)}</b></div>`}</div></div>
     <div class="rp-foot"><span>برنامج ريف · ${monthLbl}</span></div></section>`);
   progExtraPages(all,monthLbl).forEach(pg=>pages.push(pg));
   pages.push(`<section class="rpage light flow"><div class="rp-head"><i></i><span>المشاريع التشغيلية</span></div>
@@ -12703,18 +12703,18 @@ async function buildReportPptx(){ const ctx=REPORT_CTX; if(!ctx||!window.PptxGen
       // capital budget detail panel (left)
       const tx2=0.5; s.addShape(p.ShapeType.roundRect,{x:tx2,y:by,w:bw,h:bh,fill:{color:PANEL},line:{color:BORD,width:1},rectRadius:0.08});
       T(s,"الميزانية الرأسمالية",{x:tx2+0.18,y:by+0.12,w:bw-0.36,h:0.36,align:"right",color:GREEN,fontSize:14,bold:true});
-      const ub=by+0.6; T(s,"المعتمد من السقف",{x:tx2+bw-2.6,y:ub,w:2.4,h:0.26,align:"right",valign:"middle",color:"3A4640",fontSize:11});
+      const ub=by+0.6; if(!CONS){ T(s,"المعتمد من السقف",{x:tx2+bw-2.6,y:ub,w:2.4,h:0.26,align:"right",valign:"middle",color:"3A4640",fontSize:11});
       T(s,capUtil+"%",{x:tx2+0.2,y:ub,w:0.9,h:0.26,align:"left",valign:"middle",color:GREEN2,fontSize:11,bold:true});
       const _bx=tx2+0.2,_bw2=bw-0.4,_bry=ub+0.31; s.addShape(p.ShapeType.rect,{x:_bx,y:_bry,w:_bw2,h:0.1,fill:{color:TRK}});
-      const _ufw=Math.max(0.05,_bw2*Math.min(1,capUtil/100)); s.addShape(p.ShapeType.rect,{x:_bx+_bw2-_ufw,y:_bry,w:_ufw,h:0.1,fill:{color:GREEN2}});
-      const _crows=[["سقف الميزانية",m2(CAP_CEIL)],["إجمالي الرأسمالي ("+A(capN)+" مشروع)",m2(capTotal)],["المعتمد (عدا الطرح)",m2(capVn)],["مرحلة الطرح",m2(capVt)]];
-      _crows.forEach((r,i)=>{ const yy=by+1.12+i*0.32;
+      const _ufw=Math.max(0.05,_bw2*Math.min(1,capUtil/100)); s.addShape(p.ShapeType.rect,{x:_bx+_bw2-_ufw,y:_bry,w:_ufw,h:0.1,fill:{color:GREEN2}}); }
+      const _crows=(CONS?[]:[["سقف الميزانية",m2(CAP_CEIL)]]).concat([["إجمالي الرأسمالي ("+A(capN)+" مشروع)",m2(capTotal)],["المعتمد (عدا الطرح)",m2(capVn)],["مرحلة الطرح",m2(capVt)]]);
+      _crows.forEach((r,i)=>{ const yy=by+(CONS?0.62:1.12)+i*0.32;
         T(s,r[0],{x:tx2+0.95,y:yy,w:bw-2.1,h:0.3,align:"right",valign:"middle",color:"3A4640",fontSize:10.5});
         Tr(s,r[1],{x:tx2+0.2,y:yy,w:1.55,h:0.3,align:"right",valign:"middle",color:GREEN,fontSize:10.5,bold:true});
         s.addShape(p.ShapeType.rect,{x:tx2+0.2,y:yy+0.305,w:bw-0.4,h:0.008,fill:{color:"EFEBE0"}}); });
-      const _sy=by+1.12+4*0.32+0.05; s.addShape(p.ShapeType.roundRect,{x:tx2+0.18,y:_sy,w:bw-0.36,h:0.44,fill:{color:"EAF4EE"},line:{color:"EAF4EE",width:1},rectRadius:0.05});
+      const _sy=by+1.12+4*0.32+0.05; if(!CONS){ s.addShape(p.ShapeType.roundRect,{x:tx2+0.18,y:_sy,w:bw-0.36,h:0.44,fill:{color:"EAF4EE"},line:{color:"EAF4EE",width:1},rectRadius:0.05});
       T(s,"المتبقي من السقف (بعد الطرح)",{x:tx2+0.95,y:_sy,w:bw-2.1,h:0.44,align:"right",valign:"middle",color:"0E6B45",fontSize:11.5,bold:true});
-      Tr(s,m2(capSave),{x:tx2+0.25,y:_sy,w:1.8,h:0.44,align:"right",valign:"middle",color:"0E6B45",fontSize:12.5,bold:true});
+      Tr(s,m2(capSave),{x:tx2+0.25,y:_sy,w:1.8,h:0.44,align:"right",valign:"middle",color:"0E6B45",fontSize:12.5,bold:true}); }
       foot(s); })();
 
     /* operational projects */
