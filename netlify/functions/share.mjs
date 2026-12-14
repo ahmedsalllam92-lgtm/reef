@@ -232,7 +232,7 @@ export default async (req) => {
       if (!ok && /^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now() && !(r.scope && (r.scope.v === "att" || r.scope.v === "visit"))) ok = true; }
       if (!ok) return J(403, { ok: false, error: "غير مصرح" });
       const M = mcStore(); let items = (await M.get("items", { type: "json" }).catch(() => null)) || [];
-      if (d.action === "mc_get") return J(200, { ok: true, items });
+      if (d.action === "mc_get") return J(200, { ok: true, items, secs: (await M.get("secs", { type: "json" }).catch(() => null)) || {} });
       if (!admin) return J(403, { ok: false, error: "هذا الإجراء للمسؤول فقط" });
       if (d.action === "mc_put") { const x = d.item && typeof d.item === "object" ? d.item : {}; const T = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
         const k = ["news", "ach", "kb", "vid"].includes(x.k) ? x.k : "news"; const t = clean(x.t, 200).replace(/\s+/g, " "); if (t.length < 3) return J(400, { error: "اكتب عنوان الخبر" });
@@ -242,6 +242,8 @@ export default async (req) => {
         if (i >= 0) items[i] = Object.assign({}, items[i], o, { upd: Date.now() }); else { if (items.length >= 400) return J(400, { error: "عدد كبير من الأخبار" }); items.unshift(Object.assign({ id: crypto.randomBytes(6).toString("hex"), at: Date.now() }, o)); }
         if (JSON.stringify(items).length > 2000000) return J(413, { error: "الحجم كبير" });
         await M.setJSON("items", items); return J(200, { ok: true, items }); }
+      if (d.action === "mc_sec") { const secs = (await M.get("secs", { type: "json" }).catch(() => null)) || {}; const n = clean(d.sector, 80); if (!n) return J(400, { error: "القطاع مطلوب" }); const u = _url(d.img);
+        if (u) secs[n] = u; else delete secs[n]; if (Object.keys(secs).length > 60) return J(400, { error: "عدد كبير" }); await M.setJSON("secs", secs); return J(200, { ok: true, secs }); }
       if (d.action === "mc_del") { items = items.filter(y => y.id !== d.id); await M.setJSON("items", items); return J(200, { ok: true, items }); }
       return J(400, { error: "إجراء غير معروف" });
     }
