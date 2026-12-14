@@ -13,6 +13,16 @@ const actStore = () => globalThis.__REEF_ACT_STORE || getStore({ name: "reef-sha
 // الزيارات الميدانية: متجر مستقل · كل زيارة مفتاح fv_<id>
 const tdrStore = () => globalThis.__REEF_TDR_STORE || getStore({ name: "reef-tdr", consistency: "strong" });
 const fvStore = () => globalThis.__REEF_FV_STORE || getStore({ name: "reef-visits", consistency: "strong" });
+const tkStore = () => globalThis.__REEF_TK_STORE || getStore({ name: "reef-tasks", consistency: "strong" });
+/* المهام اليومية: يوم بتوقيت السعودية (UTC+3) */
+const tkDay = (t) => new Date((t || Date.now()) + 3 * 36e5).toISOString().slice(0, 10);
+const tkDOk = (x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || "")) && !isNaN(Date.parse(x));
+function tkItems(A) { return (Array.isArray(A) ? A : []).slice(0, 40).map(x => { x = x || {}; const t = clean(x.t, 300); if (!t) return null; const st = ["todo", "doing", "done"].includes(x.st) ? x.st : "todo";
+  return { id: /^[A-Za-z0-9]{4,16}$/.test(String(x.id || "")) ? String(x.id) : crypto.randomBytes(4).toString("hex"), t, st, nt: clean(x.nt, 300), p: clean(x.p, 40) }; }).filter(Boolean); }
+async function tkRange(F, from, n, sid) { const days = new Set(); const b = Date.parse(from); for (let i = 0; i < n; i++) days.add(new Date(b + i * 864e5).toISOString().slice(0, 10));
+  const { blobs } = await F.list({ prefix: sid ? "d_" + sid + "_" : "d_" });
+  const ks = (blobs || []).map(x => x.key).filter(k => { const m = k.match(/_(\d{4})(\d{2})(\d{2})$/); return m && days.has(m[1] + "-" + m[2] + "-" + m[3]); });
+  return (await Promise.all(ks.map(k => F.get(k, { type: "json" }).catch(() => null)))).filter(Boolean); }
 const _url = (u) => { u = String(u || "").trim(); return /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/image\/upload\/[^\s"'<>]{1,400}$/.test(u) ? u : ""; };
 function dkHash(k) { k = String(k || ""); return /^[A-Za-z0-9]{24,64}$/.test(k) ? crypto.createHash("sha256").update("fvdk:" + k).digest("hex") : ""; }
 function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L = (x, n) => clean(x, n).replace(/\s+/g, " "), T = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
@@ -179,6 +189,40 @@ export default async (req) => {
       v.trail = (v.trail || []).concat([{ p, at: now, ua, sid: /^[A-Za-z0-9_-]{8,40}$/.test(sid) ? sid : undefined }]).slice(-120); v.at = now; v.sid = sid;
       await A.setJSON("v_" + tok, v);
       return J(200, { ok: true });
+    }
+    // ===== المهام اليومية للموظفين: رابط شخصي لكل موظف (?tk=) · عرض أسبوعي للمسؤول وروابط العرض =====
+    if (/^tk_/.test(d.action || "")) {
+      const F = tkStore(), admin = !!(process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY));
+      let staff = (await F.get("staff", { type: "json" })) || null;
+      const pub = (x) => ({ id: x.id, n: x.n, r: x.r || "", on: x.on !== false });
+      const saveStaff = () => F.setJSON("staff", staff);
+      if (d.action === "tk_me" || d.action === "tk_put") {
+        const me = (staff || []).find(x => x.t && safeEq(x.t, tok) && x.on !== false); if (!me) return J(200, { ok: false, why: "invalid", error: "الرابط غير صالح أو تم إيقافه" });
+        if (d.action === "tk_me") { const from = tkDOk(d.from) ? d.from : tkDay(Date.now() - 6 * 864e5); return J(200, { ok: true, me: pub(me), today: tkDay(), entries: await tkRange(F, from, Math.max(1, Math.min(14, +d.days || 7)), me.id) }); }
+        const day = String(d.day || ""); if (!tkDOk(day)) return J(400, { error: "تاريخ غير صالح" });
+        const age = (Date.parse(tkDay()) - Date.parse(day)) / 864e5; if (age > 14 || age < -1) return J(403, { error: "يمكن تسجيل مهام آخر أسبوعين فقط" });
+        const k = "d_" + me.id + "_" + day.replace(/-/g, ""), prev = await F.get(k, { type: "json" }).catch(() => null);
+        const e = { sid: me.id, n: me.n, day, items: tkItems(d.items), note: clean(d.note, 1000), at: prev ? prev.at : Date.now(), upd: Date.now() };
+        if (!e.items.length && !e.note) { if (prev) await F.delete(k); return J(200, { ok: true, entry: null }); }
+        await F.setJSON(k, e); return J(200, { ok: true, entry: e }); }
+      let viewer = admin;
+      if (!viewer && /^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now() && (!r.scope || r.scope.v === "dash" || r.scope.v === "live")) viewer = true; }
+      if (!viewer) return J(403, { ok: false, error: "غير مصرح" });
+      if (d.action === "tk_week") { const from = tkDOk(d.from) ? d.from : tkDay(Date.now() - 6 * 864e5);
+        return J(200, { ok: true, today: tkDay(), staff: (staff || []).map(pub), entries: await tkRange(F, from, Math.max(1, Math.min(31, +d.days || 7))) }); }
+      if (!admin) return J(403, { ok: false, error: "هذا الإجراء للمسؤول فقط" });
+      if (d.action === "tk_staff") {
+        if (!staff) { staff = (Array.isArray(d.seed) ? d.seed : []).slice(0, 200).map(n => clean(n, 80)).filter(n => n.length >= 3).map(n => ({ id: crypto.randomBytes(5).toString("hex"), n, r: "", t: crypto.randomBytes(18).toString("base64url"), on: true, at: Date.now() })); if (staff.length) await saveStaff(); }
+        return J(200, { ok: true, staff: staff || [] }); }
+      staff = staff || [];
+      if (d.action === "tk_staff_put") { const n = clean(d.n, 80).replace(/\s+/g, " "), r = clean(d.r, 80); if (n.length < 3) return J(400, { error: "اكتب الاسم كاملاً" });
+        let x = d.id ? staff.find(y => y.id === d.id) : null;
+        if (x) { x.n = n; x.r = r; if (d.on != null) x.on = !!d.on; }
+        else { if (staff.some(y => y.n === n)) return J(400, { error: "الاسم موجود بالفعل" }); if (staff.length >= 300) return J(400, { error: "عدد كبير" }); x = { id: crypto.randomBytes(5).toString("hex"), n, r, t: crypto.randomBytes(18).toString("base64url"), on: true, at: Date.now() }; staff.push(x); }
+        await saveStaff(); return J(200, { ok: true, staff }); }
+      if (d.action === "tk_staff_del") { staff = staff.filter(y => y.id !== d.id); await saveStaff(); return J(200, { ok: true, staff }); }
+      if (d.action === "tk_staff_regen") { const x = staff.find(y => y.id === d.id); if (!x) return J(404, { error: "غير موجود" }); x.t = crypto.randomBytes(18).toString("base64url"); await saveStaff(); return J(200, { ok: true, staff }); }
+      return J(400, { error: "إجراء غير معروف" });
     }
     // ===== الزيارات الميدانية: حفظ (المسؤول بالمفتاح أو رابط زيارة صالح) · قائمة (المسؤول أو أي رابط صالح) =====
     if (d.action === "fv_put" || d.action === "fv_list" || d.action === "fv_names" || d.action === "fv_name_add") {
