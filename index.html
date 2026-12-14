@@ -5672,6 +5672,28 @@ body[data-theme="dark"] .hm-alall{border-color:#2B363B;color:#D9C9A3}
 .hm .hm-al.bad span{background:#FBEAE7;color:#A94438}
 .hm .hm-secs{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}
 .hm .hm-sec{padding:12px 14px;border-radius:12px}
+/* بطاقات القطاعات في الرئيسية — أغلفة سينمائية */
+.hm-sx{position:relative;isolation:isolate;overflow:hidden;min-height:138px;border-radius:16px;padding:14px 16px 14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;color:#fff;background:#0E3B27;box-shadow:0 10px 24px -16px rgba(8,45,26,.55);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;animation:hmSxIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*70ms)}
+@keyframes hmSxIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.hm-sx:before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) var(--bp,center)/cover no-repeat;transform:scale(1.04);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.hm-sx:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(5,26,16,.92) 0%,rgba(5,26,16,.55) 48%,rgba(5,26,16,.12) 100%),linear-gradient(270deg,rgba(5,26,16,.45),transparent 60%)}
+.hm-sx.noim:before{background:radial-gradient(circle at 85% 15%,rgba(217,180,95,.35),transparent 45%),radial-gradient(circle at 10% 90%,rgba(46,139,87,.5),transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px),linear-gradient(135deg,#145236,#082A1B)}
+.hm-sx:hover{transform:translateY(-4px);box-shadow:0 20px 34px -18px rgba(8,45,26,.7)}.hm-sx:hover:before{transform:scale(1.13)}
+.hm-sx:focus-visible{outline:2px solid #D9B45F;outline-offset:2px}
+.hm-sx u{position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.22) 50%,transparent 60%);transform:translateX(120%);transition:transform .9s}.hm-sx:hover u{transform:translateX(-120%)}
+.hm-sx .tp{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hm-sx .tp b{font-size:16px;font-weight:900;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.5);color:#fff}
+.hm-sx .rg{flex:none;width:46px;height:46px;border-radius:50%;position:relative;background:rgba(5,26,16,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.hm-sx .rg:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#F1D896 calc(var(--a)*1%),rgba(255,255,255,.2) 0);-webkit-mask:radial-gradient(circle,transparent 0 18px,#000 19px);mask:radial-gradient(circle,transparent 0 18px,#000 19px)}
+.hm-sx .tp em.rg{font-style:normal}
+.hm-sx .rg small{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff}
+
+.hm-sx .bt span{display:block;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.85);margin-bottom:7px}
+.hm-sx .bt i{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.hm-sx .bt i em{display:block;height:100%;border-radius:99px;background:linear-gradient(270deg,#F1D896,#C9A24F);box-shadow:0 0 10px rgba(241,216,150,.6);transform-origin:right;animation:hmSxBar 1.4s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hmSxBar{from{transform:scaleX(0)}}
+@media (max-width:700px){.hm .hm-secs:not(.rpage *):not(.mgs *):has(.hm-sx):has(.hm-sx){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.hm-sx{min-height:124px;padding:11px 12px;border-radius:14px}.hm-sx .tp b{font-size:13.5px}.hm-sx .rg{width:38px;height:38px}.hm-sx .rg:before{-webkit-mask:radial-gradient(circle,transparent 0 14px,#000 15px);mask:radial-gradient(circle,transparent 0 14px,#000 15px)}.hm-sx .rg small{font-size:9.5px}.hm-sx .bt span{font-size:10px}}
+@media (prefers-reduced-motion:reduce){.hm-sx,.hm-sx .bt i em{animation:none}.hm-sx:before,.hm-sx u{transition:none}}
 .hm-cx{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#E9DCC2;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .hm-cx b{color:#fff}
 .hm-cx:hover{background:rgba(255,255,255,.16)}
@@ -13867,7 +13889,8 @@ function homeOpen(){ try{setNavActive("home");}catch(e){} try{ _setHero(false); 
   var bySec=_dxGroup(rows,function(r){ return r.p.sector; });
   var secs=Object.keys(bySec).map(function(s){ var rs=bySec[s]; return {s:s,n:rs.length,a:_wProg(rs).a||0,v:rs.reduce(function(x,r){ return x+_dxBase(r.p); },0)}; }).sort(function(a,b){ return b.v-a.v; });
   var sec='<section class="hm-card"><header><h3>القطاعات</h3><button onclick="execDashboard()">التفاصيل ←</button></header><div class="hm-secs">'
-    +secs.map(function(s){ return '<div class="hm-sec" role="button" onclick="PR.sector=\''+esc(s.s).replace(/'/g,"\\'")+'\';projRegOpen(true)"><b>'+esc(s.s)+'</b><span>'+_arPrj(s.n)+' · '+_dxM(s.v)+'</span><i><em style="width:'+(Math.min(1,s.a)*100).toFixed(0)+'%"></em></i><small>'+_dxPct(s.a)+'</small></div>'; }).join("")+'</div></section>';
+    +secs.map(function(s,ix){ var im=null; try{ im=typeof _mcSecImg==="function"?_mcSecImg(s.s):null; }catch(e){} var pc=Math.round(Math.min(1,s.a)*100);
+      return '<div class="hm-sx'+(im?'':' noim')+'" role="button" tabindex="0" style="--d:'+ix+';--a:'+pc+(im?';--img:url(&quot;'+im.u+'&quot;);--bp:'+im.pos:'')+'" onclick="PR.sector=\''+esc(s.s).replace(/'/g,"\\'")+'\';projRegOpen(true)"><u></u><div class="tp"><b>'+esc(s.s)+'</b><em class="rg"><small>'+_dxPct(s.a)+'</small></em></div><div class="bt"><span>'+_arPrj(s.n)+' · '+_dxM(s.v)+'</span><i><em style="width:'+pc+'%"></em></i></div></div>'; }).join("")+'</div></section>';
   var Q=[["لوحة الأداء","execDashboard()","المؤشرات العامة للمحفظة"],["سجل المشاريع","projRegOpen()","جدول وبطاقات كل المشاريع"],["لوحة مشروع","projDashOpen()","تفاصيل مشروع واحد"],["التقرير الأسبوعي","weeklyBuilder()","تقرير لكل مشروع"],
     ["بطاقات المشاريع","cardsBuilder()","بطاقة لكل مشروع بالصور"],["المحتوى المحلي","lcAuditOpen()","مراجعة تقرير الالتزام"],["النماذج","openFormsMenu()","محاضر ونماذج جاهزة"],["تحديث المحفظة","pfOpen()","رفع محفظة Excel أحدث"],["المشاريع الملغاة","cancelledOpen()","سجل المشاريع الملغاة ("+ar(cancelledAll().length)+")"]];
   var MQ=[["لوحة الأداء","execDashboard()",'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'],
