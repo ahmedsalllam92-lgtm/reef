@@ -25624,7 +25624,7 @@ function _fvPage(){ var ro=_fvRO(), L=(FV.list||[]).filter(function(v){ return !
   var F=L.filter(function(v){ if(!q) return true; var t=[v.code,v.name,v.by,v.sector,v.region,v.purpose].join(" "); return (_normAr?_normAr(t):t).indexOf(q)>-1; });
   var now=new Date(), mon=L.filter(function(v){ var d=new Date(v.date||v.at); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); }).length, pr={}, ph=0; L.forEach(function(v){ pr[v.code]=1; ph+=(v.photos||[]).length; });
   var head='<div class="hb-head fv-hd"><div><div class="hb-kick">الأدوات</div><h1>الزيارات الميدانية</h1><div class="hb-sub">سجّل زيارات المواقع بالصور والملاحظات، وأصدر تقرير الزيارة PDF و PowerPoint، وشارك رابط النموذج مع أي زائر</div></div>'
-    +'<div class="fv-hb"><button class="fv-b on" onclick="fvOpen()">▦ القائمة</button><button class="fv-b" onclick="fvCal()">📅 التقويم'+((FV.plans||[]).length?' <i class="fv-bn">'+ar((FV.plans||[]).length)+'</i>':'')+'</button><button class="fv-b pri" onclick="fvNew()">＋ زيارة جديدة</button><button class="fv-b" onclick="fvLinks()">🔗 روابط الزيارات</button><button class="fv-b" onclick="fvImportPick()" title="استيراد زيارات من ملف (للمسؤول)">📥 استيراد زيارات</button>'+(L.length?'<button class="fv-b" onclick="fvAllPdf()" title="كل الزيارات (أو نتائج البحث الحالية) في ملف PDF واحد">⬇ كل الزيارات PDF</button>':'')+(L.length?'<button class="fv-b" onclick="fvBrief()" title="شريحة إحصائيات + زيارتان في كل شريحة">📊 تقرير مختصر</button>':'')+(L.length>1?'<button class="fv-b'+(FV.selMode?' on':'')+'" onclick="fvSelMode()">📑 تقرير مجمّع لعدة زيارات</button>':'')+'</div></div>';
+    +'<div class="fv-hb"><button class="fv-b on" onclick="fvOpen()">▦ القائمة</button><button class="fv-b" onclick="fvCal()">📅 التقويم'+((FV.plans||[]).length?' <i class="fv-bn">'+ar((FV.plans||[]).length)+'</i>':'')+'</button><button class="fv-b pri" onclick="fvNew()">＋ زيارة جديدة</button><button class="fv-b" onclick="fvLinks()">🔗 روابط الزيارات</button><button class="fv-b" onclick="fvImportPick()" title="استيراد زيارات من ملف (للمسؤول)">📥 استيراد زيارات</button>'+(L.length?'<button class="fv-b" onclick="fvAllPdf()" title="كل الزيارات (أو نتائج البحث الحالية) في ملف PDF واحد">⬇ كل الزيارات PDF</button>':'')+(L.length?'<button class="fv-b" onclick="fvBrief()" title="شريحة إحصائيات + زيارتان في كل شريحة">📊 تقرير مختصر</button><button class="fv-b" onclick="fvIssues()" title="المشاكل التي لاحظها المهندسون في كل مشروع، وملاحظات حضور الاستشاري">⚠ ملخص الملاحظات</button>':'')+(L.length>1?'<button class="fv-b'+(FV.selMode?' on':'')+'" onclick="fvSelMode()">📑 تقرير مجمّع لعدة زيارات</button>':'')+'</div></div>';
   if(ro) head=head.replace(/<div class="fv-hb">[\s\S]*$/,'</div>').replace(/سجّل زيارات[^<]*/,'زيارات المواقع الميدانية بالصور والملاحظات — اضغط أي زيارة لعرض تقريرها');
   var warn=ro?'':!k?'<div class="fv-warn">لعرض الزيارات المرسلة وحفظ الزيارات على الخادم: أدخل مفتاح الإدارة في «البيانات ← روابط المشاركة».</div>':'';
   var kp='<div class="fv-kp"><div><b>'+ar(L.length)+'</b><span>زيارة مسجّلة</span></div><div><b>'+ar(mon)+'</b><span>هذا الشهر</span></div><div><b>'+ar(Object.keys(pr).length)+'</b><span>مشروعاً تمت زيارته</span></div><div><b>'+ar(ph)+'</b><span>صورة ميدانية</span></div></div>';
@@ -30202,6 +30202,74 @@ function _mcHomeFill(){ var c=document.getElementById("mcHC"); if(!c) return; cl
     var ch=c.querySelector("#mcHCch"), vids=0; try{ vids=Object.keys(VID.map||{}).length; }catch(e){} var nv=0; try{ nv=(FV.list||[]).length; }catch(e){}
     if(ch) ch.innerHTML='<span><b>'+_mcN((DATA||[]).length)+'</b>مشروع</span>'+(L.length?'<span><b>'+_mcN(MC.nAll||L.length)+'</b>صورة</span>':'')+(vids?'<span><b>'+_mcN(vids)+'</b>فيديو</span>':'')+(nv?'<span><b>'+_mcN(nv)+'</b>زيارة ميدانية</span>':''); }); }
 try{ if(typeof TB_PAGES!=="undefined") TB_PAGES.push(["المركز الإعلامي","mcOpen()"]); }catch(e){}
+</script>
+<style id="fviCss">/* ملخص ملاحظات الزيارات */
+.fvi-k{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.fvi-k div{background:#F6F4EC;border-radius:14px;padding:12px 16px;border:1px solid rgba(11,61,46,.08)}
+.fvi-k b{display:block;font-size:30px;font-weight:900;color:#0B3D2E;line-height:1.1}.fvi-k span{font-size:12.5px;font-weight:700;color:#5E6E65}
+.fvi-k div.red{background:#FBEDEA;border-color:rgba(179,38,30,.18)}.fvi-k div.red b{color:#B3261E}
+.fvi-k div.amb{background:#FBF4E4;border-color:rgba(176,138,69,.25)}.fvi-k div.amb b{color:#9A6B12}
+.fvi-h{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:14px;font-weight:900;color:#0B3D2E}.fvi-h span{font-size:11.5px;font-weight:700;color:#7D8A82}
+.fvi-t{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;table-layout:fixed}
+.fvi-t th{background:#0B3D2E;color:#F3E3BF;font-weight:800;padding:7px 9px;text-align:start;font-size:11.5px}
+.fvi-t th:first-child{border-radius:0 10px 0 0}.fvi-t th:last-child{border-radius:10px 0 0 0}
+.fvi-t td{padding:7px 9px;border-bottom:1px solid #E7EAE3;vertical-align:top;line-height:1.65;color:#1E2B24}
+.fvi-t tr:nth-child(even) td{background:#FAF9F4}
+.fvi-t td.c{font-weight:800;color:#0B3D2E;direction:ltr;text-align:right;white-space:nowrap}
+.fvi-t td.nm b{display:block;font-weight:800;font-size:12px;line-height:1.5}.fvi-t td.nm small{display:block;color:#7D8A82;font-size:10.5px}
+.fvi-t ul{margin:0;padding:0 14px 0 0}.fvi-t li{margin:0 0 2px}
+.fvi-t li.cn{color:#B3261E;font-weight:800}
+.fvi-tg{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;margin:0 0 3px 4px;white-space:nowrap}
+.fvi-tg.r{background:#B3261E;color:#fff}.fvi-tg.a{background:#F3E3BF;color:#6B4C0F}.fvi-tg.g{background:#E7EAE3;color:#56645B}.fvi-tg.ok{background:#DCEFE3;color:#1E6B45}
+.fvi-none{color:#7D8A82;font-style:normal}
+.fvi-cs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.fvi-cs div{border:1px solid rgba(179,38,30,.2);background:#FFF8F6;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.7}
+.fvi-cs div b{color:#0B3D2E;font-weight:900}.fvi-cs div q{display:block;color:#7A2A22;quotes:none}
+.fvi-ok{padding:12px 16px;border-radius:12px;background:#EEF6F0;color:#1E6B45;font-weight:800;font-size:13px}
+</style>
+<script id="fviJs">/* ===== ملخص ملاحظات الزيارات الميدانية: المشاكل في كل مشروع + حضور الاستشاري ===== */
+var FVI_CONS=/استشار|جهاز الإشراف|جهاز الاشراف|مهندس الإشراف|مهندس الاشراف|المشرف المقيم/;
+var FVI_NEG=/غياب|غائب|عدم\s*(ال)?(تواجد|وجود|حضور|التواجد|الحضور)|لم\s*(يتواجد|يحضر|يكن\s*متواجد)|غير\s*(متواجد|موجود|حاضر|منتظم|متفرغ)|ضعف\s*(ال)?(تواجد|حضور|إشراف|اشراف|متابعة|المتابعة|الإشراف)|تقصير|قصور|نادر|مرة\s*(واحدة|أسبوعي|في\s*الأسبوع)|لا\s*يوجد\s*(مهندس|استشاري|إشراف|اشراف|ممثل)|بدون\s*(إشراف|اشراف|استشاري)/;
+var FVI_PRB=/تأخ|بطء|بطئ|نقص|عدم|ضعف|مشكل|عائق|معوق|تسرب|تشقق|شروخ|خلل|مخالف|توقف|متوقف|غياب|لا\s*يوجد|لم\s*يتم|لم\s*يكتمل|متأخر|إعادة|اعادة|إصلاح|اصلاح|تلف|عيوب|عيب|سوء|خطر|قصور|تعثر|متعثر|انسحاب|سحب/;
+var FVI_POS=/^(لا\s*(يوجد|توجد)\s*(أي\s*)?(ملاحظات|معوقات|مشاكل)|لا\s*شيء|لا يوجد|-|—)\.?$/;
+function _fviSent(t){ return String(t||"").split(/\n+|•|[.؛;]\s+/).map(function(x){ return x.replace(/^[\s\-–—*\d.)]+/,"").trim(); }).filter(function(x){ return x.length>3; }); }
+function _fviScan(v){ var F=[["issues",1],["notes",1],["safetyNote",1],["needs",1],["directives",0],["works",0]], prob=[], cons=[], seen={};
+  F.forEach(function(f){ _fviSent(v[f[0]]).forEach(function(s){ var k=s.replace(/\s+/g," "); if(seen[k]) return; seen[k]=1;
+    if(FVI_CONS.test(s)&&FVI_NEG.test(s)){ cons.push(s); return; }
+    if(FVI_POS.test(s)) return; if((f[0]==="issues"||f[0]==="safetyNote")||FVI_PRB.test(s)) prob.push(s); }); });
+  (v.recs||[]).forEach(function(r){ if(r&&r.a&&FVI_CONS.test(r.a)&&FVI_NEG.test(r.a)&&!seen[r.a]){ seen[r.a]=1; cons.push(r.a); } });
+  var att=String(v.attendees||""), noAtt=att.trim().length>2&&!FVI_CONS.test(att);
+  var bad=[]; if(/ضعيف|سيئ|غير\s*مقبول|متدن/.test(v.quality||"")) bad.push("الجودة: "+v.quality); if(/ضعيف|سيئ|غير\s*مقبول|خطر|متدن|مخالف/.test(v.safety||"")) bad.push("السلامة: "+v.safety);
+  return {prob:prob,cons:cons,noAtt:noAtt,bad:bad}; }
+function _fviGroups(){ var VV=_fvbList(), G={}, order=[];
+  VV.forEach(function(v){ var k=v.code||v.name; if(!G[k]){ G[k]={code:v.code,name:v.name,region:v.region,sector:v.sector,V:[],prob:[],cons:[],bad:[],noAtt:0,last:v.date}; order.push(k); }
+    var g=G[k], s=_fviScan(v); g.V.push(v); s.prob.forEach(function(x){ if(g.prob.indexOf(x)<0) g.prob.push(x); }); s.cons.forEach(function(x){ if(g.cons.indexOf(x)<0) g.cons.push(x); }); s.bad.forEach(function(x){ if(g.bad.indexOf(x)<0) g.bad.push(x); }); if(s.noAtt) g.noAtt++; });
+  return order.map(function(k){ return G[k]; }); }
+function _fviCut(t,n){ t=String(t||""); return t.length>n?t.slice(0,n-1)+"…":t; }
+function fvIssues(){ var G=_fviGroups(); if(!G.length){ alert("لا توجد زيارات."); return; }
+  try{ setNavActive("fv"); }catch(e){} initReportSettings("fvissues","ملخص ملاحظات الزيارات الميدانية",MONTHLBL); IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE="ملخص ملاحظات الزيارات الميدانية"; PRINT_NAME="ملخص ملاحظات الزيارات الميدانية - "+_fvToday(); RERENDER=function(){ fvIssues(); }; RERENDER._inplace=true;
+  var nV=G.reduce(function(a,g){ return a+g.V.length; },0), C=G.filter(function(g){ return g.cons.length; }), NA=G.filter(function(g){ return !g.cons.length&&g.noAtt; }), P=G.filter(function(g){ return g.prob.length||g.cons.length||g.bad.length; }), late=G.filter(function(g){ var S=_fvSt(_fvProj(g.code)); return S&&(S.late||S.stop||S.wd); });
+  var pv={code:"",date:_fvToday()}, KK="ملاحظات الزيارات الميدانية";
+  var nm=function(g){ var p=_fvProj(g.code); return '<b>'+_fvE(_fviCut((p&&(p.alias||p.name))||g.name||g.code,80))+'</b><small>'+_fvE([g.region||(p&&p.region),_fvDate(g.last),g.V.length>1?ar(g.V.length)+" زيارات":""].filter(Boolean).join(" · "))+'</small>'; };
+  var p1='<div class="fvi-k"><div><b>'+ar(nV)+'</b><span>زيارة ميدانية · '+ar(G.length)+' مشروع</span></div><div class="amb"><b>'+ar(P.length)+'</b><span>مشروع رُصدت فيه ملاحظات</span></div><div class="red"><b>'+ar(C.length)+'</b><span>مشروع بملاحظات على حضور الاستشاري</span></div><div><b>'+ar(late.length)+'</b><span>متأخر / متوقف حسب المنصة</span></div></div>'
+    +'<div class="fvi-h">⚠ ملاحظات حضور الاستشاري في الموقع<span>كما وردت في تقارير المهندسين</span></div>'
+    +(C.length?'<div class="fvi-cs">'+C.slice(0,8).map(function(g){ return '<div><bdi class="fvi-tg r">'+_fvE(g.code)+'</bdi><b>'+_fvE(_fviCut((_fvProj(g.code)||{}).alias||g.name,60))+'</b><q>'+_fvE(_fviCut(g.cons.join(" — "),170))+'</q></div>'; }).join("")+'</div>'+(C.length>8?'<div class="fvi-h"><span>+ '+ar(C.length-8)+' مشاريع أخرى في الجدول</span></div>':'')
+      :'<div class="fvi-ok">✓ لم يذكر المهندسون غياباً أو قصوراً في حضور الاستشاري في أي زيارة.</div>')
+    +(NA.length?'<div class="fvi-h" style="margin-top:12px">لم يُسجَّل الاستشاري ضمن الحضور<span>'+ar(NA.length)+' مشروع — يُستحسن التأكد</span></div><div>'+NA.map(function(g){ return '<bdi class="fvi-tg g">'+_fvE(g.code)+'</bdi>'; }).join("")+'</div>':'');
+  var rows=P.length?P:G, per=7, pages=Math.ceil(rows.length/per), tot=1+pages;
+  var h=_fvShell(1,tot,"ملخص ملاحظات الزيارات الميدانية",p1,pv,KK);
+  for(var i=0;i<rows.length;i+=per){ var part=rows.slice(i,i+per);
+    var tb='<table class="fvi-t"><colgroup><col style="width:62px"><col style="width:27%"><col><col style="width:150px"></colgroup><thead><tr><th>الكود</th><th>المشروع</th><th>أبرز الملاحظات التي رصدها المهندسون</th><th>الاستشاري / الحالة</th></tr></thead><tbody>'
+      +part.map(function(g){ var p=_fvProj(g.code), S=_fvSt(p), L=g.prob.slice(0,3);
+        var st=(g.cons.length?'<span class="fvi-tg r">⚠ حضور الاستشاري</span>':g.noAtt?'<span class="fvi-tg g">غير مذكور بالحضور</span>':'<span class="fvi-tg ok">الاستشاري: لا ملاحظات</span>')+(S&&S.stop?'<span class="fvi-tg r">متوقف</span>':S&&S.wd?'<span class="fvi-tg r">إجراءات سحب</span>':S&&S.late?'<span class="fvi-tg a">متأخر '+ar(S.gap)+'%</span>':'')+g.bad.map(function(b){ return '<span class="fvi-tg a">'+_fvE(b)+'</span>'; }).join("");
+        var items=g.cons.slice(0,1).map(function(t){ return '<li class="cn">'+_fvE(_fviCut(t,150))+'</li>'; }).concat(L.map(function(t){ return '<li>'+_fvE(_fviCut(t,140))+'</li>'; }));
+        return '<tr><td class="c">'+_fvE(g.code)+'</td><td class="nm">'+nm(g)+'</td><td>'+(items.length?'<ul>'+items.join("")+'</ul>':'<em class="fvi-none">لم تُسجَّل ملاحظات</em>')+(g.prob.length>3?'<small class="fvi-none">+ '+ar(g.prob.length-3)+' ملاحظات أخرى</small>':'')+'</td><td>'+st+'</td></tr>'; }).join("")+'</tbody></table>';
+    h+=_fvShell(2+i/per,tot,"الملاحظات حسب المشروع <em>("+ar(i+1)+"–"+ar(i+part.length)+" من "+ar(rows.length)+")</em>",tb,pv,KK); }
+  h=h.split(KK+" ·  · ").join(KK+" · ");
+  var bar='<div class="rp-ready noprint mg-bar"><button onclick="fvOpen()">→ الزيارات</button><span>ملخص الملاحظات — '+ar(G.length)+' مشروع · '+ar(nV)+' زيارة</span><button class="ic" onclick="wkFullscreen()">⛶ ملء الشاشة</button><button class="ok" onclick="mgrPrint()">⬇ تنزيل PDF</button><button class="ok ppx" onclick="ppxExport(PRINT_NAME,this)">⬇ PowerPoint</button></div>';
+  show(bar+'<div class="report mgr aipr fvr fvbr" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()">✕ خروج من ملء الشاشة</button>'+h+'</div>');
+  var fit=function(){ try{ _mgrFit(); _aipFit(); }catch(e){} }; setTimeout(fit,40); setTimeout(fit,600); }
+try{ window.fvIssues=fvIssues; }catch(e){}
 </script>
 </body>
 </html>
