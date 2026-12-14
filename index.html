@@ -30246,17 +30246,24 @@ function _fviGroups(){ var VV=_fvbList(), G={}, order=[];
     var g=G[k], s=_fviScan(v); g.V.push(v); s.prob.forEach(function(x){ if(g.prob.indexOf(x)<0) g.prob.push(x); }); s.cons.forEach(function(x){ if(g.cons.indexOf(x)<0) g.cons.push(x); }); s.bad.forEach(function(x){ if(g.bad.indexOf(x)<0) g.bad.push(x); }); if(s.noAtt) g.noAtt++; });
   return order.map(function(k){ return G[k]; }); }
 function _fviCut(t,n){ t=String(t||""); return t.length>n?t.slice(0,n-1)+"…":t; }
-function fvIssues(){ var G=_fviGroups(); if(!G.length){ alert("لا توجد زيارات."); return; }
+/* ملاحظات مُدخلة يدوياً لمشاريع بلا زيارة مسجّلة بعد — تظهر في الجدول فقط، وتختفي تلقائياً أول ما تُرفع زيارة للمشروع */
+var FVI_MANUAL=[{code:"FR-09",dev:1,cons:["عدم تواجد مهندس الموقع التابع للاستشاري في المشروع"]},{code:"CT-07",cons:["عدم تواجد مهندس الموقع التابع للاستشاري في المشروع"]}];
+function _fviManual(G){ var have={}; (FV.list||[]).forEach(function(v){ have[String(v.code||"")]=1; }); var q=_normAr?_normAr(FV.q||""):FV.q;
+  return FVI_MANUAL.filter(function(m){ return !have[m.code]; }).map(function(m){ var p=_fvProj(m.code); if(!p) return null;
+    if(q){ var t=[p.code,p.name,p.alias,p.sector,p.region].join(" "); if((_normAr?_normAr(t):t).indexOf(q)<0) return null; }
+    var prob=[]; if(m.dev){ var a=pct(p.actual), pl=pct(p.planned); prob.push("الحيود في نسبة الإنجاز عن المخطط"+(a!=null&&pl!=null?" (الفعلي "+ar(Math.round(a*100))+"% مقابل المخطط "+ar(Math.round(pl*100))+"%)":"")); }
+    return {code:p.code,name:p.name,region:p.region,sector:p.sector,V:[],prob:prob,cons:(m.cons||[]).slice(),bad:[],noAtt:0,last:"",man:1}; }).filter(Boolean); }
+function fvIssues(){ var G=_fviGroups(); var MAN=_fviManual(G); if(!G.length&&!MAN.length){ alert("لا توجد زيارات."); return; }
   try{ setNavActive("fv"); }catch(e){} initReportSettings("fvissues","ملخص ملاحظات الزيارات الميدانية",MONTHLBL); IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE="ملخص ملاحظات الزيارات الميدانية"; PRINT_NAME="ملخص ملاحظات الزيارات الميدانية - "+_fvToday(); RERENDER=function(){ fvIssues(); }; RERENDER._inplace=true;
   var nV=G.reduce(function(a,g){ return a+g.V.length; },0), C=G.filter(function(g){ return g.cons.length; }), NA=G.filter(function(g){ return !g.cons.length&&g.noAtt; }), P=G.filter(function(g){ return g.prob.length||g.cons.length||g.bad.length; }), late=G.filter(function(g){ var S=_fvSt(_fvProj(g.code)); return S&&(S.late||S.stop||S.wd); });
   var pv={code:"",date:_fvToday()}, KK="ملاحظات الزيارات الميدانية";
-  var nm=function(g){ var p=_fvProj(g.code); return '<b>'+_fvE((p&&(p.alias||p.name))||g.name||g.code)+'</b><small>'+_fvE([g.region||(p&&p.region),_fvDate(g.last),g.V.length>1?ar(g.V.length)+" زيارات":""].filter(Boolean).join(" · "))+'</small>'; };
+  var nm=function(g){ var p=_fvProj(g.code); return '<b>'+_fvE((p&&(p.alias||p.name))||g.name||g.code)+'</b><small>'+_fvE([g.region||(p&&p.region),g.last?_fvDate(g.last):"",g.V.length>1?ar(g.V.length)+" زيارات":""].filter(Boolean).join(" · "))+'</small>'; };
   var p1='<div class="fvi-k"><div><b>'+ar(nV)+'</b><span>زيارة ميدانية · '+ar(G.length)+' مشروع</span></div><div class="amb"><b>'+ar(P.length)+'</b><span>مشروع رُصدت فيه ملاحظات</span></div><div class="red"><b>'+ar(C.length)+'</b><span>مشروع بملاحظات على حضور الاستشاري</span></div><div><b>'+ar(late.length)+'</b><span>متأخر / متوقف حسب المنصة</span></div></div>'
     +'<div class="fvi-h">⚠ ملاحظات حضور الاستشاري في الموقع<span>كما وردت في تقارير المهندسين</span></div>'
     +(C.length?'<div class="fvi-cs">'+C.slice(0,8).map(function(g){ return '<div><bdi class="fvi-tg r">'+_fvE(g.code)+'</bdi><b>'+_fvE((_fvProj(g.code)||{}).alias||g.name)+'</b><q>'+_fvE(g.cons.join(" — "))+'</q></div>'; }).join("")+'</div>'+(C.length>8?'<div class="fvi-h"><span>+ '+ar(C.length-8)+' مشاريع أخرى في الجدول</span></div>':'')
       :'<div class="fvi-ok">✓ لم يذكر المهندسون غياباً أو قصوراً في حضور الاستشاري في أي زيارة.</div>')
     +(NA.length?'<div class="fvi-h" style="margin-top:12px">لم يُسجَّل الاستشاري ضمن الحضور<span>'+ar(NA.length)+' مشروع — يُستحسن التأكد</span></div><div>'+NA.map(function(g){ return '<bdi class="fvi-tg g">'+_fvE(g.code)+'</bdi>'; }).join("")+'</div>':'');
-  var rows=P.length?P:G, PG=[], cur=[], wt=0, W=function(g){ var t=g.cons.slice(0,1).concat(g.prob.slice(0,6)); return Math.max(2,t.reduce(function(a,x){ return a+Math.ceil(String(x).length/95); },0)+(g.prob.length>6?1:0))+.6; };
+  var rows=MAN.concat(P.length?P:G), PG=[], cur=[], wt=0, W=function(g){ var t=g.cons.slice(0,1).concat(g.prob.slice(0,6)); return Math.max(2,t.reduce(function(a,x){ return a+Math.ceil(String(x).length/95); },0)+(g.prob.length>6?1:0))+.6; };
   rows.forEach(function(g){ var w=W(g); if(cur.length&&wt+w>19){ PG.push(cur); cur=[]; wt=0; } cur.push(g); wt+=w; }); if(cur.length) PG.push(cur);
   var tot=1+PG.length, i=0;
   var h=_fvShell(1,tot,"ملخص ملاحظات الزيارات الميدانية",p1,pv,KK);
