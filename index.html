@@ -30280,5 +30280,43 @@ function fvIssues(){ var G=_fviGroups(); var MAN=_fviManual(G); if(!G.length&&!M
   var fit=function(){ try{ _mgrFit(); _aipFit(); }catch(e){} }; setTimeout(fit,40); setTimeout(fit,600); }
 try{ window.fvIssues=fvIssues; }catch(e){}
 </script>
+<style id="rtbFxCss">/* حركة الشريط العلوي */
+.rtb:after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(201,169,97,0) 20%,#C9A961 40%,#2E8B57 55%,rgba(46,139,87,0) 75%,transparent 100%);background-size:220% 100%;animation:rtbLine 7s linear infinite;opacity:.75}
+@keyframes rtbLine{from{background-position:110% 0}to{background-position:-110% 0}}
+.rtb-upd i{position:relative}
+.rtb-upd i:after{content:"";position:absolute;inset:0;border-radius:50%;background:#2E8B57;animation:rtbPing 2.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes rtbPing{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(3.2);opacity:0}}
+.rtb-t.rtb-in{animation:rtbTin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes rtbTin{from{opacity:0;transform:translateY(8px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.rtb-s{transition:border-color .25s,box-shadow .25s,transform .25s}
+.rtb-s:hover{border-color:#B9D3C2}
+.rtb-s:focus-within{transform:translateY(-1px)}
+.rtb-s>svg{transition:transform .35s cubic-bezier(.2,.8,.2,1),color .25s}
+.rtb-s:focus-within>svg{transform:scale(1.15) rotate(-8deg);color:#1E6B45}
+.rtb-b{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
+.rtb-b:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(14,74,47,.35)}
+.rtb-b.has svg{transform-origin:50% 8%;animation:rtbBell 9s ease-in-out infinite}
+@keyframes rtbBell{0%,86%,100%{transform:rotate(0)}88%{transform:rotate(14deg)}90%{transform:rotate(-12deg)}92%{transform:rotate(9deg)}94%{transform:rotate(-6deg)}96%{transform:rotate(3deg)}}
+.rtb-b.has b{animation:rtbBadge 9s ease-in-out infinite}
+@keyframes rtbBadge{0%,86%,100%{transform:scale(1)}90%{transform:scale(1.22)}94%{transform:scale(.95)}}
+.themetoggle.rtb-th{transition:transform .5s cubic-bezier(.2,.8,.2,1)!important}.themetoggle.rtb-th:hover{transform:rotate(-20deg) scale(1.06)!important}
+@media (prefers-reduced-motion:reduce){.rtb:after,.rtb-upd i:after,.rtb-b.has svg,.rtb-b.has b,.rtb-t.rtb-in{animation:none!important}}
+@media print{.rtb:after{display:none}}
+</style>
+<script id="rtbFxJs">/* حركة الشريط العلوي: دخول العنوان عند تغيّر الصفحة + تلميحات بحث متحركة */
+(function(){
+  var HINTS=["ابحث عن مشروع أو كود أو قطاع أو منطقة أو مقاول أو صفحة…","جرّب: FR-09","جرّب: الجوف","جرّب: قطاع العسل","جرّب: اسم المقاول","جرّب: الخريطة","جرّب: التقرير الأسبوعي"];
+  var tI=0, ch=0, del=false, tmr=null, base=null;
+  function q(){ return document.getElementById("rtbQ"); }
+  function step(){ var i=q(); if(!i){ tmr=setTimeout(step,1500); return; } if(base===null){ base=i.getAttribute("placeholder")||HINTS[0]; i.addEventListener("focus",function(){ i.setAttribute("placeholder",base); ch=0; del=false; }); }
+    if(document.activeElement===i||i.value||document.hidden){ i.setAttribute("placeholder",base); ch=0; del=false; tmr=setTimeout(step,1500); return; }
+    var w=HINTS[tI%HINTS.length];
+    if(!del){ ch++; i.setAttribute("placeholder",w.slice(0,ch)+(ch<w.length?"|":"")); if(ch>=w.length){ del=true; tmr=setTimeout(step,tI%HINTS.length===0?4200:2400); return; } tmr=setTimeout(step,ch===1?120:42); }
+    else { ch=Math.max(0,ch-3); i.setAttribute("placeholder",w.slice(0,ch)||" "); if(!ch){ del=false; tI++; tmr=setTimeout(step,260); return; } tmr=setTimeout(step,22); } }
+  function watchTitle(){ var t=document.getElementById("rtbTitle"); if(!t){ setTimeout(watchTitle,1200); return; } var last=t.textContent;
+    new MutationObserver(function(){ if(t.textContent===last) return; last=t.textContent; t.classList.remove("rtb-in"); void t.offsetWidth; t.classList.add("rtb-in"); }).observe(t,{childList:true,characterData:true,subtree:true}); }
+  try{ if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){ setTimeout(step,2500); } watchTitle(); }catch(e){}
+})();
+</script>
 </body>
 </html>
