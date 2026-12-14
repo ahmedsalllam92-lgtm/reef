@@ -13,6 +13,7 @@ const actStore = () => globalThis.__REEF_ACT_STORE || getStore({ name: "reef-sha
 // الزيارات الميدانية: متجر مستقل · كل زيارة مفتاح fv_<id>
 const tdrStore = () => globalThis.__REEF_TDR_STORE || getStore({ name: "reef-tdr", consistency: "strong" });
 const fvStore = () => globalThis.__REEF_FV_STORE || getStore({ name: "reef-visits", consistency: "strong" });
+const mcStore = () => globalThis.__REEF_MC_STORE || getStore({ name: "reef-media", consistency: "strong" });
 const tkStore = () => globalThis.__REEF_TK_STORE || getStore({ name: "reef-tasks", consistency: "strong" });
 /* المهام اليومية: يوم بتوقيت السعودية (UTC+3) */
 const tkDay = (t) => new Date((t || Date.now()) + 3 * 36e5).toISOString().slice(0, 10);
@@ -222,6 +223,26 @@ export default async (req) => {
         await saveStaff(); return J(200, { ok: true, staff }); }
       if (d.action === "tk_staff_del") { staff = staff.filter(y => y.id !== d.id); await saveStaff(); return J(200, { ok: true, staff }); }
       if (d.action === "tk_staff_regen") { const x = staff.find(y => y.id === d.id); if (!x) return J(404, { error: "غير موجود" }); x.t = crypto.randomBytes(18).toString("base64url"); await saveStaff(); return J(200, { ok: true, staff }); }
+      return J(400, { error: "إجراء غير معروف" });
+    }
+    // ===== المركز الإعلامي: أخبار يضيفها المسؤول · القراءة للمسؤول أو أي رابط عرض صالح =====
+    if (/^mc_/.test(d.action || "")) {
+      const admin = !!(process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY));
+      let ok = admin;
+      if (!ok && /^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now() && !(r.scope && (r.scope.v === "att" || r.scope.v === "visit"))) ok = true; }
+      if (!ok) return J(403, { ok: false, error: "غير مصرح" });
+      const M = mcStore(); let items = (await M.get("items", { type: "json" }).catch(() => null)) || [];
+      if (d.action === "mc_get") return J(200, { ok: true, items });
+      if (!admin) return J(403, { ok: false, error: "هذا الإجراء للمسؤول فقط" });
+      if (d.action === "mc_put") { const x = d.item && typeof d.item === "object" ? d.item : {}; const T = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
+        const k = ["news", "ach", "kb", "vid"].includes(x.k) ? x.k : "news"; const t = clean(x.t, 200).replace(/\s+/g, " "); if (t.length < 3) return J(400, { error: "اكتب عنوان الخبر" });
+        const vu = String(x.v || "").trim(); const v = /^https:\/\/(www\.youtube\.com|youtu\.be|res\.cloudinary\.com|player\.vimeo\.com|vimeo\.com)\/[^\s"'<>]{1,300}$/.test(vu) ? vu : "";
+        const o = { k, t, d: T(x.d, 6000), img: _url(x.img), imgs: (Array.isArray(x.imgs) ? x.imgs : []).slice(0, 12).map(_url).filter(Boolean), v, date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || "")) ? x.date : new Date().toISOString().slice(0, 10), code: clean(x.code, 30), pin: !!x.pin, hide: !!x.hide };
+        const i = x.id ? items.findIndex(y => y.id === x.id) : -1;
+        if (i >= 0) items[i] = Object.assign({}, items[i], o, { upd: Date.now() }); else { if (items.length >= 400) return J(400, { error: "عدد كبير من الأخبار" }); items.unshift(Object.assign({ id: crypto.randomBytes(6).toString("hex"), at: Date.now() }, o)); }
+        if (JSON.stringify(items).length > 2000000) return J(413, { error: "الحجم كبير" });
+        await M.setJSON("items", items); return J(200, { ok: true, items }); }
+      if (d.action === "mc_del") { items = items.filter(y => y.id !== d.id); await M.setJSON("items", items); return J(200, { ok: true, items }); }
       return J(400, { error: "إجراء غير معروف" });
     }
     // ===== الزيارات الميدانية: حفظ (المسؤول بالمفتاح أو رابط زيارة صالح) · قائمة (المسؤول أو أي رابط صالح) =====
