@@ -16341,7 +16341,7 @@ function _roGate(html,blocked){ var g=document.getElementById("roGate"); if(!g){
 function _roDeny(){ try{ var t=document.createElement("div"); t.className="ro-toast"; t.textContent="هذا رابط عرض فقط — لا يمكن التعديل أو الرفع"; document.body.appendChild(t); setTimeout(function(){ t.remove(); },2600); }catch(e){} }
 function _roNA(g){ try{ var t=document.createElement("div"); t.className="ro-toast"; t.textContent=g?"هذا القسم غير متاح في هذا الرابط":"أدوات الذكاء الاصطناعي غير متاحة في هذا الرابط"; document.body.appendChild(t); setTimeout(function(){ t.remove(); },2600); }catch(e){} }
 function _roNAMark(){ ["meet","imgaudit","td","cphotos","fv"].forEach(function(k){ try{ var b=document.querySelector('.side-nav [data-nav="'+k+'"],[data-nav="'+k+'"].navitem'); if(!b||b.classList.contains("ro-na")) return; b.classList.add("ro-na"); b.setAttribute("onclick",(k==="cphotos"||k==="fv")?"_roNA(1)":"_roNA()"); b.title="غير متاح في هذا الرابط"; var e=document.createElement("em"); e.className="ro-na-b"; e.textContent="غير متاح"; b.appendChild(e); }catch(x){} }); }
-function _roLock(){ (SHARE.full?["pfOpen","pfApply","shareOpen"]:["pmOpen","pfOpen","pfApply","uploadReport","pcgDelete","pcgSaveCap","_cphDelete","_cphUploadPick","_cphSavePicks","pcAddPhotos","shareOpen","analysisAnswer"]).forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roDeny(); }; }catch(e){} }); }
+function _roLock(){ (SHARE.full?["pfOpen","pfApply","shareOpen","uploadReport","pcgDelete","pcgSaveCap","pcvDelete","_cphDelete","_cphSavePicks","pmEdit","pmHistory"]:["pmOpen","pfOpen","pfApply","uploadReport","pcgDelete","pcgSaveCap","_cphDelete","_cphUploadPick","_cphSavePicks","pcAddPhotos","shareOpen","analysisAnswer"]).forEach(function(n){ try{ if(typeof window[n]==="function") window[n]=function(){ _roDeny(); }; }catch(e){} }); }
 function _roFail(j){ var why=(j&&j.why)||"error", m={expired:"انتهت صلاحية هذا الرابط"+(j&&j.exp?(" في "+_shDate(j.exp)):""),revoked:"تم إيقاف صلاحية هذا الرابط",notfound:"هذا الرابط غير صحيح أو حُذف"}[why]||"تعذّر التحقق من الرابط — حاول مرة أخرى لاحقاً";
   if(SHARE.timer){ clearInterval(SHARE.timer); SHARE.timer=null; }
   document.documentElement.classList.add("ro-wait"); _roGate('<h2>'+esc(m)+'</h2>',true); }
@@ -18885,7 +18885,7 @@ function pmRender(){ if(_pmRO()) PMX.edit=false; var D=pmData(), V=PMX.view, ed=
   IS_REPORT=true; PRINT_NAME=""; show('<div class="pmx'+(ed?" editing":"")+'" id="pmx">'+bar+'<div class="pmx-tabs">'+tabs+'</div><div class="pmx-body" id="pmBody">'+body+'</div></div>'); IS_REPORT=false;
   if(V!=="master") setTimeout(_pmFit,0); _pmBindKeys(); _pmEdBind(); }
 function pmGo(v){ pmStopPlay(); PMX.view=v; if(v!=="master"){ PMX.ph=v; PMX.op=0; } PMX.sel=null; PMX.zoom=0; pmRender(); }
-function _pmRO(){ try{ if(typeof SHARE!=="undefined"&&SHARE&&SHARE.full) return false; return document.documentElement.classList.contains("ro")||!!(typeof SHARE!=="undefined"&&SHARE&&SHARE.token); }catch(e){ return false; } }
+function _pmRO(){ try{ return document.documentElement.classList.contains("ro")||!!(typeof SHARE!=="undefined"&&SHARE&&SHARE.token); }catch(e){ return false; } }
 function pmEdit(){ if(_pmRO()){ PMX.edit=false; return; } pmStopPlay(); PMX.edit=!PMX.edit; PMX.sel=null; if(PMX.edit&&!_shKey()) setTimeout(function(){ _pmStat("التعديل يُحفظ على هذا الجهاز — احفظ مفتاح الإدارة لمزامنته"); },50); pmRender(); }
 /* ---------- الخريطة الشاملة ---------- */
 function _pmMasterHTML(){ var M=pmData().master, ed=PMX.edit, g=0, si=0, rowIdx=0, html="";
@@ -29373,6 +29373,9 @@ document.addEventListener("keydown",function(e){ if(!document.getElementById("pg
   nav.insertBefore(b,ref||null); }catch(e){} })();
 try{ window.pgOpen=pgOpen; window.pgGo=pgGo; window.pgStep=pgStep; window.pgToggle=pgToggle; window.pgFull=pgFull; window.pgStrip=pgStrip; window._pgUi=_pgUi; }catch(e){}
 </script>
+<style id="roFullCss">/* رابط «المنصة كاملة»: عرض واستخدام + رفع صور فقط — بدون حذف أو تعديل */
+html.ro .cph-del,html.ro .pcg-del,html.ro .pcg-cf,html.ro .cph-pick,html.ro [onclick*="_cphSavePicks"],html.ro [onclick*="_cphToggle"],html.ro [data-nav="upload"],html.ro [onclick*="uploadReport"],html.ro [onclick*="pmEdit"],html.ro [onclick*="pmHistory"],html.ro [onclick*="pcgDelete"],html.ro [onclick*="pcvDelete"]{display:none!important}
+</style>
 <style id="phfCss">/* صور التقارير: إطار موحّد — ملء تلقائي إن كان الفرق بسيطًا، وإلا الصورة كاملة فوق خلفية مموّهة منها */
 .gph4.g2ph figure{border-radius:12px;background:#E9EEEA}.gph4.g2ph.n3{grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr}.gph4.g2ph.n3 figure:first-child{grid-row:span 2}.phf-c.phf-v>img{object-position:center 85%!important}
 .phf-c>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:0!important}
