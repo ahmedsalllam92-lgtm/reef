@@ -29607,7 +29607,9 @@ html.tk-mode body>*:not(#tkRoot):not(script):not(style){display:none!important}
 @media (max-width:600px){.tkm-k{padding:10px 12px;border-radius:13px}.tkm-k>b{font-size:20px}.tkm-list{grid-template-columns:1fr}.tkr-box{padding:10px;border-radius:16px}.tkr-sheet{padding:14px}.tkr-kp{flex-direction:column;align-items:stretch}.tkr-kp .rg{margin:0 auto}.tkr-top>b{width:100%}.tkr-act{margin-inline-start:0}}
 @media print{html.tkr-print #tkRoot{position:static!important;overflow:visible!important;background:#fff!important}html.tkr-print #tkRoot>*:not(.tkr-mod),html.tkr-print .tkr-top,html.tkr-print .tkr-grid>aside{display:none!important}
  html.tkr-print .tkr-mod{position:static!important;background:none!important;padding:0!important;backdrop-filter:none!important;display:block!important}html.tkr-print .tkr-box{box-shadow:none!important;padding:0!important;background:#fff!important;width:100%!important}html.tkr-print .tkr-grid{display:block!important}html.tkr-print .tkr-sheet{border:0!important;padding:0 2mm!important;max-width:100%!important;box-sizing:border-box}html.tkr-print .tkr-kp .kk{grid-template-columns:repeat(5,minmax(0,1fr))!important}
- @page{margin:12mm}
+ html.tkr-print .tkr-days{display:block!important;columns:2;column-gap:10px}html.tkr-print .tkr-days .tkr-day{display:inline-block;width:100%;margin:0 0 10px!important;break-inside:avoid}
+ html.tkr-print .tkr-sheet{display:block!important;page:tkr}html.tkr-print .tkr-sheet>*{margin-bottom:14px}html.tkr-print .tkr-sec,html.tkr-print .tkr-days{break-inside:auto!important}
+ @page tkr{size:A4 portrait;margin:12mm}
  html.tkr-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* ===== مهامي — الإخراج الجديد بألوان المنصة ===== */
 html.tk-mode #tkRoot{background:#F3F0E8}
