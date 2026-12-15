@@ -13756,11 +13756,12 @@ function _prList(){ var q=_lcNorm(PR.q);
     return String(p[key]||""); };
   L.sort(function(a,b){ var x=val(a), y=val(b); return (typeof x==="number"?(x-y):String(x).localeCompare(String(y),"ar"))*d; });
   return L; }
-function _hbCloudThumb(p){ try{ var u=cldImgsFor(p); if(u&&u.length) return _cldThumb(u[0],640); }catch(e){} return ""; }
+function _hbLive(p){ try{ var c=String(p&&p.code||""); var u=(window.LVPH&&LVPH.srv&&LVPH.srv[c])||(typeof _lvLoc==="function"?_lvLoc(c):""); return u||""; }catch(e){ return ""; } }
+function _hbCloudThumb(p){ try{ var lv=_hbLive(p); if(lv) return _cldThumb(lv,640); var u=cldImgsFor(p); if(u&&u.length) return _cldThumb(u[0],640); }catch(e){} return ""; }
 function _hbCloudFill(){ try{ var els=Array.prototype.slice.call(document.querySelectorAll(".hb-cimg[data-code],.pc4-hero[data-code]")); if(!els.length) return;
   var put=function(el,u){ if(!u) return; var im=el.querySelector("img"); if(!im){ im=document.createElement("img"); im.loading="lazy"; im.referrerPolicy="no-referrer"; im.onerror=function(){ this.remove(); }; el.insertBefore(im,el.firstChild); }
     if(im.getAttribute("data-cld")!==u){ im.src=u; im.setAttribute("data-cld",u); } el.classList.add("cld"); };
-  Promise.resolve(cldWarmAll()).then(function(){ var miss=[];
+  Promise.all([cldWarmAll(),(typeof _lvSrv==="function"?_lvSrv():null)]).then(function(){ var miss=[];
     /* الفهرس الكامل (cldWarmAll) فحص كل مشروع بالفعل — لا طلبات إضافية */
     els.forEach(function(el){ var p=DATA.find(function(x){ return String(x.code)===el.getAttribute("data-code"); }); if(!p) return; var u=_hbCloudThumb(p); if(u) put(el,u); }); }).catch(function(){}); }catch(e){} }
 function _hbBtns(){ return '<div class="hb-hb noprint"><button class="hb-btn sm ic" onclick="wkFullscreen()" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button class="hb-btn sm ic" onclick="printAnswer()" title="طباعة"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button></div>'; }
