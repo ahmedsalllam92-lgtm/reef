@@ -199,7 +199,7 @@ export default async (req) => {
       const saveStaff = () => F.setJSON("staff", staff);
       if (d.action === "tk_me" || d.action === "tk_put") {
         const me = (staff || []).find(x => x.t && safeEq(x.t, tok) && x.on !== false); if (!me) return J(200, { ok: false, why: "invalid", error: "الرابط غير صالح أو تم إيقافه" });
-        if (d.action === "tk_me") { const from = tkDOk(d.from) ? d.from : tkDay(Date.now() - 6 * 864e5); return J(200, { ok: true, me: pub(me), today: tkDay(), entries: await tkRange(F, from, Math.max(1, Math.min(14, +d.days || 7)), me.id) }); }
+        if (d.action === "tk_me") { const from = tkDOk(d.from) ? d.from : tkDay(Date.now() - 6 * 864e5); return J(200, { ok: true, me: pub(me), today: tkDay(), entries: await tkRange(F, from, Math.max(1, Math.min(62, +d.days || 7)), me.id) }); }
         const day = String(d.day || ""); if (!tkDOk(day)) return J(400, { error: "تاريخ غير صالح" });
         const age = (Date.parse(tkDay()) - Date.parse(day)) / 864e5; if (age > 14 || age < -1) return J(403, { error: "يمكن تسجيل مهام آخر أسبوعين فقط" });
         const k = "d_" + me.id + "_" + day.replace(/-/g, ""), prev = await F.get(k, { type: "json" }).catch(() => null);
