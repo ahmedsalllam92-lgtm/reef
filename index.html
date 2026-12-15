@@ -22672,8 +22672,14 @@ body[data-theme="dark"] .lvph-msg.bad{background:rgba(185,106,91,.14);border-col
    وتُفحص قبل القبول: تُرفض الصورة الصغيرة أو التي لا يمكن ضبطها على النسبة دون قص كبير. تُحفظ على Cloudinary بوسم <مشروع>_live. */
 var LVPH={W:1800,H:1200,minW:1200,minH:800,minR:1.2,maxR:1.95,code:null,img:null,src:null,off:0.5,cache:{}};
 function _lvTag(p){ return _cldTag(p.name)+"_live"; }
-function lvPhList(p){ var t=_lvTag(p); if(LVPH.cache[t]) return Promise.resolve(LVPH.cache[t]);
-  return _cldList(t,0).then(function(it){ var u=(it||[]).sort(function(a,b){ return (b.at||"").localeCompare(a.at||""); }).map(function(x){ return x.url; }); LVPH.cache[t]=u; return u; }).catch(function(){ return []; }); }
+/* الاختيار المعتمد يُحفظ على الخادم أيضاً ليظهر فوراً على كل الأجهزة (فهرس Cloudinary يتأخر دقائق) */
+function _lvSrv(){ var now=Date.now(); if(LVPH.srvP&&now-(LVPH.srvAt||0)<60000) return LVPH.srvP; LVPH.srvAt=now;
+  var b={action:"mc_live_get"}; try{ if(typeof _mcAuth==="function") b=_mcAuth(b); }catch(e){}
+  if(location.protocol==="file:"||(!b.token&&!b.key)||typeof _shareApi!=="function") return (LVPH.srvP=Promise.resolve(LVPH.srv||{}));
+  LVPH.srvP=_shareApi(b).then(function(j){ if(j&&j.ok) LVPH.srv=j.live||{}; return LVPH.srv||{}; }).catch(function(){ return LVPH.srv||{}; }); return LVPH.srvP; }
+function lvPhList(p){ var t=_lvTag(p); return _lvSrv().then(function(S){ var s=S&&S[String(p.code)];
+    var cl=LVPH.cache[t]?Promise.resolve(LVPH.cache[t]):_cldList(t,0).then(function(it){ var u=(it||[]).sort(function(a,b){ return (b.at||"").localeCompare(a.at||""); }).map(function(x){ return x.url; }); LVPH.cache[t]=u; return u; }).catch(function(){ return []; });
+    return cl.then(function(u){ u=(u||[]).slice(); if(s){ u=u.filter(function(x){ return x!==s; }); u.unshift(s); } return u; }); }); }
 function _lvPhMsg(t,bad){ var m=document.getElementById("lvphMsg"); if(m){ m.className="lvph-msg"+(bad?" bad":" ok"); m.innerHTML=t; } }
 function lvPhOpen(code){ var p=(DATA||[]).find(function(x){ return String(x.code)===String(code); }); if(!p) return; LVPH.code=p.code; LVPH.img=null;
   var old=document.getElementById("lvphM"); if(old) old.remove();
@@ -22691,7 +22697,7 @@ function lvPhOpen(code){ var p=(DATA||[]).find(function(x){ return String(x.code
   var fill=function(){ var th=document.getElementById("lvphTh"); if(!th) return; var U=urls.filter(function(x,i,a){ return a.indexOf(x)===i; }).slice(0,24);
     th.innerHTML=U.length?U.map(function(u){ return '<button onclick="lvPhUrl(\''+esc(u).replace(/'/g,"%27")+'\')"><img src="'+esc(typeof _cldThumb==="function"?_cldThumb(u,320):u)+'" alt="" loading="lazy"></button>'; }).join(""):'<em>لا توجد صور للمشروع — ارفع صورة من جهازك.</em>'; };
   try{ _cldList(_cldTag(p.name),0).then(function(it){ (it||[]).forEach(function(x){ urls.push(x.url); }); fill(); }).catch(fill); }catch(e){ fill(); } }
-function lvPhUrl(u){ _lvPhLoad(u,true); }
+function lvPhUrl(u){ u=String(u||""); if(/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u)&&!/\/image\/upload\/c_/.test(u)) u=u.replace("/image/upload/","/image/upload/c_limit,w_2400,h_2400,q_auto:good/"); _lvPhLoad(u,true); }
 function lvPhFile(inp){ var f=inp&&inp.files&&inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ _lvPhLoad(r.result,false); }; r.readAsDataURL(f); try{ inp.value=""; }catch(e){} }
 function _lvPhLoad(src,remote){ _lvPhMsg("● جارٍ فحص الصورة…"); var im=new Image(); if(remote) im.crossOrigin="anonymous";
   im.onload=function(){ var w=im.naturalWidth, h=im.naturalHeight, r=w/h; document.getElementById("lvphPrev").hidden=true; LVPH.img=null;
@@ -22714,7 +22720,9 @@ function lvPhSave(){ var p=(DATA||[]).find(function(x){ return String(x.code)===
       var fd=new FormData(); fd.append("file",b,"live_"+p.code+".jpg"); fd.append("upload_preset",CLOUD.preset); fd.append("tags",_lvTag(p)+",reef_live");
       fetch("https://api.cloudinary.com/v1_1/"+CLOUD.name+"/image/upload",{method:"POST",body:fd}).then(function(r){ return r.json(); }).then(function(j){
         if(!j||!j.secure_url){ _lvPhMsg("✕ فشل الرفع"+(j&&j.error&&j.error.message?": "+esc(j.error.message):""),true); return; }
-        LVPH.cache[_lvTag(p)]=[j.secure_url]; var cur=document.querySelector("#lvphCur .fr"); if(cur) cur.innerHTML='<img src="'+esc(j.secure_url)+'" alt="">';
+        LVPH.cache[_lvTag(p)]=[j.secure_url]; LVPH.srv=LVPH.srv||{}; LVPH.srv[String(p.code)]=j.secure_url;
+        try{ var k=_shKey(); if(k) _shareApi({action:"mc_live",key:k,code:p.code,img:j.secure_url}).then(function(r){ if(r&&r.ok){ LVPH.srv=r.live||LVPH.srv; LVPH.srvAt=Date.now(); LVPH.srvP=Promise.resolve(LVPH.srv); } }).catch(function(){}); }catch(e){}
+        var cur=document.querySelector("#lvphCur .fr"); if(cur) cur.innerHTML='<img src="'+esc(j.secure_url)+'" alt="">';
         document.getElementById("lvphPrev").hidden=true; _lvPhMsg("✓ تم اعتماد الصورة لشاشة العرض المباشر ("+LVPH.W+" × "+LVPH.H+").");
       }).catch(function(){ _lvPhMsg("✕ تعذّر الاتصال بالسحابة. حاول مرة أخرى.",true); }); },"image/jpeg",0.9); }catch(e){ fail(); } }
 try{ window.lvPhOpen=lvPhOpen; window.lvPhFile=lvPhFile; window.lvPhUrl=lvPhUrl; window.lvPhSave=lvPhSave; window.lvPhList=lvPhList; }catch(e){}
@@ -24420,7 +24428,9 @@ function _v2SpotRun(s){ var L=LV2.spL||[], D=LV2.D, idx=0, phT=null, phI=0, laye
     var wall=function(){ try{ if(typeof lvPhList==="function") lvPhList(sp.p).then(function(u){ if(L[idx]!==sp) return; if(u&&u.length){ urls=u.slice(0,4); start(); } else fb(); }).catch(fb); else fb(); }catch(e){ fb(); } };
     /* الصور الأربع المختارة للتقارير، وإن لم يُختر شيء فأحدث 4 صور سحابية؛ وصورة شاشة العرض فقط إن لم توجد صور للمشروع */
     if(vd){ if(nn) nn.textContent=(sp.p.sector||"")+" · "+(sp.p.region||"")+" · ▶ فيديو التسليم"; return; }
-    try{ if(typeof cldProjectImages==="function") cldProjectImages(sp.p.name).then(function(u){ if(L[idx]!==sp) return; urls=(u||[]).slice(0,4).map(function(x){ return typeof _cldThumb==="function"?_cldThumb(x,1600):x; }); if(urls.length) start(); else wall(); }).catch(wall); else wall(); }catch(e){ wall(); }
+    /* الصورة المعتمدة لشاشة العرض أولاً (تظهر فوراً بعد اعتمادها)، ثم صور التقارير */
+    var rep=function(){ try{ if(typeof cldProjectImages==="function") cldProjectImages(sp.p.name).then(function(u){ if(L[idx]!==sp) return; urls=(u||[]).slice(0,4).map(function(x){ return typeof _cldThumb==="function"?_cldThumb(x,1600):x; }); if(urls.length) start(); else fb(); }).catch(fb); else fb(); }catch(e){ fb(); } };
+    try{ if(typeof lvPhList==="function") lvPhList(sp.p).then(function(u){ if(L[idx]!==sp) return; if(u&&u.length){ urls=[u[0]]; start(); } else rep(); }).catch(rep); else rep(); }catch(e){ rep(); }
     function fb(){ try{ _lwImgFor(sp.p).then(function(v){ if(L[idx]!==sp) return; var src=v&&(typeof v==="string"?v:v.u); if(src){ urls=[src]; start(); } }); }catch(e){} } };
   show(0); var nxt=function(){ var t=setTimeout(function(){ if(!s.isConnected) return; idx=(idx+1)%L.length; show(idx); nxt(); },_v2SpotMs(L[idx])); LV2.sc.push(t); }; nxt(); }
 /* المشهد 7: المواعيد القادمة — خط زمني لنهايات المشاريع قيد التنفيذ حسب القطاع */

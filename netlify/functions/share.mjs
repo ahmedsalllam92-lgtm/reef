@@ -232,6 +232,7 @@ export default async (req) => {
       if (!ok && /^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now() && !(r.scope && (r.scope.v === "att" || r.scope.v === "visit"))) ok = true; }
       if (!ok) return J(403, { ok: false, error: "غير مصرح" });
       const M = mcStore(); let items = (await M.get("items", { type: "json" }).catch(() => null)) || [];
+      if (d.action === "mc_live_get") return J(200, { ok: true, live: (await M.get("live", { type: "json" }).catch(() => null)) || {} });
       if (d.action === "mc_get") return J(200, { ok: true, items, secs: (await M.get("secs", { type: "json" }).catch(() => null)) || {} });
       if (!admin) return J(403, { ok: false, error: "هذا الإجراء للمسؤول فقط" });
       if (d.action === "mc_put") { const x = d.item && typeof d.item === "object" ? d.item : {}; const T = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
@@ -244,6 +245,8 @@ export default async (req) => {
         await M.setJSON("items", items); return J(200, { ok: true, items }); }
       if (d.action === "mc_sec") { const secs = (await M.get("secs", { type: "json" }).catch(() => null)) || {}; const n = clean(d.sector, 80); if (!n) return J(400, { error: "القطاع مطلوب" }); const u = _url(d.img);
         if (u) secs[n] = u; else delete secs[n]; if (Object.keys(secs).length > 60) return J(400, { error: "عدد كبير" }); await M.setJSON("secs", secs); return J(200, { ok: true, secs }); }
+      if (d.action === "mc_live") { const live = (await M.get("live", { type: "json" }).catch(() => null)) || {}; const c = clean(d.code, 30); if (!c) return J(400, { error: "الكود مطلوب" }); const u = _url(d.img);
+        if (u) live[c] = u; else delete live[c]; if (Object.keys(live).length > 600) return J(400, { error: "عدد كبير" }); await M.setJSON("live", live); return J(200, { ok: true, live }); }
       if (d.action === "mc_del") { items = items.filter(y => y.id !== d.id); await M.setJSON("items", items); return J(200, { ok: true, items }); }
       return J(400, { error: "إجراء غير معروف" });
     }
