@@ -29574,11 +29574,11 @@ html.tk-mode body>*:not(#tkRoot):not(script):not(style){display:none!important}
 .tkm-empty{margin-top:12px;border:1.5px dashed #D3DED7;border-radius:14px;padding:22px;text-align:center;color:#7A8A80;font-size:13.5px}
 .tkm-new{margin-top:0!important}
 .tkr-mod{position:fixed;inset:0;z-index:30;background:rgba(10,25,17,.55);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding:24px 14px;overflow:auto}
-.tkr-box{width:min(1120px,100%);background:#F4F6F2;border-radius:22px;padding:16px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
+.tkr-box{width:min(1480px,100%);background:#F4F6F2;border-radius:22px;padding:16px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
 .tkr-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.tkr-top>b{font-size:17px;color:#0E3B27}
 .tkr-tabs{display:flex;background:#fff;border:1px solid #DCE6E0;border-radius:12px;padding:3px;gap:3px}.tkr-tabs button{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:#56685D;padding:7px 16px;border-radius:9px;cursor:pointer}.tkr-tabs button.on{background:#0E3B27;color:#fff}
 .tkr-act{margin-inline-start:auto;display:flex;gap:6px}.tkr-act button{border:1px solid #DCE6E0;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#17261D;border-radius:10px;padding:8px 12px;cursor:pointer}.tkr-act .pr{background:#1E6B45;border-color:#1E6B45;color:#fff}
-.tkr-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+.tkr-grid{display:grid;grid-template-columns:clamp(290px,22vw,340px) minmax(0,1fr);gap:14px;align-items:start}
 .tkr-cal{background:#fff;border:1px solid #E1E9E3;border-radius:18px;padding:12px}.tkr-ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.tkr-ch b{font-size:14.5px;color:#0E3B27}.tkr-ch button{width:30px;height:30px;border:1px solid #DCE6E0;background:#F4F7F5;border-radius:9px;color:#1E6B45;font-size:16px;cursor:pointer}.tkr-ch button:disabled{opacity:.35}
 .tkr-cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.tkr-cg .wd{font-size:9.5px;color:#8A988F;text-align:center;font-weight:600;padding-bottom:2px}
 .tkr-cg .cd{--p:0;aspect-ratio:1;border:1px solid #E6ECE8;border-radius:9px;background:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;position:relative;color:#3E5146}
@@ -29597,8 +29597,10 @@ html.tk-mode body>*:not(#tkRoot):not(script):not(style){display:none!important}
 .tkr-bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding:0 4px;border-bottom:1px solid #E6ECE8}.tkr-bars.m{gap:3px}.tkr-bars .b{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.tkr-bars .st{max-width:34px}.tkr-bars span{font-size:10.5px;color:#7A8A80;padding-bottom:2px}.tkr-bars.m span{font-size:9px}
 .tkr-lg{margin-top:8px}.tkr-lg i{width:10px;height:10px;border-radius:3px}
 .tkr-day{border:1px solid #E6ECE8;border-radius:14px;padding:10px 14px;margin-bottom:8px;break-inside:avoid}.tkr-day .dh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px dashed #E1E8E3;padding-bottom:6px;margin-bottom:4px}.tkr-day .dh b{font-size:13.5px}.tkr-day .dh span{font-size:11.5px;color:#6A7B70}
-.tkr-day ul{list-style:none;margin:0;padding:0}.tkr-day li{display:flex;align-items:flex-start;gap:9px;padding:6px 0}.tkr-day li .tkm-dot{margin-top:5px}.tkr-day li>div{flex:1;min-width:0}.tkr-day li p{margin:0;font-size:13.5px;line-height:1.6;white-space:pre-wrap}.tkr-day li small{display:block;font-size:12px;color:#6A7B70}.tkr-day li em{font-style:normal;font-size:11px;font-weight:700;color:var(--c);white-space:nowrap}
+.tkr-day ul{list-style:none;margin:0;padding:0}.tkr-day li{display:flex;align-items:flex-start;gap:9px;padding:6px 0}.tkr-day li .tkm-dot{margin-top:5px}.tkr-day li>div{flex:1;min-width:0}.tkr-day li p{margin:0;font-size:13.5px;line-height:1.6;white-space:pre-wrap}.tkr-day li small{display:block;font-size:12px;color:#6A7B70}.tkr-day li em{font-style:normal;font-size:11px;font-weight:700;color:var(--c);white-space:nowrap;align-self:center;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 13%,#fff)}
 .tkr-day li.done p{color:#4C5E53}.tkr-day .nt{font-size:12.5px;color:#46574D;background:#FBF6EA;border-radius:9px;padding:7px 10px;margin-top:4px;line-height:1.7}
+.tkr-box,.tkr-box *{box-sizing:border-box}.tkr-grid>*{min-width:0}.tkr-mod{overflow-x:hidden}
+.tkr-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:10px;align-items:start}.tkr-days .tkr-day{margin:0}
 .tkr-none{border:1.5px dashed #D3DED7;border-radius:12px;padding:18px;text-align:center;color:#7A8A80;font-size:13px}
 .tkr-ft{font-size:11px;color:#8A988F;text-align:center;border-top:1px solid #EEF2EF;padding-top:10px}
 @media (max-width:1000px){.tkm-st{grid-template-columns:repeat(2,minmax(0,1fr))}.tkm-k.ch{grid-column:1/-1}.tkr-grid{grid-template-columns:1fr}.tkr-cal{max-width:420px;margin:0 auto}}
@@ -29607,6 +29609,63 @@ html.tk-mode body>*:not(#tkRoot):not(script):not(style){display:none!important}
  html.tkr-print .tkr-mod{position:static!important;background:none!important;padding:0!important;backdrop-filter:none!important;display:block!important}html.tkr-print .tkr-box{box-shadow:none!important;padding:0!important;background:#fff!important;width:100%!important}html.tkr-print .tkr-grid{display:block!important}html.tkr-print .tkr-sheet{border:0!important;padding:0 2mm!important;max-width:100%!important;box-sizing:border-box}html.tkr-print .tkr-kp .kk{grid-template-columns:repeat(5,minmax(0,1fr))!important}
  @page{margin:12mm}
  html.tkr-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* ===== مهامي — الإخراج الجديد بألوان المنصة ===== */
+html.tk-mode #tkRoot{background:#F3F0E8}
+#tkRoot .fva-b{max-width:1760px!important;padding-inline:clamp(14px,2.4vw,40px)}
+.tkm2{--g1:#0E3B27;--g2:#1E5B3A;--g3:#2E7D57;--gd:#C9A96E;--gd2:#E3C98E;--ink:#14241B;--mut:#7D877F;--ln:#E6E2D8;--cr:#FBFAF6;gap:16px!important}
+.tkm2 .tkm-hi{padding:26px 30px;border-radius:24px;background:radial-gradient(90% 160% at 0% 100%,rgba(201,169,110,.28),transparent 55%),linear-gradient(120deg,#03170C 0%,#0E3B27 55%,#1E5B3A 100%);box-shadow:0 24px 50px -30px rgba(3,23,12,.9),inset 0 -2px 0 rgba(201,169,110,.5)}
+.tkm2 .tkm-orn{position:absolute;inset-inline-end:150px;top:-40px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(227,201,142,.18);box-shadow:0 0 0 30px rgba(227,201,142,.04),0 0 0 60px rgba(227,201,142,.03);pointer-events:none}
+.tkm2 .tkm-hi h2{font-size:26px}.tkm2 .tkm-hi p{font-size:13.5px;color:#D6E5DB}.tkm2 .fvh-k{color:var(--gd2)}
+.tkm-hk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tkm-hk span{display:inline-flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:7px 12px;font-size:12px;color:#CFE2D6;backdrop-filter:blur(4px)}
+.tkm-hk b{font-size:17px;color:#fff;font-weight:800}.tkm-hk b small{font-size:11px;color:#CFE2D6;font-weight:600}
+.tkm2 .tkm-ring{width:118px;height:118px;background:conic-gradient(var(--gd2) calc(var(--p)*1%),rgba(255,255,255,.12) 0)}.tkm2 .tkm-ring:before{inset:9px;background:#0F3D28}.tkm2 .tkm-ring b{font-size:25px}.tkm2 .tkm-ring span{font-size:10.5px}
+.tkm2 .tkm-strip{gap:8px}.tkm2 .tkm-strip .dy{border-color:var(--ln);border-radius:16px;padding:10px 4px;background:#fff}.tkm2 .tkm-strip .dy b{font-size:20px}.tkm2 .tkm-strip .dy span{font-size:11.5px}.tkm2 .tkm-strip .dy.we{background:#F7F5EF}
+.tkm2 .tkm-strip .dy.on{background:linear-gradient(160deg,#0E3B27,#1E5B3A);border-color:#0E3B27;box-shadow:0 10px 22px -12px rgba(14,59,39,.8)}.tkm2 .tkm-strip .dy.td:not(.on){border-color:var(--gd);box-shadow:inset 0 0 0 1px var(--gd)}.tkm2 .tkm-strip .nv{border-color:var(--ln);border-radius:14px;width:38px}
+.tkm-lay{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,24vw,400px);gap:16px;align-items:start}
+.tkm-side{display:flex;flex-direction:column;gap:14px}
+.tkm2 .tkm-c{border-color:var(--ln);border-radius:22px;padding:20px 22px;box-shadow:0 12px 30px -26px rgba(20,36,27,.5)}
+.tkm2 .tkm-c>header{border-bottom:1px solid #EFEBE2;padding-bottom:12px;margin-bottom:14px}.tkm2 .tkm-c>header b{font-size:19px;color:var(--g1)}.tkm2 .tkm-c>header b em{background:var(--gd);color:#1A2A20;font-weight:800}.tkm2 .tkm-c>header span{font-size:12.5px}
+.tkm2 .tkm-lg{align-items:center}.tkm2 .tkm-lg .hn{color:#A59E8C;font-size:11px}
+.tkm2 .tkm-new{background:var(--cr);border:1px solid var(--ln);border-radius:16px;padding:6px;gap:6px}.tkm2 .tkm-new input{border:0!important;background:transparent!important;box-shadow:none!important;font-size:15px}
+.tkm2 .tkm-new button{background:linear-gradient(135deg,#0E3B27,#1E5B3A);border-radius:12px;padding:0 20px;box-shadow:0 8px 18px -10px rgba(14,59,39,.8)}
+.tkm2 .tkm-list{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px!important;margin-top:14px}
+.tkm2 .tkm-it{position:relative;background:#fff!important;border:1px solid var(--ln)!important;border-radius:16px!important;padding:14px 14px 10px!important;box-shadow:0 6px 18px -16px rgba(20,36,27,.6);transition:box-shadow .2s,transform .2s;overflow:hidden}
+.tkm2 .tkm-it:before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:#C5CCC6}.tkm2 .tkm-it.doing:before{background:var(--gd)}.tkm2 .tkm-it.done:before{background:var(--g3)}
+.tkm2 .tkm-it:hover{box-shadow:0 14px 26px -18px rgba(20,36,27,.6);transform:translateY(-1px)}
+.tkm2 .tkm-it.done{background:linear-gradient(180deg,#F6FAF7,#fff)!important}.tkm2 .tkm-it.doing{background:linear-gradient(180deg,#FCF8EE,#fff)!important}
+.tkm2 .tkm-it .no{position:absolute;inset-inline-end:12px;top:10px;font-size:11px;font-weight:800;color:#C9C2B0;letter-spacing:.5px}
+.tkm2 .tkm-dot{width:26px;height:26px;margin-top:4px;border-color:#B7BFB9}.tkm2 .tkm-dot.doing{border-color:var(--gd);background:conic-gradient(var(--gd) 0 50%,#fff 0)}.tkm2 .tkm-dot.done{border-color:var(--g3);background:var(--g3)}
+.tkm2 .tkm-dot.sm{width:12px;height:12px;margin:0}
+.tkm2 .tkm-it textarea{font-size:15.5px!important;font-weight:600;color:var(--ink);padding:3px 2px!important;padding-inline-end:26px!important}
+.tkm2 .tkm-ia{border-top:1px dashed #EFEBE2;padding-top:7px;margin-top:2px}
+.tkm2 .tkm-ia .sl{font-size:11px;padding:3px 10px;border-radius:999px;background:#EFF1EE;color:#6C776F}.tkm2 .tkm-ia .sl.doing{background:#FAF1DC;color:#8E6B1E}.tkm2 .tkm-ia .sl.done{background:#E3F1E8;color:#1E5B3A}
+.tkm2 .tkm-ia button{font-size:12px;color:var(--g2)}.tkm2 .tkm-ia .rm{color:#A4493A}
+.tkm2 .tkm-empty{border-color:#E1DACB;background:var(--cr);border-radius:18px;padding:34px;font-size:13px}.tkm2 .tkm-empty b{display:block;font-size:15px;color:var(--g1);margin-bottom:4px}
+.tkm2 .tkm-note{margin-top:16px}.tkm2 .tkm-note textarea{background:var(--cr);border-color:var(--ln)}
+.tkm2 .tkm-carry{border-color:var(--gd);background:#FBF6EA;color:#7A5B1A}
+.tkm-sc{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:16px 18px;box-shadow:0 12px 30px -26px rgba(20,36,27,.5)}
+.tkm-sc h4{margin:0 0 12px;font-size:14px;color:var(--g1);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tkm-sc h4:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--gd)}.tkm-sc h4 span{margin-inline-start:auto;font-size:11px;color:var(--mut);font-weight:600}
+.tkm-today{display:flex;align-items:center;gap:16px}.tkm-today .rg{position:relative;width:110px;height:110px;flex:none}.tkm-today svg{width:100%;height:100%;transform:rotate(-90deg)}.tkm-today circle{fill:none;stroke-width:9}.tkm-today .bg{stroke:#EEF0EC}.tkm-today .fg{stroke:url(#x) var(--g3);stroke:var(--g3);stroke-linecap:round;transition:stroke-dasharray .6s}
+.tkm-today .rg>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.tkm-today .rg b{font-size:24px;color:var(--g1)}.tkm-today .rg span{font-size:10.5px;color:var(--mut)}
+.tkm-today .rs{flex:1;display:flex;flex-direction:column;gap:8px}.tkm-today .r{display:flex;align-items:center;gap:8px;font-size:13px;color:#46574D;background:var(--cr);border-radius:10px;padding:7px 10px}.tkm-today .r b{margin-inline-start:auto;font-size:15px;color:var(--ink)}
+.tkm-wk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.tkm-wk>div{background:var(--cr);border-radius:12px;padding:9px 12px}.tkm-wk b{display:block;font-size:22px;color:var(--g1)}.tkm-wk b small{font-size:12px;color:var(--mut)}.tkm-wk span{font-size:11.5px;color:var(--mut)}
+.tkm-sc .pb{display:block;height:7px;border-radius:99px;background:#EEF0EC;overflow:hidden;margin-bottom:12px}.tkm-sc .pb u{display:block;height:100%;border-radius:99px;background:linear-gradient(270deg,var(--gd),var(--g3))}
+.tkm2 .tkm-bars{height:120px;min-height:0;gap:8px;padding-top:0}.tkm2 .tkm-bars .b{height:120px;gap:3px}.tkm2 .tkm-bars em{font-style:normal;font-size:10px;color:var(--mut);font-weight:700;min-height:12px}.tkm2 .tkm-bars .st{max-width:28px;border-radius:7px 7px 3px 3px}.tkm2 .tkm-bars span{font-size:10.5px}
+.tkm2 .tkm-bars .b.on .st{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gd)}
+.tkm2 .tkq-dn{background:var(--g3)}.tkm2 .tkq-dg{background:var(--gd)}.tkm2 .tkq-td{background:#D5DAD3}
+.tkm-lg2{display:flex;gap:12px;justify-content:center;margin-top:10px;font-size:11px;color:#6C776F}.tkm-lg2 span{display:inline-flex;align-items:center;gap:5px}.tkm-lg2 i{width:10px;height:10px;border-radius:3px}
+.tkm-sc.rp{background:linear-gradient(160deg,#0E3B27,#1E5B3A);color:#fff;border-color:#0E3B27}.tkm-sc.rp h4{color:#fff}.tkm-sc.rp p{margin:0 0 12px;font-size:12.5px;color:#CFE2D6;line-height:1.7}
+.tkm-rps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tkm-rps button{border:1px solid rgba(227,201,142,.35);background:rgba(255,255,255,.07);color:#fff;font:inherit;border-radius:14px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;transition:background .2s,transform .2s}
+.tkm-rps button:hover{background:rgba(227,201,142,.2);transform:translateY(-2px)}.tkm-rps b{font-size:14px;color:var(--gd2)}.tkm-rps span{font-size:10.5px;color:#CFE2D6}
+.tkm2 .tkm-bar{max-width:1760px;background:rgba(243,240,232,.95);border-top-color:var(--ln)}.tkm2 .tkm-bar .fvs-send{background:linear-gradient(135deg,#0E3B27,#1E5B3A)}
+.tkm2 .tkm-rb{display:none}
+/* التقرير بألوان المنصة */
+.tkr-box{background:#F3F0E8}.tkr-tabs button.on{background:linear-gradient(135deg,#0E3B27,#1E5B3A)}.tkr-act .pr{background:linear-gradient(135deg,#0E3B27,#1E5B3A)}
+.tkr-cal,.tkr-sheet{border-color:#E6E2D8}.tkr-cg .cd.in{box-shadow:inset 0 0 0 2px #C9A96E}.tkr-hd{background:radial-gradient(80% 160% at 0% 100%,rgba(201,169,110,.3),transparent 55%),linear-gradient(120deg,#03170C,#0E3B27 60%,#1E5B3A);box-shadow:inset 0 -2px 0 rgba(201,169,110,.5)}
+.tkr-sheet .tkq-dn,.tkr-lg .tkq-dn{background:#2E7D57}.tkr-sheet .tkq-dg,.tkr-lg .tkq-dg{background:#C9A96E}.tkr-kp .rg .fg{stroke:#2E7D57}.tkr-kp .kk .a b{color:#9A7428}.tkr-sec h4:before{background:#C9A96E}
+@media (max-width:1100px){.tkm-lay{grid-template-columns:1fr}.tkm-side{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tkm-sc.rp{grid-column:1/-1}}
+@media (max-width:700px){#tkRoot .fva-b{padding-inline:10px}.tkm2 .tkm-hi{padding:16px;border-radius:18px}.tkm2 .tkm-hi h2{font-size:18px}.tkm2 .tkm-ring{width:80px;height:80px}.tkm2 .tkm-ring b{font-size:17px}.tkm2 .tkm-ring:before{inset:6px}.tkm-hk span{padding:5px 9px;font-size:11px}.tkm-hk b{font-size:14px}.tkm2 .tkm-orn{display:none}
+ .tkm-side{grid-template-columns:1fr}.tkm2 .tkm-c{padding:14px;border-radius:18px}.tkm2 .tkm-list{grid-template-columns:1fr}.tkm2 .tkm-strip .dy{border-radius:11px;padding:6px 0}.tkm2 .tkm-strip .dy b{font-size:15px}.tkm2 .tkm-strip .nv{width:24px}.tkm2 .tkm-lg .hn{display:none}.tkm2 .tkm-new button{padding:0 12px}}
 @media (max-width:600px){html.tk-mode .fva-h{padding:9px 14px;gap:10px}html.tk-mode .fva-h img{height:28px}html.tk-mode .fva-h b{font-size:14.5px}html.tk-mode .fva-h span{font-size:10.5px;display:block}
  #tkRoot .fva-b{padding:12px 10px 40px}.tkm{gap:10px}.tkm-hi{padding:14px;border-radius:16px}.tkm-hi h2{font-size:16.5px}.tkm-hi p{font-size:11.5px}.tkm-ring{width:72px;height:72px}.tkm-ring b{font-size:15px}.tkm-ring:before{inset:6px}
  .tkm-strip{gap:3px}.tkm-strip .nv{width:22px;border-radius:9px}.tkm-strip .dy{border-radius:10px;padding:5px 0}.tkm-strip .dy b{font-size:14.5px}.tkm-strip .dy span{font-size:9px}.tkm-c{padding:11px;border-radius:15px}.tkm-sg button{font-size:11.5px}.tkm-it textarea,.tkm-new input{font-size:14px}}
@@ -29700,15 +29759,17 @@ function _tkmLoad(cb){ var from=_tkAdd(TKM.wk,-7); _tkmApi({action:"tk_me",from:
 function _tkmPick(d){ if(TKM.dirty) _tkmSave(true); TKM.day=d; var e=TKM.E[d]; TKM.cur={items:JSON.parse(JSON.stringify((e&&e.items)||[])),note:(e&&e.note)||""}; TKM.dirty=false; _tkmRender(); }
 function _tkmPrev(){ var ds=Object.keys(TKM.E).filter(function(k){ return k<TKM.day&&(TKM.E[k].items||[]).some(function(x){ return x.st!=="done"; }); }).sort(); return ds.length?ds[ds.length-1]:""; }
 function _tkmCntTxt(c){ return c.t?ar(c.done)+' منجزة · '+ar(c.doing)+' قيد التنفيذ · '+ar(c.todo)+' لم تبدأ':'لم تُضف مهام بعد'; }
-function _tkmStats(){ var D=_tkDays(TKM.wk), W={t:0,done:0,doing:0,todo:0}, act=0, mx=1;
+function _tkmWeek(){ var D=_tkDays(TKM.wk), W={t:0,done:0,doing:0,todo:0}, act=0, mx=1;
   var dc=D.map(function(d){ var c=d===TKM.day?_tkCnt({items:TKM.cur.items.filter(function(x){ return String(x.t||"").trim(); })}):_tkCnt(TKM.E[d]); W.t+=c.t; W.done+=c.done; W.doing+=c.doing; W.todo+=c.todo; if(c.t) act++; if(c.t>mx) mx=c.t; return c; });
-  var c=dc[D.indexOf(TKM.day)]||_tkCnt(null), pd=c.t?Math.round(c.done/c.t*100):0, pw=W.t?Math.round(W.done/W.t*100):0;
-  var bars=D.map(function(d,i){ var x=dc[i], dw=new Date(Date.parse(d)).getUTCDay(); return '<div class="b'+(d===TKM.day?' on':'')+'" title="'+_tkE(_tkDL(d))+' · '+_tkmCntTxt(x)+'"><div class="st" style="height:'+(x.t/mx*100).toFixed(0)+'%"><i class="tkq-dn" style="flex:'+x.done+'"></i><i class="tkq-dg" style="flex:'+x.doing+'"></i><i class="tkq-td" style="flex:'+x.todo+'"></i></div><span>'+TK_DN[dw].replace("ال","").slice(0,3)+'</span></div>'; }).join("");
-  return '<div class="tkm-k"><span>مهام اليوم</span><b>'+ar(c.done)+'<small>/ '+ar(c.t)+'</small></b><i class="pb"><u style="width:'+pd+'%"></u></i><em>نسبة الإنجاز '+ar(pd)+'%</em></div>'
-    +'<div class="tkm-k"><span>مهام الأسبوع</span><b>'+ar(W.done)+'<small>/ '+ar(W.t)+'</small></b><i class="pb"><u style="width:'+pw+'%"></u></i><em>نسبة الإنجاز '+ar(pw)+'%</em></div>'
-    +'<div class="tkm-k"><span>قيد التنفيذ هذا الأسبوع</span><b>'+ar(W.doing)+'</b><em>'+ar(W.todo)+' لم تبدأ بعد</em></div>'
-    +'<div class="tkm-k"><span>أيام النشاط</span><b>'+ar(act)+'<small>/ '+ar(7)+'</small></b><em>أيام سُجّلت فيها مهام</em></div>'
-    +'<div class="tkm-k ch"><span>توزيع مهام الأسبوع</span><div class="tkm-bars">'+bars+'</div></div>'; }
+  return {D:D,dc:dc,W:W,act:act,mx:mx}; }
+function _tkmHeroK(){ var w=_tkmWeek(), W=w.W; return '<span><b>'+ar(W.t)+'</b>مهمة هذا الأسبوع</span><span><b>'+ar(W.done)+'</b>منجزة</span><span><b>'+ar(W.doing)+'</b>قيد التنفيذ</span><span><b>'+ar(w.act)+'<small>/'+ar(7)+'</small></b>أيام النشاط</span>'; }
+function _tkmStats(){ var w=_tkmWeek(), D=w.D, dc=w.dc, W=w.W, c=dc[D.indexOf(TKM.day)]||_tkCnt(null), pd=c.t?Math.round(c.done/c.t*100):0, pw=W.t?Math.round(W.done/W.t*100):0, C=2*Math.PI*42;
+  var bars=D.map(function(d,i){ var x=dc[i], dw=new Date(Date.parse(d)).getUTCDay(); return '<div class="b'+(d===TKM.day?' on':'')+'" title="'+_tkE(_tkDL(d))+' · '+_tkmCntTxt(x)+'"><em>'+(x.t?ar(x.t):'')+'</em><div class="st" style="height:'+(x.t/w.mx*100).toFixed(0)+'%"><i class="tkq-dn" style="flex:'+x.done+'"></i><i class="tkq-dg" style="flex:'+x.doing+'"></i><i class="tkq-td" style="flex:'+x.todo+'"></i></div><span>'+TK_DN[dw].replace("ال","")+'</span></div>'; }).join("");
+  var row=function(k,n){ return '<div class="r"><i class="tkm-dot sm '+k+'"></i><span>'+TK_ST[k][0]+'</span><b>'+ar(n)+'</b></div>'; };
+  return '<div class="tkm-sc"><h4>'+(TKM.day===TKM.today?'إنجاز اليوم':'إنجاز '+_tkE(_tkDL(TKM.day)))+'</h4><div class="tkm-today"><div class="rg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" style="stroke-dasharray:'+(C*pd/100).toFixed(1)+' '+C.toFixed(1)+'"/></svg><div><b>'+ar(pd)+'%</b><span>'+ar(c.done)+' من '+ar(c.t)+'</span></div></div><div class="rs">'+row("done",c.done)+row("doing",c.doing)+row("todo",c.todo)+'</div></div></div>'
+    +'<div class="tkm-sc"><h4>الأسبوع الحالي<span>'+_tkE(_tkWkL(TKM.wk))+'</span></h4><div class="tkm-wk"><div><b>'+ar(pw)+'%</b><span>نسبة الإنجاز</span></div><div><b>'+ar(W.done)+'<small>/'+ar(W.t)+'</small></b><span>مهام منجزة</span></div></div><i class="pb"><u style="width:'+pw+'%"></u></i><div class="tkm-bars">'+bars+'</div>'
+      +'<div class="tkm-lg2"><span><i class="tkq-dn"></i>منجزة</span><span><i class="tkq-dg"></i>قيد التنفيذ</span><span><i class="tkq-td"></i>لم تبدأ</span></div></div>'
+    +'<div class="tkm-sc rp"><h4>تقاريري</h4><p>تقرير مبسّط بمهامك وإنجازك، جاهز للطباعة أو الحفظ بصيغة PDF.</p><div class="tkm-rps"><button onclick="_tkrOpen(\'day\')"><b>يومي</b><span>مهام يوم محدد</span></button><button onclick="_tkrOpen(\'week\')"><b>أسبوعي</b><span>ملخص الأسبوع</span></button><button onclick="_tkrOpen(\'month\')"><b>شهري</b><span>أداء الشهر كاملاً</span></button></div></div>'; }
 function _tkmDot(x,i){ var k=TK_ST[x.st]||TK_ST.todo; return '<button class="tkm-dot '+x.st+'" title="الحالة: '+k[0]+' — اضغط للتغيير" aria-label="الحالة: '+k[0]+'" onclick="_tkmCyc('+i+')">'+(x.st==="done"?'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</button>'; }
 function _tkmCyc(i){ var o=["todo","doing","done"], x=TKM.cur.items[i]; if(!x) return; _tkmSt(i,o[(o.indexOf(x.st)+1)%3]); }
 function _tkmRender(){ var r=document.getElementById("tkRoot"); if(!r) return; var me=TKM.me, td=TKM.today, D=_tkDays(TKM.wk), cur=TKM.cur, min=_tkAdd(td,-14);
@@ -29717,20 +29778,21 @@ function _tkmRender(){ var r=document.getElementById("tkRoot"); if(!r) return; v
   var strip='<div class="tkm-strip"><button class="nv" '+(_tkAdd(TKM.wk,-1)<min?'disabled':'')+' onclick="TKM.wk=_tkAdd(TKM.wk,-7);_tkmRender()" aria-label="الأسبوع السابق">›</button>'+D.map(function(d){ var c=_tkCnt(TKM.E[d]), dis=d>td||d<min, dw=new Date(Date.parse(d)).getUTCDay();
       return '<button class="dy'+(d===TKM.day?' on':'')+(d===td?' td':'')+(c.t?' has':'')+(dw===5||dw===6?' we':'')+'" '+(dis?'disabled':'')+' onclick="_tkmPick(\''+d+'\')"><span>'+TK_DN[dw].replace("ال","")+'</span><b>'+new Date(Date.parse(d)).getUTCDate()+'</b><i>'+(c.t?ar(c.done)+'/'+ar(c.t):'')+'</i></button>'; }).join("")+'<button class="nv" '+(TKM.wk>=_tkWk(td)?'disabled':'')+' onclick="TKM.wk=_tkAdd(TKM.wk,7);_tkmRender()" aria-label="الأسبوع التالي">‹</button></div>';
   var I=cur.items, c=_tkCnt({items:I}), pv=_tkmPrev();
-  var list=I.map(function(x,i){ return '<div class="tkm-it '+x.st+'">'+_tkmDot(x,i)+'<div class="tkm-ib">'
+  var list=I.map(function(x,i){ return '<div class="tkm-it '+x.st+'"><span class="no">'+(i<9?'0':'')+(i+1)+'</span>'+_tkmDot(x,i)+'<div class="tkm-ib">'
     +'<textarea rows="1" placeholder="وصف المهمة" oninput="TKM.cur.items['+i+'].t=this.value;_tkmDirty();_tkmGrow(this)">'+_tkE(x.t)+'</textarea>'
     +(x._nt||x.nt?'<input class="nt" placeholder="ملاحظة على المهمة (اختياري)" value="'+_tkE(x.nt||"")+'" oninput="TKM.cur.items['+i+'].nt=this.value;_tkmDirty()">':'')
-    +'<div class="tkm-ia"><span class="sl" style="--c:'+TK_ST[x.st][1]+'">'+TK_ST[x.st][0]+'</span>'+(x._nt||x.nt?'':'<button onclick="TKM.cur.items['+i+']._nt=1;_tkmRender()">＋ ملاحظة</button>')+'<button class="rm" onclick="TKM.cur.items.splice('+i+',1);_tkmDirty();_tkmRender()">حذف</button></div></div></div>'; }).join("");
-  r.querySelector(".fva-b").innerHTML='<div class="tkm">'
-    +'<section class="tkm-hi"><i class="fvh-grid"></i><div><span class="fvh-k">مهامي اليومية</span><h2>'+hi+'، '+_tkE(String(me.n).split(" ")[0])+'</h2><p>سجّل مهامك لهذا اليوم وحدّث حالتها أولاً بأول، وتظهر مباشرةً لمكتب إدارة المشاريع.</p><button class="tkm-rb" onclick="_tkrOpen()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>تقرير مهامي</button></div><div class="tkm-ring" style="--p:'+(W.t?Math.round(W.done/W.t*100):0)+'"><b>'+ar(W.t?Math.round(W.done/W.t*100):0)+'%</b><span>إنجاز الأسبوع</span></div></section>'
+    +'<div class="tkm-ia"><span class="sl '+x.st+'">'+TK_ST[x.st][0]+'</span>'+(x._nt||x.nt?'':'<button onclick="TKM.cur.items['+i+']._nt=1;_tkmRender()">＋ ملاحظة</button>')+'<button class="rm" onclick="TKM.cur.items.splice('+i+',1);_tkmDirty();_tkmRender()">حذف</button></div></div></div>'; }).join("");
+  var wkP=W.t?Math.round(W.done/W.t*100):0;
+  r.querySelector(".fva-b").innerHTML='<div class="tkm tkm2">'
+    +'<section class="tkm-hi"><i class="fvh-grid"></i><i class="tkm-orn" aria-hidden="true"></i><div><span class="fvh-k">مهامي اليومية</span><h2>'+hi+'، '+_tkE(String(me.n).split(" ")[0])+'</h2><p>سجّل مهامك لهذا اليوم وحدّث حالتها أولاً بأول، وتظهر مباشرةً لمكتب إدارة المشاريع.</p><div class="tkm-hk" id="tkmHk">'+_tkmHeroK()+'</div></div><div class="tkm-ring" style="--p:'+wkP+'"><b>'+ar(wkP)+'%</b><span>إنجاز الأسبوع</span></div></section>'
     +strip
-    +'<section class="tkm-st" id="tkmSt">'+_tkmStats()+'</section>'
-    +'<section class="tkm-c"><header><div><b>'+_tkE(_tkDL(TKM.day))+(TKM.day===td?' <em>اليوم</em>':'')+'</b><span id="tkmCt">'+_tkmCntTxt(c)+'</span></div>'
-      +'<div class="tkm-lg">'+["todo","doing","done"].map(function(k){ return '<span><i class="tkm-dot sm '+k+'"></i>'+TK_ST[k][0]+'</span>'; }).join("")+'</div></header>'
+    +'<div class="tkm-lay"><div class="tkm-main"><section class="tkm-c"><header><div><b>'+_tkE(_tkDL(TKM.day))+(TKM.day===td?' <em>اليوم</em>':'')+'</b><span id="tkmCt">'+_tkmCntTxt(c)+'</span></div>'
+      +'<div class="tkm-lg">'+["todo","doing","done"].map(function(k){ return '<span><i class="tkm-dot sm '+k+'"></i>'+TK_ST[k][0]+'</span>'; }).join("")+'<span class="hn">اضغط الدائرة لتغيير الحالة</span></div></header>'
     +(pv&&!I.length?'<button class="tkm-carry" onclick="_tkmCarry(\''+pv+'\')">↻ نقل المهام غير المنجزة من '+_tkE(_tkDL(pv))+'</button>':'')
-    +'<div class="tkm-new"><input id="tkmIn" placeholder="اكتب مهمة جديدة ثم اضغط «إضافة»" onkeydown="if(event.key===\'Enter\'){event.preventDefault();_tkmAdd();}"><button onclick="_tkmAdd()">＋ إضافة</button></div>'
-    +(I.length?'<div class="tkm-list">'+list+'</div>':'<div class="tkm-empty">لا توجد مهام مسجّلة لهذا اليوم. ابدأ بإضافة أول مهمة.</div>')
-    +'<label class="tkm-note"><span>ملاحظات اليوم (اختياري)</span><textarea rows="2" placeholder="المعوقات أو الاحتياجات أو أي ملاحظة أخرى" oninput="TKM.cur.note=this.value;_tkmDirty()">'+_tkE(cur.note||"")+'</textarea></label></section>'
+    +'<div class="tkm-new"><input id="tkmIn" placeholder="اكتب مهمة جديدة ثم اضغط «إضافة»" onkeydown="if(event.key===\'Enter\'){event.preventDefault();_tkmAdd();}"><button onclick="_tkmAdd()">＋ إضافة مهمة</button></div>'
+    +(I.length?'<div class="tkm-list">'+list+'</div>':'<div class="tkm-empty"><b>لا توجد مهام مسجّلة لهذا اليوم</b>ابدأ بكتابة أول مهمة في الحقل أعلاه.</div>')
+    +'<label class="tkm-note"><span>ملاحظات اليوم (اختياري)</span><textarea rows="2" placeholder="المعوقات أو الاحتياجات أو أي ملاحظة أخرى" oninput="TKM.cur.note=this.value;_tkmDirty()">'+_tkE(cur.note||"")+'</textarea></label></section></div>'
+    +'<aside class="tkm-side" id="tkmSt">'+_tkmStats()+'</aside></div>'
     +'<div class="tkm-bar"><span id="tkmMsg">'+(TKM.dirty?'● توجد تغييرات غير محفوظة':((TKM.E[TKM.day])?'✓ محفوظ':''))+'</span><button class="fvs-send" onclick="_tkmSave()">حفظ</button></div></div>';
   r.querySelectorAll(".tkm-it textarea").forEach(_tkmGrow); }
 function _tkmGrow(t){ t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; }
@@ -29750,14 +29812,14 @@ function _tkmSave(auto){ clearTimeout(TKM.t); if(TKM.busy){ TKM.again=true; retu
 function _tkmStripOnly(){ /* تحديث عدادات الأيام والحلقة بدون إعادة رسم الحقول (حتى لا يفقد المستخدم مكان الكتابة) */
   var D=_tkDays(TKM.wk); document.querySelectorAll(".tkm-strip .dy").forEach(function(b,i){ var c=_tkCnt(TKM.E[D[i]]); var it=b.querySelector("i"); if(it) it.textContent=c.t?ar(c.done)+'/'+ar(c.t):''; b.classList.toggle("has",!!c.t); });
   var W={t:0,done:0}; D.forEach(function(d){ var c=_tkCnt(TKM.E[d]); W.t+=c.t; W.done+=c.done; }); var p=W.t?Math.round(W.done/W.t*100):0, rg=document.querySelector(".tkm-ring"); if(rg){ rg.style.setProperty("--p",p); rg.querySelector("b").textContent=ar(p)+"%"; }
-  var c=_tkCnt({items:TKM.cur.items.filter(function(x){ return String(x.t||"").trim(); })}), hs=document.getElementById("tkmCt"); if(hs) hs.textContent=_tkmCntTxt(c); var st=document.getElementById("tkmSt"); if(st) st.innerHTML=_tkmStats(); }
+  var c=_tkCnt({items:TKM.cur.items.filter(function(x){ return String(x.t||"").trim(); })}), hs=document.getElementById("tkmCt"); if(hs) hs.textContent=_tkmCntTxt(c); var st=document.getElementById("tkmSt"); if(st) st.innerHTML=_tkmStats(); var hk=document.getElementById("tkmHk"); if(hk) hk.innerHTML=_tkmHeroK(); }
 /* ---------- تقرير الموظف: يومي / أسبوعي / شهري مع تقويم ---------- */
 var TKR={mode:"week",day:"",mon:"",busy:false};
 function _tkrMonth(d){ return d.slice(0,7)+"-01"; }
 function _tkrMLen(m){ var d=new Date(Date.parse(m)); return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(); }
 function _tkrFetch(from,n){ return _tkmApi({action:"tk_me",from:from,days:n}).then(function(j){ if(j&&j.ok) (j.entries||[]).forEach(function(e){ if(e.day!==TKM.day||!TKM.dirty) TKM.E[e.day]=e; }); }); }
 function _tkrRange(){ var d=TKR.day; if(TKR.mode==="day") return [d,1]; if(TKR.mode==="week") return [_tkWk(d),7]; var m=_tkrMonth(d); return [m,_tkrMLen(m)]; }
-function _tkrOpen(){ if(TKM.dirty) _tkmSave(true); TKR.day=TKM.day||TKM.today; TKR.mon=_tkrMonth(TKR.day); var m=document.createElement("div"); m.id="tkrM"; m.className="tkr-mod"; m.setAttribute("dir","rtl");
+function _tkrOpen(md){ if(md) TKR.mode=md; if(TKM.dirty) _tkmSave(true); TKR.day=TKM.day||TKM.today; TKR.mon=_tkrMonth(TKR.day); var m=document.createElement("div"); m.id="tkrM"; m.className="tkr-mod"; m.setAttribute("dir","rtl");
   m.addEventListener("click",function(e){ if(e.target===m) _tkrClose(); }); document.getElementById("tkRoot").appendChild(m); _tkrLoad(); }
 function _tkrClose(){ var m=document.getElementById("tkrM"); if(m) m.remove(); document.documentElement.classList.remove("tkr-print"); }
 function _tkrLoad(){ var m=document.getElementById("tkrM"); if(!m) return; var mf=TKR.mon, R=_tkrRange(), need=[[mf,_tkrMLen(mf)]];
@@ -29782,7 +29844,7 @@ function _tkrSheet(){ var R=_tkrRange(), days=[]; for(var i=0;i<R[1];i++){ var d
     return '<div class="tkr-day"><div class="dh"><b>'+_tkE(_tkDL(d))+'</b><span>'+_tkmCntTxt(c)+'</span></div><ul>'+(e.items||[]).map(function(x){ return '<li class="'+x.st+'"><i class="tkm-dot sm '+x.st+'"></i><div><p>'+_tkE(x.t)+'</p>'+(x.nt?'<small>'+_tkE(x.nt)+'</small>':'')+'</div><em style="--c:'+TK_ST[x.st][1]+'">'+TK_ST[x.st][0]+'</em></li>'; }).join("")+'</ul>'+(e.note?'<div class="nt"><b>ملاحظات اليوم:</b> '+_tkE(e.note)+'</div>':'')+'</div>'; }).join("");
   return '<div class="tkr-sheet" id="tkrSheet"><div class="tkr-hd"><img src="'+LOGO_W+'" alt="ريف"><div><span>'+L+' · المهام اليومية</span><h3>'+_tkE(me.n)+'</h3><p>'+(me.r?_tkE(me.r)+' · ':'')+_tkE(per0)+'</p></div></div>'
     +'<div class="tkr-kp"><div class="rg">'+ring+'</div><div class="kk"><div><b>'+ar(T.t)+'</b><span>إجمالي المهام</span></div><div class="g"><b>'+ar(T.done)+'</b><span>منجزة</span></div><div class="a"><b>'+ar(T.doing)+'</b><span>قيد التنفيذ</span></div><div class="m"><b>'+ar(T.todo)+'</b><span>لم تبدأ</span></div>'+(TKR.mode==="day"?'':'<div><b>'+ar(act)+'<small>/ '+ar(days.length)+'</small></b><span>أيام النشاط</span></div>')+'</div></div>'
-    +chart+'<div class="tkr-sec"><h4>تفاصيل المهام</h4>'+(det||'<div class="tkr-none">لا توجد مهام مسجّلة في هذه الفترة.</div>')+'</div>'
+    +chart+'<div class="tkr-sec"><h4>تفاصيل المهام</h4>'+(det?'<div class="tkr-days">'+det+'</div>':0||'<div class="tkr-none">لا توجد مهام مسجّلة في هذه الفترة.</div>')+'</div>'
     +'<div class="tkr-ft">برنامج ريف · مكتب إدارة المشاريع · أُعدّ في '+_tkE(_tkDL(TKM.today))+'</div></div>'; }
 function _tkrRender(){ var m=document.getElementById("tkrM"); if(!m) return;
   m.innerHTML='<div class="tkr-box"><div class="tkr-top"><b>تقرير مهامي</b><div class="tkr-tabs">'+[["day","يومي"],["week","أسبوعي"],["month","شهري"]].map(function(x){ return '<button class="'+(TKR.mode===x[0]?'on':'')+'" onclick="TKR.mode=\''+x[0]+'\';_tkrLoad()">'+x[1]+'</button>'; }).join("")+'</div>'
