@@ -28375,6 +28375,7 @@ function _pxiFlow0(root,P,add){ var H=P.ch, rt=root.getBoundingClientRect(), hid
 .hb-cards.v4 .pc4-ct svg{flex:none;color:#93A098}.hb-cards.v4 .pc4-ct span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hb-cards.v4 .pc4-ct i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#F0F3F1;color:#1E5B3A;transition:transform .3s,background .3s}
 .hb-cards.v4 .pc4:hover .pc4-ct i{transform:translateX(-4px);background:#1E5B3A;color:#fff}
+.hb-cards.v4 .pc4-st.sp{background:rgba(150,40,30,.72);border-color:rgba(255,200,190,.45)}.hb-cards.v4 .pc4-st.sp i{background:#FFB4A8;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
 .hb-cards.v4 .pc4.stp .pc4-hero img{filter:grayscale(.85) brightness(.9)}.hb-cards.v4 .pc4.stp{background:#F4F5F4}
 /* الوضع الداكن */
 html[data-theme="dark"] body[data-theme="dark"] .hb-cards.v4 .pc4{background:linear-gradient(180deg,#1A1F1D,#151918)!important;border-color:rgba(255,255,255,.07)!important;box-shadow:0 14px 30px -20px rgba(0,0,0,.8)!important}
@@ -28413,7 +28414,7 @@ function _pc4Card(p){ var im=_hbCloudThumb(p)||_hbThumb(p), v=_dxBase(p), sp=v?_
   return '<article class="pc4'+(stp?' stp':'')+(im?'':' noimg')+'" style="--sc:'+sc+';--acc:'+K.c+'" onclick="projCard(\''+c+'\')">'
     +'<div class="pc4-hero" data-code="'+c+'">'+(im?'<img loading="lazy" referrerpolicy="no-referrer" src="'+im+'" onerror="this.remove()">':'')
       +'<div class="pc4-ph" aria-hidden="true"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>'
-      +'<div class="pc4-top"><span class="pc4-code">'+c+'</span><span class="pc4-st"><i></i>'+esc(_hbStatus(p))+'</span>'+(p._edited?'<span class="pc4-ed">✎</span>':'')
+      +'<div class="pc4-top"><span class="pc4-code">'+c+'</span><span class="pc4-st'+(stp?' sp':'')+'"><i></i>'+esc(stp?"متوقف":_hbStatus(p))+'</span>'+(p._edited?'<span class="pc4-ed">✎</span>':'')
       +'<button class="pc4-go" title="لوحة المشروع" onclick="event.stopPropagation();projDash(\''+c+'\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button></div>'
       +'<div class="pc4-cap"><div class="pc4-tags"><span class="pc4-sec">'+esc(sec||"—")+'</span>'+(p.region?'<span>'+HB_IC.pin+esc(p.region)+'</span>':'')+(p.ptype?'<span>'+esc(p.ptype)+'</span>':'')+'</div></div></div>'
     +'<div class="pc4-body"><h4 class="pc4-nm" title="'+esc(p.name)+'">'+esc(p.alias||p.name)+'</h4><div class="pc4-prog">'+'<div class="pc4-rw">'+_pc4Ring(A,P,K.c)+'<b>'+ar(Math.round(A*100))+'<small>%</small></b></div>'
