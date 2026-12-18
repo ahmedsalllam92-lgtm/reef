@@ -26,7 +26,6 @@ export function strip(html) {
   return html;
 }
 export function loginPage(msg) {
-  const bars = [38, 62, 48, 80, 56, 92, 70].map((h, k) => `<i style="--h:${h}%;--d:${(0.9 + k * 0.08).toFixed(2)}s"></i>`).join("");
   const pts = [[6, 0], [14, 3.2], [24, 1.4], [33, 5.1], [44, 2.4], [56, 6.6], [66, 7.4], [74, 4.3], [83, 0.8], [92, 3.8]].map(([x, d]) => `<i class="pt" style="left:${x}%;animation-delay:${d}s"></i>`).join("");
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0B3322"><title>برنامج ريف · تسجيل الدخول</title>
 <style>@font-face{font-family:"Expo Arabic";src:url(/fonts/ExpoArabic-Medium.ttf) format("truetype");font-display:swap}
@@ -56,48 +55,30 @@ body{font-family:"Expo Arabic",system-ui,sans-serif;color:#fff;-webkit-font-smoo
 .kk{display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:999px;background:rgba(235,210,154,.12);border:1px solid rgba(235,210,154,.35);color:var(--au2);font-size:13px;backdrop-filter:blur(6px)}
 .kk i{width:7px;height:7px;border-radius:50%;background:var(--au2);animation:pl 2s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(235,210,154,.6)}100%{box-shadow:0 0 0 10px rgba(235,210,154,0)}}
 .stage{position:relative;width:100%;max-width:430px}
-/* بطاقات زجاجية حول الفورم */
-.gc{position:absolute;z-index:0;padding:14px 16px;border-radius:18px;color:#fff;background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 24px 50px -24px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14);animation:pop .9s both,bob 7s ease-in-out infinite}
-.gc small{display:block;font-size:11.5px;color:#BBD3C4}.gc b{font-size:17px;font-weight:800}
-@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -12px}}@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
-.c1{right:calc(100% + 54px);top:6%;width:236px;display:flex;align-items:center;gap:12px;animation-delay:.5s,0s}
-.c1 svg{width:60px;height:60px;flex:none;transform:rotate(-90deg)}.c1 .t{fill:none;stroke:rgba(255,255,255,.14);stroke-width:7}.c1 .f{fill:none;stroke:url(#gg);stroke-width:7;stroke-linecap:round;stroke-dasharray:0 176;animation:rg 2.2s 1s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes rg{to{stroke-dasharray:118 176}}
-.c2{left:calc(100% + 54px);top:2%;width:226px;animation-delay:.65s,-2.3s}
-.bars{display:flex;align-items:flex-end;gap:7px;height:76px;margin-top:10px}.bars i{flex:1;height:var(--h);border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--au2),#2F7D52);transform-origin:bottom;transform:scaleY(0);animation:gr 1s var(--d) cubic-bezier(.2,.8,.2,1) forwards}.bars i:nth-child(6){background:linear-gradient(180deg,#F7E6BC,var(--au))}
-@keyframes gr{to{transform:scaleY(1)}}
-.c3{right:calc(100% + 30px);bottom:8%;width:256px;display:flex;align-items:center;gap:12px;animation-delay:.8s,-4.6s}
-.c3 .pin{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--au),#8A6B33)}.c3 .pin svg{width:22px;height:22px}
-.ok{margin-inline-start:auto;width:26px;height:26px;flex:none;border-radius:50%;background:rgba(95,192,140,.2);border:1px solid rgba(95,192,140,.6);display:grid;place-items:center;color:var(--g4)}
-.ok svg{width:14px;height:14px;stroke-dasharray:20;stroke-dashoffset:20;animation:ck .6s 2s forwards}@keyframes ck{to{stroke-dashoffset:0}}
-.c4{left:calc(100% + 34px);bottom:10%;width:232px;animation-delay:.95s,-1.2s}
-.c4 .rw4{display:flex;align-items:center;gap:10px;margin-top:9px}.c4 .rw4 span{flex:1;height:7px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.c4 .rw4 span i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#2F7D52,var(--au2));animation:wd 1.6s cubic-bezier(.2,.8,.2,1) forwards}
-.c4 .rw4 em{font-style:normal;font-size:11px;color:#CFE2D6;width:54px}
-@keyframes wd{to{width:var(--w)}}
 /* ===== الفورم ===== */
-form{position:relative;z-index:1;width:100%;padding:32px 30px 24px;border-radius:26px;color:var(--ink);background:rgba(255,255,255,.96);box-shadow:0 40px 90px -30px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.6),0 0 0 8px rgba(255,255,255,.06);animation:in .9s .2s both}
-form:before{content:"";position:absolute;inset-inline:30px;top:0;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--au),var(--au2),var(--au))}
+form{position:relative;z-index:1;width:100%;padding:32px 30px 24px;border-radius:26px;color:#fff;background:linear-gradient(160deg,rgba(14,58,38,.72),rgba(6,28,18,.62));border:1px solid rgba(235,210,154,.22);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 40px 90px -30px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.12);animation:in .9s .2s both}
+form:before{content:"";position:absolute;inset-inline:40px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--au2),transparent)}
 .hd{display:flex;align-items:center;gap:14px}
-.av{width:54px;height:54px;flex:none;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,var(--g1),var(--g3));box-shadow:0 14px 26px -12px rgba(11,51,34,.7);position:relative}
-.av:after{content:"";position:absolute;inset:-5px;border-radius:21px;border:1.5px dashed rgba(201,169,110,.65);animation:sp 14s linear infinite}.av svg{width:24px;height:24px}
-.t1{font-size:25px;font-weight:800;color:var(--g1);line-height:1.3}.t2{margin-top:2px;color:var(--mut);font-size:14px}
-.fld{margin-top:24px;display:grid;gap:15px}label{display:block;font-size:13px;color:#4A5A51;margin-bottom:7px}
-.in{position:relative}.in>svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#94A39A;pointer-events:none;transition:.2s}
-.in input{width:100%;height:52px;padding:0 46px;border:1px solid var(--bd);border-radius:14px;font:inherit;font-size:15.5px;background:#fff;outline:none;transition:.2s;color:var(--ink)}
-.in input:focus{border-color:var(--g3);box-shadow:0 0 0 4px rgba(47,125,82,.13)}.in input:focus~svg{color:var(--g3)}
-.eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;border-radius:10px;cursor:pointer;color:#94A39A;display:grid;place-items:center}.eye:hover{background:#F1F4F1;color:var(--g2)}
-.rm{margin-top:15px;font-size:13.5px;color:#4A5A51}.rm label{display:flex;align-items:center;gap:9px;margin:0;cursor:pointer}.rm input{width:18px;height:18px;accent-color:var(--g2)}
-.go{position:relative;overflow:hidden;margin-top:22px;width:100%;height:54px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--g1),var(--g3));box-shadow:0 16px 32px -14px rgba(11,51,34,.75);display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .2s,box-shadow .2s}
-.go:before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:sw 3.6s 1.5s ease-in-out infinite}@keyframes sw{0%{left:-70%}45%,100%{left:120%}}
-.go:hover{transform:translateY(-2px)}.go:disabled{opacity:.7;transform:none;cursor:wait}.go svg{width:18px;height:18px}
-.sp{width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:none}.go:disabled .sp{display:block}.go:disabled svg{display:none}
-.er{min-height:6px;margin-top:12px;font-size:13.5px;color:#B0433A;text-align:center}.er:not(:empty){padding:10px;border-radius:12px;background:#FBEDEB;border:1px solid #F2D2CD;animation:sk .4s}
+.av{width:54px;height:54px;flex:none;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(235,210,154,.22),rgba(201,169,110,.08));border:1px solid rgba(235,210,154,.35);position:relative}
+.av:after{content:"";position:absolute;inset:-6px;border-radius:22px;border:1.5px dashed rgba(235,210,154,.45);animation:sp 14s linear infinite}.av svg{width:24px;height:24px}
+.t1{font-size:25px;font-weight:800;color:#fff;line-height:1.3}.t2{margin-top:2px;color:#AFC8B9;font-size:14px}
+.fld{margin-top:24px;display:grid;gap:15px}label{display:block;font-size:13px;color:#CFE2D6;margin-bottom:7px}
+.in{position:relative}.in>svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#8FB09E;pointer-events:none;transition:.2s}
+.in input{width:100%;height:52px;padding:0 46px 0 58px;border:1px solid rgba(255,255,255,.16);border-radius:14px;font:inherit;font-size:15.5px;background:rgba(255,255,255,.07);outline:none;transition:.2s;color:#fff;caret-color:var(--au2)}
+.in input:focus{border-color:rgba(235,210,154,.7);background:rgba(255,255,255,.11);box-shadow:0 0 0 4px rgba(235,210,154,.12)}.in input:focus~svg{color:var(--au2)}
+.in input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 40px #123D29 inset;caret-color:#fff}
+.eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:rgba(255,255,255,.06);border-radius:11px;cursor:pointer;color:#CFE2D6;display:grid;place-items:center;transition:.2s}.eye:hover,.eye.on{background:rgba(235,210,154,.18);color:var(--au2)}
+.eye svg{width:19px;height:19px}.eye .x{display:none}.eye.on .o{display:none}.eye.on .x{display:block}
+.rm{margin-top:15px;font-size:13.5px;color:#CFE2D6}.rm label{display:flex;align-items:center;gap:9px;margin:0;cursor:pointer}.rm input{width:18px;height:18px;accent-color:#C9A96E}
+.go{position:relative;overflow:hidden;margin-top:22px;width:100%;height:54px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:700;color:#0B2A1C;cursor:pointer;background:linear-gradient(135deg,#F3DDA8,#C9A96E);box-shadow:0 16px 32px -14px rgba(201,169,110,.6);display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .2s,box-shadow .2s}
+.go:before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:sw 3.6s 1.5s ease-in-out infinite}@keyframes sw{0%{left:-70%}45%,100%{left:120%}}
+.go:hover{transform:translateY(-2px);box-shadow:0 20px 36px -14px rgba(201,169,110,.7)}.go:disabled{opacity:.7;transform:none;cursor:wait}.go svg{width:18px;height:18px}
+.sp{width:18px;height:18px;border:2px solid rgba(11,42,28,.3);border-top-color:#0B2A1C;border-radius:50%;animation:sp .7s linear infinite;display:none}.go:disabled .sp{display:block}.go:disabled svg{display:none}
+.er{min-height:6px;margin-top:12px;font-size:13.5px;color:#FFD3CC;text-align:center}.er:not(:empty){padding:10px;border-radius:12px;background:rgba(176,67,58,.28);border:1px solid rgba(255,140,125,.35);animation:sk .4s}
 @keyframes sk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:12.5px}.sec svg{flex:none;width:17px;height:17px;color:var(--au)}
+.sec{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;gap:8px;color:#9DB8A8;font-size:12.5px}.sec svg{flex:none;width:17px;height:17px;color:var(--au2)}
 .cp{position:absolute;bottom:18px;inset-inline:0;text-align:center;font-size:12px;color:rgba(214,230,220,.6)}
 @keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@media (max-width:1180px){.c1,.c3{right:calc(100% + 24px)}.c2,.c4{left:calc(100% + 24px)}.gc{transform-origin:center}.c1{width:210px}.c3{width:228px}.c2,.c4{width:200px}}
-@media (max-width:1000px){.gc{display:none}}
 @media (max-width:560px){.wrap{justify-content:flex-start;padding-top:40px;gap:22px}.brand img{height:50px}form{padding:26px 20px 20px;border-radius:22px}.t1{font-size:22px}.orb{width:900px}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style></head><body>
@@ -108,21 +89,17 @@ form:before{content:"";position:absolute;inset-inline:30px;top:0;height:3px;bord
 <div class="wrap">
 <div class="brand"><img src="/media/reef-logo-w.png" alt="ريف السعودية"><span class="kk"><i></i>منصة مشاريع برنامج ريف · مكتب إدارة المشاريع</span></div>
 <div class="stage">
-<div class="gc c1" aria-hidden="true"><svg viewBox="0 0 70 70"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E6BC"/><stop offset="1" stop-color="#C9A96E"/></linearGradient></defs><circle class="t" cx="35" cy="35" r="28"/><circle class="f" cx="35" cy="35" r="28"/></svg><div><small>الإنجاز العام</small><b>متابعة حيّة</b></div></div>
-<div class="gc c2" aria-hidden="true"><small>الإنجاز الأسبوعي</small><div class="bars">${bars}</div></div>
-<div class="gc c3" aria-hidden="true"><span class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><small>زيارة ميدانية</small><b>تم رفع التقرير</b></div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></div>
-<div class="gc c4" aria-hidden="true"><small>مراحل التنفيذ</small><div class="rw4"><em>التصميم</em><span><i style="--w:92%;animation-delay:1.2s"></i></span></div><div class="rw4"><em>الإنشاء</em><span><i style="--w:64%;animation-delay:1.4s"></i></span></div><div class="rw4"><em>التسليم</em><span><i style="--w:30%;animation-delay:1.6s"></i></span></div></div>
 <form id="f" autocomplete="on">
 <div class="hd"><div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="#EBD29A" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="#EBD29A"/></svg></div><div><div class="t1">تسجيل الدخول</div><div class="t2">أهلاً بك في منصة مشاريع ريف</div></div></div>
 <div class="fld"><div><label for="u">اسم المستخدم</label><div class="in"><input type="text" id="u" name="username" autocomplete="username" dir="ltr" required autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div></div>
-<div><label for="p">كلمة المرور</label><div class="in"><input type="password" id="p" name="password" autocomplete="current-password" dir="ltr" required><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><button type="button" class="eye" id="ey" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div></div>
+<div><label for="p">كلمة المرور</label><div class="in"><input type="password" id="p" name="password" autocomplete="current-password" dir="ltr" required><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><button type="button" class="eye" id="ey" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور"><svg class="o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div></div>
 <div class="rm"><label><input type="checkbox" id="r" checked>تذكرني على هذا الجهاز لمدة 30 يوماً</label></div>
 <button class="go" id="b" type="submit"><span class="sp"></span>دخول إلى المنصة<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></button>
 <div class="er" id="e">${msg || ""}</div>
 <div class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>اتصال آمن — الوصول مقصور على المصرّح لهم</div></form>
 </div>
 <div class="cp">© برنامج ريف — المملكة العربية السعودية</div></div>
-<script>(function(){var p=document.getElementById("p");document.getElementById("ey").onclick=function(){p.type=p.type==="password"?"text":"password";p.focus()};
+<script>(function(){var p=document.getElementById("p");var ey=document.getElementById("ey");ey.onclick=function(){var sh=p.type==="password";p.type=sh?"text":"password";ey.classList.toggle("on",sh);ey.title=ey.ariaLabel=sh?"إخفاء كلمة المرور":"إظهار كلمة المرور";p.focus()};
 document.getElementById("f").onsubmit=function(ev){ev.preventDefault();var b=document.getElementById("b"),e=document.getElementById("e");b.disabled=true;e.textContent="";
 fetch("/.netlify/functions/share",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"login",u:document.getElementById("u").value,p:p.value,remember:document.getElementById("r").checked}),cache:"no-store"})
 .then(function(r){return r.json()}).then(function(j){if(j&&j.ok){try{localStorage.setItem("reef_share_key",j.key)}catch(x){}location.replace("/")}else{e.textContent=(j&&j.error)||"تعذّر الدخول";b.disabled=false}})
