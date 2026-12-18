@@ -23169,7 +23169,7 @@ function cmpReport(){ if(!CMP.a||!CMP.b) return simOpen(); try{ setNavActive("si
   var ar2=all.map(function(k){ var a=mA[k], b=mB[k], p=b||a, sa=a?CMP_ST[_geoNowSt(a)]:"—", sb=b?CMP_ST[_geoNowSt(b)]:"—";
     return '<tr>'+nm(p)+'<td>'+_simEsc(p.region||"")+'</td><td class="a">'+sa+'</td><td class="b">'+sb+'</td><td class="a">'+(a?_cVal("p",a.actual):"—")+'</td><td class="b">'+(b?_cVal("p",b.actual):"—")+'</td><td class="a">'+(a?_dxM(_dxBase(a)):"—")+'</td><td class="b">'+(b?_dxM(_dxBase(b)):"—")+'</td><td class="a">'+(a?_cVal("m",a.approved):"—")+'</td><td class="b">'+(b?_cVal("m",b.approved):"—")+'</td></tr>'; });
   _cChunk(ar2,17).forEach(function(c,i){ pg("جدول المقارنة الشامل"+(i?" (تابع)":"")+' <small>'+_arPrj(all.length)+'</small>',tbl(["المشروع","المنطقة","الحالة أ","الحالة ب","الإنجاز أ","الإنجاز ب","القيمة أ","القيمة ب","المعتمد أ","المعتمد ب"],c,"all")); });
-  RERENDER=cmpReport; ANSWER_TITLE=""; IS_REPORT=true; WEEKLY_MODE=false; PRINT_NAME="تقرير مقارنة المحافظ - "+MONTHLBL;
+  RERENDER=cmpReport; ANSWER_TITLE=""; IS_REPORT=true; try{ REPORT_CTX=null; }catch(e){} WEEKLY_MODE=false; PRINT_NAME="تقرير مقارنة المحافظ - "+MONTHLBL;
   var ctl='<div class="rfilter noprint"><button class="rbedit" onclick="simOpen()">→ رجوع للمحاكاة</button><span class="rfl spacer">'+ar(pages.length)+' صفحة · '+ar(both.length)+' مشروع مشترك · '+ar(chP)+' تغيّرت بياناته</span></div>';
   show(label("تقرير مقارنة المحافظ")+ctl+'<div class="report wkreport cmp-rep" id="wkReport">'+pages.join("")+'</div>');
   try{ window.scrollTo(0,0); }catch(e){} }
