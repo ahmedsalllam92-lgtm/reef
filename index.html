@@ -14060,7 +14060,7 @@ function _tbMount(){ if(document.getElementById("reefTop")) return; var mp=docum
     +'<div class="rtb-s"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
     +'<input id="rtbQ" type="search" autocomplete="off" placeholder="ابحث عن مشروع أو كود أو قطاع أو منطقة أو مقاول أو صفحة…" oninput="tbSearch(this.value)" onkeydown="tbKey(event)" onfocus="tbSearch(this.value)"><kbd>/</kbd>'
     +'<div class="rtb-r" id="rtbRes"></div></div>'
-    +'<div class="rtb-a"><button class="rtb-b" id="rtbAl" onclick="tbAlerts(event)" title="التنبيهات"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span>التنبيهات</span><b id="rtbAlN">0</b></button>'
+    +'<div class="rtb-a"><button class="rtb-b" id="rtbAl" onclick="tbAlerts(event)" title="التنبيهات"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><b id="rtbAlN">0</b></button>'
     +'<div class="rtb-r rtb-alr" id="rtbAlR"></div>'
     +'<button class="rtb-b rtb-out" id="rtbOut" onclick="reefLogout()" title="تسجيل الخروج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></div>';
   mp.insertBefore(bar,mp.firstChild);
@@ -29991,7 +29991,7 @@ html.tk-mode body>*:not(#tkRoot):not(script):not(style){display:none!important}
  html.tkr-print .tkr-mod{position:static!important;background:none!important;padding:0!important;backdrop-filter:none!important;display:block!important}html.tkr-print .tkr-box{box-shadow:none!important;padding:0!important;background:#fff!important;width:100%!important}html.tkr-print .tkr-grid{display:block!important}html.tkr-print .tkr-sheet{border:0!important;padding:0 2mm!important;max-width:100%!important;box-sizing:border-box}html.tkr-print .tkr-kp .kk{grid-template-columns:repeat(5,minmax(0,1fr))!important}
  html.tkr-print .tkr-days{display:block!important;columns:2;column-gap:10px}html.tkr-print .tkr-days .tkr-day{display:inline-block;width:100%;margin:0 0 10px!important;break-inside:avoid}
  html.tkr-print .tkr-sheet{display:block!important;page:tkr}html.tkr-print .tkr-sheet>*{margin-bottom:14px}html.tkr-print .tkr-sec,html.tkr-print .tkr-days{break-inside:auto!important}
- @page tkr{size:A4 portrait;margin:12mm}
+ @page tkr{size:A4 landscape;margin:10mm}
  html.tkr-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* ===== مهامي — الإخراج الجديد بألوان المنصة ===== */
 html.tk-mode #tkRoot{background:#F3F0E8}
@@ -30073,7 +30073,7 @@ html.tk-mode #tkRoot{background:#F3F0E8}
 .tkx-gr .v.a{background:#2E7D57;border-color:#5FC08C}.tkx-gr .v.b{background:rgba(46,125,87,.6);border-color:#5FC08C}.tkx-gr .v.c{background:rgba(201,169,110,.35);border-color:#E3C98E}.tkx-gr .v.d{background:rgba(190,80,60,.45);border-color:#E59A86}
 .tkx-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:20px}
 .tkx-kpi>div{position:relative;overflow:hidden;padding:12px 16px 12px 14px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14)}
-.tkx-kpi>div:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--c)}
+.tkx-kpi>div:before{display:none}
 .tkx-kpi b{display:block;font-size:28px;font-weight:800;line-height:1.15;color:#fff}.tkx-kpi b small{font-size:13px;color:#AFC8B9;font-weight:600}.tkx-kpi span{font-size:12px;color:#CFE2D6}
 .tkx-bd{padding:22px 26px 10px;display:flex;flex-direction:column;gap:18px}
 .tkx-cd{background:#fff;border:1px solid #E6E2D8;border-radius:18px;padding:16px 18px;box-shadow:0 10px 26px -22px rgba(14,59,39,.5);min-width:0}
@@ -30336,7 +30336,7 @@ function _tkrSheet(){ var R=_tkrRange(), days=[], md=TKR.mode; for(var i=0;i<R[1
   var cover='<div class="tkx-cv"><svg class="tkx-orn" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="74"/><circle cx="100" cy="100" r="52"/><circle cx="100" cy="100" r="30"/></svg>'
     +'<div class="tkx-tp"><div class="tkx-brand"><img src="'+LOGO_W+'" alt="ريف"><span>برنامج ريف<br>مكتب إدارة المشاريع</span></div><div class="tkx-badge">'+L+'</div></div>'
     +'<div class="tkx-mid"><div class="tkx-who"><small>متابعة المهام اليومية للموظف</small><h2>'+_tkE(me.n)+'</h2><p>'+(me.r?'<i>'+_tkE(me.r)+'</i>':'')+'<i>'+_tkE(per0)+'</i></p></div>'
-    +'<div class="tkx-gr">'+ring+'<em class="v '+vd[1]+'">'+vd[0]+'</em></div></div>'
+    +'<div class="tkx-gr">'+ring+'</div></div>'
     +'<div class="tkx-kpi">'+kp.map(function(k){ return '<div style="--c:'+k[2]+'"><b>'+(typeof k[0]==="number"?ar(k[0]):k[0])+'</b><span>'+k[1]+'</span></div>'; }).join("")+'</div></div>';
   /* توزيع الحالات */
   var Cd=2*Math.PI*42, off=0, seg=[["done","#2E7D57"],["doing","#C9A96E"],["todo","#C3CCC5"]].map(function(s){ var v=T[s[0]], L2=T.t?Cd*v/T.t:0, r='<circle cx="60" cy="60" r="42" stroke="'+s[1]+'" style="stroke-dasharray:'+Math.max(0,L2-(v&&v<T.t?2:0)).toFixed(2)+' '+Cd.toFixed(2)+';stroke-dashoffset:'+(-off).toFixed(2)+'"/>'; off+=L2; return v?r:''; }).join("");
