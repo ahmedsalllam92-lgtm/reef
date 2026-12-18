@@ -92,7 +92,9 @@ async function _submit(AUTH, audioUrl, speakers, terms){
   throw new Error(last);
 }
 
+const RAUTH = require("../lib/auth.cjs");
 exports.handler = async function (event) {
+  if (event.httpMethod !== "OPTIONS" && !RAUTH.canUse(event.headers || {})) return RAUTH.DENY;
   const KEY = process.env.ASSEMBLYAI_API_KEY;
   const OKEY = process.env.OPENAI_API_KEY;
   if (event.httpMethod !== "POST") return _json(405,{error:"POST only"});

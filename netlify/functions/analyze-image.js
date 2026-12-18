@@ -133,7 +133,9 @@ function cleanNote(n, pass, rects){
 function strList(a,max,len){ return (Array.isArray(a)?a:[]).map(function(x){ return _s(x,len||160); }).filter(Boolean).slice(0,max); }
 function cleanRects(a){ return (Array.isArray(a)?a:[]).slice(0,4).map(function(r){ return r&&typeof r==="object"?{x:clamp01(r.x),y:clamp01(r.y),w:clamp01(r.w),h:clamp01(r.h)}:null; }); }
 
+const AUTH = require("../lib/auth.cjs");
 exports.handler = async function (event) {
+  if (event.httpMethod !== "OPTIONS" && !AUTH.canUse(event.headers || {})) return AUTH.DENY;
   const OKEY = process.env.OPENAI_API_KEY;
   if (event.httpMethod !== "POST") return _json(405,{error:"POST only"});
   if (!OKEY) return _json(500,{error:"مفتاح OpenAI غير مضبوط في إعدادات Netlify"});

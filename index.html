@@ -14042,7 +14042,8 @@ function _tbMount(){ if(document.getElementById("reefTop")) return; var mp=docum
     +'<input id="rtbQ" type="search" autocomplete="off" placeholder="ابحث عن مشروع أو كود أو قطاع أو منطقة أو مقاول أو صفحة…" oninput="tbSearch(this.value)" onkeydown="tbKey(event)" onfocus="tbSearch(this.value)"><kbd>/</kbd>'
     +'<div class="rtb-r" id="rtbRes"></div></div>'
     +'<div class="rtb-a"><button class="rtb-b" id="rtbAl" onclick="tbAlerts(event)" title="التنبيهات"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span>التنبيهات</span><b id="rtbAlN">0</b></button>'
-    +'<div class="rtb-r rtb-alr" id="rtbAlR"></div></div>';
+    +'<div class="rtb-r rtb-alr" id="rtbAlR"></div>'
+    +'<button class="rtb-b rtb-out" id="rtbOut" onclick="reefLogout()" title="تسجيل الخروج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></div>';
   mp.insertBefore(bar,mp.firstChild);
   var tb=document.getElementById("themeBtn"); if(tb){ var row=tb.closest(".sb-row"); bar.querySelector(".rtb-a").insertBefore(tb,bar.querySelector("#rtbAl")); tb.classList.add("rtb-b","rtb-th"); if(row){ var vt=row.querySelector(".viewtoggle"); if(vt) row.parentNode.insertBefore(vt,row); row.remove(); } }
   document.addEventListener("click",function(e){ if(!e.target.closest("#reefTop .rtb-s")) tbClose(); if(!e.target.closest("#rtbAl,#rtbAlR")){ var r=document.getElementById("rtbAlR"); if(r) r.classList.remove("open"); } });
@@ -16518,6 +16519,8 @@ function _shGz(o){ var cs=new CompressionStream("gzip"), w=cs.writable.getWriter
 function _shUngz(b64){ var bin=atob(b64), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
   return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(JSON.parse); }
 function _shareApi(body){ if(location.protocol==="file:") return Promise.reject(new Error("الروابط المؤقتة تعمل على الموقع المنشور فقط"));
+  /* الهوية تُرفق تلقائياً: جلسة المسؤول (ليس على روابط العرض) أو رمز الرابط المفتوح — الخادم يرفض أي طلب بدونها */
+  try{ if(body&&typeof body==="object"&&body.action!=="login"){ if(!body.key&&!document.documentElement.classList.contains("ro")&&!/[?&](s|att|fv|tk)=/.test(location.search)){ var _k=_shKey(); if(_k) body.key=_k; } if(!body.token){ var _t=(typeof SHARE!=="undefined"&&SHARE.token)||(typeof FV!=="undefined"&&FV&&FV.token)||""; if(_t) body.token=_t; } } }catch(e){}
   var pre=Promise.resolve(body);
   try{ if(body&&body.action==="pf_get"&&typeof DecompressionStream!=="undefined") body.gzok=1;
     if(body&&body.action==="pf_put"&&body.pf&&typeof CompressionStream!=="undefined") pre=_shGz(body.pf).then(function(g){ var b=Object.assign({},body); delete b.pf; b.gz=g; return b; }).catch(function(){ return body; }); }catch(e){}
@@ -31208,5 +31211,14 @@ body[data-theme="dark"] .rtb:before{opacity:.8}body[data-theme="dark"] .rtb-clk{
   try{ if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){ setTimeout(step,2500); } watchTitle(); art(); clock(); }catch(e){}
 })();
 </script>
+<script id="authJs">/* جلسة الدخول: إرفاق هوية المسؤول بطلبات دوال الخادم + تسجيل الخروج */
+(function(){ var f0=window.fetch; if(!f0||f0._reef) return;
+  var f1=function(u,o){ try{ var s=typeof u==="string"?u:(u&&u.url)||""; if(/^(\/|https?:\/\/[^/]*\/)\.netlify\/functions\//.test(s)&&(s.charAt(0)==="/"||s.indexOf(location.origin)===0)&&!document.documentElement.classList.contains("ro")&&!/[?&](s|att|fv|tk)=/.test(location.search)){ var k=localStorage.getItem("reef_share_key")||""; if(k&&typeof u==="string"){ o=Object.assign({},o||{}); var h=new Headers((o&&o.headers)||{}); if(!h.has("x-reef-key")) h.set("x-reef-key",k); o.headers=h; } } }catch(e){} return f0.call(this,u,o); };
+  f1._reef=1; window.fetch=f1; })();
+function reefLogout(){ if(!confirm("تسجيل الخروج من المنصة على هذا الجهاز؟")) return;
+  var done=function(){ try{ localStorage.removeItem("reef_share_key"); }catch(e){} location.replace("/"); };
+  try{ fetch("/.netlify/functions/share",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"logout"}),cache:"no-store"}).then(done,done); }catch(e){ done(); } }
+</script>
+<style id="authCss">html.ro .rtb-out,html.ro #rtbOut{display:none!important}.rtb-out:hover{color:#b0433a}</style>
 </body>
 </html>

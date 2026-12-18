@@ -5,6 +5,7 @@ import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 import zlib from "node:zlib";
 import SA_REG from "../lib/sa-regions.mjs";
+import AUTH from "../lib/auth.cjs";
 
 const J = (code, obj) => new Response(JSON.stringify(obj), { status: code, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const store = () => globalThis.__REEF_SHARE_STORE || getStore({ name: "reef-shares", consistency: "strong" });
@@ -95,6 +96,7 @@ function mtClean(r) { r = r && typeof r === "object" ? r : {}; const m = r.min &
 const mtSum = (x) => ({ id: x.id, title: x.title, created: x.created, upd: x.upd, date: x.min.date, audio: !!x.audioUrl, dur: x.dur, tr: x.transcript.length,
   att: x.min.att, dec: x.min.dec.map(d => ({ task: d.task.slice(0, 300), owner: d.owner })) });
 const pfStore = () => globalThis.__REEF_PF_STORE || getStore({ name: "reef-portfolio", consistency: "strong" });
+const authStore = () => globalThis.__REEF_AUTH_STORE || getStore({ name: "reef-auth", consistency: "strong" });
 const geoStore = () => globalThis.__REEF_GEO_STORE || getStore({ name: "reef-geo", consistency: "strong" });
 // روابط مواقع Google Maps (المختصرة والكاملة) → إحداثيات · الطلب مقصور على نطاقات Google فقط
 const GEO_HOST = /^(maps\.app\.goo\.gl|goo\.gl|g\.co|(www\.|maps\.)?google\.(com|com\.sa|[a-z]{2,3}(\.[a-z]{2})?))$/i;
@@ -149,7 +151,31 @@ export default async (req) => {
   let d; try { d = await req.json(); } catch (e) { return J(400, { error: "طلب غير صالح" }); }
   const S = store();
   const tok = clean(d.token, 64);
+  const ADM = AUTH.isAdmin(d.key, req.headers);
+  let _lk; const LINK = async () => { if (_lk !== undefined) return _lk; _lk = null; const vc = AUTH.viewer(req.headers); if (vc && vc.p === "tk") return (_lk = { scope: { v: "tk" } }); const lt = /^[A-Za-z0-9_-]{16,64}$/.test(tok) ? tok : (vc && vc.t) || ""; if (lt) { const tok = lt; const r = await S.get(tok, { type: "json" }).catch(() => null); if (r && !r.revoked && r.exp >= Date.now() && !(r.scope && r.scope.v === "att")) _lk = r; } return _lk; };
+  const CK = (n, v, age) => n + "=" + v + "; Path=/; Max-Age=" + age + "; HttpOnly; Secure; SameSite=Lax";
   try {
+    // ===== الدخول للمنصة الرئيسية (اسم مستخدم + كلمة مرور) =====
+    if (d.action === "login") {
+      const ip = crypto.createHash("sha256").update("ip:" + (req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for") || "?")).digest("hex").slice(0, 24);
+      const L = authStore(), fk = "f_" + ip, f = (await L.get(fk, { type: "json" }).catch(() => null)) || { n: 0, t: 0 }, win = Date.now() - f.t < 15 * 60e3;
+      if (win && f.n >= 8) return J(429, { ok: false, error: "محاولات كثيرة خاطئة — حاول مرة أخرى بعد ربع ساعة" });
+      const U = String(process.env.REEF_USER || "admin").trim(), P = String(process.env.REEF_PASS || process.env.SHARE_ADMIN_KEY || "");
+      const ok = !!(P && AUTH.safeEq(String(d.u || "").trim().toLowerCase(), U.toLowerCase()) && AUTH.safeEq(String(d.p || ""), P));
+      if (!ok) { await L.setJSON(fk, { n: (win ? f.n : 0) + 1, t: Date.now() }).catch(() => {}); await new Promise(r => setTimeout(r, 600)); return J(200, { ok: false, error: "اسم المستخدم أو كلمة المرور غير صحيحة" }); }
+      await L.delete(fk).catch(() => {}); const days = d.remember === false ? 1 : 30, key = AUTH.sign("a", days * 864e5, { u: U });
+      return new Response(JSON.stringify({ ok: true, key, days }), { status: 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "set-cookie": CK("reef_s", key, days * 86400) } });
+    }
+    if (d.action === "logout") { const h = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); h.append("set-cookie", CK("reef_s", "", 0)); h.append("set-cookie", CK("reef_v", "", 0)); return new Response(JSON.stringify({ ok: true }), { status: 200, headers: h }); }
+    if (d.action === "sess") return J(200, { ok: true, admin: ADM });
+    // ===== بوابة الصفحة (تستدعيها دالة الحافة): هل رمز الرابط صالح؟ =====
+    if (d.action === "gate") {
+      const pk = String(d.p || ""); if (!/^[A-Za-z0-9_-]{16,64}$/.test(tok)) return J(200, { ok: false });
+      if (pk === "tk") { const st = (await tkStore().get("staff", { type: "json" }).catch(() => null)) || []; return J(200, { ok: !!st.find(x => x.t && AUTH.safeEq(x.t, tok) && x.on !== false), full: false }); }
+      const r = await S.get(tok, { type: "json" }).catch(() => null); if (!r || r.revoked || r.exp < Date.now()) return J(200, { ok: false });
+      if ((pk === "att") !== !!(r.scope && r.scope.v === "att")) return J(200, { ok: false });
+      return J(200, { ok: true, full: !r.scope, v: (r.scope && r.scope.v) || "" });
+    }
     // ===== تحقق الزائر (بدون مفتاح) =====
     if (d.action === "check") {
       if (!/^[A-Za-z0-9_-]{16,64}$/.test(tok)) return J(200, { ok: false, why: "notfound" });
@@ -193,7 +219,7 @@ export default async (req) => {
     }
     // ===== المهام اليومية للموظفين: رابط شخصي لكل موظف (?tk=) · عرض أسبوعي للمسؤول وروابط العرض =====
     if (/^tk_/.test(d.action || "")) {
-      const F = tkStore(), admin = !!(process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY));
+      const F = tkStore(), admin = ADM;
       let staff = (await F.get("staff", { type: "json" })) || null;
       const pub = (x) => ({ id: x.id, n: x.n, r: x.r || "", on: x.on !== false });
       const saveStaff = () => F.setJSON("staff", staff);
@@ -227,7 +253,7 @@ export default async (req) => {
     }
     // ===== المركز الإعلامي: أخبار يضيفها المسؤول · القراءة للمسؤول أو أي رابط عرض صالح =====
     if (/^mc_/.test(d.action || "")) {
-      const admin = !!(process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY));
+      const admin = ADM;
       let ok = admin;
       if (!ok && /^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now() && !(r.scope && (r.scope.v === "att" || r.scope.v === "visit"))) ok = true; }
       if (!ok) return J(403, { ok: false, error: "غير مصرح" });
@@ -253,7 +279,7 @@ export default async (req) => {
     // ===== الزيارات الميدانية: حفظ (المسؤول بالمفتاح أو رابط زيارة صالح) · قائمة (المسؤول أو أي رابط صالح) =====
     if (d.action === "fv_put" || d.action === "fv_list" || d.action === "fv_names" || d.action === "fv_name_add") {
       let who = null, link = null;
-      if (process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY)) who = "admin";
+      if (ADM) who = "admin";
       else if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now() && !(r.scope && r.scope.v === "att")) { link = r; who = (r.scope && r.scope.v === "visit") ? "visit" : "view"; } }
       if (!who) return J(403, { ok: false, error: "الرابط غير صالح أو منتهي" });
       const F = fvStore();
@@ -354,6 +380,7 @@ export default async (req) => {
     }
     // ===== تحويل روابط مواقع المشاريع إلى إحداثيات (عام · نطاقات Google فقط · مخزّن مؤقتاً) =====
     if (d.action === "geo_resolve") {
+      if (!ADM && !(await LINK())) return J(403, { ok: false, error: "غير مصرح" });
       const urls = (Array.isArray(d.urls) ? d.urls : []).map(u => String(u || "").trim().replace(/&amp;/g, "&").slice(0, 600)).filter(u => /^https?:\/\//i.test(u)).slice(0, 25);
       const G = geoStore(), out = {}; let i = 0;
       const work = async () => { while (i < urls.length) { const u = urls[i++], k = "g2_" + crypto.createHash("sha1").update(u).digest("hex");
@@ -366,7 +393,7 @@ export default async (req) => {
     // ===== تصحيح موقع مشروع يدوياً: القراءة للجميع · الحفظ للمسؤول =====
     // ===== مفتاح صور Google عالية الدقة (للمسؤول فقط · يُضبط في GMAPS_KEY) =====
     if (d.action === "gm_hd_key") {
-      if (!(process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY))) return J(403, { ok: false, error: "للمسؤول فقط" });
+      if (!ADM) return J(403, { ok: false, error: "للمسؤول فقط" });
       const k = String(process.env.GMAPS_KEY || "").trim(); if (!k) return J(200, { ok: false, error: "لم يُضبط مفتاح Google بعد — أضفه في إعدادات Netlify باسم GMAPS_KEY" });
       const HD_DAY = 10, dk = "hd_" + new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), G = geoStore();
       const used = +((await G.get(dk, { type: "json" }).catch(() => null)) || {}).n || 0;
@@ -376,17 +403,20 @@ export default async (req) => {
       return J(200, { ok: true, key: k, used: used + 1, max: HD_DAY, tiles: 300 });
     }
     // ===== صور التقارير المختارة لكل مشروع (حتى 4، بالترتيب) — مصدر واحد يقرؤه كل التقارير =====
+    if (d.action === "pick_get" && !ADM && !(await LINK())) return J(403, { ok: false, error: "غير مصرح" });
     if (d.action === "pick_get") { const m = (await pickStore().get("map", { type: "json" }).catch(() => null)) || {}; return J(200, { ok: true, map: m }); }
     if (d.action === "pick_put") {
+      { const l = ADM ? null : await LINK(); if (!ADM && !(l && !l.scope)) return J(403, { ok: false, error: "غير مصرح" }); }
       const tag = clean(d.tag, 40); if (!/^reef_[a-z0-9_]{2,30}$/.test(tag) || /_pick$/.test(tag)) return J(400, { error: "وسم المشروع غير صالح" });
       const ids = (Array.isArray(d.picked) ? d.picked : []).map(x => String(x || "")).filter(x => /^[A-Za-z0-9_\-\/.]{3,200}$/.test(x));
       const L = [...new Set(ids)].slice(0, 4), P = pickStore(), m = (await P.get("map", { type: "json" }).catch(() => null)) || {};
       if (L.length) m[tag] = { p: L, at: Date.now() }; else delete m[tag];
       await P.setJSON("map", m); return J(200, { ok: true, picked: L.length });
     }
+    if (d.action === "geo_fix_get" && !ADM && !(await LINK())) return J(403, { ok: false, error: "غير مصرح" });
     if (d.action === "geo_fix_get") { const f = (await geoStore().get("fix", { type: "json" }).catch(() => null)) || {}; return J(200, { ok: true, fix: f }); }
     if (d.action === "geo_fix_put") {
-      if (!(process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY))) return J(403, { ok: false, error: "التعديل للمسؤول فقط" });
+      if (!ADM) return J(403, { ok: false, error: "التعديل للمسؤول فقط" });
       const code = clean(d.code, 30); if (!code) return J(400, { error: "كود المشروع مطلوب" });
       const G = geoStore(), f = (await G.get("fix", { type: "json" }).catch(() => null)) || {};
       if (d.ll === null) delete f[code];
@@ -398,7 +428,7 @@ export default async (req) => {
       let ok = false;
       let lk = null;
       if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); ok = !!(r && !r.revoked && r.exp >= Date.now() && !(r.scope && r.scope.v === "att")); if (ok) lk = r; }
-      if (!ok && process.env.SHARE_ADMIN_KEY && safeEq(d.key, process.env.SHARE_ADMIN_KEY)) ok = true;
+      if (!ok && ADM) ok = true;
       if (!ok) return J(403, { ok: false, error: "غير مصرح" });
       const P = pfStore(); const meta = await P.get("meta", { type: "json" });
       if (!meta) return J(200, { ok: true, none: true });
@@ -409,6 +439,8 @@ export default async (req) => {
       if (d.gzok && pf) return J(200, { ok: true, at: meta.at, gz: zlib.gzipSync(Buffer.from(JSON.stringify(pf))).toString("base64") });
       return J(200, { ok: true, pf });
     }
+    if ((d.action === "pm_put" || d.action === "pm_hist" || d.action === "pm_ver" || d.action === "tdr_lib_info") && !ADM) return J(403, { ok: false, error: "للمسؤول فقط" });
+    if ((d.action === "pm_get" || d.action === "pe_get") && !ADM && !(await LINK())) return J(403, { ok: false, error: "غير مصرح" });
     if (d.action === "pm_put") {
       const M = d.d; if (!M || typeof M !== "object" || !Array.isArray(M.phases)) return J(400, { error: "بيانات الخريطة غير صالحة" });
       const body = JSON.stringify(M); if (body.length > 4000000) return J(413, { error: "حجم الخريطة كبير" });
@@ -445,9 +477,8 @@ export default async (req) => {
       return J(200, { ok: true, map: out });
     }
     // ===== عمليات الإدارة (تتطلب المفتاح) =====
-    const KEY = process.env.SHARE_ADMIN_KEY;
-    if (!KEY) return J(500, { error: "لم يُضبط مفتاح الإدارة SHARE_ADMIN_KEY في إعدادات Netlify" });
-    if (!safeEq(d.key, KEY)) return J(403, { error: "مفتاح الإدارة غير صحيح" });
+    if (!process.env.SHARE_ADMIN_KEY) return J(500, { error: "لم يُضبط مفتاح الإدارة SHARE_ADMIN_KEY في إعدادات Netlify" });
+    if (!ADM) return J(403, { error: "غير مصرح — سجّل الدخول أولاً" });
     /* ملف المحفظة الأصلي (Excel) — يُخزَّن على أجزاء لأن حد الطلب ٦ ميجابايت */
     if (d.action === "pf_orig_put") {
       const n = Math.max(1, Math.min(20, parseInt(d.n, 10) || 1)), i = parseInt(d.i, 10), id = clean(d.id, 20), data = String(d.data || "");

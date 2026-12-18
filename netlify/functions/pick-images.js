@@ -33,7 +33,9 @@ async function ctxCall(pid, val, KEY, SECRET){
 }
 async function inBatches(list, n, fn){ for(var i=0;i<list.length;i+=n){ await Promise.all(list.slice(i,i+n).map(fn)); } }
 function okId(id){ return typeof id==="string" && id.length>0 && id.length<300 && !/[\s,]/.test(id); }
+const AUTH = require("../lib/auth.cjs");
 exports.handler = async function(event){
+  if (event.httpMethod !== "OPTIONS" && !AUTH.canEdit(event.headers || {})) return AUTH.DENY;
   const KEY=process.env.CLOUDINARY_API_KEY, SECRET=process.env.CLOUDINARY_API_SECRET;
   if(event.httpMethod!=="POST") return _json(405,{error:"POST only"});
   if(!KEY||!SECRET) return _json(500,{error:"مفاتيح Cloudinary غير مضبوطة في Netlify"});

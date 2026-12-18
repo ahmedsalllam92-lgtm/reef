@@ -141,7 +141,9 @@ async function runTdr(d, OKEY) {
   return _json(200, { ok: true, tdr: o, model: MODEL, usage: j.usage || null });
 }
 
+const AUTH = require("../lib/auth.cjs");
 exports.handler = async function (event) {
+  if (event.httpMethod !== "OPTIONS" && !AUTH.canUse(event.headers || {})) return AUTH.DENY;
   if (event.httpMethod !== "POST") return _json(405, { error: "POST only" });
   let d; try { d = JSON.parse(event.body || "{}"); } catch (e) { return _json(400, { error: "طلب غير صالح" }); }
   return run(d);

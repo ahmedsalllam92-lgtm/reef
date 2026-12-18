@@ -1,3 +1,4 @@
+import AUTH from "../lib/auth.cjs";
 // netlify/functions/ask-ai-background.mjs
 // مساعد ريف — الطلبات الطويلة («الوكيل» و«كراسة الشروط»): دالة خلفية (صيغة v2) لا تُقيَّد بمهلة الدوال العادية.
 // تسجّل «بدأت» فور التشغيل، ثم النتيجة، في Netlify Blobs (متجر reef-ai)، والصفحة تسحبها عبر ai-job.
@@ -56,6 +57,7 @@ const BOQ_PARTS = {
 };
 const UNITMAP = { "م2": "متر مربع", "م²": "متر مربع", "م3": "متر مكعب", "م³": "متر مكعب", "م.ط": "متر طولي", "مط": "متر طولي", "م ط": "متر طولي" };
 export default async (req) => {
+  if (!AUTH.canUse(req.headers)) return new Response(AUTH.DENY.body, { status: 403, headers: AUTH.DENY.headers });
   let d; try { d = await req.json(); } catch (e) { return; }
   const id = String(d.id || ""); if (!/^[A-Za-z0-9]{16,40}$/.test(id)) return;
   const S = store();
