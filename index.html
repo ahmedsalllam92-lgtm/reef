@@ -28621,9 +28621,16 @@ function _pxiPage(name){ var sz=null, named=null, mm=function(v){ return parseFl
   if(named) sz=named; if(!sz) sz={w:mm(210),h:mm(297),m:"0"}; var mg=String(sz.m||"0").trim().split(/\s+/).map(function(x){ return /mm/.test(x)?mm(x):/cm/.test(x)?mm(parseFloat(x)*10):parseFloat(x)||0; });
   var T=mg[0]||0,R=mg.length>1?mg[1]:T,B=mg.length>2?mg[2]:T,Lf=mg.length>3?mg[3]:R; sz.ml=Lf; sz.mr=R; sz.mt=T; sz.mb=B; sz.cw=sz.w-Lf-R; sz.ch=sz.h-T-B; return sz; }
 function _pxiLib(){ return window.htmlToImage?Promise.resolve():Promise.reject(new Error("تعذّر تحميل أداة التحويل")); }
+/* شاشة انتظار أثناء تجهيز PowerPoint: تغطي الصفحة (التي يُعاد تخطيطها مؤقتًا بمقاس الورقة) وتعرض التقدّم */
+function _pxiOv(on,t,f){ var o=document.getElementById("pxiOv");
+  if(!on){ if(o) o.remove(); return; }
+  if(!o){ o=document.createElement("div"); o.id="pxiOv"; o.setAttribute("role","status");
+    o.innerHTML='<div class="pxo-c"><div class="pxo-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m9 9 2 2 4-4"/></svg></div><b>جارٍ تجهيز ملف PowerPoint</b><span id="pxiOvT">يتم تجهيز الشرائح…</span><div class="pxo-bar"><i id="pxiOvB"></i></div><small>لا تغلق الصفحة — سيبدأ التنزيل تلقائيًا عند الانتهاء</small></div>';
+    document.body.appendChild(o); }
+  if(t!=null){ var e=document.getElementById("pxiOvT"); if(e) e.textContent=t; } if(f!=null){ var bb=document.getElementById("pxiOvB"); if(bb) bb.style.width=Math.max(4,Math.min(100,Math.round(f*100)))+"%"; } }
 function pxiExport(name,btn){ var root=document.querySelector("#answer .report")||document.querySelector("#answer"); if(!root) return; var old=btn?btn.innerHTML:""; if(btn){ btn.innerHTML="جارٍ التجهيز…"; btn.disabled=true; }
-  var W=null, P=null, restore=[];
-  var done=function(e){ try{ delete _PXI_OPT.fontEmbedCSS; }catch(x){} try{ _pxiMedia(false); }catch(x){} restore.reverse().forEach(function(f){ try{ f(); }catch(x){} }); document.body.classList.remove("printing"); try{ _prPrep(false); }catch(x){} try{ dashFitPrint(false); }catch(x){} try{ if(typeof _mgrFit==="function") _mgrFit(); }catch(x){}
+  var W=null, P=null, restore=[], nS=0; _pxiOv(true,"يتم تجهيز الشرائح…",0.03);
+  var done=function(e){ _pxiOv(false); try{ delete _PXI_OPT.fontEmbedCSS; }catch(x){} try{ _pxiMedia(false); }catch(x){} restore.reverse().forEach(function(f){ try{ f(); }catch(x){} }); document.body.classList.remove("printing"); try{ _prPrep(false); }catch(x){} try{ dashFitPrint(false); }catch(x){} try{ if(typeof _mgrFit==="function") _mgrFit(); }catch(x){}
     if(btn){ btn.innerHTML=old; btn.disabled=false; } if(e){ try{ console.error(e); }catch(x){} alert("تعذّر تجهيز PowerPoint: "+((e&&e.message)||e)); } };
   try{ _prPrep(true); }catch(e){} try{ dashFitPrint(true); }catch(e){} document.body.classList.add("printing");
   /* نفس ما يحدث عند الطباعة: تشغيل معالجات beforeprint (تقسيم الجداول على الصفحات… إلخ) */
@@ -28652,11 +28659,12 @@ function pxiExport(name,btn){ var root=document.querySelector("#answer .report")
       var Lw=Pu.cw/sc; if(Math.abs(Lw-curW)>1){ _pxiMedia(false); _pxiMedia(true,_PXI_MW); ["width","max-width","min-width"].forEach(function(k){ dE.style.setProperty(k,Lw+"px","important"); }); curW=Lw; }
       var Pv=Object.assign({},Pu,{ch:Pu.ch/sc,cw:Lw});
       var r=el.getBoundingClientRect(); if(btn) btn.innerHTML="PowerPoint "+i+" / "+units.length;
-      var ku=sw/Pu.w, x0=dE.getBoundingClientRect().left, xx=(Pu.ml+Math.max(0,r.left-x0)*sc)*ku; ku=ku*sc; var yy=Pu.mt*sw/Pu.w, put=function(d,rr){ var s=p.addSlide(); s.background={color:"FFFFFF"}; s.addImage({data:d,x:xx,y:yy,w:rr.width*ku,h:rr.height*ku}); };
+      var est=Math.max(1,Math.ceil(r.height/Math.max(1,Pv.ch))), base=(i-1)/units.length, span=1/units.length, k0=nS; _pxiOv(true,"الشريحة "+ar(nS+1)+" …",base);
+      var ku=sw/Pu.w, x0=dE.getBoundingClientRect().left, xx=(Pu.ml+Math.max(0,r.left-x0)*sc)*ku; ku=ku*sc; var yy=Pu.mt*sw/Pu.w, put=function(d,rr){ nS++; _pxiOv(true,"تم تجهيز "+ar(nS)+" شريحة…",base+span*Math.min(1,(nS-k0)/est)); var s=p.addSlide(); s.background={color:"FFFFFF"}; s.addImage({data:d,x:xx,y:yy,w:rr.width*ku,h:rr.height*ku}); };
       /* أطول من الورقة: تُقسَّم كما تقسّمها الطباعة */
       if(r.height>Pv.ch+3){ var bt=_pxiBigTable(el); return (bt?_pxiFlow(el,Pv,put):_pxiSlice(el,Pv,put)).then(next); }
       return _pxiShot(el,_PXI_OPT).then(function(d){ put(d,{width:r.width,height:r.height}); }).then(next); };
-    return next().then(function(){ return p.writeFile({fileName:(name||"تقرير ريف")+".pptx"}); }); }).then(function(){ done(); }).catch(done); }
+    return next().then(function(){ _pxiOv(true,"جارٍ حفظ الملف ("+ar(nS)+" شريحة)…",1); return p.writeFile({fileName:(name||"تقرير ريف")+".pptx"}); }); }).then(function(){ done(); }).catch(done); }
 try{ window.pxiExport=pxiExport; }catch(e){}
 
 var _PXI_OPT={pixelRatio:2,quality:0.93,cacheBust:false,backgroundColor:"#FFFFFF",imagePlaceholder:"data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==",fetchRequestInit:{cache:"force-cache"},filter:function(n){ return !(n.classList&&n.classList.contains("noprint")); }};
@@ -31252,5 +31260,10 @@ function reefLogout(){ if(!confirm("تسجيل الخروج من المنصة ع
   try{ fetch("/.netlify/functions/share",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"logout"}),cache:"no-store"}).then(done,done); }catch(e){ done(); } }
 </script>
 <style id="authCss">html.ro .rtb-out,html.ro #rtbOut{display:none!important}.rtb-out:hover{color:#b0433a}</style>
+<style id="pxiOvCss">html body #pxiOv{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;visibility:visible!important;width:100vw!important;height:100vh!important;place-items:center;background:rgba(10,30,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:"Expo Arabic",Tahoma,sans-serif;direction:rtl}
+#pxiOv .pxo-c{width:min(360px,calc(100vw - 32px));background:#fff;border-radius:20px;padding:24px 22px 20px;text-align:center;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:8px}
+#pxiOv .pxo-ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#0E3B27,#2F7D52);margin-bottom:4px;animation:pxoP 1.6s ease-in-out infinite}
+@keyframes pxoP{50%{transform:scale(1.06)}}#pxiOv b{font-size:17px;color:#0E3B27}#pxiOv span{font-size:13.5px;color:#4A5A51}#pxiOv small{font-size:11.5px;color:#8A968F;margin-top:4px}
+#pxiOv .pxo-bar{width:100%;height:8px;border-radius:9px;background:#EDF1EE;overflow:hidden;margin-top:6px}#pxiOv .pxo-bar i{display:block;height:100%;width:4%;border-radius:9px;background:linear-gradient(90deg,#2F7D52,#C9A96E);transition:width .4s ease}</style>
 </body>
 </html>
