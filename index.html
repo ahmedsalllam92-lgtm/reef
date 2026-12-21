@@ -23623,7 +23623,7 @@ function _snwRender(st,D){ var A=_snwAgg(st.prev.snap), B=_snwAgg(st.cur.snap), 
     +'<div class="snw-bd" onclick="snwTog(false)"></div><section class="snw-p" role="dialog" aria-label="الجديد منذ زيارتك الأخيرة"><span class="snw-gr"></span>'
     +'<header><div><em>منذ زيارتك في '+esc(_snwDate(st.prev.ts))+'</em><h3>الجديد في المحفظة</h3><p>تحديث '+esc(_snwDate(Date.parse(st.cur.at)))+' · '+ar(D.length)+' '+(D.length===1?'تغيير':(D.length===2?'تغييران':(D.length<11?'تغييرات':'تغييراً')))+'</p></div><button class="snw-x" onclick="snwTog(false)" aria-label="تصغير">⌄</button></header>'
     +(K?'<div class="snw-ks">'+K+'</div>':'')+'<div class="snw-l">'+items+(D.length>12?'<div class="snw-more">و'+ar(D.length-12)+' تغييرات أخرى أصغر</div>':'')+'</div>'
-    +'<footer><button class="snw-ok" onclick="snwDone()">تمام، شفته</button></footer></section>';
+    +'<footer><button class="snw-ok" onclick="snwDone()">تم الاطلاع</button></footer></section>';
   if(first){ st.seen=true; _snwSave(st); } }
 function snwTog(o){ SNW.open=o; var e=document.getElementById("snw"); if(e) e.classList.toggle("open",o); }
 function snwDone(){ var st=_snwLoad(); if(st){ st.dis=true; _snwSave(st); } SNW.open=false; _snwRemove(); }
