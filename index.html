@@ -23198,14 +23198,14 @@ function cmpReport(){ if(!CMP.a||!CMP.b) return simOpen(); try{ setNavActive("si
     var rk=[_cN(a.warn_count||a.warnings),_cN(b.warn_count||b.warnings),_cN(a.ncr),_cN(b.ncr),_cN(a.site_reports),_cN(b.site_reports)]; if(rk[0]!==rk[1]||rk[2]!==rk[3]||rk[4]!==rk[5]||_cStop(a)!==_cStop(b)) risk.push({a:a,b:b,r:rk});
     var ch=CMP_F.filter(function(f){ return !_cSame(f[2],a[f[0]],b[f[0]]); }); if(ch.length){ chP++; log.push({h:1,p:b,n:ch.length}); ch.forEach(function(f){ log.push({f:f,a:a[f[0]],b:b[f[0]]}); }); } });
   prog.sort(function(x,y){ return y.d-x.d; });
-  C3L=_c3Lbl(A,B); var pages=[], foot='<div class="rp-foot"><span>تقرير مقارنة المحافظ · '+C3L.a+' ← '+C3L.b+'</span></div>';
+  C3L=_c3Lbl(A,B); var pages=[], foot='<div class="rp-foot"><span>مقارنة تطور وضع المشاريع · '+C3L.a+' ← '+C3L.b+'</span></div>';
   function pg(title,body,cls){ pages.push('<section class="rpage light cmp-pg'+(cls?' '+cls:'')+'"><div class="rp-head"><i></i><span>'+title+'</span></div><div class="cmp-body">'+body+'</div>'+foot+'</section>'); }
   function div(t){ pages.push('<section class="rpage cover divider">'+RCORNERS+'<div class="cv-mid"><div class="cv-title sm">'+t+'</div></div></section>'); }
   function nm(p){ return '<td class="cmp-nm"><b>'+_simEsc(p.code||"")+'</b> '+_simEsc(p.name||"")+'</td>'; }
   function tbl(head,rows,cls){ return '<table class="cmp-tb'+(cls?' '+cls:'')+'"><thead><tr>'+head.map(function(h){ return '<th>'+h+'</th>'; }).join("")+'</tr></thead><tbody>'+(rows.length?rows.join(""):'<tr><td colspan="'+head.length+'" class="cmp-empty">لا توجد تغيّرات</td></tr>')+'</tbody></table>'; }
   function bar(v,c){ v=Math.max(0,Math.min(1,v||0)); return '<span class="cmp-bar"><i class="'+(c||"")+'" style="width:'+(v*100).toFixed(1)+'%"></i></span>'; }
   /* الغلاف */
-  pages.push('<section class="rpage cover">'+RCORNERS+'<div class="cv-mid"><div class="cv-kick">تقرير مقارنة</div><div class="cv-title sm">مقارنة بين محفظتين</div><div class="cmp-cv"><span>'+C3L.a+'</span><em>مقابل</em><span>'+C3L.b+'</span></div><div class="cv-date">'+MONTHLBL+'</div></div><div class="cv-brand"><img class="cv-logo" src="'+LOGO_W+'" alt="ريف"></div></section>');
+  pages.push('<section class="rpage cover">'+RCORNERS+'<div class="cv-mid"><div class="cv-kick">تقرير مقارنة</div><div class="cv-title sm">مقارنة تطور وضع المشاريع</div><div class="cmp-cv"><span>'+C3L.a+'</span><em>مقابل</em><span>'+C3L.b+'</span></div><div class="cv-date">'+MONTHLBL+'</div></div><div class="cv-brand"><img class="cv-logo" src="'+LOGO_W+'" alt="ريف"></div></section>');
   /* ======== v3: تقرير بصري يركّز على الإنجاز الفعلي ======== */
   function ev(p){ var a=pct(p.actual); return a==null?0:a*_dxBase(p); }
   var EVA=A.data.reduce(function(s,p){ return s+ev(p); },0), EVB=B.data.reduce(function(s,p){ return s+ev(p); },0), G=0, D=0, VC=0, nUp=0, nDn=0, ptsUp=0;
@@ -23316,9 +23316,9 @@ function cmpReport(){ if(!CMP.a||!CMP.b) return simOpen(); try{ setNavActive("si
     return '<tr>'+nm(p)+'<td>'+_simEsc(p.region||"")+'</td><td class="a">'+sa+'</td><td class="b">'+sb+'</td><td class="a">'+(a?_cVal("p",a.actual):"—")+'</td><td class="b">'+(b?_cVal("p",b.actual):"—")+'</td><td class="a">'+(a?_dxM(_dxBase(a)):"—")+'</td><td class="b">'+(b?_dxM(_dxBase(b)):"—")+'</td><td class="a">'+(a?_cVal("m",a.approved):"—")+'</td><td class="b">'+(b?_cVal("m",b.approved):"—")+'</td></tr>'; });
   _cChunk(ar2,17).forEach(function(c,i){ pg("جدول المقارنة الشامل"+(i?" (تابع)":"")+' <small>'+_arPrj(all.length)+'</small>',tbl(["المشروع","المنطقة","الحالة أ","الحالة ب","الإنجاز أ","الإنجاز ب","القيمة أ","القيمة ب","المعتمد أ","المعتمد ب"],c,"all")); });
   }
-  RERENDER=cmpReport; ANSWER_TITLE=""; IS_REPORT=true; try{ REPORT_CTX=null; }catch(e){} WEEKLY_MODE=false; PRINT_NAME="تقرير مقارنة المحافظ - "+MONTHLBL;
+  RERENDER=cmpReport; ANSWER_TITLE=""; IS_REPORT=true; try{ REPORT_CTX=null; }catch(e){} WEEKLY_MODE=false; PRINT_NAME="مقارنة تطور وضع المشاريع - "+MONTHLBL;
   var ctl='<div class="rfilter noprint"><button class="rbedit" onclick="simOpen()">→ رجوع للمحاكاة</button><span class="rfl spacer">'+ar(pages.length)+' صفحة · '+ar(both.length)+' مشروع مشترك · '+ar(chP)+' تغيّرت بياناته</span><button class="rbedit" onclick="cmpTbl()">'+(CMP_TBL?'إخفاء الجداول التفصيلية':'إظهار الجداول التفصيلية')+'</button></div>';
-  show(label("تقرير مقارنة المحافظ")+ctl+'<div class="report wkreport cmp-rep" id="wkReport">'+pages.join("")+'</div>');
+  show(label("مقارنة تطور وضع المشاريع")+ctl+'<div class="report wkreport cmp-rep" id="wkReport">'+pages.join("")+'</div>');
   try{ window.scrollTo(0,0); }catch(e){} }
 try{ window.simMode=simMode; window.cmpFile=cmpFile; window.cmpLive=cmpLive; window.cmpSwap=cmpSwap; window.cmpReport=cmpReport; window.cmpTbl=cmpTbl; }catch(e){}
 </script>
