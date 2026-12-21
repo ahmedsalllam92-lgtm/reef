@@ -11355,66 +11355,102 @@ function constructionImagePages(monthLbl){
 }
 function programReport(){ RERENDER=()=>programReport(); WEEKLY_MODE=false; CUR_PROJECT=null;
   const all=DATA, total=all.length;
-  const tv=sumF('value'), ds=sumF('disbursed'), up=sumF('under_proc'), rem=Math.max(0,_actV(DATA)-ds-up);
-  const aAvg=Math.round(avgF('actual')*100), pAvg=Math.round(avgF('planned')*100);
+  const tv=sumF('value'), ds=sumF('disbursed'), up=sumF('under_proc'), actV=_actV(DATA), rem=Math.max(0,actV-ds-up);
   const autoMonth=MO_AR[new Date().getMonth()]+" "+new Date().getFullYear();
   initReportSettings("program","تقرير مشاريع برنامج ريف",autoMonth);
   const monthLbl=REPORT_DATE;
-  const corners='<div class="rg-corner tl"></div><div class="rg-corner tr"></div><div class="rg-corner bl"></div><div class="rg-corner br"></div>';
   const aggBy=f=>{ const a={}; all.forEach(p=>{ const k=p[f]||"غير محدد"; (a[k]=a[k]||{n:0,v:0}); a[k].n++; a[k].v+=toNum(p.value)||0; }); return Object.entries(a).sort((x,y)=>y[1].n-x[1].n); };
   const stRows=aggBy('status'), secRows=aggBy('sector'), regRows=aggBy('region');
-  const maxSt=Math.max(1,...stRows.map(r=>r[1].n)), maxSec=Math.max(1,...secRows.map(r=>r[1].n)), maxReg=Math.max(1,...regRows.map(r=>r[1].n));
   const stopped=all.filter(p=>String(p.status||"").indexOf("إيقاف")>-1).length;
   const running=all.filter(p=>String(p.status||"").indexOf("بدء")>-1).length;
   const top=all.map(p=>({p,v:pct(p.actual)||0})).sort((a,b)=>b.v-a.v).slice(0,6);
-  const cFin=all.filter(isFinishedP).length, cRun=all.filter(p=>/بدء/.test(p.status||"")&&!isFinishedP(p)).length, cStp=all.filter(p=>/إيقاف/.test(p.status||"")).length, cNs=Math.max(0,total-cFin-cRun-cStp);
-  const capSegs=[{l:"المنصرف",v:ds,c:"#3D5A4A",t:fmtMs(ds)},{l:"تحت الإجراء",v:up,c:"#6BA5C4",t:fmtMs(up)},{l:"المتبقي من العقود",v:rem,c:"#D8D0BE",t:fmtMs(rem)}];
-  const _capM=tv/1e6, capBig=_capM>=1000?(_capM/1000).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(_capM).toLocaleString("en-US"), capSmall=_capM>=1000?"مليار ر.س":"مليون ر.س";
+  const cFin=all.filter(isFinishedP).length, cClose=all.filter(isClosingP).length;
   const _vv=p=>toNum(p.value)||0;
   const capP=all.filter(isCapital), capN=capP.length, capTotal=capP.reduce((a,p)=>a+_vv(p),0);
   const capTarh=capP.filter(p=>String(p.status||"").indexOf("طرح")>-1), capVt=capTarh.reduce((a,p)=>a+_vv(p),0), capVn=capTotal-capVt;
-  const capUtil=Math.round(capVn/Math.max(1,CAP_CEIL)*100), capSave=CAP_CEIL-capTotal;
+  const capUtil=capVn/Math.max(1,CAP_CEIL), capSave=CAP_CEIL-capTotal;
   const opP=all.filter(p=>!isCapital(p)), opN=opP.length, opTotal=opP.reduce((a,p)=>a+_vv(p),0);
-  const opAvg=Math.round(_avgQ(opP).a*100);
   const opRun=opP.filter(x=>/بدء/.test(x.status||"")&&!isFinishedP(x)).length, opFin=opP.filter(isFinishedP).length, opStp=opP.filter(x=>/إيقاف/.test(x.status||"")).length, opNs=Math.max(0,opN-opRun-opFin-opStp);
+  /* تحليل موحّد — نفس منطق صفحات الجدول الزمني */
+  const rows=all.map(analyzeProject); rows.forEach(r=>{ r.cat=_dxCatOf(r); r.dev=_dxDev(r.p); r.t=_dxTime(r.p); r.v=_dxBase(r.p); });
+  const N=rows.length||1, WQ=_wProg(rows), aA=WQ.a||0, aP=WQ.p||0, dAP=aA-aP;
+  const CATS=["ok","watch","late","stumb","stop","ns"].map(k=>{ const L=rows.filter(r=>r.cat===k); return {k,l:DX_CAT[k].l,c:MN_C[k],n:L.length,v:L.reduce((s,r)=>s+r.v,0)}; });
+  const CAT=k=>CATS.filter(c=>c.k===k)[0];
+  const off=rows.filter(r=>/watch|late|stumb/.test(r.cat)), overdue=rows.filter(r=>r.overdue), soon=rows.filter(r=>!r.done&&r.t.ok&&r.t.left>=0&&r.t.left<=90);
+  const stpN=rows.filter(r=>r.stopped).length, regN=Object.keys(regRows.reduce((m,[k])=>(k!=="غير محدد"&&(m[k]=1),m),{})).length, spent=actV?ds/actV:0;
+  const g={}; rows.forEach(r=>{ const k=r.p.sector||"غير محدد"; (g[k]=g[k]||[]).push(r); });
+  const secs=Object.keys(g).map(k=>{ const L=g[k], v=L.reduce((s,r)=>s+r.v,0), d=L.reduce((s,r)=>s+_dxN(r.p.disbursed),0), av=_actV(L); return {k,n:L.length,v,sp:av?d/av:0,a:_wProg(L).a||0,p:_dxAvg(L.map(r=>r.pl==null?null:Math.min(1,r.pl)))||0,off:L.filter(r=>/watch|late|stumb/.test(r.cat)).length,ns:L.filter(r=>r.cat==="ns").length,stp:L.filter(r=>r.cat==="stop").length}; }).sort((a,b)=>b.v-a.v);
+  /* أدوات العرض */
+  const foot=`<div class="rp-foot"><span>برنامج ريف · ${monthLbl}</span></div>`;
+  const pg=(title,body,cls,kick)=>`<section class="rpage light mn-pg${cls?" "+cls:""}"><div class="rp-head"><i></i><span>${title}</span>${kick?`<small class="mn-k">${kick}</small>`:""}</div><div class="mn-body">${body}</div>${foot}</section>`;
+  const divider=(no,t,sub)=>`<section class="rpage cover divider mn-div">${RCORNERS}<div class="mn-dv"><em>${no}</em><b>${t}</b>${sub?`<span>${sub}</span>`:""}</div></section>`;
+  const pc=v=>_dxPct(v), M=v=>_mnMoney(v);
+  const big=(v,u)=>`<b>${v}</b><small>${u}</small>`;
+  const kpi=(lbl,valHTML,sub,cls)=>`<div class="mn-kp${cls?" "+cls:""}"><span>${lbl}</span><div class="mn-kv">${valHTML}</div>${sub?`<em>${sub}</em>`:""}</div>`;
   let pages=[];
-  pages.push(`<section class="rpage cover">${corners}<div class="cv-mid"><div class="cv-kick">التقرير العام</div><div class="cv-title${REPORT_TITLE.length>28?" sm":""}">${esc(REPORT_TITLE)}</div><div class="cv-date">${monthLbl}</div></div>${coverBrandHTML()}</section>`);
-  pages.push(`<section class="rpage light flow"><div class="rp-head"><i></i><span>المؤشرات التنفيذية</span></div>
-    <div class="rp-kpis"><div class="rk"><div class="rk-n">${ar(total)}</div><div class="rk-l">إجمالي المشاريع</div></div><div class="rk"><div class="rk-n">${fmtMs(tv)}</div><div class="rk-l">إجمالي قيمة المشاريع</div></div><div class="rk"><div class="rk-n">${ar(aAvg)}%</div><div class="rk-l">متوسط الإنجاز الفعلي</div></div></div>
-    <div class="rp-kpis"><div class="rk"><div class="rk-n">${fmtMs(ds)}</div><div class="rk-l">إجمالي المنصرف</div></div><div class="rk"><div class="rk-n">${fmtMs(up)}</div><div class="rk-l">تحت الإجراء</div></div><div class="rk"><div class="rk-n">${fmtMs(rem)}</div><div class="rk-l">المتبقي من العقود</div></div></div>
-    <div class="rp-cols"><div class="rp-box"><div class="rp-bx-t">قراءة سريعة</div>
-      <div class="rbar"><span class="rbar-k wide">قيد التنفيذ</span><div class="rbar-tr"><i style="width:${Math.round(cRun/total*100)}%;background:#3D5A4A"></i></div><span class="rbar-v">${ar(cRun)}</span></div>
-      <div class="rbar"><span class="rbar-k wide">منتهية</span><div class="rbar-tr"><i style="width:${Math.round(cFin/total*100)}%;background:#0E6B45"></i></div><span class="rbar-v">${ar(cFin)}</span></div>
-      <div class="rbar"><span class="rbar-k wide">لم تبدأ</span><div class="rbar-tr"><i style="width:${Math.round(cNs/total*100)}%;background:#C9A227"></i></div><span class="rbar-v">${ar(cNs)}</span></div>
-      <div class="rbar"><span class="rbar-k wide">متوقفة</span><div class="rbar-tr"><i style="width:${Math.round(cStp/total*100)}%;background:#B5552F"></i></div><span class="rbar-v">${ar(cStp)}</span></div></div>
-      <div class="rp-box"><div class="rp-bx-t">الميزانية الرأسمالية</div>${CONS?'':`<div class="capbar"><div class="capbar-h"><span>المعتمد من السقف</span><b>${capUtil}%</b></div><div class="capbar-tr"><i style="width:${Math.min(100,capUtil)}%"></i></div></div><div class="capkv"><span>سقف الميزانية</span><b>${fmtMs(CAP_CEIL)}</b></div>`}<div class="capkv"><span>إجمالي قيمة الرأسمالي (${ar(capN)} مشروع)</span><b>${fmtMs(capTotal)}</b></div><div class="capkv"><span>المعتمد (عدا الطرح)</span><b>${fmtMs(capVn)}</b></div><div class="capkv"><span>مرحلة الطرح</span><b>${fmtMs(capVt)}</b></div>${CONS?'':`<div class="capkv save"><span>المتبقي من السقف (بعد الطرح)</span><b>${fmtMs(capSave)}</b></div>`}</div></div>
-    <div class="rp-foot"><span>برنامج ريف · ${monthLbl}</span></div></section>`);
-  progExtraPages(all,monthLbl).forEach(pg=>pages.push(pg));
-  pages.push(`<section class="rpage light flow"><div class="rp-head"><i></i><span>المشاريع التشغيلية</span></div>
-    <div class="rp-kpis"><div class="rk"><div class="rk-n">${ar(opN)}</div><div class="rk-l">عدد المشاريع التشغيلية</div></div><div class="rk"><div class="rk-n">${fmtMs(opTotal)}</div><div class="rk-l">إجمالي قيمة المشاريع التشغيلية</div></div><div class="rk"><div class="rk-n">${ar(opAvg)}%</div><div class="rk-l">متوسط الإنجاز الفعلي</div></div></div>
-    <div class="rp-cols"><div class="rp-box"><div class="rp-bx-t">حالة المشاريع التشغيلية</div>
-      <div class="rbar"><span class="rbar-k wide">قيد التنفيذ</span><div class="rbar-tr"><i style="width:${Math.round(opRun/Math.max(1,opN)*100)}%;background:#3D5A4A"></i></div><span class="rbar-v">${ar(opRun)}</span></div>
-      <div class="rbar"><span class="rbar-k wide">منتهية</span><div class="rbar-tr"><i style="width:${Math.round(opFin/Math.max(1,opN)*100)}%;background:#0E6B45"></i></div><span class="rbar-v">${ar(opFin)}</span></div>
-      <div class="rbar"><span class="rbar-k wide">لم تبدأ</span><div class="rbar-tr"><i style="width:${Math.round(opNs/Math.max(1,opN)*100)}%;background:#C9A227"></i></div><span class="rbar-v">${ar(opNs)}</span></div>
-      <div class="rbar"><span class="rbar-k wide">متوقفة</span><div class="rbar-tr"><i style="width:${Math.round(opStp/Math.max(1,opN)*100)}%;background:#B5552F"></i></div><span class="rbar-v">${ar(opStp)}</span></div></div>
-      <div class="rp-box"><div class="rp-bx-t">قائمة المشاريع التشغيلية وميزانيتها</div>
-        ${opP.slice().sort((a,b)=>_vv(b)-_vv(a)).map(pp=>`<div class="oprow"><div class="oprow-n">${pp.name}</div><div class="oprow-m"><span class="opst">${pp.status||"-"}</span><b>${fmtMs(pp.value)}</b></div></div>`).join("")}
-      </div></div>
-    <div class="rp-foot"><span>برنامج ريف · ${monthLbl}</span></div></section>`);
-  pages.push(`<section class="rpage light"><div class="rp-head"><i></i><span>توزيع المشاريع حسب الحالة والقطاع</span></div>
-    <div class="rp-cols">${distBox("التصنيف حسب الحالة","العدد · القيمة",stRows,maxSt)}${distBox("التصنيف حسب القطاع","العدد · القيمة",secRows,maxSec)}</div>
-    <div class="rp-foot"><span>برنامج ريف · ${monthLbl}</span></div></section>`);
+  /* 0) الغلاف */
+  const mT=M(tv);
+  pages.push(`<section class="rpage cover mn-cover">${RCORNERS}<div class="mn-cv">${coverBrandHTML()}<div class="mn-cv-t"><em>التقرير التنفيذي لمحفظة المشاريع</em><h1>${esc(REPORT_TITLE)}</h1><span>${monthLbl}</span></div>
+    <div class="mn-cv-s"><div><b>${ar(total)}</b><span>${_mnU(total,"مشروع","مشروع","مشروعان","مشاريع","مشروعاً")}</span></div><i></i><div><b>${mT.n}</b><span>${mT.u}</span></div><i></i><div><b>${pc(aA)}</b><span>متوسط الإنجاز الفعلي</span></div><i></i><div><b>${ar(secs.filter(s=>s.k!=="غير محدد").length)}</b><span>${_mnU(secs.filter(s=>s.k!=="غير محدد").length,"قطاع","قطاع","قطاعان","قطاعات","قطاعاً")}</span></div></div></div></section>`);
+  /* 1) الملخص التنفيذي */
+  const okC=CAT("ok"), msgs=[
+    `تضم محفظة البرنامج ${_mnN(total,"مشروع","مشروع واحد","مشروعان","مشاريع","مشروعاً")} بقيمة إجمالية <b>${M(tv).t}</b>، موزّعة على ${_mnN(secs.filter(s=>s.k!=="غير محدد").length,"قطاع","قطاع واحد","قطاعين","قطاعات","قطاعاً")}${regN?` و${_mnN(regN,"منطقة","منطقة واحدة","منطقتين","مناطق","منطقة")}`:""}.`,
+    (Math.round(Math.abs(dAP)*100)?`بلغ متوسط الإنجاز الفعلي <b>${pc(aA)}</b> مقابل <b>${pc(aP)}</b> مخطط، بفارق ${_mnN(Math.round(Math.abs(dAP)*100),"نقطة","نقطة واحدة","نقطتين","نقاط","نقطة")} مئوية ${dAP<0?"دون المستهدف":"فوق المستهدف"}.`:`بلغ متوسط الإنجاز الفعلي <b>${pc(aA)}</b> مطابقاً للمخطط.`),
+    `بلغ المنصرف <b>${M(ds).t}</b> بنسبة <b>${pc(spent)}</b> من قيمة العقود القائمة، إضافة إلى <b>${M(up).t}</b> تحت الإجراء.`,
+    `بلغ عدد المشاريع المنتظمة <b>${ar(okC.n)}</b> (${pc(okC.n/N)} من المحفظة)، والمشاريع التي تتطلب متابعة <b>${ar(off.length)}</b>، والمتوقفة <b>${ar(CAT("stop").n)}</b>، والتي لم تبدأ أعمالها <b>${ar(CAT("ns").n)}</b>.`,
+    `بلغ عدد المشاريع المكتملة <b>${ar(cFin)}</b>، والمشاريع في مرحلة الإغلاق والتسليم <b>${ar(cClose)}</b>.`];
+  const strip=`<div class="mn-strip">${CATS.filter(c=>c.n).map(c=>`<s style="flex:${c.n};background:${c.c}" title="${c.l}"><b>${ar(c.n)}</b></s>`).join("")}</div><div class="mn-lg">${CATS.map(c=>`<span><i style="background:${c.c}"></i>${c.l} <b>${ar(c.n)}</b></span>`).join("")}</div>`;
+  pages.push(pg("الملخص التنفيذي",`<div class="mn-ex"><div class="mn-msgs"><h4>الرسائل الرئيسية</h4>${msgs.map((m,i)=>`<div><em>${ar(i+1)}</em><p>${m}</p></div>`).join("")}</div>
+    <div class="mn-exr"><div class="mn-kps g2">${kpi("إجمالي المشاريع",big(ar(total),"مشروع"))}${kpi("قيمة المحفظة",big(mT.n,mT.u))}${kpi("الإنجاز الفعلي",big(pc(aA),""),`المخطط ${pc(aP)}`,dAP<-0.05?"wn":"")}${kpi("المنصرف",big(M(ds).n,M(ds).u),`${pc(spent)} من العقود القائمة`)}</div>
+    <div class="mn-card"><h4>المحفظة حسب حالة الجدول الزمني</h4>${strip}</div></div></div>`,""));
+  /* 2) المالي والميزانية */
+  const fsum=ds+up+rem||1, fseg=[["المنصرف",ds,"#0B3B2A"],["تحت الإجراء",up,"#B8975A"],["المتبقي من العقود",rem,"#DCD6C6"]];
+  const gaugeR=78, gC=Math.PI*gaugeR, gv=Math.max(0,Math.min(1,capUtil));
+  const gauge=`<div class="mn-gauge"><svg viewBox="0 0 200 116"><path d="M22 100 A78 78 0 0 1 178 100" fill="none" stroke="#ECE7DB" stroke-width="16" stroke-linecap="round"/><path d="M22 100 A78 78 0 0 1 178 100" fill="none" stroke="#0B3B2A" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(gC*gv).toFixed(1)} ${gC.toFixed(1)}"/></svg><div><b>${pc(capUtil)}</b><span>من سقف الميزانية</span></div></div>`;
+  pages.push(pg("المؤشرات المالية والميزانية",`<div class="mn-kps g3">${kpi("قيمة العقود القائمة",big(M(actV).n,M(actV).u),"المشاريع قيد التنفيذ والمنتهية")}${kpi("المنصرف",big(M(ds).n,M(ds).u),`${pc(spent)} من العقود القائمة`)}${kpi("تحت الإجراء",big(M(up).n,M(up).u),"مستخلصات قيد الاعتماد")}</div>
+    <div class="mn-g2"><div class="mn-card"><h4>هيكل قيمة العقود القائمة</h4><div class="mn-fbar">${fseg.filter(s=>s[1]>0).map(s=>`<s style="flex:${s[1]};background:${s[2]}"><b>${pc(s[1]/fsum)}</b></s>`).join("")}</div>
+      <div class="mn-fl">${fseg.map(s=>`<div><i style="background:${s[2]}"></i><span>${s[0]}</span><b>${M(s[1]).t}</b><em>${pc(s[1]/fsum)}</em></div>`).join("")}</div></div>
+    <div class="mn-card"><h4>الميزانية الرأسمالية</h4>${CONS?"":gauge}<div class="mn-kvs">${CONS?"":`<div><span>سقف الميزانية</span><b>${M(CAP_CEIL).t}</b></div>`}<div><span>إجمالي الرأسمالي (${ar(capN)} مشروع)</span><b>${M(capTotal).t}</b></div><div><span>المعتمد (عدا الطرح)</span><b>${M(capVn).t}</b></div><div><span>في مرحلة الطرح</span><b>${M(capVt).t}</b></div>${CONS?"":`<div class="hl"><span>المتبقي من السقف بعد الطرح</span><b>${M(capSave).t}</b></div>`}</div></div></div>`,""));
+  /* 3) الجدول الزمني */
+  let acc=0; const R=70, C=2*Math.PI*R, donut=`<svg viewBox="0 0 180 180">${CATS.filter(c=>c.n).map(c=>{ const L=c.n/N*C, o=`<circle cx="90" cy="90" r="${R}" fill="none" stroke="${c.c}" stroke-width="24" stroke-dasharray="${Math.max(0,L-2).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 90 90)"/>`; acc+=L; return o; }).join("")}</svg>`;
+  pages.push(pg("حالة الجدول الزمني للمشاريع",`<div class="mn-g2 w"><div class="mn-card mn-dn"><div class="mn-dw">${donut}<div><b>${ar(total)}</b><span>مشروع</span></div></div>
+      <div class="mn-cl">${CATS.map(c=>`<div><i style="background:${c.c}"></i><span>${c.l}</span><b>${ar(c.n)}</b><em>${pc(c.n/N)}</em><small>${M(c.v).t}</small></div>`).join("")}</div></div>
+    <div class="mn-col"><div class="mn-card"><h4>الالتزام بالخطة</h4><div class="mn-ap"><div><span>الإنجاز الفعلي</span><b>${pc(aA)}</b><u><i style="width:${(aA*100).toFixed(1)}%"></i></u></div><div><span>الإنجاز المخطط</span><b>${pc(aP)}</b><u><i class="p" style="width:${(aP*100).toFixed(1)}%"></i></u></div></div><p class="mn-nt">متوسط مرجّح بقيمة المشاريع التي بدأت أعمالها</p></div>
+      <div class="mn-kps g2 sm">${kpi("تتطلب متابعة",big(ar(off.length),"مشروع"),"","wn")}${kpi("تجاوزت تاريخ النهاية",big(ar(overdue.length),"مشروع"),"","dn")}${kpi("تنتهي خلال ٩٠ يوماً",big(ar(soon.length),"مشروع"))}${kpi("متوقفة",big(ar(stpN),"مشروع"),"","mt")}</div></div></div>
+    <p class="mn-nt c">منتظم: حيود حتى 15% · يحتاج متابعة: 15–25% · متأخر: 25–35% · متعثّر: أكثر من 35% · لم يبدأ: لم تبدأ أعماله</p>`,""));
+  /* 4) أداء القطاعات */
+  const sMax=Math.max(1,...secs.map(s=>s.v));
+  pages.push(pg("أداء القطاعات",`<div class="mn-card mn-sec"><div class="mn-sr h"><span>القطاع</span><span>القيمة</span><span>الإنجاز الفعلي مقابل المخطط</span><span>الفارق</span><span>الصرف</span><span>متابعة</span></div>
+    ${secs.map(s=>{ const df=Math.round((s.a-s.p)*100), cl=df<=-15?"dn":df<-5?"wn":"up"; return `<div class="mn-sr"><span class="l"><b>${esc(s.k)}</b><small>${ar(s.n)} مشروع</small></span><span class="v"><u><i style="width:${(s.v/sMax*100).toFixed(1)}%"></i></u><b>${M(s.v).t}</b></span>
+      <span class="b"><u><i style="width:${(s.a*100).toFixed(1)}%"></i><s style="inset-inline-start:${(s.p*100).toFixed(1)}%"></s></u><em>${pc(s.a)} <small>/ ${pc(s.p)}</small></em></span><span class="d ${cl}"><b dir="ltr">${df>0?"+":df<0?"−":""}${ar(Math.abs(df))}</b></span><span class="c">${pc(s.sp)}</span><span class="c">${s.off?`<b class="dn">${ar(s.off)}</b>`:"—"}</span></div>`; }).join("")}
+    <div class="mn-lg2"><span><i class="a"></i>الإنجاز الفعلي</span><span><i class="p"></i>المخطط</span><span>الفارق بالنقاط المئوية · الصرف من العقود القائمة</span></div></div>`,""));
+  /* 5) المشاريع التي تتطلب متابعة */
+  if(off.length){ const o2=off.slice().sort((a,b)=>(b.dev||0)-(a.dev||0)), ch=[]; for(let i=0;i<o2.length;i+=11) ch.push(o2.slice(i,i+11));
+    ch.forEach((L,ci)=>pages.push(pg(`المشاريع التي تتطلب متابعة${ch.length>1?` (${ar(ci+1)}/${ar(ch.length)})`:""}`,`<div class="mn-tw"><table class="mn-t"><thead><tr><th>المشروع</th><th>القطاع</th><th>المقاول</th><th>الإنجاز الفعلي / المخطط</th><th>الحيود</th><th>الحالة</th><th>النهاية</th></tr></thead><tbody>
+      ${L.map(r=>{ const p=r.p, c=MN_C[r.cat], plv=r.pl==null?0:Math.min(1,r.pl); return `<tr><td class="nm">${esc(p.name)}</td><td>${esc(p.sector||"")}</td><td class="sm">${esc(_dxTxt(p.contractor)||"—")}</td><td><div class="mn-ab"><u><i style="width:${((r.a||0)*100).toFixed(0)}%"></i><s style="inset-inline-start:${(plv*100).toFixed(0)}%"></s></u><em>${pc(r.a)} / ${pc(plv)}</em></div></td><td class="c"><b style="color:${c}" dir="ltr">${r.dev==null?"—":"−"+ar(Math.round(r.dev*100))+"%"}</b></td><td class="c"><span class="mn-st" style="--c:${c}">${DX_CAT[r.cat].l}</span></td><td class="c nw">${fmtDateTxt(endDateOf(p))}</td></tr>`; }).join("")}</tbody></table></div>`,"tablepage",`${_arPrj(off.length)}`))); }
+  /* 6) المواعيد */
+  if(overdue.length||soon.length){ const lst=(L,lbl,cls,fn,fn2)=>`<div class="mn-card mn-dl ${cls}"><h4>${lbl} <small>${_arPrj(L.length)}</small></h4>${L.length?L.slice(0,11).map(r=>`<div><span>${esc(_rxSnRB(r.p))}</span><em>${fn(r)}</em><small>الإنجاز ${pc(r.a)}</small></div>`).join("")+(L.length>11?`<p class="mn-nt">إضافة إلى ${_mnN(L.length-11,"مشروع","مشروع آخر","مشروعين آخرين","مشاريع أخرى","مشروعاً آخر",1)}</p>`:""):`<p class="mn-nt">لا يوجد</p>`}</div>`;
+    pages.push(pg("المواعيد: مشاريع تجاوزت النهاية ومشاريع تنتهي قريباً",`<div class="mn-g2">${lst(overdue.slice().sort((a,b)=>a.t.left-b.t.left),"تجاوزت تاريخ النهاية","dn",r=>`متجاوز ${ar(-r.t.left)} يوم`)}${lst(soon.slice().sort((a,b)=>a.t.left-b.t.left),"تنتهي خلال ٩٠ يوماً","up",r=>r.t.left<=0?"اليوم":`بعد ${ar(r.t.left)} يوم`)}</div>`,"")); }
+  /* 7) التشغيلية */
+  const opAvg=_avgQ(opP).a||0, opS=[["قيد التنفيذ",opRun,MN_C.ok],["منتهية",opFin,"#0B3B2A"],["لم تبدأ",opNs,MN_C.ns],["متوقفة",opStp,MN_C.stop]];
+  pages.push(pg("المشاريع التشغيلية",`<div class="mn-kps g3">${kpi("عدد المشاريع التشغيلية",big(ar(opN),"مشروع"))}${kpi("القيمة الإجمالية",big(M(opTotal).n,M(opTotal).u))}${kpi("متوسط الإنجاز الفعلي",big(pc(opAvg),""))}</div>
+    <div class="mn-g2 w2"><div class="mn-card"><h4>الحالة</h4>${opS.map(s=>`<div class="mn-hb"><span>${s[0]}</span><u><i style="width:${(s[1]/Math.max(1,opN)*100).toFixed(1)}%;background:${s[2]}"></i></u><b>${ar(s[1])}</b></div>`).join("")}</div>
+    <div class="mn-card"><h4>المشاريع وميزانيتها</h4>${opP.slice().sort((a,b)=>_vv(b)-_vv(a)).map(pp=>`<div class="mn-op"><span>${esc(pp.name)}</span><em>${esc(pp.status||"—")}</em><b>${M(_vv(pp)).t}</b></div>`).join("")}</div></div>`,""));
+  /* 8) التوزيع */
+  const dist=(t,L)=>{ const mN=Math.max(1,...L.map(x=>x[1].n)); return `<div class="mn-card"><h4>${t}</h4>${L.map(([k,a])=>`<div class="mn-hb d"><span>${esc(k)}</span><u><i style="width:${(a.n/mN*100).toFixed(1)}%"></i></u><b>${ar(a.n)}</b><em>${M(a.v).t}</em></div>`).join("")}</div>`; };
+  pages.push(pg("توزيع المشاريع حسب الحالة والقطاع",`<div class="mn-g2">${dist("حسب حالة المشروع",stRows)}${dist("حسب القطاع",secRows)}</div>`,""));
   pages.push(programMapSlide(monthLbl));
-  completedClosingPages(all,monthLbl).forEach(pg=>pages.push(pg));
-  stoppedDetailPages(all,monthLbl).forEach(pg=>pages.push(pg));
-  variationsPages(all,monthLbl).forEach(pg=>pages.push(pg));
+  /* الملاحق التفصيلية — بنفس بياناتها */
+  pages.push(divider("—","الملاحق التفصيلية","المشاريع المنتهية والمغلقة · المتوقفة · المغايرات · السعة الإنتاجية · سجل المشاريع · القطاعات · الصور"));
+  completedClosingPages(all,monthLbl).forEach(p=>pages.push(p));
+  stoppedDetailPages(all,monthLbl).forEach(p=>pages.push(p));
+  variationsPages(all,monthLbl).forEach(p=>pages.push(p));
   { const _pl=prodLinesPages(all,monthLbl); if(_pl) pages.push(_pl); }
   pages.push(`<section class="rpage light tablepage"><div class="rp-head"><i></i><span>تفاصيل جميع مشاريع البرنامج</span></div>
     <div class="rp-kpis two"><div class="rk"><div class="rk-n">${ar(total)}</div><div class="rk-l">إجمالي عدد المشاريع</div></div><div class="rk"><div class="rk-n">${fmtMs(tv)}</div><div class="rk-l">إجمالي قيمة العقود</div></div></div>
-    ${reportTableHTML(all,DEFAULT_COLS)}
-    <div class="rp-foot"><span>برنامج ريف · ${monthLbl}</span></div></section>`);
-  sectorDetailPages(secRows,monthLbl).forEach(pg=>pages.push(pg));
-  constructionImagePages(monthLbl).forEach(pg=>pages.push(pg));
+    ${reportTableHTML(all,DEFAULT_COLS)}${foot}</section>`);
+  sectorDetailPages(secRows,monthLbl).forEach(p=>pages.push(p));
+  constructionImagePages(monthLbl).forEach(p=>pages.push(p));
   PRINT_NAME=(REPORT_TITLE||"تقرير مشاريع برنامج ريف")+" - "+monthLbl;
   REPORT_CTX={title:REPORT_TITLE,cols:DEFAULT_COLS,projects:all,dim:'sector',dn:'القطاع',monthLbl,total,stopped,running,secRows:secRows.map(([k,a])=>[k,a.n]),top,tv,kind:null,name:null,isCustom:false,isProgram:true,finished:all.filter(isFinishedP),closing:all.filter(isClosingP)};
   IS_REPORT=true;
@@ -11422,8 +11458,13 @@ function programReport(){ RERENDER=()=>programReport(); WEEKLY_MODE=false; CUR_P
   const _kpiChkC=`<label class="rchk"><input type="checkbox" id="rShowKpis" ${SHOW_REPORT_KPIS?'checked':''} onchange="toggleReportKpis(this.checked)"><span>إظهار الكروت الإحصائية</span></label>`;
   const _editModeC=`<button class="rbedit rbedit-mode${REPORT_EDITING?' on':''}" id="rEditBtn" onclick="toggleReportEdit()" title="تحرير محتوى التقرير قبل التحميل (تغيير أرقام / حذف أقسام)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> <span id="rEditLbl">وضع التعديل</span></button>`;
   const controls=`<div class="rfilter noprint">${_kpiChkC}${reportBrandControls()}${_editModeC}<span class="rfl spacer">إجمالي المشاريع: ${ar(total)}</span><button class="rbedit wkfs" onclick="wkFullscreen()" title="عرض ملء الشاشة"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg> ملء الشاشة</button></div>`;
-  show(label("تقرير مشاريع برنامج ريف")+controls+`<div class="report wkreport${SHOW_REPORT_KPIS?'':' hide-kpis'}" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()" title="خروج"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg> خروج من ملء الشاشة</button>${pages.join("")}</div>`); }
-
+  show(label("تقرير مشاريع برنامج ريف")+controls+`<div class="report wkreport mn${SHOW_REPORT_KPIS?'':' hide-kpis'}" id="wkReport"><button class="wkfs-exit noprint" onclick="wkFullscreen()" title="خروج"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg> خروج من ملء الشاشة</button>${pages.join("")}</div>`);
+  try{ _mnNumber(); }catch(e){} }
+var MN_C={ok:"#1F6B4A",watch:"#D2A03A",late:"#D97B45",stumb:"#A8392C",stop:"#7E8A84",ns:"#CBD0C8",done:"#0B3B2A"};
+function _mnU(n,b,one,two,few,many){ n=Math.abs(+n||0); var r=n%100; return n===1?one:n===2?two:(r>=3&&r<=10)?few:many; }
+function _mnN(n,b,one,two,few,many,plain){ n=Math.abs(+n||0); if(n===1||n===2) return plain?(n===1?one:two):'<b>'+(n===1?one:two)+'</b>'; return (plain?ar(n):'<b>'+ar(n)+'</b>')+' '+_mnU(n,b,one,two,few,many); }
+function _mnMoney(v){ v=+v||0; var m=v/1e6, a=Math.abs(m), n, u; if(a>=1000){ n=(m/1000).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); u="مليار ريال"; } else if(a>=1){ n=m.toLocaleString("en-US",{maximumFractionDigits:a>=100?1:2}); u="مليون ريال"; } else { n=Math.round(v/1e3).toLocaleString("en-US"); u="ألف ريال"; } return {n:n,u:u,t:n+" "+u}; }
+function _mnNumber(){ var P=document.querySelectorAll("#wkReport.mn .rpage"); P.forEach(function(s,i){ var f=s.querySelector(".rp-foot"); if(f&&!f.querySelector(".mn-pn")){ var e=document.createElement("em"); e.className="mn-pn"; e.textContent=String(i+1); f.appendChild(e); } }); }
 /* ================= بطاقات المشاريع ================= */
 var PC={ codes:[], cover:"", imgs:3, conOnly:false, sector:"", ctx:null };
 function _pcIsCon(p){ return /انشاء|إنشاء|انشاءات|مباني|تشييد|مبان/.test(String((p&&p.ptype)||"")+" "+String((p&&p.name)||"")); }
@@ -12436,7 +12477,7 @@ async function buildWeeklyPptx(){
 
   // pre-fetch images
   const imgMap={};
-  await Promise.all(projects.map(async pj=>{ let us=[]; try{ if(typeof cldProjectImages==="function") us=(await cldProjectImages(pj.name))||[]; }catch(e){ us=[]; } if(!us.length) us=[pj.img1,pj.img2,pj.img3,pj.img4].map(driveImg).filter(Boolean); us=us.slice(0,4).map(u=>typeof _repSz==="function"?_repSz(u):u); imgMap[pj.code]=[]; for(const u of us){ try{ const d=await fetchImgData(u); if(d) imgMap[pj.code].push(d); }catch(e){} } }));
+  await Promise.all(projects.map(async pj=>{ let us=[]; try{ if(typeof cldProjectImages==="function") us=(await Promise.race([cldProjectImages(pj.name),new Promise(function(r){setTimeout(function(){r([]);},10000);})]))||[]; }catch(e){ us=[]; } if(!us.length) us=[pj.img1,pj.img2,pj.img3,pj.img4].map(driveImg).filter(Boolean); us=us.slice(0,4).map(u=>typeof _repSz==="function"?_repSz(u):u); imgMap[pj.code]=[]; for(const u of us){ try{ const d=await fetchImgData(u); if(d) imgMap[pj.code].push(d); }catch(e){} } }));
 
   projects.forEach(pj=>{
     const ev=wkEvals(pj);
@@ -12834,7 +12875,7 @@ async function buildReportPptx(){ const ctx=REPORT_CTX; if(!ctx||!window.PptxGen
       res(c.toDataURL("image/jpeg",0.92)); }catch(e){ res(src); } };
     im.onerror=()=>res(src); im.crossOrigin="anonymous"; im.src=src; }); }
   async function imgUrlsFor(pj){ let urls=[];
-    try{ if(typeof cldProjectImages==="function"){ urls=(await cldProjectImages(pj.name))||[]; } }catch(e){ urls=[]; }
+    try{ if(typeof cldProjectImages==="function"){ urls=(await Promise.race([cldProjectImages(pj.name),new Promise(function(r){setTimeout(function(){r([]);},10000);})]))||[]; } }catch(e){ urls=[]; }
     if(!urls||!urls.length) urls=[pj.img1,pj.img2,pj.img3,pj.img4].map(driveImg).filter(Boolean);
     return (urls||[]).slice(0,4); }
   async function imgSlide(heading,pj){ const urls=await imgUrlsFor(pj); if(!urls.length)return false;
@@ -23322,6 +23363,99 @@ function cmpReport(){ if(!CMP.a||!CMP.b) return simOpen(); try{ setNavActive("si
   try{ window.scrollTo(0,0); }catch(e){} }
 try{ window.simMode=simMode; window.cmpFile=cmpFile; window.cmpLive=cmpLive; window.cmpSwap=cmpSwap; window.cmpReport=cmpReport; window.cmpTbl=cmpTbl; }catch(e){}
 </script>
+<style id="mnCss">
+/* ===== تقرير برنامج ريف — الإصدار التنفيذي (هوية رسمية) ===== */
+.wkreport.mn{--mg:#0B3B2A;--mg2:#165A3E;--au:#B8975A;--au2:#D9C08A;--ink:#1D2A23;--mut:#6B7468;--ln:#E7E2D6;--pp:#FBFAF6}
+.wkreport.mn .rpage.light{background:var(--pp)!important;color:var(--ink)}
+#answer .wkreport.mn .rp-head,.wkreport.mn .rp-head{background:none!important;color:var(--mg)!important;padding:24px 36px 12px!important;font-size:21px!important;font-weight:900!important;letter-spacing:-.2px;position:relative;border:0!important;align-items:baseline}
+.wkreport.mn .rp-head i{display:none!important}
+.wkreport.mn .rp-head:after{content:"";position:absolute;inset-inline-start:36px;bottom:4px;width:54px;height:3px;border-radius:2px;background:var(--au)}
+.wkreport.mn .rp-head small,.wkreport.mn .rp-head .mn-k{font-size:12px;font-weight:800;color:var(--au);margin-inline-start:10px}
+.wkreport.mn .rp-foot{border-top:1px solid var(--ln)!important;color:#8B9288!important;font-size:10.5px!important;padding:10px 36px!important;justify-content:space-between!important}
+.wkreport.mn .rp-foot .mn-pn{font-style:normal;font-weight:900;color:var(--mg);font-size:11px;min-width:26px;height:22px;border-radius:11px;background:#F1EDE2;display:grid;place-items:center;padding:0 7px}
+.wkreport.mn .rpage{box-shadow:0 1px 2px rgba(11,59,42,.06),0 12px 32px rgba(11,59,42,.10)}
+/* الغلاف والفواصل */
+.wkreport.mn .rpage.cover{background:radial-gradient(120% 90% at 85% 0%,#1E5A40 0%,#0E3D2B 45%,#08291D 100%)!important}
+.wkreport.mn .rpage.cover:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 1px,transparent 1px 22px);pointer-events:none}
+.mn-cv{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:44px 64px 40px;z-index:1;color:#fff}
+.mn-cv .cv-brand{position:static!important;align-self:flex-start;margin:0!important}.mn-cv .cv-logo{height:54px!important}
+.mn-cv-t{display:flex;flex-direction:column;gap:10px;max-width:78%}.mn-cv-t em{font-style:normal;font-size:15px;font-weight:800;color:var(--au2);letter-spacing:.3px;display:flex;align-items:center;gap:12px}.mn-cv-t em:before{content:"";width:38px;height:2px;background:var(--au2)}
+.mn-cv-t h1{margin:0;font-size:46px;line-height:1.25;font-weight:900;letter-spacing:-.5px;color:#fff}.mn-cv-t span{font-size:17px;font-weight:700;color:#CFE0D6}
+.mn-cv-s{display:flex;align-items:stretch;gap:0;border-top:1px solid rgba(217,192,138,.35);padding-top:18px}.mn-cv-s div{display:flex;flex-direction:column;gap:2px;padding-inline-end:34px}.mn-cv-s i{width:1px;background:rgba(255,255,255,.14);margin-inline-end:34px}
+.mn-cv-s b{font-size:28px;font-weight:900;color:#fff;line-height:1.1}.mn-cv-s span{font-size:12px;font-weight:700;color:#B9CFC2}
+.mn-div .mn-dv{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#fff;padding:0 80px}.mn-dv em{font-style:normal;color:var(--au2);font-size:20px;font-weight:900}.mn-dv b{font-size:38px;font-weight:900}.mn-dv span{font-size:14px;color:#BFD3C7;font-weight:700;line-height:1.8;max-width:640px}
+.mn-dv:after{content:"";width:64px;height:3px;background:var(--au2);border-radius:2px;order:2}
+/* هيكل الصفحة */
+.mn-pg .mn-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:10px 36px 14px}
+.mn-card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px 18px;min-width:0;display:flex;flex-direction:column}
+.mn-card h4{margin:0 0 12px;font-size:13.5px;font-weight:900;color:var(--mg)}.mn-card h4 small{font-size:11px;color:var(--mut);font-weight:700;margin-inline-start:6px}
+.mn-g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}.mn-g2.w{grid-template-columns:1.05fr 1fr}.mn-g2.w2{grid-template-columns:1fr 1.5fr}.mn-col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.mn-nt{font-size:10.5px;color:#8B9288;margin:8px 0 0;line-height:1.6}.mn-nt.c{text-align:center;margin:0}
+/* KPIs */
+.mn-kps{display:grid;gap:12px}.mn-kps.g2{grid-template-columns:1fr 1fr}.mn-kps.g3{grid-template-columns:repeat(3,1fr)}
+.mn-kp{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:13px 16px;display:flex;flex-direction:column;gap:3px;position:relative;overflow:hidden}
+.mn-kp:before{content:"";position:absolute;top:0;inset-inline-start:16px;width:26px;height:3px;border-radius:0 0 3px 3px;background:var(--au)}
+.mn-kp>span{font-size:11.5px;font-weight:800;color:var(--mut)}.mn-kv{display:flex;align-items:baseline;gap:6px}.mn-kv b{font-size:30px;font-weight:900;color:var(--mg);line-height:1.15;letter-spacing:-.4px}.mn-kv small{font-size:12px;font-weight:800;color:#7E877C}
+.mn-kp>em{font-style:normal;font-size:11px;font-weight:700;color:#8B9288}.mn-kp.dn .mn-kv b{color:#A8392C}.mn-kp.wn .mn-kv b{color:#B8862A}.mn-kp.mt .mn-kv b{color:#6E7A74}
+.mn-kps.sm .mn-kv b{font-size:24px}.mn-kps.sm .mn-kp{padding:10px 14px}
+/* الملخص */
+.mn-ex{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;flex:1;min-height:0}.mn-exr{display:flex;flex-direction:column;gap:14px}
+.mn-msgs{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:2px}.mn-msgs h4{margin:0 0 6px;font-size:13.5px;font-weight:900;color:var(--mg)}
+.mn-msgs>div{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #F1EDE3}.mn-msgs>div:last-child{border-bottom:0}
+.mn-msgs em{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--mg);color:var(--au2);font-size:11.5px;font-weight:900;display:grid;place-items:center;margin-top:2px}
+.mn-msgs p{margin:0;font-size:13px;line-height:1.85;color:#2E3A33;font-weight:600}.mn-msgs p b{color:var(--mg);font-weight:900}
+.mn-strip{display:flex;height:34px;border-radius:9px;overflow:hidden;gap:2px}.mn-strip s{display:grid;place-items:center;text-decoration:none;min-width:4px}.mn-strip b{font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.mn-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:11px;font-weight:700;color:#4E5A52}.mn-lg span{display:flex;align-items:center;gap:6px}.mn-lg i{width:10px;height:10px;border-radius:3px}.mn-lg b{color:var(--ink)}
+/* المالي */
+.mn-fbar{display:flex;height:44px;border-radius:10px;overflow:hidden;gap:2px;margin:6px 0 16px}.mn-fbar s{display:grid;place-items:center;text-decoration:none;min-width:3px}.mn-fbar s b{font-size:12.5px;font-weight:900;color:#fff}.mn-fbar s:last-child b{color:#5C665E}
+.mn-fl{display:flex;flex-direction:column;gap:0}.mn-fl div{display:grid;grid-template-columns:12px 1fr auto 54px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1EDE3}.mn-fl div:last-child{border-bottom:0}
+.mn-fl i{width:12px;height:12px;border-radius:3px}.mn-fl span{font-size:12.5px;font-weight:800;color:#3B4740}.mn-fl b{font-size:15px;font-weight:900;color:var(--mg)}.mn-fl em{font-style:normal;font-size:11.5px;font-weight:800;color:#8B9288;text-align:left}
+.mn-gauge{position:relative;width:220px;margin:0 auto 4px}.mn-gauge svg{width:100%;display:block}.mn-gauge>div{position:absolute;inset:auto 0 2px;display:flex;flex-direction:column;align-items:center}.mn-gauge b{font-size:28px;font-weight:900;color:var(--mg);line-height:1}.mn-gauge span{font-size:11px;font-weight:700;color:var(--mut)}
+.mn-kvs div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #ECE7DB;font-size:12px}.mn-kvs div:last-child{border-bottom:0}.mn-kvs span{color:#4E5A52;font-weight:700}.mn-kvs b{color:var(--mg);font-weight:900;white-space:nowrap}
+.mn-kvs .hl{background:#F2F7F3;border-radius:9px;padding:8px 10px;margin-top:4px;border:0}
+/* الجدول الزمني */
+.mn-dn{flex-direction:row!important;align-items:center;gap:18px}.mn-dw{position:relative;width:200px;flex:none}.mn-dw svg{width:100%;display:block}.mn-dw>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.mn-dw b{font-size:34px;font-weight:900;color:var(--mg);line-height:1}.mn-dw span{font-size:12px;font-weight:700;color:var(--mut)}
+.mn-cl{flex:1;display:flex;flex-direction:column}.mn-cl div{display:grid;grid-template-columns:12px 1fr 34px 46px;grid-template-rows:auto auto;column-gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #F1EDE3}.mn-cl div:last-child{border-bottom:0}
+.mn-cl i{width:12px;height:12px;border-radius:50%;grid-row:span 2}.mn-cl span{font-size:12.5px;font-weight:800;color:var(--ink)}.mn-cl b{font-size:16px;font-weight:900;color:var(--mg);text-align:center}.mn-cl em{font-style:normal;font-size:11px;font-weight:800;color:#8B9288;text-align:left}.mn-cl small{grid-column:2/5;font-size:10.5px;color:#8B9288;font-weight:700}
+.mn-ap{display:flex;flex-direction:column;gap:12px}.mn-ap div{display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:10px}.mn-ap span{font-size:12px;font-weight:800;color:#4E5A52}.mn-ap b{order:3;font-size:18px;font-weight:900;color:var(--mg);text-align:left}
+.mn-ap u{display:block;height:12px;border-radius:7px;background:#F0ECE2;overflow:hidden;text-decoration:none}.mn-ap u i{display:block;height:100%;border-radius:7px;background:var(--mg)}.mn-ap u i.p{background:var(--au)}
+/* القطاعات */
+.mn-sec{flex:1;justify-content:space-between}.mn-sr{display:grid;grid-template-columns:150px 1.1fr 1.5fr 62px 62px 58px;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid #F1EDE3}
+.mn-sr.h{padding:0 0 8px;border-bottom:1.5px solid #E2DCCD}.mn-sr.h span{font-size:10.5px;font-weight:800;color:#8B9288}.mn-sr.h span:nth-child(n+4){text-align:center}
+.mn-sr .l b{display:block;font-size:13px;font-weight:900;color:var(--ink)}.mn-sr .l small{font-size:10.5px;color:#8B9288;font-weight:700}
+.mn-sr .v{display:flex;align-items:center;gap:8px}.mn-sr .v u{flex:1;height:8px;border-radius:5px;background:#F0ECE2;overflow:hidden;text-decoration:none}.mn-sr .v u i{display:block;height:100%;background:#C9B48A;border-radius:5px}.mn-sr .v b{font-size:11.5px;font-weight:900;color:#4E5A52;white-space:nowrap;min-width:86px}
+.mn-sr .b{display:flex;align-items:center;gap:10px}.mn-sr .b u,.mn-ab u{flex:1;position:relative;height:12px;border-radius:7px;background:#F0ECE2;text-decoration:none}.mn-sr .b u i,.mn-ab u i{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:7px;background:var(--mg)}
+.mn-sr .b u s,.mn-ab u s{position:absolute;top:-4px;bottom:-4px;width:3px;margin-inline-start:-1.5px;border-radius:2px;background:var(--au);text-decoration:none}
+.mn-sr .b em,.mn-ab em{font-style:normal;font-size:12px;font-weight:900;color:var(--mg);white-space:nowrap;min-width:78px}.mn-sr .b em small{color:#8B9288;font-weight:700}
+.mn-sr .d,.mn-sr .c{text-align:center;font-size:12.5px;font-weight:800;color:#4E5A52}.mn-sr .d b{font-size:13px;font-weight:900}.mn-sr .d.up b{color:#1F6B4A}.mn-sr .d.wn b{color:#B8862A}.mn-sr .d.dn b,.mn-sr .c b.dn{color:#A8392C}
+.mn-lg2{display:flex;gap:16px;align-items:center;font-size:10.5px;font-weight:700;color:#8B9288;padding-top:8px}.mn-lg2 span{display:flex;align-items:center;gap:6px}.mn-lg2 i{width:14px;height:8px;border-radius:4px;background:var(--mg)}.mn-lg2 i.p{width:3px;height:12px;background:var(--au)}
+/* جدول المتابعة */
+.mn-tw{background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.mn-t{width:100%;border-collapse:collapse;font-size:11.5px}.mn-t th{background:var(--mg);color:#fff;font-weight:800;font-size:11px;padding:10px 10px;text-align:right;white-space:nowrap;border-bottom:2px solid var(--au)}
+.mn-t td{padding:8px 10px;border-bottom:1px solid #F1EDE3;color:var(--ink);vertical-align:middle}.mn-t tbody tr:nth-child(even) td{background:#FCFBF7}.mn-t tbody tr:last-child td{border-bottom:0}
+.mn-t td.nm{font-weight:800;max-width:300px;line-height:1.5}.mn-t td.sm{font-size:10.5px;color:#5E6A62;max-width:150px}.mn-t td.c{text-align:center}.mn-t td.nw{white-space:nowrap}
+.mn-ab{display:flex;align-items:center;gap:8px;min-width:170px}.mn-ab u{height:9px}.mn-ab em{font-size:10.5px;min-width:64px}
+.mn-st{display:inline-block;font-size:10.5px;font-weight:900;color:var(--c);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,#fff);white-space:nowrap}
+/* المواعيد */
+.mn-dl>div{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;padding:6px 0;border-bottom:1px solid #F3EFE6}.mn-dl>div:last-of-type{border-bottom:0}
+.mn-dl>div span{font-size:11.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-dl>div em{font-style:normal;font-size:10.5px;font-weight:900;padding:2px 9px;border-radius:999px;align-self:center;grid-row:span 2;white-space:nowrap}
+.mn-dl.dn>div em{background:#FBEAE6;color:#A8392C}.mn-dl.up>div em{background:#EAF3EE;color:#1F6B4A}.mn-dl>div small{font-size:10px;color:#8B9288;font-weight:700}
+.mn-dl.dn h4{color:#A8392C}.mn-dl.up h4{color:#1F6B4A}
+/* التشغيلية والتوزيع */
+.mn-hb{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;padding:7px 0}.mn-hb.d{grid-template-columns:130px 1fr 34px 110px;padding:5px 0;border-bottom:1px solid #F5F2EA}
+.mn-hb span{font-size:12px;font-weight:800;color:#3B4740;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-hb u{display:block;height:11px;border-radius:6px;background:#F0ECE2;overflow:hidden;text-decoration:none}.mn-hb u i{display:block;height:100%;border-radius:6px;background:var(--mg2)}
+.mn-hb b{font-size:13px;font-weight:900;color:var(--mg);text-align:center}.mn-hb em{font-style:normal;font-size:11px;font-weight:800;color:#8B9288;text-align:left;white-space:nowrap}
+.mn-op{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #F1EDE3}.mn-op:last-child{border-bottom:0}.mn-op span{font-size:12px;font-weight:800;color:var(--ink);line-height:1.6}.mn-op em{font-style:normal;font-size:10.5px;font-weight:800;color:#6B7468;background:#F3F0E8;border-radius:999px;padding:2px 9px;white-space:nowrap}.mn-op b{font-size:12.5px;font-weight:900;color:var(--mg);white-space:nowrap}
+/* الصفحات التفصيلية الموروثة: توحيد الهوية */
+.wkreport.mn .rk{background:#fff!important;border:1px solid var(--ln)!important;border-radius:14px!important;position:relative}.wkreport.mn .rk-n{color:var(--mg)!important;font-weight:900}
+.wkreport.mn .rtable th,.wkreport.mn table.ptable th{background:var(--mg)!important;border-bottom:2px solid var(--au)}
+.wkreport.mn .rp-box{background:#fff;border-color:var(--ln)!important;border-radius:14px}
+body[data-theme="dark"] .wkreport.mn .rpage.light{background:var(--pp)!important;color:var(--ink)!important}
+.mn-col>.mn-kps,.mn-exr>.mn-kps{flex:1;grid-auto-rows:1fr}.mn-kp{justify-content:center}
+.mn-col>.mn-kps .mn-kp,.mn-exr>.mn-kps .mn-kp{align-items:center;text-align:center;gap:6px}.mn-col>.mn-kps .mn-kp:before,.mn-exr>.mn-kps .mn-kp:before{inset-inline-start:calc(50% - 13px)}.mn-exr>.mn-kps .mn-kv b{font-size:44px}.mn-col>.mn-kps .mn-kv b{font-size:38px}.mn-col>.mn-kps .mn-kp>span,.mn-exr>.mn-kps .mn-kp>span{font-size:13px}
+@media(max-width:760px){.mn-exr>.mn-kps .mn-kv b,.mn-col>.mn-kps .mn-kv b{font-size:28px}}
+@media screen and (max-width:760px){ .mn-pg .mn-body{padding:8px 14px} .mn-pg .mn-body>*{min-width:0} }
+</style>
 <style id="cmpCss">
 .sim-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
 .sim-tabs button{display:flex;align-items:center;gap:12px;text-align:right;padding:14px 16px;border:1.5px solid #E1E8E3;border-radius:14px;background:#fff;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
