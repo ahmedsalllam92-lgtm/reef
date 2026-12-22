@@ -333,7 +333,7 @@ export default async (req) => {
         const ps = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean);
         return J(200, { ok: true, label: r.label, exp: r.exp, g: sc.g, team: ent.name, kind: ent.kind, r: ent.r, ll: bLL, place: ent.kind === "office" ? (ent.place || sc.place || "") : "", by: sc.by || "",
           names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), projects: prjs.map(x => ({ c: x.c, n: x.n, ll: x.ll || null, rg: (attRegFind(x.rg) || {}).n || "" })), day: attDay(), today, sch: attSch(ent) }); }
-      /* كاليندر الحضور في الرابط: سجلات جهة الرابط فقط لشهر واحد — بدون صور ولا إحداثيات ولا أسباب الأعذار */
+      /* تقويم الحضور في الرابط: سجلات جهة الرابط فقط لشهر واحد — بدون صور ولا إحداثيات ولا أسباب الأعذار */
       if (d.action === "att_cal") { const mon = String(d.mon || ""), cur = attDay().slice(0, 7); if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(mon) || mon > cur) return J(400, { ok: false, error: "شهر غير صالح" });
         const { blobs } = await A.list({ prefix: "r_" + mon.replace("-", "") });
         const L = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(x => x && x.g === sc.g)
