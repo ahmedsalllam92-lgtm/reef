@@ -13879,7 +13879,7 @@ function pfApply(){ var R=PF_PENDING; if(!R) return; try{ if(window._STG_PENDING
   try{ if(typeof cldInvalidate==="function") cldInvalidate(); }catch(e){}
   try{ renderFooter(typeof SHEET_CSV_URL!=="undefined"&&!!SHEET_CSV_URL); }catch(e){}
   try{ var st=document.querySelector(".side-stat b"); if(st) st.textContent=ar(DATA.length); }catch(e){}
-  pfOpen(); var o=document.getElementById("pfOut"); if(o){ var _ho=DATA.filter(isClosingP), _fn=DATA.filter(isFinishedP); o.innerHTML='<div class="pf-msg ok">✓ تم اعتماد المحفظة — '+_arPrj(DATA.length)+' · '+ar(_fn.length)+' منتهية · '+ar(_ho.length)+' جاري تسليمها وإغلاقها ('+_dxM(_ho.reduce(function(a,p){ return a+_dxBase(p); },0))+'). كل الشاشات والتقارير تعمل الآن على البيانات الجديدة.</div>'; } }
+  pfOpen(); var o=document.getElementById("pfOut"); if(o){ var _ho=DATA.filter(isClosingP), _fn=DATA.filter(isFinishedP); o.innerHTML='<div class="pf-msg ok">✓ تم اعتماد المحفظة — '+_arPrj(DATA.length)+' · '+ar(_fn.length)+' منتهية · '+ar(_ho.length)+' جاري تسليمها وإغلاقها ('+_dxM(_ho.reduce(function(a,p){ return a+_dxBase(p); },0))+'). كل الشاشات والتقارير تعمل الآن على البيانات الجديدة.</div>'; } try{ AT.prjSent=1; AT.cList=null; _pfLocSync(); }catch(e){} }
 function pfRevert(){ if(!confirm("الرجوع إلى "+_pfSrcName()+" وإلغاء المحفظة المرفوعة؟")) return;
   try{ localStorage.removeItem(PF_KEY); }catch(e){} PF=null; DATA=capPlannedData(SNAPSHOT.map(function(x){ return Object.assign({},x); }));
   try{ renderFooter(typeof SHEET_CSV_URL!=="undefined"&&!!SHEET_CSV_URL); }catch(e){}
@@ -16693,8 +16693,8 @@ function shSyncCheck(){ var el=document.getElementById("shSync"); if(!el) return
       +'<button class="mt-btn" onclick="shSyncNow()">مزامنة الآن</button></div>'; })
   .catch(function(e){ el.innerHTML='<div class="sh-sy bad"><b>⚠ تعذّر التحقق من المزامنة</b><span>'+esc((e&&e.message)||"")+'</span></div>'; }); }
 function shSyncNow(){ var el=document.getElementById("shSync"); if(el) el.innerHTML='<span class="sh-sy">● جارٍ رفع آخر بيانات لروابط العرض…</span>';
-  var a=(typeof PF!=="undefined"&&PF&&PF.data&&PF.data.length)?_pfPush(true):null, b=Object.keys(_peLoad()).length?_pePush(true):null;
-  Promise.all([a,b]).then(function(){ setTimeout(shSyncCheck,400); }); }
+  var a=(typeof PF!=="undefined"&&PF&&PF.data&&PF.data.length)?_pfPush(true):null, b=Object.keys(_peLoad()).length?_pePush(true):null, c=a?_atPrjSync(true).catch(function(){}):null;
+  Promise.all([a,b,c]).then(function(){ setTimeout(shSyncCheck,400); }); }
 function _shMsg(m,bad){ var e=document.getElementById("shMsg"); if(e) e.innerHTML=m?('<span class="mst '+(bad?"warn":"ok")+'">'+m+'</span>'):""; }
 function _shList(h){ var e=document.getElementById("shList"); if(e) e.innerHTML=h; }
 function _shDur(ms){ var m=Math.round((ms||0)/60000); if(m<1) return "أقل من دقيقة"; if(m<60) return ar(m)+" دقيقة"; var h=Math.floor(m/60), r=m%60; return ar(h)+" ساعة"+(r?" و"+ar(r)+" دقيقة":""); }
@@ -29642,6 +29642,7 @@ body[data-theme="dark"] .at-mk>div,body[data-theme="dark"] .at-mt-w{background:#
 body[data-theme="dark"] .at-ck button,body[data-theme="dark"] .at-free span{background:#14222A;border-color:rgba(205,228,217,.1)}
 .at-strip i.x,.at-lg i.x{background:#F4F2EE}
 .at-stp{text-decoration:none;color:#A3362B;font-weight:800}
+#pfLoc{margin-top:10px}#pfLoc summary{cursor:pointer;font-weight:800;margin-top:8px}#pfLoc ul{margin:4px 0 0;padding-inline-start:20px;font-weight:600}#pfLoc .fv-b{margin-top:8px}
 .at-cw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;margin:4px 0 12px;border-radius:14px;background:#FDF6E6;border:1px solid #EBD9AE;color:#6B4A10;font-size:13px}.at-cw .fv-b{margin-inline-start:auto}.at-uc{font-size:12px;font-weight:700;color:var(--h-mut)}#aeCnW[hidden]{display:none}body[data-theme="dark"] .at-cw{background:#2B2616;border-color:#5A4A22;color:#EBD9AE}
 .at-ck{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:900px){.at-ck{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -29706,7 +29707,7 @@ function attOpen(){ if(CONS) return _acOpen(); RERENDER=null; ANSWER_TITLE=""; P
 function _atTab(t){ AT.tab=t; document.querySelectorAll("#atTabs button").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-t")===t); }); _atRender(); }
 function _atLoad(all){ if(all){ AT.cList=null; AT.mList=null; } var k=_shKey(), q=[_shareApi({action:"att_list",key:k,from:AT.day,to:AT.day,photos:1}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر تحميل السجل"); AT.list=j.list||[]; AT.exc=j.exc||[]; })];
   if(all||!AT.people.length) q.push(_shareApi({action:"att_people",key:k}).then(function(j){ if(j&&j.ok){ AT.people=j.list||[]; _atSetEnts(j.ents); } }));
-  if(!AT.prjSent){ AT.prjSent=1; _atPrjSync(); }
+  if(!AT.prjSent){ AT.prjSent=1; _atPrjSync().catch(function(){ AT.prjSent=0; }); }
   if(all||!AT.links.length) q.push(_shareApi({action:"list",key:k}).then(function(j){ AT.links=((j&&j.links)||[]).filter(function(l){ return l.scope&&l.scope.v==="att"; }); }));
   return Promise.all(q).then(_atRender).catch(function(e){ var b=document.getElementById("atBody"); if(b) b.innerHTML='<div class="lc-bad">⚠ '+_atE(e.message)+'</div>'; }); }
 /* تحديث تلقائي: كل 30 ثانية يفحص السجل بدون صور، ولا يعيد الرسم إلا إذا سجّل أحد شيئاً جديداً */
@@ -30014,13 +30015,28 @@ function _atLinkNew(btn){ var g=function(i){ return (document.getElementById(i)|
     .catch(function(e){ btn.disabled=false; msg("⚠ "+_atE(e.message)); }); }
 /* مواقع المشاريع من المحفظة (الإحداثيات الدقيقة فقط) → تُرسل للخادم ليتحقق منها عند التسجيل */
 function _atPrjLL(p){ try{ if(typeof _gmLL==="function"){ var x=_gmLL(p); if(x&&!x.approx) return [+x.ll[0],+x.ll[1]]; } }catch(e){} try{ if(typeof _gmParse==="function"){ var r=_gmParse(p.coords)||_gmParse(p.location); if(r) return r; } }catch(e){} return null; }
-function _atPrjSync(){ try{ if(typeof _shareApi!=="function") return; var P=(DATA||[]).filter(function(p){ var st=""; try{ st=_geoNowSt(p); }catch(e){} return st!=="tender"; }); if(!P.length) return;
-  var fix=_shareApi({action:"geo_fix_get"}).then(function(j){ if(j&&j.ok&&j.fix&&typeof GM_FIX!=="undefined") GM_FIX=j.fix; }).catch(function(){});
-  var res=fix.then(function(){ if(typeof _gmLinks!=="function"||typeof GM_GEO==="undefined") return; var need=[]; P.forEach(function(p){ if(_atPrjLL(p)) return; _gmLinks(p).forEach(function(u){ var g=GM_GEO[u]; if((!g||(!g.ll&&Date.now()-(g.at||0)>864e5))&&need.indexOf(u)<0) need.push(u); }); }); if(!need.length) return;
-    var B=[]; for(var i=0;i<need.length;i+=20) B.push(need.slice(i,i+20));
-    var run=function(){ var b=B.shift(); if(!b) return Promise.resolve(); return _shareApi({action:"geo_resolve",urls:b}).then(function(j){ if(j&&j.ok&&j.res) Object.keys(j.res).forEach(function(u){ GM_GEO[u]={ll:j.res[u],at:Date.now()}; }); try{ localStorage.setItem("gm_geo2",JSON.stringify(GM_GEO)); }catch(e){} }).catch(function(){}).then(run); };
-    return run(); });
-  res.then(function(){ var L=P.map(function(p){ return {c:String(p.code),n:String(p.alias||p.name||p.code),ll:_atPrjLL(p),rg:String(p.region||"")}; }); return _shareApi({action:"att_prj_put",key:_shKey(),list:L}); }).catch(function(){}); }catch(e){} }
+/* موقع المشروع كما في ملف المحفظة (بدون التصحيح اليدوي من الخريطة — الخادم يطبّقه) */
+function _atPrjXL(p){ var r=null; try{ r=_gmParse(p.coords)||_gmParse(p.location); if(!r) _gmLinks(p).some(function(u){ var g=GM_GEO[u]; if(g&&g.ll) r=[+g.ll[0],+g.ll[1]]; return !!r; }); }catch(e){} return r; }
+/* مزامنة المواقع مع روابط الحضور: مع كل رفع للمحفظة، ومع فتح صفحة الحضور */
+function _atPrjSync(force){ try{ if(typeof _shareApi!=="function"||!_shKey()||(typeof SHARE!=="undefined"&&SHARE&&SHARE.token)) return Promise.resolve(null); var at=(typeof PF!=="undefined"&&PF&&PF.at)||"", P=(DATA||[]).filter(function(p){ var st=""; try{ st=_geoNowSt(p); }catch(e){} return p&&p.code&&st!=="tender"; }); if(!P.length) return Promise.resolve(null);
+  var need=[]; P.forEach(function(p){ if(_atPrjXL(p)) return; _gmLinks(p).forEach(function(u){ if(need.indexOf(u)<0) need.push(u); }); });
+  var B=[]; for(var i=0;i<need.length;i+=20) B.push(need.slice(i,i+20));
+  var run=function(){ var b=B.shift(); if(!b) return Promise.resolve(); return _shareApi({action:"geo_resolve",key:_shKey(),retry:1,urls:b}).then(function(j){ if(j&&j.ok&&j.res) Object.keys(j.res).forEach(function(u){ GM_GEO[u]={ll:j.res[u],at:Date.now()}; }); try{ localStorage.setItem("gm_geo2",JSON.stringify(GM_GEO)); }catch(e){} }).catch(function(){}).then(run); };
+  return run().then(function(){ var bad=[], no=[], L=P.map(function(p){ var ll=_atPrjXL(p), lk=_gmLinks(p).length>0, o={c:String(p.code),n:String(p.alias||p.name||p.code),ll:ll,rg:String(p.region||""),k:String(p.coords||"").trim()+"|"+String(p.location||"").trim(),w:!ll&&lk?1:0}; if(!ll) (lk?bad:no).push({c:o.c,n:o.n,st:_geoNowSt(p),t:p.ptype||""}); return o; });
+    return _shareApi({action:"att_prj_put",key:_shKey(),at:at,force:!!force,list:L}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر التحديث"); if(j.fix){ GM_FIX=j.fix; try{ localStorage.setItem("gm_fix",JSON.stringify(GM_FIX)); }catch(e){} } j.bad=bad.filter(function(x){ return !GM_FIX[x.c]; }); j.no=no.filter(function(x){ return !GM_FIX[x.c]&&x.st==="run"&&/إنشاء/.test(x.t); }); return j; }); }); }catch(e){ return Promise.reject(e); } }
+/* نتيجة تحديث المواقع بعد رفع المحفظة */
+function _pfLocSync(){ var o=document.getElementById("pfOut"); if(!_shKey()) return; var box=document.createElement("div"); box.id="pfLoc"; box.className="pf-msg"; box.innerHTML="● جارٍ تحديث مواقع المشاريع في روابط الحضور…"; if(o) o.appendChild(box);
+  var nm=function(x){ return '<li><b dir="ltr">'+_atE(x.c)+'</b> '+_atE(x.n)+(x.m!=null?' — '+_atE(_atM(x.m)):'')+'</li>'; }, sec=function(t,L){ return L.length?'<details'+(L.length<=6?' open':'')+'><summary>'+t+' ('+_atN(L.length)+')</summary><ul>'+L.map(nm).join("")+'</ul></details>':''; };
+  _atPrjSync().then(function(j){ if(!j) return box.remove(); if(j.kept){ box.className="pf-msg warn"; box.innerHTML="⚠ لم تتغيّر مواقع روابط الحضور: توجد نسخة أحدث من المحفظة رُفعت من جهاز آخر."; return; }
+    box.className="pf-msg ok"; box.innerHTML='✓ مواقع المشاريع تحدّثت في روابط الحضور — '+_atN(j.ll)+' من '+_atN(j.n)+' لها إحداثيات.'
+      +(j.changed.length?sec("مواقع تغيّرت، ومقدار التغيير",j.changed):'<div>لم يتغيّر موقع أي مشروع عن النسخة السابقة.</div>')
+      +sec("⚠ رابط موقع لم نتمكن من قراءته — اكتب الإحداثيات في الملف",j.bad)+sec("مشاريع إنشائية قائمة بدون إحداثيات — تُقبل داخل المنطقة فقط",j.no)
+      +(j.fixed.length?sec("⚠ عليها تصحيح يدوي من الخريطة يختلف عن الملف، والتصحيح هو المطبّق",j.fixed)+'<button class="fv-b" onclick="_pfLocUse(this)">اعتماد موقع الملف لهذه المشاريع</button>':''); box._fx=j.fixed.map(function(x){ return x.c; }); })
+    .catch(function(e){ box.className="pf-msg warn"; box.innerHTML='✕ لم تتحدّث مواقع روابط الحضور: '+_atE((e&&e.message)||"تعذّر الاتصال")+' <button class="fv-b" onclick="this.parentNode.remove();_pfLocSync()">إعادة المحاولة</button>'; }); }
+function _pfLocUse(b){ var box=document.getElementById("pfLoc"), C=(box&&box._fx||[]).slice(); if(!C.length||!confirm("اعتماد الموقع الموجود في الملف وإلغاء التصحيح اليدوي لعدد "+C.length+" مشروع؟")) return; b.disabled=true;
+  var run=function(){ var c=C.shift(); if(!c) return Promise.resolve(); return _shareApi({action:"geo_fix_put",key:_shKey(),code:c,ll:null}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||""); return run(); }); };
+  run().catch(function(){}).then(function(){ box.remove(); _pfLocSync(); }); }
+try{ window._pfLocSync=_pfLocSync; window._pfLocUse=_pfLocUse; }catch(e){}
 function _atEntEdit(g){ var E=AT.ents||[], en=g?_atEnt(g):{g:Math.max.apply(null,E.map(function(x){ return x.g; }).concat([0]))+1,name:"",kind:"project",r:AT_R_DEF,ll:null,place:""}; if(!en) return;
   var old=document.getElementById("atEM"); if(old) old.remove(); var m=document.createElement("div"); m.id="atEM"; m.setAttribute("dir","rtl"); m.onclick=function(e){ if(e.target===m) m.remove(); };
   m.innerHTML='<div class="at-em"><header><b>'+(g?'إعدادات الجهة':'إضافة جهة')+'</b><button onclick="document.getElementById(\'atEM\').remove()">✕</button></header>'
@@ -30122,6 +30138,9 @@ function _atcNameHint(){ var v=((document.getElementById("atcN")||{}).value||"")
   var known=(ATC.info.names||[]).some(function(n){ return n===v; }); ATC.known=known;
   h.innerHTML=!v?'':(known?'<u class="ok">✓ مسجّل — سيُطابق وجهك بصورتك المسجّلة</u>':(v.length>=3?'<u class="nw">موظف جديد — تسجيل أول</u>':''));
   _atcLocShow(); }
+/* تحديث مواقع المشاريع والنطاق لصفحة مفتوحة من قبل (بعد تعديل الموقع في المحفظة) */
+function _atcSync(){ if(!ATC.info||!ATC.tok||ATC.syncing||Date.now()-(ATC.infoAt||0)<8000) return; ATC.syncing=1; _shareApi({action:"att_info",token:ATC.tok,name:_atcName0()}).then(function(I){ if(!I||!I.ok||!ATC.info) return; ATC.infoAt=Date.now(); ATC.info.projects=I.projects; ATC.info.r=I.r; if(document.getElementById("atcLH")&&ATC.pos){ _atcPrjFill(); _atcLocShow(); } }).catch(function(){}).then(function(){ ATC.syncing=0; }); }
+document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") _atcSync(); });
 function _atcPrjFill(){ var sel=document.getElementById("atcP"), I=ATC.info; if(!sel||!I.projects) return; var cur=sel.value, here=ATC.pos?[ATC.pos.latitude,ATC.pos.longitude]:null;
   var L=I.projects.map(function(p){ return {c:p.c,n:p.n,ll:p.ll,rg:p.rg,d:(here&&p.ll)?_atcDist(here,p.ll):null}; });
   L.sort(function(a,b){ return (a.d==null?1e12:a.d)-(b.d==null?1e12:b.d)||String(a.n).localeCompare(String(b.n),"ar"); });
@@ -30139,7 +30158,7 @@ function _atcLocShow(){ var h=document.getElementById("atcLH"), s=document.getEl
   else { var nt=""; if(I.kind==="project"){ var c=(document.getElementById("atcP")||{}).value, pj=(I.projects||[]).filter(function(x){ return x.c===c; })[0];
       if(pj&&!pj.ll) nt=pj.rg&&!/المملكة|جميع/.test(pj.rg)?'<br><small class="at-nt">المشروع بدون إحداثيات محددة — يُقبل موقعك إذا كان داخل منطقة '+_atE(pj.rg)+'</small>':'<br><small class="at-nt">المشروع بدون إحداثيات محددة ولا منطقة واحدة — يُسجَّل موقعك الحالي مع الحضور للمراجعة</small>'; }
     h.innerHTML='<u class="ok">✓ تم تحديد الموقع</u>'+nt; s.classList.add("done"); } }
-function _atcLoc(){ var h=document.getElementById("atcLH"), s=document.getElementById("atcS2"), I=ATC.info;
+function _atcLoc(){ _atcSync(); var h=document.getElementById("atcLH"), s=document.getElementById("atcS2"), I=ATC.info;
   if(!navigator.geolocation){ ATC.posErr="المتصفح لا يدعم تحديد الموقع"; if(h) h.textContent=ATC.posErr; return; }
   navigator.geolocation.getCurrentPosition(function(p){ ATC.pos=p.coords; ATC.posErr=""; if(!h) return; _atcPrjFill(); _atcLocShow(); },
     function(e){ ATC.pos=null; ATC.posErr=e&&e.code===1?"يلزم السماح بالوصول إلى الموقع":"تعذّر تحديد موقعك"; if(h) h.innerHTML='<u class="bad">'+_atE(ATC.posErr)+'</u> <a onclick="_atcLoc()">إعادة المحاولة</a>'; if(s) s.classList.add("bad"); },
@@ -30195,7 +30214,7 @@ function _atcShowToday(){ var I=ATC.info; _atcStop(); if(I&&I.today) _atcDone({a
     if(location.protocol==="file:"){ _atcFail("الرابط يعمل على الموقع المنشور فقط",""); return; }
     _shareApi({action:"check",kind:"att",token:ATC.tok,count:1,dev:(typeof _shDev==="function"?_shDev():""),ua:(typeof _shUA==="function"?_shUA():"")}).then(function(j){
       if(!j||!j.ok) return _atcFail(j&&j.why==="expired"?"انتهت صلاحية هذا الرابط":(j&&j.why==="revoked"?"تم إيقاف هذا الرابط":"الرابط غير صالح"));
-      return _shareApi({action:"att_info",token:ATC.tok,name:_atcName0()}).then(function(I){ if(!I||!I.ok) return _atcFail("الرابط غير صالح"); ATC.info=I; document.getElementById("atcTabs").hidden=false; if(I.today) return _atcShowToday(); _atcForm(); }); })
+      return _shareApi({action:"att_info",token:ATC.tok,name:_atcName0()}).then(function(I){ if(!I||!I.ok) return _atcFail("الرابط غير صالح"); ATC.info=I; ATC.infoAt=Date.now(); document.getElementById("atcTabs").hidden=false; if(I.today) return _atcShowToday(); _atcForm(); }); })
     .catch(function(){ _atcFail("تعذّر الاتصال","تحقق من الإنترنت ثم أعد فتح الرابط."); }); };
   if(document.body) go(); else document.addEventListener("DOMContentLoaded",go); })();
 try{ window._atcView=_atcView; window._atcCalNav=_atcCalNav; window._atcCalPick=_atcCalPick; window._atcCalDay=_atcCalDay; window._atcShowToday=_atcShowToday; window._atcForm=_atcForm; window._atcLocShow=_atcLocShow; window._atcGo=_atcGo; window._atcLoc=_atcLoc; window._atcNameHint=_atcNameHint; window._atcNamePick=_atcNamePick; }catch(e){}

@@ -408,7 +408,7 @@ export default async (req) => {
       const G = geoStore(), out = {}; let i = 0;
       const work = async () => { while (i < urls.length) { const u = urls[i++], k = "g2_" + crypto.createHash("sha1").update(u).digest("hex");
         let c = await G.get(k, { type: "json" }).catch(() => null);
-        if (!c || (!c.ll && Date.now() - c.at > 3 * DAY)) { let ll = null; try { ll = await geoResolve(u); } catch (e) {} c = { ll, at: Date.now() }; await G.setJSON(k, c).catch(() => {}); }
+        if (!c || (!c.ll && Date.now() - c.at > (d.retry && ADM ? 6e4 : 3 * DAY))) { let ll = null; try { ll = await geoResolve(u); } catch (e) {} c = { ll, at: Date.now() }; await G.setJSON(k, c).catch(() => {}); }
         out[u] = c.ll || null; } };
       await Promise.all([work(), work(), work(), work(), work(), work()]);
       return J(200, { ok: true, res: out });
@@ -568,8 +568,20 @@ export default async (req) => {
     if (d.action === "att_ents_put") { const L = (Array.isArray(d.ents) ? d.ents : []).slice(0, 30).map(x => ({ g: parseInt(x && x.g, 10), name: mtL(x && x.name, 60), kind: (x && x.kind) === "project" ? "project" : "office", cn: (x && x.kind) === "project" ? mtL(x && x.cn, 120) : "",
         r: Math.max(30, Math.min((x && x.kind) === "project" ? ATT_PRJ_MAX : ATT_OFF_R, parseInt(x && x.r, 10) || ((x && x.kind) === "project" ? ATT_PRJ_R : 200))), rv: 3, ll: attLL(x && x.ll), place: mtL(x && x.place, 120), ...attSch(x) })).filter(x => x.g >= 1 && x.g <= 99 && x.name);
       if (!L.length || new Set(L.map(x => x.g)).size !== L.length) return J(400, { error: "بيانات الجهات غير صالحة" }); await attStore().setJSON("ents", L); return J(200, { ok: true, ents: L }); }
-    if (d.action === "att_prj_put") { const L = (Array.isArray(d.list) ? d.list : []).slice(0, 3000).map(x => ({ c: mtL(x && x.c, 40), n: mtL(x && x.n, 200), ll: attLL(x && x.ll), rg: mtL(x && x.rg, 80) })).filter(x => x.c && x.n);
-      await attStore().setJSON("prj", L); return J(200, { ok: true, n: L.length }); }
+    /* مواقع المشاريع لروابط الحضور: تصل مع كل رفع للمحفظة. at = وقت نسخة المحفظة (نسخة أقدم من جهاز آخر لا تستبدل الأحدث)
+       موقع تغيّر في الملف بعد تصحيح يدوي من الخريطة ← يُعتمد الملف ويُلغى التصحيح القديم */
+    if (d.action === "att_prj_put") { const A = attStore(), G = geoStore(), at = isNaN(Date.parse(d.at)) ? 0 : Date.parse(d.at), M = (await A.get("prj_meta", { type: "json" }).catch(() => null)) || {};
+      if (M.at && at < M.at && !d.force) return J(200, { ok: true, kept: true, at: M.at });
+      const old = new Map(((await A.get("prj", { type: "json" }).catch(() => null)) || []).map(x => [x.c, x])), fx = (await G.get("fix", { type: "json" }).catch(() => null)) || {}, dropped = [], changed = [], fixed = []; let fc = false;
+      const L = (Array.isArray(d.list) ? d.list : []).slice(0, 3000).map(x => ({ c: mtL(x && x.c, 40), n: mtL(x && x.n, 200), ll: attLL(x && x.ll), rg: mtL(x && x.rg, 80), k: x && x.k ? crypto.createHash("sha1").update(String(x.k).slice(0, 2000)).digest("hex").slice(0, 16) : "", w: !!(x && x.w) })).filter(x => x.c && x.n);
+      for (const x of L) { const o = old.get(x.c), w = x.w; delete x.w; if (w && !x.ll && o && o.ll && o.k === x.k) x.ll = o.ll; /* رابط لم يتغيّر وتعذّرت قراءته الآن: يبقى موقعه المعروف */
+        const f = attLL(fx[x.c]), was = f || (o && o.ll) || null;
+        if (f && x.ll && o && o.k && o.k !== x.k && at > (+fx[x.c][2] || 0)) { delete fx[x.c]; fc = true; dropped.push(x.c); }
+        const f2 = attLL(fx[x.c]), now = f2 || x.ll, mv = was && now ? attMeters(was, now) : null;
+        if (o && (mv == null ? !!was !== !!now : mv > 1)) changed.push({ c: x.c, n: x.n, m: mv, ll: now });
+        if (f2 && x.ll) { const m = attMeters(f2, x.ll); if (m > 100) fixed.push({ c: x.c, n: x.n, m }); } }
+      if (fc) await G.setJSON("fix", fx); await A.setJSON("prj", L); if (at) await A.setJSON("prj_meta", { at });
+      return J(200, { ok: true, n: L.length, ll: L.filter(x => x.ll || attLL(fx[x.c])).length, changed, dropped, fixed, fix: fx }); }
     if (d.action === "att_people") { const A = attStore(), { blobs } = await A.list({ prefix: "p_" });
       const L = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).map(p => ({ id: p.id, g: p.g, name: p.name, ref: p.ref, at: p.at, last: p.last || null, n: p.n || 0, home: p.home || null, prj: p.prj || null, prjs: p.prjs || (p.prj ? [p.prj] : []) }));
       return J(200, { ok: true, list: L, ents: await attEnts() }); }
