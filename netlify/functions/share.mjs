@@ -40,7 +40,11 @@ function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L 
 const pickStore = () => globalThis.__REEF_PICK_STORE || getStore({ name: "reef-picks", consistency: "strong" });
 const attStore = () => globalThis.__REEF_ATT_STORE || getStore({ name: "reef-att", consistency: "strong" });
 /* الجهات قابلة للتعديل من صفحة الإدارة (المتجر: ents) — office: مبنى ثابت · project: موقع المشروع الذي يختاره عند أول تسجيل */
-const ATT_DEF = [{ g: 1, name: "إدارة المشاريع", kind: "office", r: 100, ll: null }, { g: 2, name: "المنظور الشامل", kind: "project", r: 200, ll: null }, { g: 3, name: "مدارات", kind: "project", r: 200, ll: null }];
+/* نطاق الاستشاري: حتى 30 كم حول المشروع. rv=2 تعني أن النطاق حُفظ بعد هذا التعديل؛ ما قبله (200 م الافتراضي القديم) يُرفع تلقائياً */
+const ATT_PRJ_R = 30000, ATT_OFF_R = 5000;
+const attR = (x) => x.kind === "project" ? (x.rv === 2 ? x.r : ATT_PRJ_R) : x.r;
+const attKm = (m) => m >= 1000 ? (Math.round(m / 100) / 10) + " كم" : m + " م";
+const ATT_DEF = [{ g: 1, name: "إدارة المشاريع", kind: "office", r: 100, ll: null }, { g: 2, name: "المنظور الشامل", kind: "project", r: 30000, ll: null }, { g: 3, name: "مدارات", kind: "project", r: 30000, ll: null }];
 /* الدوام لكل جهة: بداية ونهاية (توقيت الرياض) · فترة سماح للتأخير بالدقائق · أيام العمل (0=الأحد … 6=السبت) */
 const ATT_SCH = { start: "08:00", end: "16:00", grace: 15, days: [0, 1, 2, 3, 4] };
 const attHM = (s, def) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s || "")) ? String(s) : def;
@@ -51,7 +55,7 @@ function attSch(e) { const gr = parseInt(e && e.grace, 10), ds = Array.isArray(e
   return { start: attHM(e && e.start, ATT_SCH.start), end: attHM(e && e.end, ATT_SCH.end), grace: isNaN(gr) ? ATT_SCH.grace : Math.max(0, Math.min(120, gr)), days: ds && ds.length ? ds : ATT_SCH.days.slice() }; }
 const attLate = (ent, t) => { const sc = attSch(ent), m = attNowMin(t) - attMin(sc.start); return m > sc.grace ? m : 0; };
 const attEarly = (ent, t) => { const m = attMin(attSch(ent).end) - attNowMin(t); return m > 0 ? m : 0; };
-async function attEnts() { const e = await attStore().get("ents", { type: "json" }).catch(() => null); return (Array.isArray(e) && e.length ? e : ATT_DEF).map(x => Object.assign({}, x, attSch(x))); }
+async function attEnts() { const e = await attStore().get("ents", { type: "json" }).catch(() => null); return (Array.isArray(e) && e.length ? e : ATT_DEF).map(x => Object.assign({}, x, { r: attR(x) }, attSch(x))); }
 const attSlack = () => 0; /* النطاق صارم: لا سماحية إضافية فوق نطاق الجهة */
 const ATT_MAX_ACC = 100; /* أقصى خطأ مقبول في تحديد الموقع (م) */
 /* المناطق الإدارية: للتحقق عند غياب إحداثيات المشروع — يُقبل الموقع داخل منطقة المشروع (أو على بعد ≤ 5 كم من حدودها المبسّطة) */
@@ -317,7 +321,7 @@ export default async (req) => {
       if (prjs.length) { const fx = (await geoStore().get("fix", { type: "json" }).catch(() => null)) || {}; /* تصحيحات الموقع اليدوية من الخريطة لها الأولوية */
         prjs = prjs.map(x => fx[x.c] && attLL(fx[x.c]) ? Object.assign({}, x, { ll: attLL(fx[x.c]), src: "fix" }) : x); }
       /* تحقق موقع المشروع: بالإحداثيات إن وُجدت، وإلا بحدود المنطقة */
-      const prjChk = (pj, at) => { if (pj.ll) { const dd = attMeters(at, pj.ll); return { ok: dd <= ent.r, dist: dd, by: "ll", msg: "أنت خارج نطاق موقع مشروع «" + pj.n + "» (تبعد " + (dd >= 1000 ? (Math.round(dd / 100) / 10) + " كم" : dd + " م") + " والمسموح " + ent.r + " م)" }; }
+      const prjChk = (pj, at) => { if (pj.ll) { const dd = attMeters(at, pj.ll); return { ok: dd <= ent.r, dist: dd, by: "ll", msg: "أنت خارج نطاق موقع مشروع «" + pj.n + "» (تبعد " + attKm(dd) + " والمسموح " + attKm(ent.r) + ")" }; }
         const rg = attRegFind(pj.rg); if (!rg) return { ok: true, dist: null, by: "none" };
         const c = attRegCheck(at, rg); return { ok: c.ok, dist: null, by: "region", rg: rg.n, edge: c.inside ? 0 : c.edge, msg: "المشروع بدون إحداثيات، وموقعك خارج منطقة " + rg.n }; };
       if (d.action === "att_info") { const { blobs } = await A.list({ prefix: "p_" + sc.g + "_" });
@@ -325,7 +329,7 @@ export default async (req) => {
         if (qn.length >= 3) { const qp = await A.get(attKey(sc.g, qn), { type: "json" }).catch(() => null);
           if (qp) { const { blobs: tb } = await A.list({ prefix: "r_" + attDay().replace(/-/g, "") + "_" });
             const recs = (await Promise.all((tb || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(x => x && x.pid === qp.id && x.g === sc.g);
-            if (recs.length) { recs.sort((a, b) => a.at - b.at); const x = recs[0]; today = { at: x.at, name: qp.name, prj: x.prj || null, late: x.late || 0, out: x.out ? x.out.at : null, early: x.early || 0 }; } } }
+            if (recs.length) { recs.sort((a, b) => a.at - b.at); const x = recs[0]; today = { at: x.at, name: qp.name, prj: x.prj || null, late: x.late || 0, out: x.out ? x.out.at : null, early: x.early || 0, dist: x.dist == null ? null : x.dist }; } } }
         const ps = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean);
         return J(200, { ok: true, label: r.label, exp: r.exp, g: sc.g, team: ent.name, kind: ent.kind, r: ent.r, ll: bLL, place: ent.kind === "office" ? (ent.place || sc.place || "") : "", by: sc.by || "",
           names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), projects: prjs.map(x => ({ c: x.c, n: x.n, ll: x.ll || null, rg: (attRegFind(x.rg) || {}).n || "" })), day: attDay(), today, sch: attSch(ent) }); }
@@ -370,8 +374,8 @@ export default async (req) => {
         if (now - rec.at < 60000) return J(200, { ok: false, why: "soon", error: "لا يمكن تسجيل الانصراف مباشرة بعد الحضور" });
         rec.out = { at: now, ll, acc, dist, dh, sim, photo, dev: clean(d.dev, 40), chk: chk ? chk.by : null }; rec.early = attEarly(ent, now); rec.mins = Math.round((now - rec.at) / 60000);
         await A.setJSON("r_" + rec.id, rec); await A.setJSON(pk, p);
-        return J(200, { ok: true, out: true, at: rec.at, outAt: now, mins: rec.mins, early: rec.early, late: rec.late || 0, name: p.name, team: ent.name, prj: rec.prj || null }); }
-      if (mine.length) return J(200, { ok: true, already: true, at: mine[0].at, outAt: mine[0].out ? mine[0].out.at : null, early: mine[0].early || 0, late: mine[0].late || 0, name: p.name, team: ent.name, prj: mine[0].prj || null });
+        return J(200, { ok: true, out: true, at: rec.at, outAt: now, mins: rec.mins, early: rec.early, late: rec.late || 0, dist: rec.dist == null ? null : rec.dist, outDist: dist, name: p.name, team: ent.name, prj: rec.prj || null }); }
+      if (mine.length) return J(200, { ok: true, already: true, at: mine[0].at, outAt: mine[0].out ? mine[0].out.at : null, early: mine[0].early || 0, late: mine[0].late || 0, dist: mine[0].dist == null ? null : mine[0].dist, name: p.name, team: ent.name, prj: mine[0].prj || null });
       const dv = clean(d.dev, 40), shared = !!dv && all.some(x => x.dev === dv && x.pid !== p.id), wd = attSch(ent).days.indexOf(attDow(day)) >= 0;
       const id = day.replace(/-/g, "") + "_" + now + "_" + crypto.randomBytes(3).toString("hex");
       const rec = { id, g: sc.g, pid: p.id, name: p.name, at: now, day, ll, acc, dist, dh, prj: pj, inside: true, chk: chk ? { by: chk.by, rg: chk.rg || "", edge: chk.edge || 0 } : null, sim, first, photo, dev: dv, late: wd ? attLate(ent, now) : 0, wd, shared, ua: clean(d.ua, 60), link: tok.slice(0, 8), via: clean(r.label, 80) };
@@ -543,7 +547,7 @@ export default async (req) => {
       await A.setJSON("r_" + rec.id, rec); return J(200, { ok: true, rec }); }
     if (d.action === "att_ents") { return J(200, { ok: true, ents: await attEnts() }); }
     if (d.action === "att_ents_put") { const L = (Array.isArray(d.ents) ? d.ents : []).slice(0, 30).map(x => ({ g: parseInt(x && x.g, 10), name: mtL(x && x.name, 60), kind: (x && x.kind) === "project" ? "project" : "office",
-        r: Math.max(30, Math.min(5000, parseInt(x && x.r, 10) || 200)), ll: attLL(x && x.ll), place: mtL(x && x.place, 120), ...attSch(x) })).filter(x => x.g >= 1 && x.g <= 99 && x.name);
+        r: Math.max(30, Math.min((x && x.kind) === "project" ? ATT_PRJ_R : ATT_OFF_R, parseInt(x && x.r, 10) || ((x && x.kind) === "project" ? ATT_PRJ_R : 200))), rv: 2, ll: attLL(x && x.ll), place: mtL(x && x.place, 120), ...attSch(x) })).filter(x => x.g >= 1 && x.g <= 99 && x.name);
       if (!L.length || new Set(L.map(x => x.g)).size !== L.length) return J(400, { error: "بيانات الجهات غير صالحة" }); await attStore().setJSON("ents", L); return J(200, { ok: true, ents: L }); }
     if (d.action === "att_prj_put") { const L = (Array.isArray(d.list) ? d.list : []).slice(0, 3000).map(x => ({ c: mtL(x && x.c, 40), n: mtL(x && x.n, 200), ll: attLL(x && x.ll), rg: mtL(x && x.rg, 80) })).filter(x => x.c && x.n);
       await attStore().setJSON("prj", L); return J(200, { ok: true, n: L.length }); }
