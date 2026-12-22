@@ -17125,6 +17125,9 @@ function execDashboard(){ try{setNavActive("dashboard");}catch(e){} RERENDER=_dx
 var PD={code:null,sector:""};
 function projDashOpen(){ var p=null;
   if(PD.code) p=DATA.find(function(x){return String(x.code)===String(PD.code);});
+  /* أول فتح في الزيارة: يبدأ دائماً بمشاريع العسل الإنشائية (القائمة أولاً) بترتيب المحفظة */
+  if(!p){ var H=DATA.filter(function(x){ return /عسل/.test(x.sector||"")&&/إنشا|انشا/.test(x.ptype||""); }), st=function(x){ try{ return _geoNowSt(x); }catch(e){ return ""; } };
+    p=H.filter(function(x){ return st(x)==="run"; })[0]||H.filter(function(x){ return st(x)!=="tender"; })[0]||H[0]||null; }
   if(!p&&CUR_PROJECT) p=CUR_PROJECT;
   if(!p){ var r=DATA.map(analyzeProject).filter(function(x){return !x.done;}).sort(function(a,b){return b.score-a.score;})[0]; p=r?r.p:DATA[0]; }
   if(p) projDash(p.code); }
