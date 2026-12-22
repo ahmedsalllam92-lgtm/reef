@@ -29642,6 +29642,7 @@ body[data-theme="dark"] .at-mk>div,body[data-theme="dark"] .at-mt-w{background:#
 body[data-theme="dark"] .at-ck button,body[data-theme="dark"] .at-free span{background:#14222A;border-color:rgba(205,228,217,.1)}
 .at-strip i.x,.at-lg i.x{background:#F4F2EE}
 .at-stp{text-decoration:none;color:#A3362B;font-weight:800}
+.at-cw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;margin:4px 0 12px;border-radius:14px;background:#FDF6E6;border:1px solid #EBD9AE;color:#6B4A10;font-size:13px}.at-cw .fv-b{margin-inline-start:auto}.at-uc{font-size:12px;font-weight:700;color:var(--h-mut)}#aeCnW[hidden]{display:none}body[data-theme="dark"] .at-cw{background:#2B2616;border-color:#5A4A22;color:#EBD9AE}
 .at-ck{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:900px){.at-ck{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .at-nt{display:inline-block;margin-top:4px;color:#8a5a00;font-size:11.5px;font-weight:600;line-height:1.5}
@@ -29763,40 +29764,50 @@ function _atAddDay(d,n){ return new Date(Date.parse(d+"T12:00:00Z")+n*864e5).toI
 function _atCov(B){ var today=_atDay(), from=_atAddDay(today,-60);
   B.innerHTML='<div id="atCB"><div class="hb-empty">● جارٍ التحميل…</div></div>';
   var go=function(){ var cb=document.getElementById("atCB"); if(!cb) return; var C=_atCovCalc(), R=C.rows, f=AT.covF||"all";
-    var Q=R.filter(function(x){ return f==="all"||x.st===f; });
-    var pill={ok:["منتظم","ok"],warn:["أكثر من "+AT_COV_WARN+" أيام","wr"],never:["لم يُسجَّل حضور","bd"],none:["بلا استشاري مسجّل","bd"]};
+    var G=C.G, Q=R.filter(function(x){ return f==="all"||(f==="late"?x.late:f==="today"?!!x.byDay[today]:f==="no"?!x.byDay[today]:x.st===f); });
+    var pill={ok:["منتظم","ok"],warn:["أكثر من "+AT_COV_WARN+" أيام","wr"],never:["لم يُسجَّل حضور","bd"],none:["استشاري غير مرتبط","bd"]}, dN=function(k){ return k===1?"يوم عمل":(k===2?"يوما عمل":_atN(k)+(k<=10?" أيام عمل":" يوم عمل")); };
     var days=[]; for(var i=AT_COV_DAYS-1;i>=0;i--) days.push(_atAddDay(today,-i));
-    cb.innerHTML='<div class="at-mk at-ck">'+[["all","المشاريع الإنشائية القائمة",R.length,""],["ok","حضور خلال "+AT_COV_WARN+" أيام",C.n.ok,"ok"],["warn","أكثر من "+AT_COV_WARN+" أيام",C.n.warn,"wr"],["never","لم يُسجَّل حضور",C.n.never,"bd"],["none","بلا استشاري مسجّل",C.n.none,"bd"],["today","حضور اليوم",C.n.today,""]].map(function(k){ return '<button class="'+k[3]+(f===k[0]?' on':'')+'"'+(k[0]==="today"?' disabled':' onclick="AT.covF=\''+k[0]+'\';_atRender()"')+'><span>'+k[1]+'</span><b>'+_atN(k[2])+'</b></button>'; }).join("")+'</div>'
+    cb.innerHTML=(G&&!C.n.own?'<div class="at-cw"><b>لم نجد مشاريع باسم «'+_atE(AT_TEAMS[G]||"")+'» في المحفظة</b><span>اختر اسم الاستشاري كما هو مكتوب في المحفظة حتى تظهر كل مشاريعه هنا.</span><button class="fv-b pri" onclick="_atEntEdit('+G+')">اختيار الاستشاري</button></div>':'')
+      +'<div class="at-mk at-ck">'+[["all",G?"مشاريع الاستشاري القائمة":"المشاريع القائمة",R.length,""],["today","حضور اليوم",C.n.today,"ok"],["no","لا حضور اليوم",C.n.no,"wr"],["late","بلا حضور أكثر من "+AT_COV_WARN+" أيام",C.n.late,"bd"],["never","لم يُسجَّل حضور إطلاقاً",C.n.never,"bd"],G?["ok","حضور خلال "+AT_COV_WARN+" أيام",C.n.ok,"ok"]:["none","استشاري غير مرتبط",C.n.none,"bd"]].map(function(k){ return '<button class="'+k[3]+(f===k[0]?' on':'')+'"'+' onclick="AT.covF=\''+k[0]+'\';_atRender()"'+'><span>'+k[1]+'</span><b>'+_atN(k[2])+'</b></button>'; }).join("")+'</div>'
       +(Q.length?'<div class="at-mt-w"><table class="at-mt at-cv"><thead><tr><th>المشروع</th><th>الاستشاري</th><th>آخر حضور</th><th>منذ</th><th>آخر '+AT_COV_DAYS+' يوماً</th><th>المهندسون</th><th>الحالة</th></tr></thead><tbody>'
         +Q.map(function(x){ var P=pill[x.st];
-          return '<tr class="'+x.st+'"><td><b>'+_atE(x.n)+'</b><small><span class="ltr">'+_atE(x.c)+'</span>'+(x.p&&x.p.sector?' · '+_atE(x.p.sector):'')+(x.stop?' · <u class="at-stp">موقوف</u>':'')+_atLocTag(x.loc)+'</small></td><td>'+(x.gs.length?'':'—')+x.gs.map(function(g){ return '<i class="at-g g'+g+'">'+_atE(AT_TEAMS[g]||"")+'</i>'; }).join(" ")+'</td>'
+          return '<tr class="'+x.st+'"><td><b>'+_atE(x.n)+'</b><small><span class="ltr">'+_atE(x.c)+'</span>'+(x.p&&x.p.sector?' · '+_atE(x.p.sector):'')+(x.stop?' · <u class="at-stp">موقوف</u>':'')+_atLocTag(x.loc)+'</small></td><td>'+(x.gs.length?'':'<span class="at-uc">'+_atE(_atPCons(x.p)||"غير محدد")+'</span>')+x.gs.map(function(g){ return '<i class="at-g g'+g+'">'+_atE(AT_TEAMS[g]||"")+'</i>'; }).join(" ")+'</td>'
             +'<td>'+(x.last?'<b>'+_atE(_atDate(x.last.day).replace(/،\s*\d{4}$/,""))+'</b><small>'+_atE(_atTime(x.last.at))+' · '+_atE(x.last.name)+'</small>':'—')+'</td>'
-            +'<td class="'+(x.st==="ok"?"":"bd")+'">'+(x.st==="none"?'—':x.last?(x.wd===0?'اليوم':_atN(x.wd)+' يوم عمل'):(x.wd?'منذ التسجيل · '+_atN(x.wd)+' يوم عمل':'سُجّل اليوم'))+'</td>'
+            +'<td class="'+(x.late?"bd":"")+'">'+(x.st==="none"?'—':x.last?(x.last.day===today?'اليوم':(x.wd?dN(x.wd):'آخر يوم عمل')):(!x.since?'لم يبدأ التسجيل':(x.wd?dN(x.wd)+'<small>منذ بدء التسجيل</small>':'بدأ التسجيل اليوم')))+'</td>'
             +'<td><div class="at-strip">'+days.map(function(d){ var h=x.byDay[d], wd=_atWD(x.g0,d), cls=h?"p":(!wd?"n":(d===today?"t":(!x.since||d<x.since?"x":"a"))); return '<i class="'+cls+'" title="'+_atE(_atDate(d)+(h?" — حضور: "+h.join("، "):(!wd?" — ليس يوم عمل":(d===today?" — لم يُسجَّل بعد":" — لا حضور"))))+'"></i>'; }).join("")+'</div></td>'
             +'<td class="at-en">'+(x.people.length?'':'<em class="mu">—</em>')+x.people.map(function(p){ return '<span title="آخر حضور: '+_atE(p.last?_atDay(p.last):"—")+'">'+_atE(p.name)+'</span>'; }).join("")+'</td>'
             +'<td><i class="at-c '+P[1]+'">'+P[0]+'</i></td></tr>'; }).join("")+'</tbody></table></div>'
         :'<div class="hb-empty">'+(R.length?'لا توجد مشاريع بهذه الحالة.':'لا توجد مشاريع.')+'</div>')
-      +'<div class="at-lg"><span><i class="p"></i>حضور</span><span><i class="a"></i>يوم عمل بلا حضور</span><span><i class="n"></i>ليس يوم عمل</span><span><i class="t"></i>اليوم</span><span><i class="x"></i>قبل تسجيل الاستشاري</span><span class="at-lt ll">📍 إحداثيات</span><span class="at-lt rg">منطقة فقط</span><span class="at-lt no">بدون موقع</span><em>«منذ» تُحسب بأيام العمل · تنبيه بعد '+AT_COV_WARN+' أيام عمل بلا حضور</em></div>'
+      +'<div class="at-lg"><span><i class="p"></i>حضور</span><span><i class="a"></i>يوم عمل بلا حضور</span><span><i class="n"></i>ليس يوم عمل</span><span><i class="t"></i>اليوم</span><span><i class="x"></i>قبل بدء تسجيل الاستشاري</span><span class="at-lt ll">📍 إحداثيات</span><span class="at-lt rg">منطقة فقط</span><span class="at-lt no">بدون موقع</span><em>العدّ بأيام العمل المتتالية بلا حضور، بدون احتساب اليوم</em></div>'
 ; };
   if(AT.cList&&AT.cKey===today) return go();
   _shareApi({action:"att_list",key:_shKey(),from:from,to:today}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر التحميل"); AT.cList=j.list||[]; AT.cKey=today; go(); })
     .catch(function(e){ var cb=document.getElementById("atCB"); if(cb) cb.innerHTML='<div class="lc-bad">⚠ '+_atE(e.message)+'</div>'; }); }
 function _atLocTag(L){ if(!L) return ''; if(L.ll) return ' · <a class="at-lt ll" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+L.ll[0]+','+L.ll[1]+'" title="يُطابق حضور الاستشاري ضمن نطاق محدد حول إحداثيات المشروع">📍 إحداثيات</a>'; if(L.rg) return ' · <u class="at-lt rg" title="لا توجد إحداثيات — يُقبل الحضور داخل حدود المنطقة">منطقة '+_atE(L.rg)+' فقط</u>'; return ' · <u class="at-lt no" title="لا توجد إحداثيات ولا منطقة محددة — يُعتمد موقع أول تسجيل">بدون موقع</u>'; }
-function _atCovCalc(){ var today=_atDay(), M={}, n={ok:0,warn:0,never:0,none:0,today:0};
-  var get=function(c,nm){ return M[c]||(M[c]={c:c,n:nm,gs:[],people:[],byDay:{},last:null,since:null,g0:0}); };
-  /* كل المشاريع الإنشائية التي بدأت (يشمل الموقوفة) — من المحفظة */
-  var G0=((AT.ents||[]).filter(function(e){ return e.kind==="project"; })[0]||{}).g||2, fEnt=AT.g&&(_atEnt(AT.g)||{}).kind==="project";
-  if(!fEnt) try{ (DATA||[]).forEach(function(p){ if(/إنشاء/.test(p.ptype||"")&&_geoNowSt(p)==="run"){ var x=get(String(p.code),p.alias||p.name); x.p=p; x.stop=/إيقاف/.test((p.status||"")+" "+(p.pstatus||"")); } }); }catch(e){}
-  AT.people.forEach(function(p){ if(!p.prj||!p.prj.c) return; var en=_atEnt(p.g); if(en&&en.kind!=="project") return; if(AT.g&&p.g!==AT.g) return;
-    var x=get(p.prj.c,p.prj.n); if(x.gs.indexOf(p.g)<0) x.gs.push(p.g); x.people.push(p); var d=_atDay(p.at); if(!x.since||d<x.since) x.since=d; if(!x.g0) x.g0=p.g; });
-  (AT.cList||[]).forEach(function(r){ if(!r.prj||!r.prj.c||!M[r.prj.c]) return; var x=M[r.prj.c]; (x.byDay[r.day]=x.byDay[r.day]||[]).indexOf(r.name)<0&&x.byDay[r.day].push(r.name+" "+_atHM(r.at)); if(!x.last||r.at>x.last.at) x.last=r; });
-  var DX={}; try{ (DATA||[]).forEach(function(p){ DX[String(p.code)]=p; }); }catch(e){}
-  Object.keys(M).forEach(function(k){ var x=M[k], p=x.p||DX[k]; x.loc=null; if(!p) return; var ll=_atPrjLL(p), rg=String(p.region||""); x.loc=ll?{ll:ll}:(rg&&!/المملكة|جميع/.test(rg)?{rg:rg}:{none:1}); if(!ll) n.noLL=(n.noLL||0)+1; });
-  var rows=Object.keys(M).map(function(k){ var x=M[k]; if(!x.people.length){ x.st="none"; x.wd=null; x.g0=G0; n.none++; return x; } var from=x.last?x.last.day:x.since, wd=0;
-    for(var d=_atAddDay(from,1); d<=today; d=_atAddDay(d,1)){ if(_atWD(x.g0,d)&&!(d===today&&!x.byDay[d])) wd++; }
-    if(!x.last) wd=Math.max(wd,0); x.wd=x.last&&x.last.day===today?0:wd; x.st=!x.last?"never":(x.wd>AT_COV_WARN?"warn":"ok"); n[x.st]++; if(x.byDay[today]) n.today++; return x; })
+/* ربط الجهة باسم الاستشاري في المحفظة: اختيار يدوي (cn) أو مطابقة تلقائية بالاسم */
+function _atCnN(t){ return _consNorm(t).replace(/(^|\s)(شركه|مكتب|مؤسسه|استشاري|الاستشاري|للاستشارات|الاستشارات|الهندسيه|هندسيه|وشركاه|وشركاوه)(?=\s|$)/g," ").replace(/\s+/g," ").trim(); }
+function _atPCons(p){ var c=String(p&&p.consultant||"").replace(/\s+/g," ").trim(); return /[ء-يA-Za-z]/.test(c.replace(/ـ/g,""))&&!/^(لا يوجد|غير محدد)/.test(c)?c:""; }
+function _atPEnt(p){ var c=_atPCons(p), E=(AT.ents||[]).filter(function(e){ return e.kind==="project"; }), n, x; if(!c) return 0;
+  x=E.find(function(e){ return e.cn&&_consNorm(e.cn)===_consNorm(c); }); if(x) return x.g; n=_atCnN(c); if(n.length<3) return 0; E=E.filter(function(e){ return !e.cn; });
+  x=E.find(function(e){ return _atCnN(e.name)===n; })||E.find(function(e){ var m=_atCnN(e.name); return m.length>=4&&((" "+n+" ").indexOf(" "+m+" ")>=0||(" "+m+" ").indexOf(" "+n+" ")>=0); }); return x?x.g:0; }
+function _atConsList(){ var m={}; try{ (DATA||[]).forEach(function(p){ var c=_atPCons(p); if(c) m[c]=(m[c]||0)+1; }); }catch(e){} return Object.keys(m).sort(function(a,b){ return m[b]-m[a]; }).map(function(c){ return [c,m[c]]; }); }
+function _atCovCalc(){ var today=_atDay(), M={}, n={ok:0,warn:0,never:0,none:0,today:0,late:0,no:0,due:0}, DX={}, G=AT.g&&(_atEnt(AT.g)||{}).kind==="project"?AT.g:0, G0=((AT.ents||[]).filter(function(e){ return e.kind==="project"; })[0]||{}).g||2;
+  var get=function(c,nm){ return M[c]||(M[c]={c:c,n:nm,gs:[],people:[],byDay:{},last:null,since:null,g0:0,cg:0}); }, isP=function(g){ var e=_atEnt(g); return !e||e.kind==="project"; };
+  /* كل المشاريع القائمة من المحفظة: كل المشاريع الإنشائية، أو كل مشاريع الاستشاري المختار */
+  try{ (DATA||[]).forEach(function(p){ DX[String(p.code)]=p; if(_geoNowSt(p)!=="run") return; var g=_atPEnt(p); if(G?g!==G:!(g||/إنشاء/.test(p.ptype||""))) return;
+    var x=get(String(p.code),p.alias||p.name); x.p=p; x.cg=x.g0=g; if(g) x.gs.push(g); x.stop=/إيقاف/.test((p.status||"")+" "+(p.pstatus||"")); }); }catch(e){}
+  n.own=Object.keys(M).length;
+  /* بداية العدّ لكل جهة: أول تسجيل لأي مهندس فيها */
+  var S0={}; AT.people.forEach(function(p){ var d=_atDay(p.at); if(!S0[p.g]||d<S0[p.g]) S0[p.g]=d; }); (AT.cList||[]).forEach(function(r){ if(!S0[r.g]||r.day<S0[r.g]) S0[r.g]=r.day; });
+  var add=function(g,c,nm,id,name,at){ if(!c||!isP(g)||(G&&g!==G)) return null; if(!M[c]&&DX[c]&&_geoNowSt(DX[c])==="done") return null; var x=get(c,nm); if(x.gs.indexOf(g)<0) x.gs.push(g); if(!x.g0) x.g0=g; var q=x.people.find(function(y){ return y.id===id; }); if(!q) x.people.push(q={id:id,name:name,last:0}); if(at>q.last) q.last=at; return x; };
+  (AT.cList||[]).forEach(function(r){ var x=r.prj&&add(r.g,r.prj.c,r.prj.n,r.pid,r.name,r.at); if(!x) return; (x.byDay[r.day]=x.byDay[r.day]||[]).push(r.name+" "+_atHM(r.at)); if(!x.last||r.at>x.last.at) x.last=r; });
+  AT.people.forEach(function(p){ if(p.prj) add(p.g,p.prj.c,p.prj.n,p.id,p.name,0); });
+  var rows=Object.keys(M).map(function(k){ var x=M[k], p=x.p||DX[k], ll=p&&_atPrjLL(p), rg=String(p&&p.region||""); x.loc=p?(ll?{ll:ll}:(rg&&!/المملكة|جميع/.test(rg)?{rg:rg}:{none:1})):null;
+    x.since=S0[x.g0]||null; if(!x.g0){ x.g0=G0; x.st="none"; x.wd=null; n.none++; n.no++; return x; }
+    var wd=0, d; if(x.last||x.since) for(d=x.last?_atAddDay(x.last.day,1):x.since; d<today; d=_atAddDay(d,1)) if(_atWD(x.g0,d)) wd++;
+    x.wd=wd; x.st=!x.last?"never":(wd>AT_COV_WARN?"warn":"ok"); x.late=wd>AT_COV_WARN; n[x.st]++; if(x.late) n.late++; if(x.byDay[today]) n.today++; else n.no++; return x; })
     .sort(function(a,b){ var o={warn:0,never:1,none:2,ok:3}; return o[a.st]-o[b.st]||(b.wd||0)-(a.wd||0)||String(a.n).localeCompare(b.n,"ar"); });
-  return {rows:rows,n:n}; }
+  return {rows:rows,n:n,G:G}; }
 /* ---------------- التقرير الشهري ---------------- */
 function _atMonRange(){ var m=AT.mon||_atDay().slice(0,7), y=+m.slice(0,4), mo=+m.slice(5,7), last=new Date(Date.UTC(y,mo,0)).getUTCDate(), to=m+"-"+String(last).padStart(2,"0"), t=_atDay(); return {from:m+"-01",to:to>t?t:to,mon:m}; }
 function _atMonth(B){ if(!AT.mon) AT.mon=_atDay().slice(0,7); var R=_atMonRange();
@@ -30015,6 +30026,7 @@ function _atEntEdit(g){ var E=AT.ents||[], en=g?_atEnt(g):{g:Math.max.apply(null
   m.innerHTML='<div class="at-em"><header><b>'+(g?'إعدادات الجهة':'إضافة جهة')+'</b><button onclick="document.getElementById(\'atEM\').remove()">✕</button></header>'
     +'<label class="fv-f"><span>اسم الجهة</span><input id="aeN" value="'+_atE(en.name)+'" placeholder="مثال: استشاري المشاريع الشمالية"></label>'
     +'<div class="fv-f"><span>نوع الحضور</span><div class="at-kd"><label><input type="radio" name="aeK" value="office"'+(en.kind!=="project"?' checked':'')+' onchange="_atEK()"><b>🏢 مبنى ثابت</b><em>مثل إدارة المشاريع — الكل يحضر من المبنى الرئيسي</em></label><label><input type="radio" name="aeK" value="project"'+(en.kind==="project"?' checked':'')+' onchange="_atEK()"><b>🏗 استشاري — موقع المشروع</b><em>الموظف يختار المشروع في كل تسجيل ويُطابق موقعه بموقع المشروع</em></label></div></div>'
+    +'<label class="fv-f" id="aeCnW"><span>اسم الاستشاري في المحفظة (لعرض كل مشاريعه في التغطية)</span><select id="aeCn"><option value="">تلقائي — مطابقة باسم الجهة</option>'+(function(){ var L=_atConsList(); if(en.cn&&!L.some(function(c){ return c[0]===en.cn; })) L.push([en.cn,0]); return L; })().map(function(c){ return '<option value="'+_atE(c[0])+'"'+(c[0]===en.cn?' selected':'')+'>'+_atE(c[0])+' ('+_atN(c[1])+')</option>'; }).join("")+'</select></label>'
     +'<div id="aeOff"><label class="fv-f"><span>اسم المبنى</span><input id="aeP" value="'+_atE(en.place||"")+'" placeholder="مثال: المبنى الرئيسي — الرياض"></label>'
     +'<label class="fv-f"><span>إحداثيات المبنى أو رابط Google Maps</span><div class="at-loc"><input id="atlLL" class="ltr" value="'+(en.ll?en.ll.join(", "):"")+'" placeholder="24.7136, 46.6753"><button class="fv-b" type="button" onclick="_atHere(this)">📍 موقعي الآن</button></div></label></div>'
     +'<div class="at-2"><label class="fv-f"><span>بداية الدوام</span><input type="time" id="aeS1" value="'+_atE(en.start||"08:00")+'"></label><label class="fv-f"><span>نهاية الدوام</span><input type="time" id="aeS2" value="'+_atE(en.end||"16:00")+'"></label></div>'
@@ -30023,7 +30035,7 @@ function _atEntEdit(g){ var E=AT.ents||[], en=g?_atEnt(g):{g:Math.max.apply(null
     +'<div class="fv-f"><span>النطاق المسموح (السماحية)</span><div class="at-rg"><input type="number" inputmode="decimal" min="0" step="any" id="aeR" data-r="'+(+en.r||0)+'"><b id="aeRU"></b></div><div class="at-rq" id="aeRQ"></div></div>'
     +'<div class="fv-ft"><div class="fv-msg" id="aeM"></div>'+(g&&E.length>1?'<button class="fv-b del" onclick="_atEntDel('+g+')">حذف الجهة</button>':'')+'<button class="fv-b pri" onclick="_atEntSave('+en.g+',this)">حفظ</button></div></div>';
   document.body.appendChild(m); _atEK(); }
-function _atEK(){ var k=(document.querySelector('input[name="aeK"]:checked')||{}).value, o=document.getElementById("aeOff"); if(o) o.hidden=k==="project";
+function _atEK(){ var k=(document.querySelector('input[name="aeK"]:checked')||{}).value, o=document.getElementById("aeOff"); if(o) o.hidden=k==="project"; o=document.getElementById("aeCnW"); if(o) o.hidden=k!=="project";
   var s=document.getElementById("aeR"); if(!s) return; var was=s.getAttribute("data-k"); if(was===k) return; s.setAttribute("data-k",k);
   _atRSet(!was&&+s.getAttribute("data-r")?+s.getAttribute("data-r"):(k==="project"?AT_R_DEF:100)); }
 /* خانة النطاق: الاستشاري بالكيلومتر · المبنى بالمتر */
@@ -30044,7 +30056,7 @@ function _atEntSave(g,btn){ var v=function(i){ return ((document.getElementById(
   var ll=(function(){ var x=raw.match(/(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/); return x?[+x[1],+x[2]]:null; })(), pre=Promise.resolve(ll);
   if(kind==="office"&&!ll&&/^https?:\/\//i.test(raw)) pre=_shareApi({action:"geo_resolve",urls:[raw]}).then(function(j){ var x=j&&j.res&&j.res[raw]; if(!x) throw new Error("تعذّر قراءة الإحداثيات من الرابط — اكتبها يدوياً"); return x; });
   else if(kind==="office"&&raw&&!ll) return msg("⚠ صيغة الإحداثيات غير صحيحة");
-  btn.disabled=true; pre.then(function(LL){ var E=(AT.ents||[]).slice(), o={g:g,name:name,kind:kind,r:r,ll:kind==="office"?LL:null,place:kind==="office"?v("aeP"):"",start:v("aeS1")||"08:00",end:v("aeS2")||"16:00",grace:+v("aeGr"),days:[].slice.call(document.querySelectorAll('input[name="aeD"]:checked')).map(function(x){ return +x.value; })}, i=E.findIndex(function(x){ return x.g===g; }); if(i>=0) E[i]=o; else E.push(o);
+  btn.disabled=true; pre.then(function(LL){ var E=(AT.ents||[]).slice(), o={g:g,name:name,kind:kind,cn:kind==="project"?v("aeCn"):"",r:r,ll:kind==="office"?LL:null,place:kind==="office"?v("aeP"):"",start:v("aeS1")||"08:00",end:v("aeS2")||"16:00",grace:+v("aeGr"),days:[].slice.call(document.querySelectorAll('input[name="aeD"]:checked')).map(function(x){ return +x.value; })}, i=E.findIndex(function(x){ return x.g===g; }); if(i>=0) E[i]=o; else E.push(o);
     return _shareApi({action:"att_ents_put",key:_shKey(),ents:E}); }).then(function(j){ btn.disabled=false; if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر الحفظ"); _atSetEnts(j.ents); var x=document.getElementById("atEM"); if(x) x.remove(); _atRender(); })
     .catch(function(e){ btn.disabled=false; msg("⚠ "+_atE(e.message)); }); }
 function _atEntDel(g){ var en=_atEnt(g); if(!en||!confirm("حذف جهة «"+en.name+"»؟ روابطها تتوقف عن العمل، وسجلات حضورها السابقة تبقى.")) return;

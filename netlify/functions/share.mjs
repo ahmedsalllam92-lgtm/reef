@@ -552,7 +552,7 @@ export default async (req) => {
       rec.manual = (rec.manual || []).concat([{ by, note, at: Date.now(), in: tIn || null, out: tOut || null }]).slice(-10);
       await A.setJSON("r_" + rec.id, rec); return J(200, { ok: true, rec }); }
     if (d.action === "att_ents") { return J(200, { ok: true, ents: await attEnts() }); }
-    if (d.action === "att_ents_put") { const L = (Array.isArray(d.ents) ? d.ents : []).slice(0, 30).map(x => ({ g: parseInt(x && x.g, 10), name: mtL(x && x.name, 60), kind: (x && x.kind) === "project" ? "project" : "office",
+    if (d.action === "att_ents_put") { const L = (Array.isArray(d.ents) ? d.ents : []).slice(0, 30).map(x => ({ g: parseInt(x && x.g, 10), name: mtL(x && x.name, 60), kind: (x && x.kind) === "project" ? "project" : "office", cn: (x && x.kind) === "project" ? mtL(x && x.cn, 120) : "",
         r: Math.max(30, Math.min((x && x.kind) === "project" ? ATT_PRJ_MAX : ATT_OFF_R, parseInt(x && x.r, 10) || ((x && x.kind) === "project" ? ATT_PRJ_R : 200))), rv: 3, ll: attLL(x && x.ll), place: mtL(x && x.place, 120), ...attSch(x) })).filter(x => x.g >= 1 && x.g <= 99 && x.name);
       if (!L.length || new Set(L.map(x => x.g)).size !== L.length) return J(400, { error: "بيانات الجهات غير صالحة" }); await attStore().setJSON("ents", L); return J(200, { ok: true, ents: L }); }
     if (d.action === "att_prj_put") { const L = (Array.isArray(d.list) ? d.list : []).slice(0, 3000).map(x => ({ c: mtL(x && x.c, 40), n: mtL(x && x.n, 200), ll: attLL(x && x.ll), rg: mtL(x && x.rg, 80) })).filter(x => x.c && x.n);
