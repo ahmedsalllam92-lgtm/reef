@@ -40,11 +40,11 @@ function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L 
 const pickStore = () => globalThis.__REEF_PICK_STORE || getStore({ name: "reef-picks", consistency: "strong" });
 const attStore = () => globalThis.__REEF_ATT_STORE || getStore({ name: "reef-att", consistency: "strong" });
 /* الجهات قابلة للتعديل من صفحة الإدارة (المتجر: ents) — office: مبنى ثابت · project: موقع المشروع الذي يختاره عند أول تسجيل */
-/* نطاق الاستشاري: حتى 30 كم حول المشروع. rv=2 تعني أن النطاق حُفظ بعد هذا التعديل؛ ما قبله (200 م الافتراضي القديم) يُرفع تلقائياً */
-const ATT_PRJ_R = 30000, ATT_OFF_R = 5000;
-const attR = (x) => x.kind === "project" ? (x.rv === 2 ? x.r : ATT_PRJ_R) : x.r;
+/* نطاق الاستشاري الافتراضي 20 كم حول المشروع ويُعدَّل من إعدادات الجهة. rv=3: نطاق محفوظ بعد هذا التعديل · الافتراضيات القديمة (200 م ثم 30 كم) تتحول إلى 20 كم */
+const ATT_PRJ_R = 20000, ATT_PRJ_MAX = 100000, ATT_OFF_R = 5000;
+const attR = (x) => x.kind === "project" ? (x.rv === 3 || (x.rv === 2 && x.r !== 30000) ? x.r : ATT_PRJ_R) : x.r;
 const attKm = (m) => m >= 1000 ? (Math.round(m / 100) / 10) + " كم" : m + " م";
-const ATT_DEF = [{ g: 1, name: "إدارة المشاريع", kind: "office", r: 100, ll: null }, { g: 2, name: "المنظور الشامل", kind: "project", r: 30000, ll: null }, { g: 3, name: "مدارات", kind: "project", r: 30000, ll: null }];
+const ATT_DEF = [{ g: 1, name: "إدارة المشاريع", kind: "office", r: 100, ll: null }, { g: 2, name: "المنظور الشامل", kind: "project", r: 20000, ll: null }, { g: 3, name: "مدارات", kind: "project", r: 20000, ll: null }];
 /* الدوام لكل جهة: بداية ونهاية (توقيت الرياض) · فترة سماح للتأخير بالدقائق · أيام العمل (0=الأحد … 6=السبت) */
 const ATT_SCH = { start: "08:00", end: "16:00", grace: 15, days: [0, 1, 2, 3, 4] };
 const attHM = (s, def) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s || "")) ? String(s) : def;
@@ -547,7 +547,7 @@ export default async (req) => {
       await A.setJSON("r_" + rec.id, rec); return J(200, { ok: true, rec }); }
     if (d.action === "att_ents") { return J(200, { ok: true, ents: await attEnts() }); }
     if (d.action === "att_ents_put") { const L = (Array.isArray(d.ents) ? d.ents : []).slice(0, 30).map(x => ({ g: parseInt(x && x.g, 10), name: mtL(x && x.name, 60), kind: (x && x.kind) === "project" ? "project" : "office",
-        r: Math.max(30, Math.min((x && x.kind) === "project" ? ATT_PRJ_R : ATT_OFF_R, parseInt(x && x.r, 10) || ((x && x.kind) === "project" ? ATT_PRJ_R : 200))), rv: 2, ll: attLL(x && x.ll), place: mtL(x && x.place, 120), ...attSch(x) })).filter(x => x.g >= 1 && x.g <= 99 && x.name);
+        r: Math.max(30, Math.min((x && x.kind) === "project" ? ATT_PRJ_MAX : ATT_OFF_R, parseInt(x && x.r, 10) || ((x && x.kind) === "project" ? ATT_PRJ_R : 200))), rv: 3, ll: attLL(x && x.ll), place: mtL(x && x.place, 120), ...attSch(x) })).filter(x => x.g >= 1 && x.g <= 99 && x.name);
       if (!L.length || new Set(L.map(x => x.g)).size !== L.length) return J(400, { error: "بيانات الجهات غير صالحة" }); await attStore().setJSON("ents", L); return J(200, { ok: true, ents: L }); }
     if (d.action === "att_prj_put") { const L = (Array.isArray(d.list) ? d.list : []).slice(0, 3000).map(x => ({ c: mtL(x && x.c, 40), n: mtL(x && x.n, 200), ll: attLL(x && x.ll), rg: mtL(x && x.rg, 80) })).filter(x => x.c && x.n);
       await attStore().setJSON("prj", L); return J(200, { ok: true, n: L.length }); }
