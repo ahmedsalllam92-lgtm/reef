@@ -313,7 +313,7 @@ export default async (req) => {
       await F.setJSON("fv_" + id, v); return J(200, { ok: true, visit: v });
     }
     // ===== الحضور برابط (بدون مفتاح): بيانات الرابط · تسجيل الحضور مع مطابقة الوجه والموقع =====
-    if (d.action === "att_info" || d.action === "att_in" || d.action === "att_out") {
+    if (d.action === "att_info" || d.action === "att_in" || d.action === "att_out" || d.action === "att_cal") {
       const r = await attLink(S, tok); if (!r) return J(200, { ok: false, why: "invalid" });
       const sc = r.scope, A = attStore(), E = await attEnts(), ent = E.find(x => x.g === sc.g); if (!ent) return J(200, { ok: false, why: "invalid" });
       const bLL = ent.ll || sc.ll || null; /* موقع المبنى (للجهات المكتبية) */
@@ -333,6 +333,12 @@ export default async (req) => {
         const ps = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean);
         return J(200, { ok: true, label: r.label, exp: r.exp, g: sc.g, team: ent.name, kind: ent.kind, r: ent.r, ll: bLL, place: ent.kind === "office" ? (ent.place || sc.place || "") : "", by: sc.by || "",
           names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), projects: prjs.map(x => ({ c: x.c, n: x.n, ll: x.ll || null, rg: (attRegFind(x.rg) || {}).n || "" })), day: attDay(), today, sch: attSch(ent) }); }
+      /* كاليندر الحضور في الرابط: سجلات جهة الرابط فقط لشهر واحد — بدون صور ولا إحداثيات ولا أسباب الأعذار */
+      if (d.action === "att_cal") { const mon = String(d.mon || ""), cur = attDay().slice(0, 7); if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(mon) || mon > cur) return J(400, { ok: false, error: "شهر غير صالح" });
+        const { blobs } = await A.list({ prefix: "r_" + mon.replace("-", "") });
+        const L = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(x => x && x.g === sc.g)
+          .map(x => ({ d: x.day, n: x.name, at: x.at, out: x.out ? x.out.at : null, late: x.late || 0, dist: x.dist == null ? null : x.dist, c: x.prj ? x.prj.c : "", pn: x.prj ? x.prj.n : "" })).sort((a, b) => a.at - b.at);
+        return J(200, { ok: true, mon, list: L }); }
       const desc = attDesc(d.desc); if (!desc) return J(400, { ok: false, error: "لم يتم التعرف على الوجه — أعد التصوير" });
       const photo = attPhoto(d.photo); if (!photo) return J(400, { ok: false, error: "الصورة غير صالحة — أعد التصوير" });
       const ll = attLL(d.ll), acc = Math.max(0, Math.min(100000, Math.round(+d.acc || 0))), sl = attSlack(acc);
