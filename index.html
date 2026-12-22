@@ -11022,7 +11022,7 @@ function _rxExecPage(X,title,ml){ var M=function(x){ return _dxM(x); }, P=functi
     +'<div class="rgx-k6">'+K.map(function(k){ return '<div class="'+k[3]+'"><span>'+k[0]+'</span><b>'+k[1]+'</b>'+(k[2]?'<em>'+k[2]+'</em>':'')+'</div>'; }).join("")+'</div>'
     +'<div class="rgx-sub">حالة المشاريع</div>'+hb+'<div class="rgx-sub">أبرز الملاحظات</div><ul class="rgx-ins">'+ins.slice(0,4).map(function(x){ return '<li>'+x+'</li>'; }).join("")+'</ul></div></div>'
     +'<div class="rp-foot"><span>برنامج ريف · '+ml+'</span></div></section>'; }
-function _rxDays(p){ var e=_dxDt(endDateOf(p)); if(!e) return '<b>—</b>'; var d=Math.round((e-new Date())/864e5); return d<0?'<b class="r">متأخر '+ar(-d)+' يوم</b>':'<b>باقي '+ar(d)+' يوم</b>'; }
+function _rxDays(p){ var e=_dxDt(endDateOf(p)); if(!e) return '<b>—</b>'; var d=Math.round((e-new Date())/864e5); return _hoOver(p)?'<b>جاري التسليم</b>':d<0?'<b class="r">متأخر '+ar(-d)+' يوم</b>':'<b>باقي '+ar(d)+' يوم</b>'; }
 function _rxAttnPage(X,title,ml){ if(!X.off.length) return ""; var L=X.off.slice(0,6);
   return '<section class="rpage light rgx"><div class="rp-head"><i></i><span>المشاريع التي تتطلب متابعة · '+_arPrj(X.off.length)+'</span></div><div class="rgx-at">'+L.map(function(r){ var p=r.p, dv=(r.a||0)-(r.pl||0);
     return '<div class="rgx-ar c-'+r.cat+'">'+(_rxTh(p,"big")||'<span class="rgx-th big ph">'+esc(String(p.code||""))+'</span>')+'<div class="rgx-an"><b>'+esc(p.name||"")+'</b><span>'+esc(p.code||"")+' · '+esc(p.region||"")+' · '+esc(p.sector||"")+'</span>'+((r.reasons||[])[0]?'<em>'+esc(r.reasons[0])+'</em>':'')+'</div>'
@@ -11776,9 +11776,10 @@ function timelineBar(p){
   if(!sd||!ed) return `<div class="tlbar"><div class="tlbar-head"><span class="tlbar-s">البداية · ${sTxt}</span><span class="tlbar-e">النهاية · ${eTxt}</span></div></div>`;
   const s=new Date(+sd.y,sd.mo-1,+sd.d), e=new Date(+ed.y,ed.mo-1,+ed.d), now=new Date();
   const total=e-s; let frac=total>0?(now-s)/total:1; frac=Math.max(0,Math.min(1,frac));
-  const fin=isFinishedP(p), over=(now>e)&&!fin; const cls=over?"over":(fin?"fin":""); const fillW=fin?100:Math.round(frac*100);
+  const fin=isFinishedP(p), ho=_hoOver(p)&&!fin, over=(now>e)&&!fin&&!ho; const cls=over?"over":(fin?"fin":""); const fillW=fin?100:Math.round(frac*100);
   const dDay=Math.round((e-now)/86400000); let meta;
   if(fin) meta="المشروع منتهٍ ✓";
+  else if(ho) meta="جاري التسليم والإغلاق";
   else if(over) meta="تجاوز المدة المحددة بـ "+ar(Math.abs(dDay))+" يوم — غير منتهٍ";
   else meta="منقضٍ "+ar(Math.round(frac*100))+"% · باقٍ "+ar(dDay)+" يوم";
   return `<div class="tlbar ${cls}">
@@ -11797,7 +11798,7 @@ function _drDate(v){ var s=fmtDateTxt(v); return (!s||s==="لا يوجد")?"—"
 function _drCover(p,lbl){ var V=_drV(p), col=DR_COL[V.cat]||"#00703C", img=_repImgs(p)[0]||"";
   var C=2*Math.PI*46, ring='<svg viewBox="0 0 108 108" class="drcv-ring"><circle cx="54" cy="54" r="46" class="bg"/><circle cx="54" cy="54" r="46" class="fg" style="stroke-dasharray:'+(C*V.a).toFixed(1)+' '+C.toFixed(1)+'"/></svg><div class="drcv-rv"><b>'+ar(Math.round(V.a*100))+'<small>%</small></b><span>الإنجاز الفعلي</span>'+(V.pl!=null?'<em>المخطط '+_dxPct(V.pl)+'</em>':'')+'</div>';
   var f=function(l,v,s){ return '<div><span>'+l+'</span><b>'+v+'</b>'+(s?'<em>'+s+'</em>':'')+'</div>'; };
-  var t=V.t, left=t.ok?(V.done?"منتهٍ":(t.left<0?"متجاوز "+ar(-t.left)+" يوم":ar(t.left)+" يوم متبقٍ")):"—";
+  var t=V.t, left=t.ok?(V.done?"منتهٍ":t.ho?"جاري التسليم":(t.left<0?"متجاوز "+ar(-t.left)+" يوم":ar(t.left)+" يوم متبقٍ")):"—";
   setTimeout(function(){ try{ if(typeof cldProjectImages==="function") cldProjectImages(p.name).then(function(u){ document.querySelectorAll(".drcv").forEach(function(s){ if(u&&u.length&&!s.getAttribute("data-cld")){ s.setAttribute("data-cld","1"); var im=new Image(); im.onload=function(){ if(im.naturalWidth<700) return; var el=s.querySelector(".drcv-img"); if(!el){ el=document.createElement("img"); el.className="drcv-img"; el.alt=""; s.insertBefore(el,s.querySelector(".drcv-wm")); } el.src=im.src; s.classList.remove("noimg"); }; im.src=(typeof _cldThumb==="function"?_cldThumb(u[0],1400):u[0]); } }); }).catch(function(){}); }catch(e){} },40);
   var art='<svg class="drcv-art" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="drcvp" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 0L60 30 30 60 0 30z" fill="none" stroke="rgba(233,210,154,.10)" stroke-width="1"/><path d="M30 18c5 5 5 19 0 24-5-5-5-19 0-24z" fill="rgba(233,210,154,.07)"/></pattern><radialGradient id="drcvg" cx="40%" cy="45%" r="60%"><stop offset="0" stop-color="#1E6B45"/><stop offset="1" stop-color="#0A2A1B"/></radialGradient></defs><rect width="600" height="600" fill="url(#drcvg)"/><rect width="600" height="600" fill="url(#drcvp)"/><g fill="none" stroke="rgba(233,210,154,.28)"><circle cx="240" cy="270" r="190"/><circle cx="240" cy="270" r="250" stroke-dasharray="2 8"/><circle cx="240" cy="270" r="320" stroke="rgba(233,210,154,.12)"/></g></svg>';
   return '<section class="rpage drcv'+(img?'':' noimg')+'">'+art+(img?'<img class="drcv-img" src="'+esc(img)+'" referrerpolicy="no-referrer" alt="" onload="if(this.naturalWidth<700){this.closest(\'.drcv\').classList.add(\'noimg\');this.remove();}" onerror="this.closest(\'.drcv\').classList.add(\'noimg\');this.remove()">':'')+'<img class="drcv-wm" src="'+LOGO_W+'" alt=""><i class="drcv-ov"></i><i class="drcv-pat"></i>'
@@ -11814,7 +11815,7 @@ function _drInsights(p,V){ var o=[], a=V.a, t=V.t;
   else if(V.dev>0.15) o.push([V.dev>0.25?"bad":"warn","الإنجاز الفعلي ("+_dxPct(a)+") متأخر عن المخطط بـ "+ar(Math.round(V.dev*100))+" نقطة مئوية — "+V.st.l]);
   else if(V.dev>0) o.push(["ok","الإنجاز قريب من المخطط (فارق "+ar(Math.round(V.dev*100))+" نقطة) — ضمن الحدود المقبولة"]);
   else o.push(["ok","الإنجاز مطابق أو متقدّم على الخطة"]);
-  if(t.ok&&!V.done){ if(t.left<0) o.push(["bad","تجاوز تاريخ النهاية بـ "+ar(-t.left)+" يوم دون اكتمال"]); else if(t.frac-a>0.2) o.push(["warn","الزمن المنقضي ("+_dxPct(t.frac)+") يسبق الإنجاز بفارق "+ar(Math.round((t.frac-a)*100))+" نقطة — المتبقي "+ar(t.left)+" يوم"]); else o.push(["ok","المتبقي من المدة "+ar(t.left)+" يوم ("+_dxPct(1-t.frac)+" من المدة)"]); }
+  if(t.ok&&!V.done){ if(t.ho) o.push(["ok","جاري التسليم والإغلاق"]); else if(t.left<0) o.push(["bad","تجاوز تاريخ النهاية بـ "+ar(-t.left)+" يوم دون اكتمال"]); else if(t.frac-a>0.2) o.push(["warn","الزمن المنقضي ("+_dxPct(t.frac)+") يسبق الإنجاز بفارق "+ar(Math.round((t.frac-a)*100))+" نقطة — المتبقي "+ar(t.left)+" يوم"]); else o.push(["ok","المتبقي من المدة "+ar(t.left)+" يوم ("+_dxPct(1-t.frac)+" من المدة)"]); }
   if(V.v&&V.sp>a+0.10) o.push(["warn","الصرف ("+_dxPct(V.sp)+") أعلى من الإنجاز ("+_dxPct(a)+")"]);
   if(_isStopped(p)) o.push(["bad","المشروع متوقف حاليًا"+(calParts(p.stop_date)?" منذ "+_drDate(p.stop_date):"")]);
   var ext=clean(p.extension); if(ext&&ext!=="لا يوجد") o.push(["na","تم تمديد المشروع: "+ext]);
@@ -11846,7 +11847,7 @@ function _drPages(p,per,X){ var V=_drV(p), t=V.t, R=V.R, col=DR_COL[V.cat]||"#00
   var dring='<div class="d1-ring"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" class="t"/><circle cx="70" cy="70" r="58" class="pl" style="stroke-dasharray:'+(C1*(V.pl||0)).toFixed(1)+' '+C1.toFixed(1)+'"/><circle cx="70" cy="70" r="46" class="t"/><circle cx="70" cy="70" r="46" class="ac" style="stroke-dasharray:'+(C2*V.a).toFixed(1)+' '+C2.toFixed(1)+'"/></svg><div><b>'+ar(Math.round(V.a*100))+'<small>%</small></b><span>الإنجاز الفعلي</span>'+(V.pl!=null?'<em><i></i>المخطط '+_dxPct(V.pl)+'</em>':'')+'</div></div>';
   var sent=V.done?"اكتمل تنفيذ المشروع بنسبة "+_dxPct(V.a):(V.dev==null?"لم يبدأ التنفيذ الفعلي بعد":"الإنجاز الفعلي "+_dxPct(V.a)+(V.pl!=null?" مقابل "+_dxPct(V.pl)+" مخطط":"")+" — "+(V.dev>0.15?"تأخر "+ar(Math.round(V.dev*100))+" نقطة عن الخطة":(V.dev>0?"فارق "+ar(Math.round(V.dev*100))+" نقاط ضمن الحدود المقبولة":"مطابق أو متقدّم على الخطة")));
   var hf=function(l,v,s){ return '<div><span>'+l+'</span><b>'+v+'</b>'+(s?'<em>'+s+'</em>':'')+'</div>'; };
-  var lft=t.ok&&!V.done?(t.left<0?["تجاوز النهاية",ar(-t.left)+" يوم"]:["المتبقي",ar(t.left)+" يوم"]):["تاريخ النهاية",_drDate(endDateOf(p))];
+  var lft=t.ok&&!V.done?(t.ho?["الموقف الزمني","جاري التسليم"]:t.left<0?["تجاوز النهاية",ar(-t.left)+" يوم"]:["المتبقي",ar(t.left)+" يوم"]):["تاريخ النهاية",_drDate(endDateOf(p))];
   var hero='<div class="d1-hero" style="--c:'+col+'"><div class="d1-st"><span class="d1-pill"><i></i>حالة المشروع</span><b>'+esc(stTxt)+'</b><p>'+esc(sent)+'</p><small>مستوى المخاطر: <u>'+esc(R.level)+'</u>'+(R.reasons.length?' · '+ar(R.reasons.length)+' مؤشر':'')+'</small></div>'+dring
     +'<div class="d1-facts">'+hf("قيمة العقد بعد التعديل",_dxM(V.v),"")+hf("المنصرف",_dxPct(V.sp),_dxM(V.dis))+hf("الزمن المنقضي",t.ok?_dxPct(t.frac):"—",t.ok?ar(Math.max(0,Math.min(t.elapsed,t.total)))+" من "+ar(t.total)+" يوم":"")+hf(lft[0],lft[1],_drDate(endDateOf(p)))+'</div></div>';
   var colv=[["الإنجاز الفعلي",V.a,"#14603D"],["الإنجاز المخطط",V.pl,"#C9A961"],["الزمن المنقضي",t.ok?t.frac:null,"#8FA3B3"],["نسبة الصرف",V.v?Math.min(1,V.sp):null,"#3F8F84"]];
@@ -11861,8 +11862,8 @@ function _drPages(p,per,X){ var V=_drV(p), t=V.t, R=V.R, col=DR_COL[V.cat]||"#00
   if(!hasExt){ var _e1=_dxDt(p.end_contractual||p.end_date), _e2=_dxDt(p.end_after_ext); if(_e1&&_e2&&_e2>_e1){ ext=ar(_dxDays(_e1,_e2))+" يوم"; hasExt=true; } }
   var info='<div class="dr-card"><div class="dr-ct">بيانات المشروع</div><table class="dr-tb">'+row("كود المشروع",esc(p.code||""))+row("القطاع",esc(p.sector||"—"))+row("المنطقة",esc(p.region||"—"))+row("نوع المشروع",esc(p.ptype||"—"))+row("المقاول",esc(clean(p.contractor)))+row("الاستشاري",esc(clean(p.consultant)))+row("مدة التنفيذ",X.dur)+row("الالتزام البيئي",esc(clean(p.env)))+'</table></div>';
   var dates='<div class="dr-card"><div class="dr-ct">التواريخ الرئيسية</div><table class="dr-tb">'+row("تاريخ الترسية",_drDate(p.award_date))+row("تاريخ البداية",_drDate(p.start_date))+row("النهاية التعاقدية",_drDate(p.end_contractual||p.end_date))+row("النهاية بعد التمديد",p.end_after_ext?_drDate(p.end_after_ext):"لا يوجد")+row("مدة التمديد",hasExt?esc(ext):"لا يوجد")+row(p.stop_prev?"الإيقاف الحالي":"الإيقاف / الاستئناف",calParts(p.stop_date)?_drDate(p.stop_date)+" ← "+_resTxt(p,_drDate)+(p._stopOvr?" · "+ar(toNum(p.stop_duration))+" يوم":""):"لا يوجد")+(p.stop_prev?row("إيقاف سابق",_stopPrevTxt(p,_drDate)):"")+row("حالة المشروع",esc(p.status||"—"))+'</table></div>';
-  var tl='<div class="dr-card dr-tlc"><div class="dr-ct">المسار الزمني للمشروع<span>'+(t.ok?(V.done?"منتهٍ ✓":(t.left<0?"متجاوز النهاية بـ "+ar(-t.left)+" يوم":"منقضٍ "+_dxPct(t.frac)+" · متبقٍ "+ar(t.left)+" يوم")):"")+'</span></div>'+_drTimeline(p,V)+'</div>';
-  var tks='<div class="dr-kps k4">'+_drKpi("المدة الكلية",t.ok?ar(t.total)+" يوم":"—",X.dur)+_drKpi("المنقضي",t.ok?ar(Math.max(0,Math.min(t.elapsed,t.total)))+" يوم":"—",t.ok?_dxPct(t.frac)+" من المدة":"","g")+_drKpi(t.ok&&t.left<0&&!V.done?"تجاوز النهاية":"المتبقي",t.ok&&!V.done?ar(Math.abs(t.left))+" يوم":"—",_drDate(endDateOf(p)),t.ok&&t.left<0&&!V.done?"r":"")+_drKpi("التمديد",hasExt?esc(ext):"لا يوجد",p.end_after_ext?"حتى "+_drDate(p.end_after_ext):"")+'</div>';
+  var tl='<div class="dr-card dr-tlc"><div class="dr-ct">المسار الزمني للمشروع<span>'+(t.ok?(V.done?"منتهٍ ✓":t.ho?"جاري التسليم والإغلاق":(t.left<0?"متجاوز النهاية بـ "+ar(-t.left)+" يوم":"منقضٍ "+_dxPct(t.frac)+" · متبقٍ "+ar(t.left)+" يوم")):"")+'</span></div>'+_drTimeline(p,V)+'</div>';
+  var tks='<div class="dr-kps k4">'+_drKpi("المدة الكلية",t.ok?ar(t.total)+" يوم":"—",X.dur)+_drKpi("المنقضي",t.ok?ar(Math.max(0,Math.min(t.elapsed,t.total)))+" يوم":"—",t.ok?_dxPct(t.frac)+" من المدة":"","g")+_drKpi(t.ho?"الموقف الزمني":t.ok&&t.left<0&&!V.done?"تجاوز النهاية":"المتبقي",t.ho?"جاري التسليم":t.ok&&!V.done?ar(Math.abs(t.left))+" يوم":"—",_drDate(endDateOf(p)),t.ok&&t.left<0&&!V.done&&!t.ho?"r":"")+_drKpi("التمديد",hasExt?esc(ext):"لا يوجد",p.end_after_ext?"حتى "+_drDate(p.end_after_ext):"")+'</div>';
   var p2=sec("البيانات الأساسية والجدول الزمني",tl+tks+'<div class="dr-g2">'+info+dates+'</div>');
   // 3) المالية والمستخلصات + الجودة (من الصفحة السابقة مع عنوان جديد)
   var p3body=X.p2.replace(/^[\s\S]*?<\/div>\s*(?=<div class="wgrid2")/,"").replace(/<div class="rp-foot">[\s\S]*$/,"");
@@ -13145,7 +13146,10 @@ function _pnum(v){ var n=toNum(v); return n==null?0:n; }
 /* المنتهي = حالته «انتهاء المشروع» فقط (لا يُعتمد على نسبة الإنجاز) */
 function _isDone(p){ return /إنتهاء|انتهاء|مكتمل/.test(p.status||""); }
 function _isStopped(p){ return /إيقاف|متوقف|معلّق|معلق/.test(p.status||""); }
-function _overdue(p){ if(_isDone(p))return false; var d=endDateOf(p); if(!d||!/^\d{4}-\d{2}-\d{2}/.test(d))return false; try{ return new Date(d) < new Date(); }catch(e){ return false; } }
+/* في إجراءات التسليم (اللون الأخضر في ملف المحفظة): لا يُعد متجاوزاً لتاريخ النهاية في أي قائمة أو إحصائية أو تقرير */
+function _hoP(p){ return _hoMode()&&isClosingP(p); }
+function _hoOver(p){ if(!_hoP(p)) return false; var e=_dxDt(endDateOf(p)); return !!e&&e<new Date(); }
+function _overdue(p){ if(_isDone(p)||_hoP(p))return false; var d=endDateOf(p); if(!d||!/^\d{4}-\d{2}-\d{2}/.test(d))return false; try{ return new Date(d) < new Date(); }catch(e){ return false; } }
 function _daysOverdue(p){ try{ return Math.round((new Date()-new Date(endDateOf(p)))/86400000); }catch(e){ return 0; } }
 function analyzeProject(p){
   var a=pct(p.actual), pl=pct(p.planned);
@@ -13581,7 +13585,7 @@ function _dxOrig(p){ var c=[p.contract,p.value,p.est_value]; for(var i=0;i<c.len
 function _dxTime(p){ var s=_dxDt(p.start_date), e=_dxDt(endDateOf(p)), now=new Date();
   if(!s||!e||e<=s) return {ok:false};
   var tot=_dxDays(s,e), el=_dxDays(s,now);
-  return {ok:true, s:s, e:e, total:tot, elapsed:el, frac:_dxClamp(el/tot,0,1), raw:el/tot, left:_dxDays(now,e)}; }
+  return {ok:true, s:s, e:e, total:tot, elapsed:el, frac:_dxClamp(el/tot,0,1), raw:el/tot, left:_dxDays(now,e), ho:_hoOver(p)}; }
 /* متوسط الإنجاز المرجّح بوزن قيمة المشروع من إجمالي القيمة — all: كل المشاريع · started: القائمة فقط */
 /* متوسط الإنجاز يُحسب دائماً من المشاريع القائمة (التي بدأت فعلياً) فقط */
 function _wProg(rows,started){ var s=0,sp=0,w=0; (rows||[]).forEach(function(r){ if(_dxCatOf(r.p?r:{p:r})==="ns") return; var v=_dxBase(r.p); if(!v) return; w+=v; s+=(r.a||0)*v; sp+=(r.pl||0)*v; }); return {a:w?s/w:0,p:w?sp/w:0,w:w}; }
@@ -14368,14 +14372,14 @@ function projCard(code,tab){ var p=(DATA||[]).find(function(x){ return String(x.
     +'<div><span>النهاية'+(_dxTxt(p.end_after_ext)?' بعد التمديد':'')+'</span><b>'+esc(fmtDateTxt(endDateOf(p))||"—")+'</b>'+(_dxTxt(p.end_after_ext)&&_dxTxt(p.end_contractual||p.end_date)?'<em>التعاقدية '+esc(fmtDateTxt(p.end_contractual||p.end_date))+'</em>':'')+'</div>'
     +'<div><span>مدة التمديد</span><b>'+esc(_dxExtTxt(p).replace(/\s*\(.*\)$/,""))+'</b></div>'
     +'<div><span>المنقضي</span><b>'+(t.ok?ar(Math.max(0,t.elapsed))+' يوم':'—')+'</b>'+(t.ok?'<em>'+_dxPct(t.frac)+' من '+ar(t.total)+' يوم</em>':'')+'</div>'
-    +'<div><span>المتبقي</span><b>'+(t.ok?(t.left>=0?ar(t.left)+' يوم':'متجاوز '+ar(-t.left)+' يوم'):'—')+'</b></div>'
+    +'<div><span>المتبقي</span><b>'+(t.ok?(t.ho?'جاري التسليم':t.left>=0?ar(t.left)+' يوم':'متجاوز '+ar(-t.left)+' يوم'):'—')+'</b></div>'
     +'<div><span>المتبقي من العقد</span><b>'+_pcMoney(Math.max(0,v-dis-und))+'</b><em>بعد المنصرف وتحت الإجراء</em></div></div>'
-    +(t.ok?(function(){ var fr=Math.max(0,Math.min(1,t.frac)), over=t.left<0&&!_isDone(p), sd=_dxDt(p.start_date), ed=_dxDt(endDateOf(p)), ceS=(_dxTxt(p.end_after_ext)&&(p.end_contractual||p.end_date))?(p.end_contractual||p.end_date):"", ce=ceS?_dxDt(ceS):null;
+    +(t.ok?(function(){ var fr=Math.max(0,Math.min(1,t.frac)), over=t.left<0&&!_isDone(p)&&!t.ho, sd=_dxDt(p.start_date), ed=_dxDt(endDateOf(p)), ceS=(_dxTxt(p.end_after_ext)&&(p.end_contractual||p.end_date))?(p.end_contractual||p.end_date):"", ce=ceS?_dxDt(ceS):null;
         var cf=(ce&&sd&&ed&&ed>sd&&ce<ed)?Math.max(0,Math.min(1,(ce-sd)/(ed-sd))):null, lt=fr<0.12?"0":(fr>0.88?"100%":"50%"), P=function(x){ return (x*100).toFixed(1)+"%"; };
         return '<div class="pc5-tl">'
           +'<div class="pc5-row"><div class="pc5-k">مدة المشروع<small>'+ar(t.total)+' يوم</small></div><div class="pc5-w"><div class="pc5-bar"><i class="el'+(over?' ov':'')+'" style="width:'+P(over?1:fr)+'"></i>'
             +(cf!=null?'<s class="ce" style="right:'+P(cf)+'" title="النهاية التعاقدية '+esc(fmtDateTxt(ceS))+'"></s>':'')
-            +'<b class="now" style="right:'+P(over?1:fr)+'"><em style="transform:translateX('+(over?"100%":lt)+')">اليوم · '+(over?'متجاوز النهاية بـ '+ar(-t.left)+' يوم':(_isDone(p)?'منتهٍ':_dxPct(fr)+' من المدة'))+'</em></b></div>'
+            +'<b class="now" style="right:'+P(over?1:fr)+'"><em style="transform:translateX('+(over?"100%":lt)+')">اليوم · '+(over?'متجاوز النهاية بـ '+ar(-t.left)+' يوم':(_isDone(p)?'منتهٍ':t.ho?'جاري التسليم':_dxPct(fr)+' من المدة'))+'</em></b></div>'
             +'<div class="pc5-ends"><span>البداية <b>'+esc(fmtDateTxt(p.start_date)||"—")+'</b></span>'+(!over&&t.left>0?'<span class="mid">المتبقي <b>'+ar(t.left)+' يوم</b></span>':'')+'<span>النهاية'+(ceS?' بعد التمديد':'')+' <b>'+esc(fmtDateTxt(endDateOf(p))||"—")+'</b></span></div></div></div>'
           +'<div class="pc5-row"><div class="pc5-k">الإنجاز<small>الفعلي مقابل المخطط</small></div><div class="pc5-w"><div class="pc5-bar pr"><i class="ac" style="width:'+P(Math.min(1,a))+'"></i>'+(pl!=null?'<s class="pl" style="right:'+P(Math.min(1,pl))+'"></s>':'')+'</div>'
             +'<div class="pc5-ends"><span>0%</span><span>100%</span></div></div></div>'
@@ -14412,7 +14416,7 @@ function projCard(code,tab){ var p=(DATA||[]).find(function(x){ return String(x.
   var col6=(DX_CAT[cat]||{}).c||"#1E5B3A", tf=t.ok?Math.max(0,Math.min(1,t.frac)):null, g6=(pl==null)?null:a-pl, P6=function(x){ return (Math.max(0,Math.min(1,x))*100).toFixed(1)+"%"; };
   var gapT=(tf==null)?null:a-tf, done6=_isDone(p);
   var story=done6?'المشروع منتهٍ — الإنجاز '+_dxPct(a):(tf==null?'لا تتوفر تواريخ كافية لمقارنة الزمن بالإنجاز':('مضى <b>'+_dxPct(tf)+'</b> من مدة المشروع وأُنجز <b>'+_dxPct(a)+'</b> — '
-      +(t.left<0?'<span class="dn">تجاوز تاريخ النهاية بـ '+ar(-t.left)+' يوم</span>':(Math.abs(gapT)<0.03?'الإنجاز يسير مع الزمن':(gapT>0?'<span class="up">الإنجاز يسبق الزمن بـ '+ar(Math.round(gapT*100))+' نقطة</span>':'<span class="dn">الإنجاز متأخر عن الزمن بـ '+ar(Math.round(-gapT*100))+' نقطة</span>')))+(t.left>=0?' · المتبقي على النهاية <b>'+ar(t.left)+' يوم</b>':'')));
+      +(t.ho?'المشروع في إجراءات التسليم والإغلاق':t.left<0?'<span class="dn">تجاوز تاريخ النهاية بـ '+ar(-t.left)+' يوم</span>':(Math.abs(gapT)<0.03?'الإنجاز يسير مع الزمن':(gapT>0?'<span class="up">الإنجاز يسبق الزمن بـ '+ar(Math.round(gapT*100))+' نقطة</span>':'<span class="dn">الإنجاز متأخر عن الزمن بـ '+ar(Math.round(-gapT*100))+' نقطة</span>')))+(t.left>=0?' · المتبقي على النهاية <b>'+ar(t.left)+' يوم</b>':'')));
   var perf6='<section class="pc6-perf" style="--c6:'+col6+'"><div class="pc6-h"><h3>الأداء</h3></div>'
     +'<div class="pc6-bars"><div class="pc6-r"><span>الزمن المنقضي</span><div class="pc6-b tm"><u style="width:'+(tf==null?0:P6(tf))+'"></u></div><b>'+(tf==null?'—':_dxPct(tf))+'</b></div>'
       +'<div class="pc6-r"><span>الإنجاز الفعلي</span><div class="pc6-b ac"><u style="width:'+P6(a)+'"></u>'+(pl!=null?'<s style="inset-inline-start:'+P6(pl)+'" title="المخطط '+_dxPct(pl)+'"></s>':'')+'</div><b>'+_dxPct(a)+'</b></div></div>'
@@ -14963,7 +14967,7 @@ function rxProject(p){
       +'<div><span>القيمة بعد التعديل</span><b>'+_rxMu(after)+'</b>'+(chg?'<em class="'+(chg>0?"up":"dn")+'">'+(chg>0?"▲ +":"▼ −")+_dxM(Math.abs(chg))+'</em>':'<em>دون تعديل</em>')+'</div>'
       +'<div><span>المنصرف</span><b>'+_rxMu(dis)+'</b><em>'+_dxPct(spend)+' من القيمة</em></div>'
       +'<div><span>الإنجاز المخطط</span><b>'+(pl==null?"—":_dxPct(pl))+'</b><em>الحيود '+_rxDevTxt(d)+'</em></div>'
-      +'<div><span>الزمن</span><b>'+(t.ok?(t.left>=0?ar(t.left)+'<small>يوم متبقٍ</small>':ar(-t.left)+'<small>يوم تجاوز</small>'):'—')+'</b><em>'+(t.ok?_dxPct(t.frac)+' من المدة منقضٍ':'')+'</em></div>'
+      +'<div><span>الزمن</span><b>'+(t.ok?(t.ho?'<small>جاري التسليم</small>':t.left>=0?ar(t.left)+'<small>يوم متبقٍ</small>':ar(-t.left)+'<small>يوم تجاوز</small>'):'—')+'</b><em>'+(t.ok?_dxPct(t.frac)+' من المدة منقضٍ':'')+'</em></div>'
     +'</div><img class="rx-logo" src="'+LOGO_W+'" alt="ريف"></section>';
   /* 2 · الرحلة الزمنية */
   var ms=[["الترسية",p.award_date],["تسليم الموقع",p.site_handover],["البداية",p.start_date],["الإيقاف",p.stop_date],["الاستئناف",p.resume_date],["النهاية التعاقدية",p.end_contractual],["النهاية بعد التمديد",p.end_after_ext]]
@@ -15578,9 +15582,9 @@ function _gen2Time(X){ var now=new Date(); var R=X.g.run.L.map(function(x){ retu
   var MO=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   var axis='<div class="g2-ax">'+ticks.map(function(d){ return '<span style="inset-inline-start:'+X0(d).toFixed(2)+'%">'+(d.getMonth()===0?String(d.getFullYear()):MO[d.getMonth()]+" "+String(d.getFullYear()).slice(2))+'</span>'; }).join("")+'</div>';
   var grid=ticks.map(function(d){ return '<i class="gl" style="inset-inline-start:'+X0(d).toFixed(2)+'%"></i>'; }).join("")+'<i class="today" style="inset-inline-start:'+X0(now).toFixed(2)+'%"><em>اليوم</em></i>';
-  var PER=12, pages=[], np=Math.ceil(R.length/PER), od=R.filter(function(o){ return o.e<now; }).length;
+  var PER=12, pages=[], np=Math.ceil(R.length/PER), od=R.filter(function(o){ return o.e<now&&!_hoP(o.x.p); }).length;
   for(var i=0;i<R.length;i+=PER){ var ch=R.slice(i,i+PER);
-    var rows=ch.map(function(o){ var x=o.x, l=X0(o.s), w=X0(o.e)-l, c=G2_CC[x.cat]||"#1E7A4D", late=o.e<now;
+    var rows=ch.map(function(o){ var x=o.x, l=X0(o.s), w=X0(o.e)-l, c=G2_CC[x.cat]||"#1E7A4D", late=o.e<now&&!_hoP(x.p);
       return '<div class="g2-gr"><div class="nm"><b>'+_g2Nm(x.p)+'</b><small>'+esc(x.p.code)+' · '+esc(clean(x.p.contractor)).slice(0,34)+'</small></div><div class="tk">'
         +'<div class="bar'+(late?' od':'')+'" style="inset-inline-start:'+l.toFixed(2)+'%;width:'+Math.max(w,1.2).toFixed(2)+'%;--c:'+c+'"><i style="width:'+Math.min(100,(x.a||0)*100).toFixed(1)+'%"></i>'+(x.pl!=null?'<s style="inset-inline-start:'+Math.min(100,x.pl*100).toFixed(1)+'%"></s>':'')+'</div></div>'
         +'<div class="en"><b>'+_dxPct(x.a)+'</b><small class="'+(late?"od":"")+'">'+esc(fmtDateTxt(endDateOf(x.p)))+'</small></div></div>'; }).join("");
@@ -15729,7 +15733,7 @@ function _mgrSlides(){ var X=_mgrData(), out=[], M=_dxM;
   var cards5=W.length?'<div class="mg-wd n'+Math.min(W.length,4)+'">'+W.map(function(x){ var ln=_dxTxt(x.p.last_note)||_dxTxt(x.p.build_status)||""; ln=String(ln).replace(/\s+/g," ").trim(); if(ln.length>170) ln=ln.slice(0,170).replace(/\s+\S*$/,"")+" …";
       return '<div class="mg-wdc"><div class="hd"><em>'+esc(x.p.code)+'</em><span>'+esc([x.p.sector,x.p.region].filter(Boolean).join(" · "))+'</span>'+_mgrPill(x.cat==="ns"?"ns":x.cat)+'</div><b class="nm">'+esc(x.p.name||"")+'</b><div class="ct">المقاول: <b>'+esc(clean(x.p.contractor))+'</b></div>'
       +'<div class="pr"><div><span>الإنجاز الفعلي</span><b>'+_dxPct(x.a)+'</b></div><div><span>المخطط</span><b>'+(x.pl!=null?_dxPct(x.pl):"—")+'</b></div><div><span>الحيود</span><b class="dv">'+(x.dev!=null?ar(Math.round(x.dev*100))+'%':'—')+'</b></div></div><u class="pb"><i style="width:'+(x.a*100).toFixed(0)+'%"></i><s style="right:'+((x.pl||0)*100).toFixed(0)+'%"></s></u>'
-      +'<div class="kv"><div><span>قيمة العقد</span><b>'+M(x.v)+'</b></div><div><span>المنصرف</span><b>'+M(x.d)+'</b></div><div><span>عدد المستخلصات</span><b>'+ar(_dxN(x.p.claims_count))+'</b></div></div>'+(function(){ var t=_dxTime(x.p); if(!t.ok) return ""; var fr=Math.max(0,Math.min(1,t.frac)); return '<div class="tl"><div class="th"><span>البداية '+esc(fmtDateTxt(x.p.start_date))+'</span><span>النهاية '+esc(fmtDateTxt(endDateOf(x.p)))+'</span></div><u><i style="width:'+(fr*100).toFixed(0)+'%"></i></u><div class="tm">'+(t.left<0?'<b class="o">متجاوز النهاية بـ '+ar(-t.left)+' يوم</b>':'<b>متبقٍ '+ar(t.left)+' يوم</b>')+'<span>منقضٍ '+_dxPct(fr)+' من المدة</span></div></div>'; })()+(ln?'<div class="ln"><i>آخر الموقف</i>'+esc(ln)+'</div>':'')+'</div>'; }).join("")+'</div>':'<div class="mg-empty">لا توجد مشاريع في إجراءات السحب حالياً ✓<small>تُحدَّد من ملف المحفظة: خلية اسم المشروع ملوّنة بالرمادي #595959</small></div>';
+      +'<div class="kv"><div><span>قيمة العقد</span><b>'+M(x.v)+'</b></div><div><span>المنصرف</span><b>'+M(x.d)+'</b></div><div><span>عدد المستخلصات</span><b>'+ar(_dxN(x.p.claims_count))+'</b></div></div>'+(function(){ var t=_dxTime(x.p); if(!t.ok) return ""; var fr=Math.max(0,Math.min(1,t.frac)); return '<div class="tl"><div class="th"><span>البداية '+esc(fmtDateTxt(x.p.start_date))+'</span><span>النهاية '+esc(fmtDateTxt(endDateOf(x.p)))+'</span></div><u><i style="width:'+(fr*100).toFixed(0)+'%"></i></u><div class="tm">'+(t.ho?'<b>جاري التسليم</b>':t.left<0?'<b class="o">متجاوز النهاية بـ '+ar(-t.left)+' يوم</b>':'<b>متبقٍ '+ar(t.left)+' يوم</b>')+'<span>منقضٍ '+_dxPct(fr)+' من المدة</span></div></div>'; })()+(ln?'<div class="ln"><i>آخر الموقف</i>'+esc(ln)+'</div>':'')+'</div>'; }).join("")+'</div>':'<div class="mg-empty">لا توجد مشاريع في إجراءات السحب حالياً ✓<small>تُحدَّد من ملف المحفظة: خلية اسم المشروع ملوّنة بالرمادي #595959</small></div>';
   pages.push(["المشاريع في إجراءات السحب","المشاريع المحدّدة في ملف المحفظة بلون #595959 في خلية اسم المشروع",band5+cards5]);
   return pages.map(function(pg,i){ return _mgrShell(i+1,pg[0],pg[1],pg[2],pages.length); }).join(""); }
 function mgrReportOpen(){ try{ setNavActive("report"); }catch(e){} IS_REPORT=true; WEEKLY_MODE=false; REPORT_CTX=null; ANSWER_TITLE="تقرير مدير الإدارة"; PRINT_NAME="تقرير مدير الإدارة - "+MONTHLBL; RERENDER=function(){ mgrReportOpen(); }; RERENDER._inplace=true;
@@ -15810,7 +15814,7 @@ function _mgrSlides(){ var X=_mgrData(), M=_dxM, pages=[];
   /* 5) السحب */
   var W=X.wd, wv=W.reduce(function(a,x){ return a+x.v; },0), wdis=W.reduce(function(a,x){ return a+x.d; },0);
   var k5=_m4Kpi([["مشاريع في إجراءات السحب",ar(W.length),""],["قيمة العقود",M(wv),_mgrPct(wv,X.val)+" من قيمة المحفظة"],["المنصرف عليها",M(wdis),_mgrPct(wdis,wv)+" من قيمة عقودها"]]);
-  var r5=W.map(function(x,i){ var t=_dxTime(x.p); return '<tr><td class="n">'+ar(i+1)+'</td><td class="nm">'+esc(x.p.name||"")+'<small>'+esc(clean(x.p.contractor))+'</small></td><td>'+_m4Prog(x)+'</td><td>'+M(x.v)+'</td><td>'+M(x.d)+'</td><td class="'+(t.ok&&t.left<0?'dv':'')+'">'+(t.ok?(t.left<0?'متجاوز '+ar(-t.left)+' يوم':'متبقٍ '+ar(t.left)+' يوم'):'—')+'</td></tr>'; });
+  var r5=W.map(function(x,i){ var t=_dxTime(x.p); return '<tr><td class="n">'+ar(i+1)+'</td><td class="nm">'+esc(x.p.name||"")+'<small>'+esc(clean(x.p.contractor))+'</small></td><td>'+_m4Prog(x)+'</td><td>'+M(x.v)+'</td><td>'+M(x.d)+'</td><td class="'+(t.ok&&t.left<0&&!t.ho?'dv':'')+'">'+(t.ok?(t.ho?'جاري التسليم':t.left<0?'متجاوز '+ar(-t.left)+' يوم':'متبقٍ '+ar(t.left)+' يوم'):'—')+'</td></tr>'; });
   pages.push(["المشاريع في إجراءات السحب","",k5+(W.length?_m4Tbl(["#","المشروع / المقاول","الإنجاز الفعلي / المخطط","قيمة العقد","المنصرف","المدة"],r5):'<div class="mg-empty">لا توجد مشاريع في إجراءات السحب ✓<small>تُحدَّد من ملف المحفظة: خلية اسم المشروع بلون #595959</small></div>')]);
   return pages.map(function(pg,i){ return _mgrShell(i+1,pg[0],pg[1],pg[2],pages.length); }).join("").replace(/class="mgs"/g,'class="mgs m4"'); }
 /* ملء الشاشة: شريحة واحدة تملأ الشاشة، والتنقل بالأسهم */
@@ -15884,7 +15888,7 @@ function _mgrSlides(){ var X=_mgrData(), M=_dxM, pages=[];
     WD=_src.filter(function(c){ return /سحب/.test(String(c.reason||"")+" "+String(c.note||"")) && !(c.code&&_act[c.code]); }).filter(function(c){ var k=_lcNorm(c.name)+"|"+Math.round(toNum(c.value)||0); if(_sn[k]) return false; _sn[k]=1; return true; }); }catch(e){}
   var wdv=WD.reduce(function(a,c){ return a+(toNum(c.value)||0); },0);
   var k5=_m5Kpis([["في إجراءات السحب",_arPrj(W.length),M(wv)+" · المنصرف "+M(wdis)],["تم سحبها",_arPrj(WD.length),M(wdv)+" · من سجل المشاريع الملغاة"],["الإجمالي",_arPrj(W.length+WD.length),M(wv+wdv)]]);
-  var r5=W.map(function(x,i){ var t=_dxTime(x.p); return '<tr><td class="i">'+ar(i+1)+'</td><td class="nm">'+esc(x.p.name||"")+'<small>'+esc(clean(x.p.contractor))+'</small></td><td class="n">'+_dxPct(x.a)+'</td><td class="v">'+M(x.v)+'</td><td class="'+(t.ok&&t.left<0?'dv':'')+'">'+(t.ok?(t.left<0?'متجاوز '+ar(-t.left)+' يوم':'متبقٍ '+ar(t.left)+' يوم'):'—')+'</td><td class="rs">'+_rs(x.p.withdraw_reason)+'</td></tr>'; });
+  var r5=W.map(function(x,i){ var t=_dxTime(x.p); return '<tr><td class="i">'+ar(i+1)+'</td><td class="nm">'+esc(x.p.name||"")+'<small>'+esc(clean(x.p.contractor))+'</small></td><td class="n">'+_dxPct(x.a)+'</td><td class="v">'+M(x.v)+'</td><td class="'+(t.ok&&t.left<0&&!t.ho?'dv':'')+'">'+(t.ok?(t.ho?'جاري التسليم':t.left<0?'متجاوز '+ar(-t.left)+' يوم':'متبقٍ '+ar(t.left)+' يوم'):'—')+'</td><td class="rs">'+_rs(x.p.withdraw_reason)+'</td></tr>'; });
   var r6=WD.map(function(c,i){ return '<tr><td class="i">'+ar(i+1)+'</td><td class="nm">'+esc(String(c.name||"").trim())+'<small>'+esc(c.sector||"—")+(c.code?' · '+esc(c.code):'')+'</small></td><td class="v">'+(toNum(c.value)?M(toNum(c.value)):'—')+'</td><td class="r">'+(c.date?esc(c.date):(c.duration?ar(c.duration)+' شهر':'—'))+'</td><td class="rs">'+_rs(c.withdraw_reason||c.reason||c.note)+'</td></tr>'; });
   var c5a=_m5Card("في إجراءات السحب",_arPrj(W.length)+" · محددة في ملف المحفظة",W.length?_m5Rows(["#","المشروع / المقاول","الإنجاز","قيمة العقد","المدة","سبب السحب"],r5.slice(0,4),"sm wd"):'<div class="m5-empty">لا توجد مشاريع في إجراءات السحب ✓</div>');
   var c5b=_m5Card("تم سحبها",_arPrj(WD.length)+" · من سجل المشاريع الملغاة",WD.length?_m5Rows(["#","المشروع / القطاع","القيمة",WD.some(function(c){ return c.date; })?"تاريخ السحب":"مدة المشروع","سبب السحب"],r6.slice(0,4),"sm wd"):'<div class="m5-empty">لا توجد مشاريع مسحوبة</div>');
@@ -16221,7 +16225,7 @@ function _lwScene0(k,R){
       +'<div class="lw-ph"><div class="lw-phph"><img src="'+LOGO_W+'" alt=""></div><div class="lw-phi'+(u?' in':'')+'" id="lwPhI" data-c="'+esc(p.code)+'">'+(u?_lwImgHTML(IM.v||u):'')+'</div><i></i><span class="lw-sweep"></span>'
         +'<div class="lw-phc"><div class="lw-pht"><div class="lw-sk"><span class="cd">'+esc(p.code)+'</span>'+esc(p.sector||"")+' · '+esc(p.region||"")+' · '+esc(p.ptype||"")+'</div><h2>'+esc(p.name)+'</h2></div>'
         +'<div class="lw-rank"><b>'+ar(j+1)+'</b><span>من '+ar(n)+'</span><em>الأعلى إنجازاً في قطاع '+esc(p.sector||"")+'</em></div></div></div>'
-      +'<div class="lw-si"><div class="lw-ring lw-si-rg">'+ring+'</div>'+'<div class="lw-si-kp"><div><span>الإنجاز المخطط</span><b>'+(x.pl!=null?_lwP(x.pl):'—')+'</b></div><div><span>القيمة بعد التعديل</span><b>'+_dxM(x.v)+'</b></div><div><span>نسبة الصرف</span><b>'+_lwP(x.v?x.d/x.v:0)+'</b></div><div class="'+(t.ok&&t.left<0?'neg':'')+'"><span>'+(t.ok&&t.left<0?'تجاوز النهاية':'المتبقي على النهاية')+'</span><b>'+(t.ok?ar(Math.abs(t.left))+' يوم':'—')+'</b></div></div>'+'<div class="lw-si-pn">'+(t.ok?'<div class="lw-si-bars"><div><span>الزمن المنقضي</span><i><u class="g" style="--w:'+_lwP(Math.min(1,t.frac))+'"></u></i><b>'+_lwP(t.frac)+'</b></div><div><span>الإنجاز الفعلي</span><i><u style="--w:'+_lwP(Math.min(1,x.a))+'"></u></i><b>'+_lwP(x.a)+'</b></div></div>':'')+(st?'<div class="lw-si-st"><span>الموقف الحالي</span><p>'+esc(String(st).slice(0,180))+'</p></div>':'')+'<div class="lw-si-ct"><span>المقاول</span><b>'+esc(_dxTxt(p.contractor)||"—")+'</b></div></div></div>'
+      +'<div class="lw-si"><div class="lw-ring lw-si-rg">'+ring+'</div>'+'<div class="lw-si-kp"><div><span>الإنجاز المخطط</span><b>'+(x.pl!=null?_lwP(x.pl):'—')+'</b></div><div><span>القيمة بعد التعديل</span><b>'+_dxM(x.v)+'</b></div><div><span>نسبة الصرف</span><b>'+_lwP(x.v?x.d/x.v:0)+'</b></div><div class="'+(t.ok&&t.left<0&&!t.ho?'neg':'')+'"><span>'+(t.ho?'الموقف الزمني':t.ok&&t.left<0?'تجاوز النهاية':'المتبقي على النهاية')+'</span><b>'+(t.ho?'جاري التسليم':t.ok?ar(Math.abs(t.left))+' يوم':'—')+'</b></div></div>'+'<div class="lw-si-pn">'+(t.ok?'<div class="lw-si-bars"><div><span>الزمن المنقضي</span><i><u class="g" style="--w:'+_lwP(Math.min(1,t.frac))+'"></u></i><b>'+_lwP(t.frac)+'</b></div><div><span>الإنجاز الفعلي</span><i><u style="--w:'+_lwP(Math.min(1,x.a))+'"></u></i><b>'+_lwP(x.a)+'</b></div></div>':'')+(st?'<div class="lw-si-st"><span>الموقف الحالي</span><p>'+esc(String(st).slice(0,180))+'</p></div>':'')+'<div class="lw-si-ct"><span>المقاول</span><b>'+esc(_dxTxt(p.contractor)||"—")+'</b></div></div></div>'
       +'<div class="lw-q">'+C.map(function(y,i){ return '<span class="'+(i===j?'on':(i<j?'past':''))+'"'+(i===j&&!LW.paused?' style="--qd:'+(LW_SPOT_MS/1000)+'s"':'')+'><i>'+ar(i+1)+'</i>'+esc(y.p.alias?String(y.p.alias).slice(0,30):(y.p.code+' · '+String(y.p.region||y.p.sector||"").slice(0,22)))+'<b>'+_lwP(y.a)+'</b></span>'; }).join("")+'</div></div>'; }
   if(k==="con"){ var CN=R.filter(function(x){ return /إنشاء/.test(String(x.p.ptype||"")); }), cw=_wProg(CN,false), done=CN.filter(function(x){ return x.fin; }), act=CN.filter(function(x){ return !x.fin&&!x.r.stopped; }).sort(function(a,b){ return b.a-a.a; });
     var cv=CN.reduce(function(a,x){return a+x.v;},0), b75=act.filter(function(x){ return x.a>=0.75; }).length;
@@ -17207,10 +17211,10 @@ function projDash(code){ try{setNavActive("pdash");}catch(e){} try{ _initDashGro
   /* --- الجدول الزمني --- */
   var tl='';
   if(t.ok){ var nowF=_dxClamp(t.raw,0,1);
-    tl='<div class="pd-tl"><div class="pd-tlh"><span>البداية<b>'+fmtDateTxt(p.start_date)+'</b></span>'+(!r.done?'<span class="pd-today'+(t.raw>1?' over':'')+'"><i></i>اليوم<b>'+fmtDateTxt(new Date().toISOString().slice(0,10))+'</b></span>':'')+'<span class="e">النهاية<b>'+fmtDateTxt(endDateOf(p))+'</b></span></div>'
+    tl='<div class="pd-tl"><div class="pd-tlh"><span>البداية<b>'+fmtDateTxt(p.start_date)+'</b></span>'+(!r.done?'<span class="pd-today'+(t.raw>1&&!t.ho?' over':'')+'"><i></i>اليوم<b>'+fmtDateTxt(new Date().toISOString().slice(0,10))+'</b></span>':'')+'<span class="e">النهاية<b>'+fmtDateTxt(endDateOf(p))+'</b></span></div>'
       +'<div class="pd-tlb"><i class="el" style="width:'+(nowF*100).toFixed(1)+'%"></i>'
-      +(!r.done?'<b class="now'+(t.raw>1?' over':'')+'" style="inset-inline-start:'+(nowF*100).toFixed(1)+'%"></b>':'')+'</div>'
-      +'<div class="pd-tll"><span class="pd-left'+(t.left<0&&!r.done?' over':'')+'">'+(r.done?'انتهت المدة':(t.left>=0?'المدة المتبقية <b>'+ar(t.left)+' يوم</b>':'متجاوز المدة بـ <b>'+ar(-t.left)+' يوم</b>'))+'</span><span><i class="el"></i>الزمن المنقضي '+_dxPct(t.frac)+'</span></div></div>'; }
+      +(!r.done?'<b class="now'+(t.raw>1&&!t.ho?' over':'')+'" style="inset-inline-start:'+(nowF*100).toFixed(1)+'%"></b>':'')+'</div>'
+      +'<div class="pd-tll"><span class="pd-left'+(t.left<0&&!r.done&&!t.ho?' over':'')+'">'+(r.done?'انتهت المدة':t.ho?'<b>جاري التسليم والإغلاق</b>':(t.left>=0?'المدة المتبقية <b>'+ar(t.left)+' يوم</b>':'متجاوز المدة بـ <b>'+ar(-t.left)+' يوم</b>'))+'</span><span><i class="el"></i>الزمن المنقضي '+_dxPct(t.frac)+'</span></div></div>'; }
   else tl='<div class="dx-empty">تواريخ البداية/النهاية غير مكتملة في الشيت</div>';
   var dur=(toNum(p.duration)!=null)?(ar(toNum(p.duration))+" شهر"):_dxTxt(p.duration);
   var stp=calParts(p.stop_date)?(fmtDate(p.stop_date)+" ← "+(calParts(p.resume_date)?fmtDate(p.resume_date):"لم يُستأنف")+(p.stop_prev?'<small class="pd-stp2">الإيقاف الحالي'+(_stopNote(p)?" · المدة "+_stopNote(p):"")+'<br>إيقاف سابق: '+_stopPrevTxt(p)+'</small>':"")):"لا يوجد";
@@ -21982,8 +21986,8 @@ function _rbAns(p,f){ var r=analyzeProject(p), cat=_dxCatOf(r), C=DX_CAT[cat], d
    case "dev": lbl="الحيود عن الخطة"; big=d==null?"لم يبدأ":((d>0?"−":"+")+ar(Math.abs(Math.round(d*100)))+"%"); sub=C.l+" · الفعلي "+_rbPct(p.actual)+" مقابل المخطط "+_rbPct(p.planned); break;
    case "planned": lbl="الإنجاز المخطط"; big=_rbPct(p.planned); sub="الفعلي "+_rbPct(p.actual)+" · "+C.l; break;
    case "actual": lbl="الإنجاز الفعلي"; big=_rbPct(p.actual); sub="المخطط "+_rbPct(p.planned)+" · "+C.l; break;
-   case "remain": lbl=t.ok&&t.left<0?"متجاوز المدة":"المدة المتبقية"; big=t.ok?(ar(Math.abs(t.left))+" يوم"):"—"; sub="النهاية بعد التمديد "+fmtDateTxt(endDateOf(p)); break;
-   case "end": lbl="تاريخ النهاية"; big=fmtDateTxt(endDateOf(p)); sub=(t.ok?(t.left>=0?"متبقٍ "+ar(t.left)+" يوم":"متجاوز بـ "+ar(-t.left)+" يوم"):"")+(p.end_contractual?" · التعاقدية "+fmtDateTxt(p.end_contractual):""); break;
+   case "remain": lbl=t.ho?"الموقف الزمني":t.ok&&t.left<0?"متجاوز المدة":"المدة المتبقية"; big=t.ho?"جاري التسليم":t.ok?(ar(Math.abs(t.left))+" يوم"):"—"; sub="النهاية بعد التمديد "+fmtDateTxt(endDateOf(p)); break;
+   case "end": lbl="تاريخ النهاية"; big=fmtDateTxt(endDateOf(p)); sub=(t.ok?(t.ho?"جاري التسليم":t.left>=0?"متبقٍ "+ar(t.left)+" يوم":"متجاوز بـ "+ar(-t.left)+" يوم"):"")+(p.end_contractual?" · التعاقدية "+fmtDateTxt(p.end_contractual):""); break;
    case "start": lbl="تاريخ البداية"; big=fmtDateTxt(p.start_date)||"—"; sub="مدة العقد "+(_dxTxt(p.duration)?_dxTxt(p.duration)+" شهر":"—"); break;
    case "ext": lbl="مدة التمديد"; big=_dxExtTxt(p); sub="النهاية بعد التمديد "+fmtDateTxt(endDateOf(p)); break;
    case "stop": lbl="الإيقاف"; big=r.stopped?"⏸ موقوف":(calParts(p.stop_date)?"استُؤنف":"لا يوجد"); sub=calParts(p.stop_date)?(fmtDateTxt(p.stop_date)+(calParts(p.resume_date)?" ← "+fmtDateTxt(p.resume_date):"")+(_dxTxt(p.stop_duration)?" · "+_dxTxt(p.stop_duration)+" يوم":"")):""; break;
@@ -22007,7 +22011,7 @@ function _rbSummary(p){ var r=analyzeProject(p), C=DX_CAT[_dxCatOf(r)], t=_dxTim
   var row=function(k,v){ return '<div><span>'+k+'</span><b>'+v+'</b></div>'; };
   return '<div class="rb-pc"><div class="rb-ph"><b>'+esc(_rxSnRB(p))+'</b><em class="ltr">'+esc(p.code)+'</em></div><div class="rb-grid">'
     +row("الفعلي",_rbPct(p.actual))+row("المخطط",_rbPct(p.planned))+row("الحيود",'<i style="color:'+C.c+'">'+C.l+'</i>')+row("القيمة",_dxM(_dxBase(p)))+row("المنصرف",_dxPct(_dxBase(p)?_dxN(p.disbursed)/_dxBase(p):0))
-    +row("النهاية",fmtDateTxt(endDateOf(p)))+row(t.ok&&t.left<0?"متجاوز":"المتبقي",t.ok?ar(Math.abs(t.left))+" يوم":"—")+row("المقاول",esc(_dxTxt(p.contractor)||"—"))+'</div>'
+    +row("النهاية",fmtDateTxt(endDateOf(p)))+row(t.ho?"الموقف الزمني":t.ok&&t.left<0?"متجاوز":"المتبقي",t.ho?"جاري التسليم":t.ok?ar(Math.abs(t.left))+" يوم":"—")+row("المقاول",esc(_dxTxt(p.contractor)||"—"))+'</div>'
     +'<div class="rb-acts"><button onclick="projDash(\''+esc(p.code)+'\')">لوحة المشروع</button><button onclick="projCard(\''+esc(p.code)+'\')">البطاقة</button></div></div>'; }
 /* ---------- الصفحات والفلاتر ---------- */
 var RB_PAGES=[[["تقرير مدير الاداره","تقرير المدير","تقرير مدير الإدارة"],function(){ mgrReportOpen(); },"تقرير مدير الإدارة"],[["تتبع المراحل","مراحل الطرح","تتبع مراحل المشاريع","مراحل المشاريع"],function(){ stageTrackOpen(); },"تتبع المراحل"],[["سجل المستخلصات","المستخلصات"],function(){ payRegOpen(); },"سجل المستخلصات"],[["شاشه العرض المباشر","العرض المباشر","الشاشه الحيه"],function(){ liveWallOpen(); },"شاشة العرض المباشر"],[["لوحه المشروع","لوحات المشاريع"],function(){ projDashOpen(); },"لوحة المشروع"],[["الرئيسيه","الصفحه الرئيسيه","الهوم","البدايه"],function(){ homeOpen(); },"الرئيسية"],[["لوحه الاداء العامه","اللوحه العامه","لوحه الاداء","الداشبورد","داشبورد","المؤشرات العامه"],function(){ DASH_FILTER={region:"",sector:"",ptype:"",cat:""}; execDashboard(); },"لوحة الأداء العامة"],
@@ -24248,7 +24252,7 @@ function _stpData(){ var cs={}; STP_CANCEL.forEach(function(c){ cs[c]=1; });
   return G; }
 function _stpShell(no,title,body,tot){ return '<section class="mgs m5 eng stp"><div class="m5-h"><div class="m5-ht"><span class="m5-k">'+esc(REPORT_TITLE)+' · '+esc(REPORT_DATE||MONTHLBL)+'</span><h2>'+title+'</h2></div><img src="'+LOGO+'" alt="ريف"></div><div class="m5-b">'+body+'</div><div class="m5-f"><span>برنامج التنمية الريفية الزراعية المستدامة — ريف</span><b>'+ar(no)+' / '+ar(tot)+'</b></div></section>'; }
 function _stpEnd(e){ var t=fmtDateTxt(e)||"—"; return esc(t); }
-function _stpLeft(x){ var d=_dxDt(x.end); if(!d) return '—'; var n=Math.round((d-new Date())/864e5); return n<0?'<span class="stp-ov">متجاوز '+ar(-n)+' يوم</span>':'متبقٍ '+ar(n)+' يوم'; }
+function _stpLeft(x){ var d=_dxDt(x.end); if(!d) return '—'; var n=Math.round((d-new Date())/864e5); return x.p&&_hoOver(x.p)?'جاري التسليم':n<0?'<span class="stp-ov">متجاوز '+ar(-n)+' يوم</span>':'متبقٍ '+ar(n)+' يوم'; }
 function _stpKp(c,L){ return '<div class="stp-kps" style="--c:'+c.c+'">'+L.map(function(k){ return '<div class="stp-kp"><span>'+k[0]+'</span><b>'+_m5Val(k[1])+'</b>'+(k[2]?'<em>'+k[2]+'</em>':'')+'</div>'; }).join("")+'</div>'; }
 function _stpTb(c,head,rows,cls){ return '<div class="stp-card" style="--c:'+c.c+'"><div class="stp-ch"><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+c.ic+'</svg></i><b>'+c.t+'</b><span>'+ar(rows.length)+' '+(rows.length===1?'مشروع':(rows.length===2?'مشروعان':(rows.length<11?'مشاريع':'مشروعاً')))+'</span></div>'
   +'<table class="stp-tb '+(cls||'')+'"><thead><tr>'+head.map(function(h){ return '<th>'+h+'</th>'; }).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'; }
@@ -24486,7 +24490,7 @@ var AIP_COL={
   contractor:["المقاول","rs",function(x){ return esc(clean(x.p.contractor)||"—"); }],
   start:["البداية","c",function(x){ return esc(fmtDateTxt(x.p.start_date)||"—"); }],
   end:["تاريخ الانتهاء","c",function(x){ return esc(fmtDateTxt(x.e)||"—"); }],
-  left:["الموقف الزمني","c",function(x){ var d=_dxDt(x.e); if(!d||x.st==="done") return '—'; var n=Math.round((d-new Date())/864e5); return n<0?'<b class="aip-bad">متجاوز '+ar(-n)+' يوم</b>':'متبقٍ '+ar(n)+' يوم'; }],
+  left:["الموقف الزمني","c",function(x){ var d=_dxDt(x.e); if(!d||x.st==="done") return '—'; var n=Math.round((d-new Date())/864e5); return _hoOver(x.p)?'جاري التسليم':n<0?'<b class="aip-bad">متجاوز '+ar(-n)+' يوم</b>':'متبقٍ '+ar(n)+' يوم'; }],
   stop_date:["متوقف منذ","c",function(x){ return x.sd?esc(fmtDateTxt(x.p.stop_date)):'—'; }],
   stop_days:["مدة التوقف","c",function(x){ return x.days!=null?'<b class="stp-d">'+_durMD(x.days)+'</b>':'—'; }],
   stop_reason:["سبب الإيقاف","rs",function(x){ var t=String(x.p.stop_reason||"").trim(); return t?esc(t):'<span class="stp-z">—</span>'; }],
@@ -25233,7 +25237,7 @@ function _v2SpotRun(s){ var L=LV2.spL||[], D=LV2.D, idx=0, phT=null, phI=0, laye
   show(0); var nxt=function(){ var t=setTimeout(function(){ if(!s.isConnected) return; idx=(idx+1)%L.length; show(idx); nxt(); },_v2SpotMs(L[idx])); LV2.sc.push(t); }; nxt(); }
 /* المشهد 7: المواعيد القادمة — خط زمني لنهايات المشاريع قيد التنفيذ حسب القطاع */
 function _v2S7(D){ var now=Date.now(), DAY=864e5, from=now-90*DAY, to=now+300*DAY;
-  var R=D.R.filter(function(x){ return !x.fin&&x.st==="run"; }).map(function(x){ var e=_dxDt((function(){ try{ return endDateOf(x.p); }catch(er){ return ""; } })()); return e?{x:x,e:+e}:null; }).filter(Boolean);
+  var R=D.R.filter(function(x){ return !x.fin&&x.st==="run"; }).map(function(x){ var e=_dxDt((function(){ try{ return endDateOf(x.p); }catch(er){ return ""; } })()); return e&&!_hoOver(x.p)?{x:x,e:+e}:null; }).filter(Boolean);
   if(!R.length) return _v2S1(D);
   var over=R.filter(function(o){ return o.e<now; }), soon=R.filter(function(o){ return o.e>=now&&o.e<now+90*DAY; }), later=R.filter(function(o){ return o.e>=now+90*DAY; });
   var secs=[]; R.forEach(function(o){ var k=String(o.x.p.sector||"—").trim(); if(secs.indexOf(k)<0) secs.push(k); }); secs.sort(function(a,b){ var O=(typeof PF_SEC_ORDER!=="undefined")?PF_SEC_ORDER:[]; return (O.indexOf(a)<0?99:O.indexOf(a))-(O.indexOf(b)<0?99:O.indexOf(b)); });
@@ -29225,7 +29229,7 @@ function _pc4Card(p){ var im=_hbImg(p), v=_dxBase(p), sp=v?_dxN(p.disbursed)/v:0
   var ho=String(p.handover||"")==="1"&&!isFinishedP(p)&&cat!=="stop", K=ho?{l:"قيد التسليم",c:"#548235"}:(DX_CAT[cat]||{l:"",c:"#1E5B3A"});
   var A=r&&r.a!=null?r.a:(pct(p.actual)||0), P=r&&r.pl!=null?r.pl:(pct(p.planned)||0), gap=Math.round((A-P)*100);
   var t={ok:false}; try{ t=_dxTime(p); }catch(e){} var ed=endDateOf(p), left="";
-  if(cat==="done") left='<em class="ok">مكتمل</em>'; else if(t.ok){ left=t.left<0?'<em class="bad">متجاوز '+_durMD(-t.left)+'</em>':'<em>متبقٍ '+_durMD(t.left)+'</em>'; }
+  if(cat==="done") left='<em class="ok">مكتمل</em>'; else if(t.ok){ left=t.ho?'<em class="ok">جاري التسليم</em>':t.left<0?'<em class="bad">متجاوز '+_durMD(-t.left)+'</em>':'<em>متبقٍ '+_durMD(t.left)+'</em>'; }
   var sec=String(p.sector||"").trim(), sc=SEC_PASTEL[sec]||"#DDE3DE", c=esc(p.code), stp=_isStopped(p);
   return '<article class="pc4'+(stp?' stp':'')+(im?'':' noimg')+'" style="--sc:'+sc+';--acc:'+K.c+'" onclick="projCard(\''+c+'\')">'
     +'<div class="pc4-hero" data-code="'+c+'">'+(im?'<img loading="lazy" referrerpolicy="no-referrer" src="'+im+'" onerror="this.remove()">':'')
