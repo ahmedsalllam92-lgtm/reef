@@ -132,6 +132,7 @@ function consPf(pf, c) { c = cNorm(c); const data = (pf.data || []).filter(p => 
   if (pf.pay && Array.isArray(pf.pay.rows)) o.pay = Object.assign({}, pf.pay, { rows: pf.pay.rows.filter(r => r && codes.has(String(r.c || "").trim())) });
   if (pf.stg) o.stg = Object.assign({}, pf.stg, { rows: [] });
   return o; }
+const attCons = (t) => cNorm(t).replace(/(^|\s)(شركه|مكتب|مؤسسه|استشاري|الاستشاري|للاستشارات|الاستشارات|الهندسيه|هندسيه|وشركاه|وشركاوه)(?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
 async function consCodes(r) { const pf = await pfStore().get("pf", { type: "json" }).catch(() => null); return new Set(consPf(pf || {}, r.scope.c).data.map(p => String(p.code || "").trim())); }
 function cleanScope(s) { if (!s || typeof s !== "object") return null; const v = clean(s.v, 8); if (v !== "dash" && v !== "pd" && v !== "live" && v !== "visit" && v !== "att" && v !== "cons") return null;
   if (v === "cons") { const c = clean(s.c, 80); return c ? { v, c } : null; }
@@ -389,6 +390,18 @@ export default async (req) => {
       return J(200, { ok: true, first, at: now, sim, dist, late: rec.late, name: p.name, team: ent.name, prj: pj });
     }
     // ===== تحويل روابط مواقع المشاريع إلى إحداثيات (عام · نطاقات Google فقط · مخزّن مؤقتاً) =====
+    /* الحضور في رابط الاستشاري (عرض فقط): سجلات مشاريعه ومهندسيه فقط — بدون صور ولا إحداثيات ولا أسباب أعذار. لا يوجد أي إجراء كتابة بهذا الرابط */
+    if (d.action === "att_view") { const r = /^[A-Za-z0-9_-]{16,64}$/.test(tok) ? await S.get(tok, { type: "json" }).catch(() => null) : null;
+      if (!isCons(r) || r.revoked || r.exp < Date.now()) return J(403, { ok: false, error: "غير مصرح" });
+      const from = String(d.from || ""), to = String(d.to || ""), ok = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(Date.parse(x)), span = (Date.parse(to) - Date.parse(from)) / DAY;
+      if (!ok(from) || !ok(to) || span < 0 || span > 62) return J(400, { ok: false, error: "فترة غير صالحة" });
+      const A = attStore(), codes = await consCodes(r), me = attCons(r.scope.c), PE = (await attEnts()).filter(e => e.kind === "project");
+      const ent = PE.find(e => e.cn && cNorm(e.cn) === cNorm(r.scope.c)) || (me.length < 3 ? null : PE.find(e => !e.cn && attCons(e.name) === me) || PE.find(e => { const m = attCons(e.name); return !e.cn && m.length >= 4 && ((" " + me + " ").includes(" " + m + " ") || (" " + m + " ").includes(" " + me + " ")); })) || null;
+      const a = from.replace(/-/g, ""), b = to.replace(/-/g, ""), { blobs } = await A.list({ prefix: "r_" }), ks = (blobs || []).map(x => x.key).filter(k => { const x = k.slice(2, 10); return x >= a && x <= b; });
+      const L = (await Promise.all(ks.map(k => A.get(k, { type: "json" }).catch(() => null)))).filter(x => x && x.prj && codes.has(String(x.prj.c || "").trim()) && (!ent || x.g === ent.g))
+        .map(x => ({ id: crypto.createHash("sha1").update("v:" + x.pid).digest("hex").slice(0, 12), day: x.day, name: x.name, at: x.at, late: x.late || 0, early: x.early || 0, mins: x.mins == null ? null : x.mins, dist: x.dist == null ? null : x.dist, prj: { c: x.prj.c, n: x.prj.n }, out: x.out ? { at: x.out.at, dist: x.out.dist == null ? null : x.out.dist } : null })).sort((x, y) => y.at - x.at);
+      let since = null; if (ent) { const { blobs: pb } = await A.list({ prefix: "p_" + ent.g + "_" }); const P = (await Promise.all((pb || []).map(x => A.get(x.key, { type: "json" }).catch(() => null)))).filter(x => x && x.at); if (P.length) since = attDay(Math.min(...P.map(x => x.at))); }
+      const sc = attSch(ent); return J(200, { ok: true, list: L, linked: !!ent, since, sch: { start: sc.start, end: sc.end, days: sc.days } }); }
     if (d.action === "geo_resolve") {
       if (!ADM && !(await LINK())) return J(403, { ok: false, error: "غير مصرح" });
       const urls = (Array.isArray(d.urls) ? d.urls : []).map(u => String(u || "").trim().replace(/&amp;/g, "&").slice(0, 600)).filter(u => /^https?:\/\//i.test(u)).slice(0, 25);
