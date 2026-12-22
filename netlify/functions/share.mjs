@@ -359,7 +359,7 @@ export default async (req) => {
         prj = prjs.find(x => x.c === c) || (OUT && mine[0] && mine[0].prj) || (!c && p && p.prj ? (prjs.find(x => x.c === p.prj.c) || p.prj) : null);
         if (!prj && !(OUT || mine.length)) return J(200, { ok: false, why: "prj", error: "اختر المشروع" }); }
       if (!p) { first = true;
-        const dup = rank(await team())[0]; if (dup && dup.d <= ATT_MATCH * 0.85) return J(200, { ok: false, why: "dupface", error: "هذا الوجه مسجّل من قبل باسم «" + dup.p.name + "» — اكتب الاسم نفسه أو اتركه فارغاً" });
+        const dup = rank(await team())[0]; if (dup && dup.d <= ATT_MATCH * 0.85) return J(200, { ok: false, why: "dupface", error: "هذا الوجه مسجّل من قبل باسم «" + dup.p.name + "» — اختر اسمك من القائمة" });
         if (PRJ) { const ck = prjChk(prj, ll); dist = ck.dist; chk = ck; if (!ck.ok) return far(ck.dist, ck.msg); }
         else if (bLL) { dist = attMeters(ll, bLL); if (dist - sl > ent.r) return far(dist, "أنت خارج نطاق مبنى " + ent.name); }
         p = { id: pk.slice(2), g: sc.g, name, ref: photo, desc, at: now, n: 0, dev: clean(d.dev, 40), home: ll, homeAcc: acc, prj: null, prjs: [] }; }
