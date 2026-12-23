@@ -591,8 +591,15 @@ export default async (req) => {
     if (d.action === "att_people") { const A = attStore(), { blobs } = await A.list({ prefix: "p_" });
       const L = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean).map(p => ({ id: p.id, g: p.g, name: p.name, ref: p.ref, at: p.at, last: p.last || null, n: p.n || 0, home: p.home || null, prj: p.prj || null, prjs: p.prjs || (p.prj ? [p.prj] : []) }));
       return J(200, { ok: true, list: L, ents: await attEnts() }); }
-    if (d.action === "att_pdel") { const id = clean(d.id, 40); if (!/^\d{1,2}_[0-9a-f]{20}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await attStore().delete("p_" + id); return J(200, { ok: true }); }
-    if (d.action === "att_rdel") { const id = clean(d.id, 60); if (!/^\d{8}_\d{10,14}_[0-9a-f]{6}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); await attStore().delete("r_" + id); return J(200, { ok: true }); }
+    /* حذف شخص: all=0 الشخص فقط (صورته وموقعه المرجعي) · all=1 معه كل سجلات حضوره وأعذاره — على دفعات (more ← نفس الطلب مع after) والشخص يُحذف آخراً */
+    if (d.action === "att_pdel") { const id = clean(d.id, 40), A = attStore(), t0 = Date.now(); if (!/^\d{1,2}_[0-9a-f]{20}$/.test(id)) return J(400, { error: "معرّف غير صالح" });
+      let n = 0; if (d.all) { const after = clean(d.after, 60), ks = ((await A.list({ prefix: "r_" })).blobs || []).map(b => b.key).filter(k => k > after).sort();
+        for (let i = 0; i < ks.length; i += 40) { const part = ks.slice(i, i + 40), V = await Promise.all(part.map(k => A.get(k, { type: "json" }))), del = part.filter((k, q) => V[q] && V[q].pid === id);
+          await Promise.all(del.map(k => A.delete(k))); n += del.length; if (Date.now() - t0 > 5000 && i + 40 < ks.length) return J(200, { ok: true, n, more: true, after: part[part.length - 1] }); }
+        const xs = ((await A.list({ prefix: "x_" })).blobs || []).map(b => b.key).filter(k => k.slice(11) === id); for (let i = 0; i < xs.length; i += 40) await Promise.all(xs.slice(i, i + 40).map(k => A.delete(k))); }
+      await A.delete("p_" + id); return J(200, { ok: true, n }); }
+    if (d.action === "att_rdel") { const id = clean(d.id, 60), A = attStore(); if (!/^\d{8}_\d{10,14}_[0-9a-f]{6}$/.test(id)) return J(400, { error: "معرّف غير صالح" }); const rec = await A.get("r_" + id, { type: "json" }).catch(() => null); await A.delete("r_" + id);
+      if (rec && rec.pid) { const p = await A.get("p_" + rec.pid, { type: "json" }).catch(() => null); if (p) { p.n = Math.max(0, (p.n || 0) - 1); if (p.last === rec.at) p.last = null; await A.setJSON("p_" + rec.pid, p); } } return J(200, { ok: true }); }
     if (d.action === "mt_put") { const M = mtStore(), x = mtClean(d.rec); if (!/^m\d{10,14}$/.test(x.id)) return J(400, { error: "معرّف غير صالح" });
       const old = await M.get("m_" + x.id, { type: "json" }).catch(() => null); if (old) { x.created = old.created || x.created; if (!x.audioUrl && old.audioUrl && !d.dropAudio) x.audioUrl = old.audioUrl; }
       await M.setJSON("m_" + x.id, x);
