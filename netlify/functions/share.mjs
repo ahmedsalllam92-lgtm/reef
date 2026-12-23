@@ -402,10 +402,16 @@ export default async (req) => {
       const A = attStore(), codes = await consCodes(r), me = attCons(r.scope.c), PE = (await attEnts()).filter(e => e.kind === "project");
       const ent = PE.find(e => e.cn && cNorm(e.cn) === cNorm(r.scope.c)) || (me.length < 3 ? null : PE.find(e => !e.cn && attCons(e.name) === me) || PE.find(e => { const m = attCons(e.name); return !e.cn && m.length >= 4 && ((" " + me + " ").includes(" " + m + " ") || (" " + m + " ").includes(" " + me + " ")); })) || null;
       const a = from.replace(/-/g, ""), b = to.replace(/-/g, ""), { blobs } = await A.list({ prefix: "r_" }), ks = (blobs || []).map(x => x.key).filter(k => { const x = k.slice(2, 10); return x >= a && x <= b; });
-      const L = (await Promise.all(ks.map(k => A.get(k, { type: "json" }).catch(() => null)))).filter(x => x && x.prj && codes.has(String(x.prj.c || "").trim()) && (!ent || x.g === ent.g))
-        .map(x => ({ id: crypto.createHash("sha1").update("v:" + x.pid).digest("hex").slice(0, 12), day: x.day, name: x.name, at: x.at, late: x.late || 0, early: x.early || 0, mins: x.mins == null ? null : x.mins, dist: x.dist == null ? null : x.dist, prj: { c: x.prj.c, n: x.prj.n }, out: x.out ? { at: x.out.at, dist: x.out.dist == null ? null : x.out.dist } : null })).sort((x, y) => y.at - x.at);
-      let since = null; if (ent) { const { blobs: pb } = await A.list({ prefix: "p_" + ent.g + "_" }); const P = (await Promise.all((pb || []).map(x => A.get(x.key, { type: "json" }).catch(() => null)))).filter(x => x && x.at); if (P.length) since = attDay(Math.min(...P.map(x => x.at))); }
-      const sc = attSch(ent); return J(200, { ok: true, list: L, linked: !!ent, since, sch: { start: sc.start, end: sc.end, days: sc.days } }); }
+      const vid = (x) => crypto.createHash("sha1").update("v:" + x).digest("hex").slice(0, 12), mine = (x) => x.prj && codes.has(String(x.prj.c || "").trim()) && (!ent || x.g === ent.g);
+      const RA = (await Promise.all(ks.map(k => A.get(k, { type: "json" }).catch(() => null)))).filter(Boolean), L = RA.filter(mine)
+        .map(x => ({ id: vid(x.pid), day: x.day, name: x.name, at: x.at, late: x.late || 0, early: x.early || 0, mins: x.mins == null ? null : x.mins, dist: x.dist == null ? null : x.dist, prj: { c: x.prj.c, n: x.prj.n }, out: x.out ? { at: x.out.at, dist: x.out.dist == null ? null : x.out.dist } : null })).sort((x, y) => y.at - x.at);
+      let since = null, people = null, exc = []; if (ent) { const { blobs: pb } = await A.list({ prefix: "p_" + ent.g + "_" }); const P = (await Promise.all((pb || []).map(x => A.get(x.key, { type: "json" }).catch(() => null)))).filter(x => x && x.at); if (P.length) since = attDay(Math.min(...P.map(x => x.at)));
+        /* للتقرير الشهري: مهندسو جهته وأيام أعذارهم (بدون النوع أو السبب أو من اعتمدها)، وأيام حضورهم خارج مشاريعه حتى لا تُحسب غياباً */
+        if (d.rep) { people = P.map(x => ({ id: vid(x.id), name: x.name, at: x.at })); const ids = new Set(P.map(x => x.id)), seen = new Set();
+          exc = RA.filter(x => ids.has(x.pid) && !mine(x)).map(x => ({ id: vid(x.pid), name: x.name, day: x.day, o: 1 }));
+          for (const { key: k } of (await A.list({ prefix: "x_" })).blobs || []) { const y = k.slice(2, 10), pid = k.slice(11); if (y >= a && y <= b && ids.has(pid)) exc.push({ id: vid(pid), name: P.find(x => x.id === pid).name, day: y.slice(0, 4) + "-" + y.slice(4, 6) + "-" + y.slice(6), o: 0 }); }
+          exc = exc.filter(x => { const q = x.id + x.day; return seen.has(q) ? false : seen.add(q); }); } }
+      const sc = attSch(ent); return J(200, { ok: true, list: L, ...(d.rep ? { people, exc } : {}), linked: !!ent, since, sch: { start: sc.start, end: sc.end, days: sc.days } }); }
     if (d.action === "geo_resolve") {
       if (!ADM && !(await LINK())) return J(403, { ok: false, error: "غير مصرح" });
       const urls = (Array.isArray(d.urls) ? d.urls : []).map(u => String(u || "").trim().replace(/&amp;/g, "&").slice(0, 600)).filter(u => /^https?:\/\//i.test(u)).slice(0, 25);
