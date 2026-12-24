@@ -28243,10 +28243,24 @@ function gmExit(silent){ gmTourStop(); try{ if(GMHD.on) gmHdOff(); }catch(e){} v
   if(GM.map){ try{ GM.map.remove(); }catch(e){} GM.map=null; } if(R) R.remove(); document.documentElement.classList.remove("gm-open");
   if(!silent){ try{ var hb=document.querySelector('[data-nav="home"]'); if(typeof navHome==="function"){ if(hb) navPick(hb); navHome(); } }catch(e){} } }
 document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&document.getElementById("gmRoot")&&!document.fullscreenElement){ var C=document.getElementById("gmCard"); if(C&&C.classList.contains("on")) gmCardClose(); else gmExit(); } });
+/* لا فراغات عند التقريب والإبعاد: تحت الصورة الأساسية طبقات من نفس الصور بدقة أقل ومساحة أوسع (بلاطات قليلة تبقى محمّلة)، فتظهر الصورة فوراً ثم تزداد وضوحاً */
+function _gmBase(map){ [[4,4,10],[7,7,13],[10,10,16],[13,13,19]].forEach(function(b,i){ var y=L.tileLayer(GM_IMG,{zIndex:i+1,minZoom:b[1],maxZoom:b[2],maxNativeZoom:b[0],keepBuffer:3}), px=y._getTiledPixelBounds;
+    if(px) y._getTiledPixelBounds=function(c){ var B=px.call(this,c), n=this._tileZoom===b[0]&&map.getZoom()>=b[0]+1?256:0; return n?L.bounds(B.min.subtract([n,n]),B.max.add([n,n])):B; }; y.addTo(map); });
+  setTimeout(function(){ if(GM.map===map) for(var x=7;x<=13;x++) for(var y0=5;y0<=8;y0++) _gmImg(4,x,y0); },900);
+  map.on("moveend",function(){ clearTimeout(GM.warmT); GM.warmT=setTimeout(_gmWarm,250); });
+  /* الانتقال الطويل (اختيار مشروع أو منطقة): تُحمّل صور الوجهة من بداية الحركة، ولا تُحمّل صور المستويات العابرة */
+  var fly=map.flyTo; map.flyTo=function(c,z){ try{ _gmPre(map,L.latLng(c),z===undefined?map.getZoom():z); if(GM.tile){ GM.tile.options.updateWhenZooming=false; clearTimeout(GM.flyT); map.off("moveend",_gmFlyEnd); } }catch(e){} var o=fly.apply(this,arguments); map.on("moveend",_gmFlyEnd); GM.flyT=setTimeout(_gmFlyEnd,4000); return o; }; }
+/* تجهيز مسبق للإبعاد السريع: المملكة كلها بدقة منخفضة عند الفتح، ثم المستويات الأوسع حول المكان الحالي بعد كل حركة */
+function _gmImg(z,x,y){ var k=z+"/"+x+"/"+y, W=GM.warm=GM.warm||{}; if(W[k]) return; var im=new Image(); im.src=L.Util.template(GM_IMG,{z:z,x:x,y:y}); W[k]=im; var K=Object.keys(W); if(K.length>260) K.slice(0,60).forEach(function(q){ delete W[q]; }); }
+function _gmWarm(){ var m=GM.map; if(!m) return; var c=m.getCenter(), z=m.getZoom(); [4,7,10,13].forEach(function(n){ if(n>=z) return; var p=m.project(c,n).divideBy(256).floor(); for(var i=-1;i<2;i++) for(var j=-1;j<2;j++) _gmImg(n,p.x+i,p.y+j); }); }
+function _gmFlyEnd(){ clearTimeout(GM.flyT); if(GM.map) GM.map.off("moveend",_gmFlyEnd); if(GM.tile) GM.tile.options.updateWhenZooming=true; }
+function _gmPre(map,c,z0){ var z=Math.min(16,Math.max(4,Math.round(z0))), s=map.getSize(), k=Math.pow(2,z-z0), p=map.project(c,z), h=s.multiplyBy(k/2), a=p.subtract(h).divideBy(256).floor(), b=p.add(h).divideBy(256).floor(), n=0;
+  for(var y=a.y;y<=b.y;y++) for(var x=a.x;x<=b.x;x++) if(n++<60) _gmImg(z,x,y); }
 function _gmInit(){ var el=document.getElementById("gmMap"); if(!el) return; el.innerHTML="";
     var mob=innerWidth<820, map=GM.map=L.map(el,{zoomControl:false,attributionControl:true,minZoom:4,maxZoom:18,zoomSnap:0.25,maxBounds:[[5,22],[40,70]]}).setView(mob?[20.5,44.8]:[23.6,44.2],mob?4.25:5.5);
   map.attributionControl.setPrefix(false).setPosition("bottomleft");
-  GM.tile=L.tileLayer(GM_IMG,{maxZoom:19,maxNativeZoom:16,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}).addTo(map);
+  _gmBase(map);
+  GM.tile=L.tileLayer(GM_IMG,{zIndex:9,keepBuffer:4,maxZoom:21,maxNativeZoom:16,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}).addTo(map);
   map.createPane("gmReg").style.zIndex=410; map.createPane("gmTxt").style.zIndex=420; map.getPane("gmTxt").style.pointerEvents="none";
   if(GM.geo){ GM.regL=L.geoJSON(GM.geo,{pane:"gmReg",style:_gmRegStyle,onEachFeature:function(f,ly){ ly.on({mouseover:function(){ ly.setStyle({fillOpacity:0.12,weight:2}); },mouseout:function(){ GM.regL.resetStyle(ly); },click:function(){ gmReg(f.properties.n); }}); }}).addTo(map); }
   GM.cityL=L.layerGroup().addTo(map); GM_CITY.forEach(function(c){ c.m=L.marker([c[1],c[2]],{pane:"gmTxt",interactive:false,icon:L.divIcon({className:"gm-city t"+c[3],html:'<i></i><span>'+c[0]+'</span>',iconSize:[0,0]})}); });
