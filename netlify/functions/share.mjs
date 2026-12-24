@@ -329,12 +329,14 @@ export default async (req) => {
       const prjChk = (pj, at) => { if (pj.ll) { const dd = attMeters(at, pj.ll), R = pj.r || ent.r; return { ok: dd <= R, r: R, dist: dd, by: "ll", msg: "أنت خارج نطاق موقع مشروع «" + pj.n + "» (تبعد " + attKm(dd) + " والمسموح " + attKm(R) + ")" }; }
         const rg = attRegFind(pj.rg); if (!rg) return { ok: true, dist: null, by: "none" };
         const c = attRegCheck(at, rg); return { ok: c.ok, dist: null, by: "region", rg: rg.n, edge: c.inside ? 0 : c.edge, msg: "المشروع بدون إحداثيات، وموقعك خارج منطقة " + rg.n }; };
+      /* زيارات اليوم لنفس المهندس: سجل لكل مشروع */
+      const vis = (L) => L.slice().sort((a, b) => a.at - b.at).map(x => ({ at: x.at, out: x.out ? x.out.at : null, late: x.late || 0, early: x.early || 0, dist: x.dist == null ? null : x.dist, prj: x.prj || null }));
       if (d.action === "att_info") { const { blobs } = await A.list({ prefix: "p_" + sc.g + "_" });
         let today = null; const qn = attName(d.name || "");
         if (qn.length >= 3) { const qp = await A.get(attKey(sc.g, qn), { type: "json" }).catch(() => null);
           if (qp) { const { blobs: tb } = await A.list({ prefix: "r_" + attDay().replace(/-/g, "") + "_" });
             const recs = (await Promise.all((tb || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(x => x && x.pid === qp.id && x.g === sc.g);
-            if (recs.length) { recs.sort((a, b) => a.at - b.at); const x = recs[0]; today = { at: x.at, name: qp.name, prj: x.prj || null, late: x.late || 0, out: x.out ? x.out.at : null, early: x.early || 0, dist: x.dist == null ? null : x.dist }; } } }
+            if (recs.length) { const L = vis(recs); today = Object.assign({ name: qp.name, list: L }, L[L.length - 1]); } } }
         const ps = (await Promise.all((blobs || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean);
         return J(200, { ok: true, label: r.label, exp: r.exp, g: sc.g, team: ent.name, kind: ent.kind, r: ent.r, ll: bLL, place: ent.kind === "office" ? (ent.place || sc.place || "") : "", by: sc.by || "",
           names: ps.map(p => p.name).sort((a, b) => a.localeCompare(b, "ar")), projects: prjs.map(x => ({ c: x.c, n: x.n, ll: x.ll || null, r: x.r || null, rg: (attRegFind(x.rg) || {}).n || "" })), day: attDay(), today, sch: attSch(ent) }); }
@@ -365,33 +367,37 @@ export default async (req) => {
       if (OUT && !p) return J(200, { ok: false, why: "nop", error: "لا يوجد تسجيل سابق بهذا الاسم" });
       const { blobs: today } = await A.list({ prefix: "r_" + day.replace(/-/g, "") + "_" });
       const all = (await Promise.all((today || []).map(b => A.get(b.key, { type: "json" }).catch(() => null)))).filter(Boolean), mine = p ? all.filter(x => x.pid === p.id && x.g === sc.g).sort((a, b) => a.at - b.at) : [];
-      /* المشروع: يُختار في كل تسجيل (الموظف قد يعمل على أكثر من مشروع) — والانصراف على مشروع حضور اليوم */
-      if (PRJ) { const c = OUT && mine[0] && mine[0].prj ? mine[0].prj.c : clean(d.prj, 40);
-        prj = prjs.find(x => x.c === c) || (OUT && mine[0] && mine[0].prj) || (!c && p && p.prj ? (prjs.find(x => x.c === p.prj.c) || p.prj) : null);
-        if (!prj && !(OUT || mine.length)) return J(200, { ok: false, why: "prj", error: "اختر المشروع" }); }
+      /* المشروع: يُختار في كل تسجيل. المهندس يسجّل في أكثر من مشروع في اليوم نفسه (سجل لكل مشروع)، ونفس المشروع مرة واحدة في اليوم.
+         الانصراف على المشروع المطلوب، وإلا آخر حضور لم يُسجَّل انصرافه */
+      const oc = clean(d.prj, 40), orec = OUT ? (PRJ && oc && mine.find(x => x.prj && x.prj.c === oc)) || mine.filter(x => !x.out).pop() || mine[mine.length - 1] || null : null;
+      if (PRJ) { const c = orec && orec.prj ? orec.prj.c : oc;
+        prj = prjs.find(x => x.c === c) || (orec && orec.prj) || (!c && p && p.prj ? (prjs.find(x => x.c === p.prj.c) || p.prj) : null);
+        if (!prj && !OUT) return J(200, { ok: false, why: "prj", error: "اختر المشروع" }); }
+      const same = OUT ? null : PRJ ? mine.find(x => x.prj && x.prj.c === prj.c) || null : mine[0] || null;
       if (!p) { first = true;
         const dup = rank(await team())[0]; if (dup && dup.d <= ATT_MATCH * 0.85) return J(200, { ok: false, why: "dupface", error: "هذا الوجه مسجّل من قبل باسم «" + dup.p.name + "» — اختر اسمك من القائمة" });
         if (PRJ) { const ck = prjChk(prj, ll); dist = ck.dist; chk = ck; if (!ck.ok) return far(ck.dist, ck.msg, ck.r); }
         else if (bLL) { dist = attMeters(ll, bLL); if (dist - sl > ent.r) return far(dist, "أنت خارج نطاق مبنى " + ent.name); }
         p = { id: pk.slice(2), g: sc.g, name, ref: photo, desc, at: now, n: 0, dev: clean(d.dev, 40), home: ll, homeAcc: acc, prj: null, prjs: [] }; }
       else { const dd = attDist(desc, p.desc); sim = attSim(dd); if (dd > ATT_MATCH) return J(200, { ok: false, why: "face", sim, error: "الوجه لا يطابق الصورة المسجلة باسم «" + p.name + "»" });
-        if (PRJ) { if (prj && !(mine.length && !OUT)) { const ck = prjChk(prj, ll); dist = ck.dist; chk = ck; if (!ck.ok) return far(ck.dist, ck.msg, ck.r); } }
+        if (PRJ) { if (prj && !same) { const ck = prjChk(prj, ll); dist = ck.dist; chk = ck; if (!ck.ok) return far(ck.dist, ck.msg, ck.r); } }
         else { if (bLL) { dist = attMeters(ll, bLL); if (dist - sl > ent.r) return far(dist, "أنت خارج نطاق مبنى " + ent.name); }
           if (p.home) { dh = attMeters(ll, p.home); if (dh - sl - attSlack(p.homeAcc) > ent.r) return J(200, { ok: false, why: "home", dist: dh, r: ent.r, error: "موقعك مختلف عن موقع تسجيلك الأول" }); }
           else { p.home = ll; p.homeAcc = acc; } } }
       const pj = prj ? { c: prj.c, n: prj.n } : null;
-      if (pj && !OUT && !mine.length) { const was = p.prjs || (p.prj ? [p.prj] : []); p.prj = pj; p.prjs = [pj].concat(was.filter(x => x && x.c !== pj.c)).slice(0, 30); }
-      if (OUT) { const rec = mine[0]; if (!rec) return J(200, { ok: false, why: "noin", error: "لا يوجد تسجيل حضور اليوم" });
+      if (pj && !OUT && !same) { const was = p.prjs || (p.prj ? [p.prj] : []); p.prj = pj; p.prjs = [pj].concat(was.filter(x => x && x.c !== pj.c)).slice(0, 30); }
+      if (OUT) { const rec = orec; if (!rec) return J(200, { ok: false, why: "noin", error: "لا يوجد تسجيل حضور اليوم" });
         if (now - rec.at < 60000) return J(200, { ok: false, why: "soon", error: "لا يمكن تسجيل الانصراف مباشرة بعد الحضور" });
-        rec.out = { at: now, ll, acc, dist, dh, sim, photo, dev: clean(d.dev, 40), chk: chk ? chk.by : null }; rec.early = attEarly(ent, now); rec.mins = Math.round((now - rec.at) / 60000);
+        rec.out = { at: now, ll, acc, dist, dh, sim, photo, dev: clean(d.dev, 40), chk: chk ? chk.by : null }; rec.early = mine.some(x => x !== rec && !x.out) ? 0 : attEarly(ent, now); /* ما زال حاضراً في مشروع آخر */ rec.mins = Math.round((now - rec.at) / 60000);
         await A.setJSON("r_" + rec.id, rec); await A.setJSON(pk, p);
-        return J(200, { ok: true, out: true, at: rec.at, outAt: now, mins: rec.mins, early: rec.early, late: rec.late || 0, dist: rec.dist == null ? null : rec.dist, outDist: dist, name: p.name, team: ent.name, prj: rec.prj || null }); }
-      if (mine.length) return J(200, { ok: true, already: true, at: mine[0].at, outAt: mine[0].out ? mine[0].out.at : null, early: mine[0].early || 0, late: mine[0].late || 0, dist: mine[0].dist == null ? null : mine[0].dist, name: p.name, team: ent.name, prj: mine[0].prj || null });
+        return J(200, { ok: true, out: true, at: rec.at, outAt: now, mins: rec.mins, early: rec.early, late: rec.late || 0, dist: rec.dist == null ? null : rec.dist, outDist: dist, name: p.name, team: ent.name, prj: rec.prj || null, list: vis(mine) }); }
+      if (same) return J(200, { ok: true, already: true, at: same.at, outAt: same.out ? same.out.at : null, early: same.early || 0, late: same.late || 0, dist: same.dist == null ? null : same.dist, name: p.name, team: ent.name, prj: same.prj || null, list: vis(mine) });
       const dv = clean(d.dev, 40), shared = !!dv && all.some(x => x.dev === dv && x.pid !== p.id), wd = attSch(ent).days.indexOf(attDow(day)) >= 0;
       const id = day.replace(/-/g, "") + "_" + now + "_" + crypto.randomBytes(3).toString("hex");
-      const rec = { id, g: sc.g, pid: p.id, name: p.name, at: now, day, ll, acc, dist, dh, prj: pj, inside: true, chk: chk ? { by: chk.by, rg: chk.rg || "", edge: chk.edge || 0 } : null, sim, first, photo, dev: dv, late: wd ? attLate(ent, now) : 0, wd, shared, ua: clean(d.ua, 60), link: tok.slice(0, 8), via: clean(r.label, 80) };
+      const rec = { id, g: sc.g, pid: p.id, name: p.name, at: now, day, ll, acc, dist, dh, prj: pj, inside: true, chk: chk ? { by: chk.by, rg: chk.rg || "", edge: chk.edge || 0 } : null, sim, first, photo, dev: dv, late: wd && !mine.length ? attLate(ent, now) : 0, nth: mine.length + 1, wd, shared, ua: clean(d.ua, 60), link: tok.slice(0, 8), via: clean(r.label, 80) };
+      for (const x of mine) if (x.early > 0) { x.early = 0; await A.setJSON("r_" + x.id, x); } /* انتقل إلى مشروع آخر: ليس انصرافاً مبكراً */
       await A.setJSON("r_" + id, rec); p.n = (p.n || 0) + 1; p.last = now; await A.setJSON(pk, p);
-      return J(200, { ok: true, first, at: now, sim, dist, late: rec.late, name: p.name, team: ent.name, prj: pj });
+      return J(200, { ok: true, first, at: now, sim, dist, late: rec.late, name: p.name, team: ent.name, prj: pj, list: vis(mine.concat(rec)) });
     }
     // ===== تحويل روابط مواقع المشاريع إلى إحداثيات (عام · نطاقات Google فقط · مخزّن مؤقتاً) =====
     /* الحضور في رابط الاستشاري (عرض فقط): سجلات مشاريعه ومهندسيه فقط — بدون صور ولا إحداثيات ولا أسباب أعذار. لا يوجد أي إجراء كتابة بهذا الرابط */
@@ -407,7 +413,7 @@ export default async (req) => {
         .map(x => ({ id: vid(x.pid), day: x.day, name: x.name, at: x.at, late: x.late || 0, early: x.early || 0, mins: x.mins == null ? null : x.mins, dist: x.dist == null ? null : x.dist, prj: { c: x.prj.c, n: x.prj.n }, out: x.out ? { at: x.out.at, dist: x.out.dist == null ? null : x.out.dist } : null })).sort((x, y) => y.at - x.at);
       let since = null, people = null, exc = []; if (ent) { const { blobs: pb } = await A.list({ prefix: "p_" + ent.g + "_" }); const P = (await Promise.all((pb || []).map(x => A.get(x.key, { type: "json" }).catch(() => null)))).filter(x => x && x.at); if (P.length) since = attDay(Math.min(...P.map(x => x.at)));
         /* للتقرير الشهري: مهندسو جهته وأيام أعذارهم (بدون النوع أو السبب أو من اعتمدها)، وأيام حضورهم خارج مشاريعه حتى لا تُحسب غياباً */
-        if (d.rep) { people = P.map(x => ({ id: vid(x.id), name: x.name, at: x.at })); const ids = new Set(P.map(x => x.id)), seen = new Set();
+        if (d.rep) { people = P.map(x => ({ id: vid(x.id), name: x.name, at: x.at })); const ids = new Set(P.map(x => x.id)), seen = new Set(L.map(x => x.id + x.day));
           exc = RA.filter(x => ids.has(x.pid) && !mine(x)).map(x => ({ id: vid(x.pid), name: x.name, day: x.day, o: 1 }));
           for (const { key: k } of (await A.list({ prefix: "x_" })).blobs || []) { const y = k.slice(2, 10), pid = k.slice(11); if (y >= a && y <= b && ids.has(pid)) exc.push({ id: vid(pid), name: P.find(x => x.id === pid).name, day: y.slice(0, 4) + "-" + y.slice(4, 6) + "-" + y.slice(6), o: 0 }); }
           exc = exc.filter(x => { const q = x.id + x.day; return seen.has(q) ? false : seen.add(q); }); } }
@@ -569,7 +575,7 @@ export default async (req) => {
         rec = { id, g, pid, name: pp.name, at, day, prj: pp.prj || null, inside: true, first: false, sim: null, wd: true, link: "", via: "تسجيل يدوي" }; pp.n = (pp.n || 0) + 1; await A.setJSON("p_" + pid, pp); }
       const ent = E.find(x => x.g === rec.g) || ATT_DEF[0];
       if (tIn) { rec.at = Date.parse(rec.day + "T" + tIn + ":00+03:00"); }
-      rec.wd = attSch(ent).days.indexOf(attDow(rec.day)) >= 0; rec.late = rec.wd ? attLate(ent, rec.at) : 0;
+      rec.wd = attSch(ent).days.indexOf(attDow(rec.day)) >= 0; rec.late = rec.wd && !(rec.nth > 1) ? attLate(ent, rec.at) : 0;
       if (tOut) { const oa = Date.parse(rec.day + "T" + tOut + ":00+03:00"); if (oa <= rec.at) return J(400, { error: "وقت الانصراف يجب أن يكون بعد الحضور" });
         rec.out = Object.assign({}, rec.out || {}, { at: oa }); rec.early = attEarly(ent, oa); rec.mins = Math.round((oa - rec.at) / 60000); }
       rec.manual = (rec.manual || []).concat([{ by, note, at: Date.now(), in: tIn || null, out: tOut || null }]).slice(-10);

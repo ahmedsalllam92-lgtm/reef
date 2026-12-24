@@ -29607,6 +29607,7 @@ html.att-mode,html.att-mode body{background:#F1F3EE!important}
 html[data-theme="dark"] .at-em,body.dark .at-em{background:#16241d;color:#e8efe9}
 .at-g:not(.g1):not(.g2):not(.g3){background:#EEE9F5;color:#5B4386}
 .atc-avi{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#E3EFE7;color:#17643C}.atc-avi svg{width:46%;height:46%}
+.atc-go.atc-mo{background:#fff;color:#0E3B27;border:1.5px solid #0E3B27;box-shadow:none}.atc-vs{width:100%;margin-top:14px;text-align:start}.atc-vs>b{display:block;font-size:13px;color:#0E3B27;margin-bottom:6px}.atc-vs>div{padding:10px 12px;border:1px solid #E8ECE6;border-radius:12px;margin-bottom:8px}.atc-vs span{display:block;font-size:13.5px;font-weight:700;color:#1B2A22}.atc-vs small{font-size:12px;color:#5E6D63}.atc-vs button{display:block;width:100%;margin-top:8px;padding:10px;font:inherit;font-size:13px;font-weight:800;border:0;border-radius:10px;background:#0E3B27;color:#fff;cursor:pointer}
 .atc-oth{display:inline-block;margin-top:14px;font-size:13px;font-weight:700;color:var(--h-mut,#7a7a7a);text-decoration:underline;cursor:pointer}
 /* v3: حضور وانصراف */
 /* أعمدة بعرض ثابت حتى تتحاذى كل الصفوف مهما اختلف الشارة أو طول الاسم */
@@ -29745,7 +29746,7 @@ function _atRender(){ if(CONS) return _acRender(); var B=document.getElementById
   var GS=[0].concat((AT.ents||[{g:1},{g:2},{g:3}]).map(function(x){ return x.g; }));
   var X={}; (AT.exc||[]).forEach(function(x){ if(x.day===AT.day) X[x.pid]=x; });
   var expect=function(p){ return _atWD(p.g,AT.day)&&_atDay(p.at)<=AT.day&&!X[p.id]; };
-  T.innerHTML=GS.map(function(g){ var en=_atEnt(g), sch=en?_atSch(g):null; var LL=L.filter(function(r){ return !g||r.g===g; }), n=LL.length, lt=LL.filter(function(r){ return r.late>0; }).length, EX=P.filter(function(p){ return (!g||p.g===g)&&expect(p); }), reg=EX.length, ab=EX.filter(function(p){ return !here[p.id]; }).length, pc=reg?Math.min(100,Math.round((reg-ab)/reg*100)):0;
+  T.innerHTML=GS.map(function(g){ var en=_atEnt(g), sch=en?_atSch(g):null; var LL=L.filter(function(r){ return !g||r.g===g; }), n=Object.keys(LL.reduce(function(m,r){ m[r.pid]=1; return m; },{})).length, lt=LL.filter(function(r){ return r.late>0; }).length, EX=P.filter(function(p){ return (!g||p.g===g)&&expect(p); }), reg=EX.length, ab=EX.filter(function(p){ return !here[p.id]; }).length, pc=reg?Math.min(100,Math.round((reg-ab)/reg*100)):0;
     return '<button class="at-tm'+(AT.g===g?' on':'')+'" style="--p:'+pc+'%" onclick="AT.g='+g+';_atRender()"><span class="at-tn">'+(g?'<i>'+g+'</i>':'')+(g?_atE(AT_TEAMS[g]||''):'كل الجهات')+'</span><b>'+_atN(n)+'<small> / '+_atN(reg)+'</small></b><em>'+(reg?'الالتزام '+pc+'% · غياب '+_atN(ab)+(lt?' · تأخير '+_atN(lt):''):(g&&!_atWD(g,AT.day)?'ليس يوم عمل':'لا يوجد مسجلون'))+'</em>'+(en?'<s class="at-tk">'+(en.kind==="project"?'استشاري · موقع المشروع':'مبنى ثابت'+(en.ll?'':' · ⚠ حدّد الموقع'))+' · '+sch.start+'–'+sch.end+'</s><span class="at-rb" title="تعديل نطاق الحضور" onclick="event.stopPropagation();_atREdit('+g+')">◎ النطاق '+_atM(en.r)+' ✎</span><span class="at-cfg" title="إعدادات الجهة" onclick="event.stopPropagation();_atEntEdit('+g+')">⚙</span>':'')+'<u></u></button>'; }).join("")+'<button class="at-tm at-add" onclick="_atEntEdit(0)" title="إضافة جهة"><b>＋</b><em>إضافة جهة</em></button>';
   var inG=function(x){ return !AT.g||x.g===AT.g; };
   if(AT.tab==="log"){ var R=L.filter(inG), devs={}; L.forEach(function(r){ if(r.dev){ (devs[r.dev]=devs[r.dev]||{})[r.pid]=1; } });
@@ -29862,20 +29863,24 @@ function _atMonthPdf(){ if(!AT.mList) return; var w=window.open("","_blank"); if
     +'<p class="f">الالتزام = (أيام العمل المستحقة − الغياب) ÷ أيام العمل المستحقة، بعد استبعاد الإجازات والأعذار. المسافات تقريبية من موقع المشروع.</p></body></html>';
   w.document.write(h); w.document.close(); }
 try{ window._atMonthPdf=_atMonthPdf; }catch(e){}
+/* يوم الموظف: قد يحضر في أكثر من مشروع في اليوم نفسه ← يوم حضور واحد من أول حضور إلى آخر انصراف، وrs كل الزيارات */
+function _atDayMap(L,pid,g){ var M={}; (L||[]).forEach(function(r){ if(r.pid===pid&&(g==null||r.g===g)) (M[r.day]=M[r.day]||[]).push(r); });
+  Object.keys(M).forEach(function(d){ var V=M[d].sort(function(a,b){ return a.at-b.at; }), a=V[0], z=V[V.length-1], o=null; if(V.length>1) V.forEach(function(r){ if(r.out&&(!o||r.out.at>o.out.at)) o=r; }); if(o&&o.out.at<z.at) o=null;
+    M[d]=V.length<2?Object.assign({},a,{rs:V}):Object.assign({},a,{rs:V,out:o?o.out:null,early:o?o.early||0:0,mins:o?Math.round((o.out.at-a.at)/60000):null}); }); return M; }
 function _atMonthCalc(){ var R=_atMonRange(), today=_atDay(), L=AT.mList||[], XE=AT.mExc||[], tot={abs:0,late:0,noOut:0,mins:0,num:0,den:0};
   var rows=AT.people.filter(function(p){ return !AT.g||p.g===AT.g; }).map(function(p){ var from=_atDay(p.at)>R.from?_atDay(p.at):R.from, x={id:p.id,name:p.name,g:p.g,ds:0,dn:0,wd:0,pres:0,abs:0,exc:0,late:0,lateM:0,early:0,noOut:0,mins:0};
-    var recs={}; L.forEach(function(r){ if(r.pid===p.id&&r.g===p.g&&!recs[r.day]) recs[r.day]=r; }); var ex={}; XE.forEach(function(e){ if(e.pid===p.id) ex[e.day]=e; });
+    var recs=_atDayMap(L,p.id,p.g), ex={}; XE.forEach(function(e){ if(e.pid===p.id) ex[e.day]=e; });
     for(var t=Date.parse(from+"T12:00:00Z"), e=Date.parse(R.to+"T12:00:00Z"); t<=e; t+=864e5){ var d=new Date(t).toISOString().slice(0,10), wd=_atWD(p.g,d), r=recs[d];
       if(wd){ x.wd++; if(ex[d]) x.exc++; else if(!r&&d<today) x.abs++; }
-      if(r){ x.pres++; if(r.dist!=null){ x.ds+=r.dist; x.dn++; } if(r.late>0){ x.late++; x.lateM+=r.late; } if(r.out){ if(r.early>0) x.early++; x.mins+=r.mins!=null?r.mins:Math.round((r.out.at-r.at)/60000); } else if(d<today) x.noOut++; } }
+      if(r){ x.pres++; r.rs.forEach(function(v){ if(v.dist!=null){ x.ds+=v.dist; x.dn++; } }); if(r.late>0){ x.late++; x.lateM+=r.late; } if(r.out){ if(r.early>0) x.early++; x.mins+=r.mins!=null?r.mins:Math.round((r.out.at-r.at)/60000); } else if(d<today) x.noOut++; } }
     var due=x.wd-x.exc-(recs[today]||!_atWD(p.g,today)||today>R.to||ex[today]?0:1); x.rate=due>0?Math.max(0,Math.min(100,Math.round((due-x.abs)/due*100))):null;
     tot.abs+=x.abs; tot.late+=x.late; tot.noOut+=x.noOut; tot.mins+=x.mins; if(due>0){ tot.num+=due-x.abs; tot.den+=due; } return x; })
     .sort(function(a,b){ return a.g-b.g||String(a.name).localeCompare(b.name,"ar"); });
   return {rows:rows,abs:tot.abs,late:tot.late,noOut:tot.noOut,mins:tot.mins,rate:tot.den?Math.round(tot.num/tot.den*100):null}; }
 /* حضور كل يوم لموظف واحد: الوقت والمشروع والمسافة التقريبية */
-function _atDayRows(pid,g){ var R=_atMonRange(), p=AT.people.find(function(x){ return x.id===pid; })||{}, recs={}, ex={}, out=[], today=_atDay(), reg=p.at?_atDay(p.at):R.from;
-  (AT.mList||[]).forEach(function(r){ if(r.pid===pid&&r.g===g&&(!recs[r.day]||r.at<recs[r.day].at)) recs[r.day]=r; }); (AT.mExc||[]).forEach(function(e){ if(e.pid===pid) ex[e.day]=e; });
-  for(var d=R.to; d>=R.from; d=_atAddDay(d,-1)){ var r=recs[d], wd=_atWD(g,d); if(!r&&(d<reg||(!wd&&!ex[d]))) continue; out.push({d:d,r:r||null,st:r?"p":(ex[d]?"e":(d===today?"t":"a")),x:ex[d]||null}); }
+function _atDayRows(pid,g){ var R=_atMonRange(), p=AT.people.find(function(x){ return x.id===pid; })||{}, recs=_atDayMap(AT.mList,pid,g), ex={}, out=[], today=_atDay(), reg=p.at?_atDay(p.at):R.from;
+  (AT.mExc||[]).forEach(function(e){ if(e.pid===pid) ex[e.day]=e; });
+  for(var d=R.to; d>=R.from; d=_atAddDay(d,-1)){ var r=recs[d], wd=_atWD(g,d); if(!r&&(d<reg||(!wd&&!ex[d]))) continue; if(r) r.rs.forEach(function(v){ out.push({d:d,r:v,st:"p",x:ex[d]||null}); }); else out.push({d:d,r:null,st:ex[d]?"e":(d===today?"t":"a"),x:ex[d]||null}); }
   return out; }
 function _atDayTog(pid){ AT.mOpen=AT.mOpen===pid?"":pid; _atRender(); }
 function _atDayTbl(x){ var D=_atDayRows(x.id,x.g); if(!D.length) return '<div class="hb-empty">لا توجد أيام في هذا الشهر.</div>';
@@ -29925,8 +29930,8 @@ function _hxRun(btn,fn){ var old=btn&&btn.innerHTML; if(btn){ btn.disabled=true;
 /* بيانات الشهر: حالة كل موظف في كل يوم */
 function _hxStat(x,recs,ex,d,today,reg){ var r=recs[d]; if(r) return r.late>0?"l":"p"; if(d>today||d<reg) return _atWD(x.g,d)||d<reg?"n":"w"; if(ex[d]) return "e"; if(!_atWD(x.g,d)) return "w"; return d===today?"t":"a"; }
 function _atMonthXlsx(btn){ if(!AT.mList) return; _hxRun(btn,function(X){ var S=_atMonthCalc(), M=AT.mon, days=_hxDays(M), today=_atDay(), R=_atMonRange(), who=AT.g?AT_TEAMS[AT.g]:"كل الجهات", per=_hxMon(M), sub="برنامج التنمية الريفية الزراعية المستدامة (ريف) · "+who+" · "+per, sheets=[], enc=X.utils.encode_col;
-    var P=S.rows.map(function(x){ var recs={}, ex={}, p=AT.people.find(function(y){ return y.id===x.id; })||{}; AT.mList.forEach(function(r){ if(r.pid===x.id&&r.g===x.g&&(!recs[r.day]||r.at<recs[r.day].at)) recs[r.day]=r; }); (AT.mExc||[]).forEach(function(e){ if(e.pid===x.id) ex[e.day]=e; });
-      var reg=p.at?_atDay(p.at):R.from, first=Object.keys(recs).sort()[0]; if(first&&first<reg) reg=first; var pj=[]; Object.keys(recs).sort().forEach(function(d){ var q=recs[d].prj; if(q&&pj.indexOf(q.n)<0) pj.push(q.n); });
+    var P=S.rows.map(function(x){ var recs=_atDayMap(AT.mList,x.id,x.g), ex={}, p=AT.people.find(function(y){ return y.id===x.id; })||{}; (AT.mExc||[]).forEach(function(e){ if(e.pid===x.id) ex[e.day]=e; });
+      var reg=p.at?_atDay(p.at):R.from, first=Object.keys(recs).sort()[0]; if(first&&first<reg) reg=first; var pj=[]; Object.keys(recs).sort().forEach(function(d){ recs[d].rs.forEach(function(v){ var q=v.prj; if(q&&pj.indexOf(q.n)<0) pj.push(q.n); }); });
       return {x:x,recs:recs,ex:ex,pj:pj,st:days.map(function(d){ return _hxStat(x,recs,ex,d,today,reg); })}; });
     var nE=P.length, i;
     /* 2) كشف الموظفين */
@@ -29961,8 +29966,8 @@ function _atMonthXlsx(btn){ if(!AT.mList) return; _hxRun(btn,function(X){ var S=
     /* 5) السجل التفصيلي */
     var D=_hxSheet(X), DH=["التاريخ","اليوم","اسم الموظف","الجهة","الحالة","وقت الحضور","وقت الانصراف","ساعات العمل","التأخير","انصراف مبكر","المشروع","المسافة عند الحضور (كم)","المسافة عند الانصراف (كم)","ملاحظات"], dr=5;
     D.band("السجل التفصيلي — "+per,sub,DH.length-1); D.head(4,DH,36);
-    days.filter(function(d){ return d<=today; }).forEach(function(d){ var j=days.indexOf(d); P.forEach(function(q){ var s=q.st[j], r=q.recs[d]; if(s==="w"||s==="n") return; var t=HX.ST[s], f=(dr%2)?"FFFFFF":HX.CR, o={f:f}, e=q.ex[d], nt=[]; if(e) nt.push(e.type+(e.note?": "+e.note:"")); if(r){ if(r.first) nt.push("أول تسجيل"); if(!_atWD(q.x.g,d)) nt.push("خارج أيام العمل"); if(!r.out&&d<today) nt.push("بدون انصراف"); if(r.shared) nt.push("جهاز مشترك"); if(r.manual) nt.push("تعديل يدوي: "+r.manual.map(function(m){ return m.by+" — "+m.note; }).join(" | ")); if(r.dist==null&&r.chk&&r.chk.by==="region") nt.push("داخل منطقة "+(r.chk.rg||"")); }
-        D.put(dr,0,_hxDate(d),o,"dd/mm/yyyy"); D.put(dr,1,_hxDow(d),o); D.put(dr,2,q.x.name,{f:f,b:1,h:"right"}); D.put(dr,3,AT_TEAMS[q.x.g]||"",o); D.put(dr,4,s==="e"&&e?e.type:(s==="t"?"لم يُسجَّل بعد":t[1]),{f:t[2],c:t[3],b:1}); D.put(dr,5,r?_hxT(r.at):"",o,"hh:mm"); D.put(dr,6,r&&r.out?_hxT(r.out.at):"",o,"hh:mm"); D.put(dr,7,r&&r.out?_hxMins(r)/1440:"",{f:f,b:1},"[h]:mm"); D.put(dr,8,r&&r.late>0?r.late/1440:"",{f:f,c:"8A5A0B"},"[h]:mm"); D.put(dr,9,r&&r.out&&r.early>0?r.early/1440:"",{f:f,c:"8A5A0B"},"[h]:mm"); D.put(dr,10,r&&r.prj?r.prj.n:"",{f:f,h:"right",w:1,sz:9}); D.put(dr,11,r?_hxKm(r.dist):"",o,"0.0#"); D.put(dr,12,r&&r.out?_hxKm(r.out.dist):"",o,"0.0#"); D.put(dr,13,nt.join(" · "),{f:f,h:"right",w:1,sz:9}); D.h(dr,Math.max(20,Math.ceil(Math.max((r&&r.prj?r.prj.n.length:0)/36,nt.join(" · ").length/32))*14+6)); dr++; }); });
+    days.filter(function(d){ return d<=today; }).forEach(function(d){ var j=days.indexOf(d); P.forEach(function(q){ var s0=q.st[j]; if(s0==="w"||s0==="n") return; (q.recs[d]?q.recs[d].rs:[null]).forEach(function(r,vi){ var s=vi&&s0==="l"?"p":s0, t=HX.ST[s], f=(dr%2)?"FFFFFF":HX.CR, o={f:f}, e=q.ex[d], nt=[]; if(e) nt.push(e.type+(e.note?": "+e.note:"")); if(vi) nt.push("مشروع آخر في اليوم نفسه"); if(r){ if(r.first) nt.push("أول تسجيل"); if(!_atWD(q.x.g,d)) nt.push("خارج أيام العمل"); if(!r.out&&d<today) nt.push("بدون انصراف"); if(r.shared) nt.push("جهاز مشترك"); if(r.manual) nt.push("تعديل يدوي: "+r.manual.map(function(m){ return m.by+" — "+m.note; }).join(" | ")); if(r.dist==null&&r.chk&&r.chk.by==="region") nt.push("داخل منطقة "+(r.chk.rg||"")); }
+        D.put(dr,0,_hxDate(d),o,"dd/mm/yyyy"); D.put(dr,1,_hxDow(d),o); D.put(dr,2,q.x.name,{f:f,b:1,h:"right"}); D.put(dr,3,AT_TEAMS[q.x.g]||"",o); D.put(dr,4,s==="e"&&e?e.type:(s==="t"?"لم يُسجَّل بعد":t[1]),{f:t[2],c:t[3],b:1}); D.put(dr,5,r?_hxT(r.at):"",o,"hh:mm"); D.put(dr,6,r&&r.out?_hxT(r.out.at):"",o,"hh:mm"); D.put(dr,7,r&&r.out?_hxMins(r)/1440:"",{f:f,b:1},"[h]:mm"); D.put(dr,8,r&&r.late>0?r.late/1440:"",{f:f,c:"8A5A0B"},"[h]:mm"); D.put(dr,9,r&&r.out&&r.early>0?r.early/1440:"",{f:f,c:"8A5A0B"},"[h]:mm"); D.put(dr,10,r&&r.prj?r.prj.n:"",{f:f,h:"right",w:1,sz:9}); D.put(dr,11,r?_hxKm(r.dist):"",o,"0.0#"); D.put(dr,12,r&&r.out?_hxKm(r.out.dist):"",o,"0.0#"); D.put(dr,13,nt.join(" · "),{f:f,h:"right",w:1,sz:9}); D.h(dr,Math.max(20,Math.ceil(Math.max((r&&r.prj?r.prj.n.length:0)/36,nt.join(" · ").length/32))*14+6)); dr++; }); }); });
     if(dr===5) D.span(5,0,5,DH.length-1,"لا توجد سجلات",{}); D.end([12,11,24,17,16,11,12,11,10,11,34,14,15,32]); if(dr>5) D.ws["!autofilter"]={ref:"A5:"+enc(DH.length-1)+dr};
     /* 6) الإجازات والأعذار */
     var V=_hxSheet(X), VH=["التاريخ","اليوم","اسم الموظف","الجهة","النوع","ملاحظات","المعتمِد"], VX=(AT.mExc||[]).filter(function(e){ return !AT.g||e.g===AT.g; }).sort(function(a,b){ return a.day<b.day?-1:1; }); V.band("الإجازات والأعذار — "+per,sub,6); V.head(4,VH,28);
@@ -30067,9 +30072,9 @@ function _atDayXlsx(btn){ _hxRun(btn,function(X){ var d=AT.day, today=_atDay(), 
     AT.list.forEach(function(x){ if(!recs[x.pid]||x.at<recs[x.pid].at) recs[x.pid]=x; }); (AT.exc||[]).forEach(function(x){ if(x.day===d) ex[x.pid]=x; });
     var ppl=AT.people.slice(); AT.list.forEach(function(x){ if(!ppl.some(function(p){ return p.id===x.pid; })) ppl.push({id:x.pid,g:x.g,name:x.name,at:x.at}); });
     var L=ppl.filter(function(p){ return !AT.g||p.g===AT.g; }).map(function(p){ var x=recs[p.id], o={}; if(x) o[d]=x; var e={}; if(ex[p.id]) e[d]=ex[p.id]; return {p:p,r:x,s:_hxStat({g:p.g},o,e,d,today,_atDay(p.at))}; }).filter(function(q){ return q.s!=="n"&&q.s!=="w"; }).sort(function(a,b){ return a.p.g-b.p.g||(a.r?a.r.at:1e15)-(b.r?b.r.at:1e15)||String(a.p.name).localeCompare(b.p.name,"ar"); });
-    L.forEach(function(q){ cnt[q.s]++; }); A.band("كشف الحضور اليومي — "+_atDate(d),"برنامج التنمية الريفية الزراعية المستدامة (ريف) · "+who,H.length-1);
+    L.forEach(function(q){ cnt[q.s]++; }); L=L.reduce(function(z,q){ if(!q.r) return z.concat(q); return z.concat(AT.list.filter(function(x){ return x.pid===q.p.id; }).sort(function(a,b){ return a.at-b.at; }).map(function(x,i){ return {p:q.p,r:x,s:i&&q.s==="l"?"p":q.s,vi:i}; })); },[]); A.band("كشف الحضور اليومي — "+_atDate(d),"برنامج التنمية الريفية الزراعية المستدامة (ريف) · "+who,H.length-1);
     [["الحضور",cnt.p+cnt.l,"14532D",0,2],["متأخر",cnt.l,"8A5A0B",3,5],["غياب",cnt.a,"9B2C20",6,8],["بعذر",cnt.e,"1F4E86",9,10],["لم يُسجَّل بعد",cnt.t,HX.MUT,11,13]].forEach(function(k){ A.span(4,k[3],4,k[4],k[0],{f:HX.CR,c:HX.MUT,b:1}); A.span(5,k[3],5,k[4],k[1],{f:HX.CR,c:k[2],b:1,sz:20}); }); A.h(5,36); A.h(6,10); A.head(7,H,36);
-    L.forEach(function(q,k){ var x=q.r, f=k%2?HX.CR:"FFFFFF", o={f:f}, t=HX.ST[q.s], e=ex[q.p.id], nt=[]; if(e) nt.push(e.note||""); if(x){ if(x.first) nt.push("أول تسجيل"); if(!x.out&&d<today) nt.push("بدون انصراف"); if(x.wd===false) nt.push("خارج أيام العمل"); if(x.shared) nt.push("جهاز مشترك"); if(x.manual) nt.push("تعديل يدوي: "+x.manual.map(function(m){ return m.by+" — "+m.note; }).join(" | ")); if(x.dist==null&&x.chk&&x.chk.by==="region") nt.push("داخل منطقة "+(x.chk.rg||"")); } nt=nt.filter(Boolean).join(" · ");
+    L.forEach(function(q,k){ var x=q.r, f=k%2?HX.CR:"FFFFFF", o={f:f}, t=HX.ST[q.s], e=ex[q.p.id], nt=[]; if(e) nt.push(e.note||""); if(q.vi) nt.push("مشروع آخر في اليوم نفسه"); if(x){ if(x.first) nt.push("أول تسجيل"); if(!x.out&&d<today) nt.push("بدون انصراف"); if(x.wd===false) nt.push("خارج أيام العمل"); if(x.shared) nt.push("جهاز مشترك"); if(x.manual) nt.push("تعديل يدوي: "+x.manual.map(function(m){ return m.by+" — "+m.note; }).join(" | ")); if(x.dist==null&&x.chk&&x.chk.by==="region") nt.push("داخل منطقة "+(x.chk.rg||"")); } nt=nt.filter(Boolean).join(" · ");
       A.put(r,0,k+1,{f:f,c:HX.MUT}); A.put(r,1,q.p.name,{f:f,b:1,h:"right"}); A.put(r,2,AT_TEAMS[q.p.g]||"",o); A.put(r,3,q.s==="e"?e.type:(q.s==="t"?"لم يُسجَّل بعد":t[1]),{f:t[2],c:t[3],b:1}); A.put(r,4,x?_hxT(x.at):"",o,"hh:mm"); A.put(r,5,x&&x.out?_hxT(x.out.at):"",o,"hh:mm"); A.put(r,6,x&&x.out?_hxMins(x)/1440:"",{f:f,b:1},"[h]:mm"); A.put(r,7,x&&x.late>0?x.late/1440:"",{f:f,c:"8A5A0B"},"[h]:mm"); A.put(r,8,x&&x.out&&x.early>0?x.early/1440:"",{f:f,c:"8A5A0B"},"[h]:mm"); A.put(r,9,x&&x.prj?x.prj.n:"",{f:f,h:"right",w:1,sz:9}); A.put(r,10,x?_hxKm(x.dist):"",o,"0.0#"); A.put(r,11,x&&x.out?_hxKm(x.out.dist):"",o,"0.0#"); A.put(r,12,x&&x.sim!=null?x.sim/100:"",o,"0%"); A.put(r,13,nt,{f:f,h:"right",w:1,sz:9}); A.h(r,Math.max(22,Math.ceil(Math.max((x&&x.prj?x.prj.n.length:0)/36,nt.length/32))*14+6)); r++; });
     if(!L.length) A.span(r,0,r,H.length-1,"لا يوجد مسجلون في هذا اليوم",{}); A.end([5,25,17,16,11,12,11,10,11,34,14,15,11,32]); if(L.length) A.ws["!autofilter"]={ref:"A8:N"+r};
     _hxSave(X,[{n:"كشف اليوم",ws:A.ws,logo:12,freeze:{r:8,c:2},titles:[1,8],tab:HX.AU}],"كشف الحضور - "+d+(AT.g?" - "+who:"")); }); }
@@ -30264,16 +30269,16 @@ function _atcB(){ return document.querySelector("#attRoot .atc-b"); }
 function _atcFail(t,p){ var b=_atcB(); if(b) b.innerHTML='<div class="atc-res bad"><i>!</i><h2>'+_atE(t)+'</h2><p>'+_atE(p||"تواصل مع مكتب إدارة المشاريع للحصول على رابط جديد.")+'</p></div>'; }
 function _atcName0(){ try{ return localStorage.getItem("reef_att_t"+ATC.tok)||""; }catch(e){ return ""; } }
 function _atcName(){ try{ return localStorage.getItem("reef_att_n"+ATC.info.g)||""; }catch(e){ return ""; } }
-function _atcForm(mode){ ATC.mode=mode==="out"?"out":"in"; var I=ATC.info, OUT=ATC.mode==="out", nm=OUT&&I.today?I.today.name:_atcName(), b=_atcB(); if(!b) return; _atcStop(); var sch=I.sch||{}, PICK=!OUT&&(I.names||[]).length>0;
+function _atcForm(mode,i){ ATC.mode=mode==="out"?"out":"in"; ATC.more=mode==="more"; var I=ATC.info, tv=ATC.mode==="out"&&I.today?(I.today.list||[])[i]||I.today:null, OUT=ATC.mode==="out", nm=OUT&&I.today?I.today.name:_atcName(), b=_atcB(); ATC.outC=tv&&tv.prj?tv.prj.c:""; if(ATC.more&&I.today) nm=I.today.name; if(!b) return; _atcStop(); var sch=I.sch||{}, PICK=!OUT&&(I.names||[]).length>0;
   b.innerHTML='<div class="atc-card"><div class="atc-clock"><b id="atcClk"></b><span>'+_atE(_atDate(_atDay()))+'</span></div>'
-    +'<div class="atc-tm"><i>'+I.g+'</i><div><b>'+_atE(I.team)+'</b><span>'+_atE(I.kind==="project"?"استشاري":(I.place||I.label||""))+(sch.start?' · الدوام '+_atE(sch.start)+'–'+_atE(sch.end):'')+'</span></div>'+(OUT?'<s class="atc-mode">انصراف</s>':'')+'</div>'
+    +'<div class="atc-tm"><i>'+I.g+'</i><div><b>'+_atE(I.team)+'</b><span>'+_atE(I.kind==="project"?"استشاري":(I.place||I.label||""))+(sch.start?' · الدوام '+_atE(sch.start)+'–'+_atE(sch.end):'')+'</span></div>'+(OUT?'<s class="atc-mode">انصراف</s>':(ATC.more?'<s class="atc-mode">مشروع آخر</s>':''))+'</div>'
     +'<div class="atc-st" id="atcS1"><em>'+_AT_IC.user+'</em><div><b>اسمك</b>'+(PICK?'<label class="atc-in"><select id="atcNS" onchange="_atcNamePick()"><option value="">— اختر اسمك من القائمة —</option>'+I.names.map(function(n){ return '<option value="'+_atE(n)+'"'+(n===nm?' selected':'')+'>'+_atE(n)+'</option>'; }).join("")+'<option value="+">＋ اسمي غير موجود — تسجيل جديد</option></select></label>':'')+'<label class="atc-in" id="atcNW"'+(PICK?' hidden':'')+'><input id="atcN" autocomplete="name" placeholder="اكتب اسمك الكامل" value="'+_atE(PICK&&I.names.indexOf(nm)<0?"":nm)+'"'+(OUT?' readonly':'')+' oninput="_atcNameHint()"></label><span class="atc-ht" id="atcNH"></span></div></div>'
     +(I.kind==="project"?'<div class="atc-st" id="atcSP"'+(OUT?' hidden':'')+'><em>'+_AT_IC.pin+'</em><div><b>المشروع الذي تعمل فيه اليوم</b><label class="atc-in"><select id="atcP" onchange="_atcLocShow()"><option value="">— اختر المشروع —</option></select></label></div></div>':'')
     +'<div class="atc-st" id="atcS2"><em>'+_AT_IC.pin+'</em><div><b>الموقع</b><span class="atc-ht" id="atcLH">جارٍ تحديد موقعك…</span></div></div>'
     +'<div class="atc-st cam" id="atcS3"><em>'+_AT_IC.cam+'</em><div><b>التحقق بالوجه</b><span class="atc-ht" id="atcFH"></span></div></div>'
     +'<div class="atc-vw" id="atcVW"><video id="atcV" playsinline muted autoplay></video><i class="atc-ring"></i><span class="atc-ld" id="atcLd"></span></div>'
     +'<div class="atc-msg" id="atcM"></div>'
-    +'<button class="atc-go" id="atcGo" onclick="_atcGo()">افتح الكاميرا</button>'+(OUT?'<a class="atc-oth" onclick="_atcShowToday()">رجوع</a>':'')+'</div>'
+    +'<button class="atc-go" id="atcGo" onclick="_atcGo()">افتح الكاميرا</button>'+(OUT||ATC.more?'<a class="atc-oth" onclick="_atcShowToday()">رجوع</a>':'')+'</div>'
     +'';
   var tick=function(){ var e=document.getElementById("atcClk"); if(!e){ clearInterval(ATC.clk); return; } e.textContent=_atTime(Date.now()); }; tick(); clearInterval(ATC.clk); ATC.clk=setInterval(tick,1000);
   _atcPrjFill(); _atcNameHint(); _atcLoc(); _atFace().catch(function(){}); }
@@ -30289,11 +30294,13 @@ document.addEventListener("visibilitychange",function(){ if(document.visibilityS
 function _atcPrjFill(){ var sel=document.getElementById("atcP"), I=ATC.info; if(!sel||!I.projects) return; var cur=sel.value, here=ATC.pos?[ATC.pos.latitude,ATC.pos.longitude]:null;
   var L=I.projects.map(function(p){ return {c:p.c,n:p.n,ll:p.ll,rg:p.rg,r:p.r,d:(here&&p.ll)?_atcDist(here,p.ll):null}; });
   L.sort(function(a,b){ return (a.d==null?1e12:a.d)-(b.d==null?1e12:b.d)||String(a.n).localeCompare(String(b.n),"ar"); });
-  var lp0=""; try{ lp0=localStorage.getItem("reef_att_p"+I.g)||""; }catch(e){}
-  if(!cur&&L.some(function(x){ return x.c===lp0&&x.d!=null&&x.d<=(x.r||I.r); })) cur=lp0;
-  if(!cur&&L[0]&&L[0].d!=null&&L[0].d<=(L[0].r||I.r)) cur=L[0].c;
-  if(!cur){ try{ var lp=localStorage.getItem("reef_att_p"+I.g)||""; if(L.some(function(x){ return x.c===lp; })) cur=lp; }catch(e){} }
-  sel.innerHTML='<option value="">— اختر المشروع —</option>'+L.map(function(p){ return '<option value="'+_atE(p.c)+'"'+(p.c===cur?' selected':'')+'>'+_atE(p.n)+(p.d!=null?' — '+_atE(_atM(p.d)):(p.ll?'':' (بدون إحداثيات'+(p.rg&&!/المملكة|جميع/.test(p.rg)?' — '+_atE(p.rg):'')+')'))+'</option>'; }).join(""); }
+  var lp0=""; try{ lp0=localStorage.getItem("reef_att_p"+I.g)||""; }catch(e){} if(ATC.mode==="out"&&ATC.outC) cur=ATC.outC;
+  /* تسجيل في مشروع آخر: لا يُختار تلقائياً مشروع سُجّل اليوم */
+  var dn={}, A=L; if(ATC.more&&I.today){ (I.today.list||[I.today]).forEach(function(v){ if(v.prj) dn[v.prj.c]=1; }); A=L.filter(function(x){ return !dn[x.c]; }); }
+  if(!cur&&A.some(function(x){ return x.c===lp0&&x.d!=null&&x.d<=(x.r||I.r); })) cur=lp0;
+  if(!cur&&A[0]&&A[0].d!=null&&A[0].d<=(A[0].r||I.r)) cur=A[0].c;
+  if(!cur){ try{ var lp=localStorage.getItem("reef_att_p"+I.g)||""; if(A.some(function(x){ return x.c===lp; })) cur=lp; }catch(e){} }
+  sel.innerHTML='<option value="">— اختر المشروع —</option>'+L.map(function(p){ return '<option value="'+_atE(p.c)+'"'+(p.c===cur?' selected':'')+(dn[p.c]?' disabled':'')+'>'+_atE(p.n)+(dn[p.c]?' — مسجّل اليوم':'')+(p.d!=null?' — '+_atE(_atM(p.d)):(p.ll?'':' (بدون إحداثيات'+(p.rg&&!/المملكة|جميع/.test(p.rg)?' — '+_atE(p.rg):'')+')'))+'</option>'; }).join(""); }
 function _atcAnchor(){ var I=ATC.info; if(I.kind==="project"){ var c=(document.getElementById("atcP")||{}).value; var p=(I.projects||[]).filter(function(x){ return x.c===c; })[0]; return p&&p.ll?{ll:p.ll,r:p.r,lbl:"موقع المشروع"}:null; } return I.ll?{ll:I.ll,lbl:"المبنى"}:null; }
 function _atcLocShow(){ var h=document.getElementById("atcLH"), s=document.getElementById("atcS2"), I=ATC.info; if(!h||!ATC.pos) return; var A=_atcAnchor(), p=ATC.pos;
   s.classList.remove("bad","done"); ATC.locBad="";
@@ -30324,23 +30331,24 @@ function _atcGo(){ if(ATC.busy) return; var go=document.getElementById("atcGo"),
   if(!ATC.pos){ _atcMsg(_atE(ATC.posErr||"جارٍ تحديد الموقع"),1); if(ATC.posErr) _atcLoc(); return; }
   ATC.busy=1; go.disabled=true; go.textContent="… جارٍ التحقق"; var ld=document.getElementById("atcLd"); if(ld) ld.textContent="جارٍ التعرف على الوجه…";
   _atFace().then(function(){ return _atSnap(document.getElementById("atcV")); }).then(function(F){
-      return _shareApi({action:ATC.mode==="out"?"att_out":"att_in",token:ATC.tok,name:nm,desc:F.desc,photo:F.photo,ll:[ATC.pos.latitude,ATC.pos.longitude],acc:ATC.pos.accuracy,prj:prj||undefined,dev:(typeof _shDev==="function"?_shDev():""),ua:(typeof _shUA==="function"?_shUA():"")}).then(function(j){ j=j||{}; j._ph=F.photo; return j; }); })
+      return _shareApi({action:ATC.mode==="out"?"att_out":"att_in",token:ATC.tok,name:nm,desc:F.desc,photo:F.photo,ll:[ATC.pos.latitude,ATC.pos.longitude],acc:ATC.pos.accuracy,prj:prj||(ATC.mode==="out"&&ATC.outC)||undefined,dev:(typeof _shDev==="function"?_shDev():""),ua:(typeof _shUA==="function"?_shUA():"")}).then(function(j){ j=j||{}; j._ph=F.photo; return j; }); })
     .then(function(j){ ATC.busy=0; go.disabled=false; if(ld) ld.textContent="";
       if(j.ok){ try{ localStorage.setItem("reef_att_n"+ATC.info.g,j.name||nm); localStorage.setItem("reef_att_t"+ATC.tok,j.name||nm); if(j.prj&&j.prj.c) localStorage.setItem("reef_att_p"+ATC.info.g,j.prj.c); }catch(e){} _atcStop(); return _atcDone(j); }
       go.textContent="حاول مرة أخرى"; _atcMsg(_atE(j.error||"تعذّر التسجيل")+(j.why==="face"?'':(j.why==="home"?(j.dist!=null?' (تبعد '+_atE(_atM(j.dist))+')':'')+'':(j.why==="far"&&j.dist!=null?' (تبعد '+_atE(_atM(j.dist))+')':''))),1); })
     .catch(function(e){ ATC.busy=0; go.disabled=false; go.textContent=(ATC.mode==="out"?"سجّل الانصراف":"سجّل الحضور"); if(ld) ld.textContent=""; _atcMsg(_atE(e.message||"تعذّر الاتصال — تحقق من الإنترنت"),1); }); }
 function _atcDone(j){ var b=_atcB(); if(!b) return; var I=ATC.info||{};
   if(j.ok&&j.name&&I.names&&I.names.indexOf(j.name)<0) I.names.push(j.name);
-  if(j.ok) I.today={at:j.at,out:j.outAt||null,late:j.late||0,early:j.early||0,name:j.name,prj:j.prj||null,dist:j.dist!=null?j.dist:null};
-  var T=I.today||{}, out=T.out, mins=out?Math.round((out-T.at)/60000):null;
-  var ttl=j.out?'تم تسجيل الانصراف':(j.already?(out?'تم تسجيل الحضور والانصراف اليوم':'الحضور مسجّل اليوم'):'تم تسجيل الحضور');
+  if(j.ok) I.today={at:j.at,out:j.outAt||null,late:j.late||0,early:j.early||0,name:j.name,prj:j.prj||null,dist:j.dist!=null?j.dist:null,list:j.list||null};
+  var T=I.today||{}, V=T.list||[T], out=T.out, mins=out?Math.round((out-T.at)/60000):null;
+  var ttl=j.out?'تم تسجيل الانصراف':(j.already?(out?(I.kind==="project"?'تم تسجيل الحضور والانصراف':'تم تسجيل الحضور والانصراف اليوم'):(I.kind==="project"?'الحضور مسجّل اليوم في هذا المشروع':'الحضور مسجّل اليوم')):'تم تسجيل الحضور');
   b.innerHTML='<div class="atc-res"><div class="atc-av">'+(j._ph?'<img src="'+_atE(j._ph)+'" alt="">':'<span class="atc-avi">'+_AT_IC.user+'</span>')+'<i>'+_AT_IC.ok+'</i></div>'
     +'<h2>'+ttl+'</h2><p class="atc-nm">'+_atE(T.name||j.name)+'</p>'
     +'<div class="atc-kv"><div><span>الحضور</span><b>'+_atE(_atTime(T.at))+'</b>'+(T.late>0?'<em class="wr">تأخير '+_atE(_atDur(T.late))+'</em>':'')+'</div>'
     +'<div><span>الانصراف</span><b>'+(out?_atE(_atTime(out)):'—')+'</b>'+(out&&T.early>0?'<em class="wr">قبل نهاية الدوام بـ '+_atE(_atDur(T.early))+'</em>':'')+'</div>'
     +(mins!=null?'<div><span>ساعات العمل</span><b>'+_atE(_atDur(mins))+'</b></div>':'')
     +'<div><span>الجهة</span><b>'+_atE(j.team||I.team||"")+'</b></div>'+((T.prj||j.prj)&&(T.prj||j.prj).n?'<div><span>المشروع</span><b>'+_atE((T.prj||j.prj).n)+'</b></div>':'')+(T.dist!=null?'<div><span>المسافة من '+(I.kind==="project"?'المشروع':'المبنى')+'</span><b>'+_atE(_atDs(T.dist))+'</b></div>':'')+'</div>'
-    +(!out&&j.already?'<button class="atc-go" onclick="_atcForm(\'out\')">تسجيل الانصراف</button>':'')
+    +(V.length>1?'<div class="atc-vs"><b>مشاريع اليوم</b>'+V.map(function(v,i){ return '<div><span>'+_atE((v.prj||{}).n||"")+'</span><small>الحضور '+_atE(_atTime(v.at))+(v.out?' · الانصراف '+_atE(_atTime(v.out)):'')+'</small>'+(!v.out&&j.already?'<button onclick="_atcForm(\'out\','+i+')">تسجيل الانصراف</button>':'')+'</div>'; }).join("")+'</div>':(!out&&j.already?'<button class="atc-go" onclick="_atcForm(\'out\')">تسجيل الانصراف</button>':''))
+    +(I.kind==="project"&&(I.projects||[]).length>V.length?'<button class="atc-go atc-mo" onclick="_atcForm(\'more\')">تسجيل الحضور في مشروع آخر</button>':'')
     +(j.already?'<a class="atc-oth" onclick="_atcForm()">تسجيل باسم آخر</a>':'')+'</div>'; }
 /* تقويم الحضور في الرابط: لكل مشروع، لمهندسي نفس الجهة فقط */
 function _atcView(v){ if(ATC.busy) return; ATC.view=v; document.querySelectorAll("#atcTabs button").forEach(function(b,i){ b.classList.toggle("on",(i===1)===(v==="cal")); }); _atcStop(); if(v!=="cal") return ATC.info.today?_atcShowToday():_atcForm();
