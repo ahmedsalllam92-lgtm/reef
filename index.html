@@ -9146,7 +9146,7 @@ html body:not([data-theme=dark]) #lw.v4 .ov-al>div+div{border-top-color:rgba(14,
 html body:not([data-theme=dark]) #lw.v4 .ov-j,html body:not([data-theme=dark]) #lw.v4 .ov-p{border-color:rgba(14,59,39,.07)!important;box-shadow:0 1px 2px rgba(14,59,39,.04),0 14px 34px -26px rgba(14,59,39,.35)!important}
 </style>
 <style id="shDevPop">.sh-t .sh-dl{position:fixed!important;top:auto;inset-inline-start:auto;z-index:100002!important;max-height:min(320px,60vh);overflow:auto}</style>
-<style id="stopPrev">.pd-stp2{display:block;font-size:11.5px;font-weight:600;color:#7E8A82;line-height:1.6;margin-top:3px;white-space:normal}body[data-theme="dark"] .pd-stp2{color:#9DB0B8}</style>
+
 <style id="m5Kp2">
 .m5-kpis{gap:14px}
 .m5-kp{display:grid!important;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:14px!important;padding:14px 18px!important;border-radius:12px!important;border:1px solid #E6EAE5!important;background:#fff!important;box-shadow:0 6px 18px -14px rgba(14,59,39,.35)}
@@ -9764,9 +9764,15 @@ function _actV(L){ try{ return (L||[]).reduce(function(a,x){ var p=x&&x.p?x.p:x;
 /* إيقافات متعددة: الإيقاف الحالي يحل محل القديم، والقديم يُحفظ كإيقاف سابق تم استئنافه.
    مدة الإيقاف الحالي = الأيام من تاريخ الإيقاف حتى اليوم + 3 أيام عن كل 30 يوماً كاملة (أقل من 30 يوماً لا يُضاف شيء) */
 var STOP_OVR={"FR-11":{date:"2026-07-19",old:"2024-11-13",prev:[{from:"2024-11-13",to:"2025-05-20",days:188}]}};
-function _stopCalc(p){ var o=p&&STOP_OVR[p.code]; if(!o) return; var cur=String(p.stop_date||"").slice(0,10);
-  if(!p._stopOvr){ if(cur!==o.old&&cur!==o.date) return; p._stopOvr=1; p.stop_prev=o.prev; p.stop_date=o.date; p.resume_date=""; }
-  var d=Math.max(0,Math.floor((new Date()-new Date(o.date+"T00:00:00"))/864e5)); p.stop_days_raw=d; p.stop_bonus=d>=30?Math.floor(d/30)*3:0; p.stop_duration=String(d+p.stop_bonus); }
+/* القاعدة العامة: مشروع حالته «إيقاف» وله إيقاف واستئناف قديم، وخانة «من تاريخ» في المحفظة فيها تاريخ ⇒ الإيقاف الحالي
+   هو تاريخ البداية المكتوب داخل معادلة «مدة التمديد الإضافية» (يُستخرج عند رفع الملف في stop_new) */
+function _stopCalc(p){ if(!p) return; var iso=function(v){ var c=calParts(v); return c?c.y+"-"+String(c.mo).padStart(2,"0")+"-"+String(c.d).padStart(2,"0"):""; };
+  if(!p._stopOvr){ if(!_isStopped(p)) return; var cur=iso(p.stop_date), res=iso(p.resume_date), n=iso(p.stop_new), o=STOP_OVR[p.code];
+    if(n&&cur&&res&&cur<n&&res<=n){ var dd=toNum(p.stop_duration); if(dd==null||dd<=0) dd=Math.round((new Date(res)-new Date(cur))/864e5); p.stop_prev=[{from:cur,to:res,days:dd}]; p.stop_date=n; }
+    else if(!n&&o&&(cur===o.old||cur===o.date)){ p.stop_prev=o.prev; p.stop_date=o.date; }
+    else return;
+    p._stopOvr=1; p.resume_date=""; }
+  var d=Math.max(0,Math.floor((new Date()-new Date(iso(p.stop_date)+"T00:00:00"))/864e5)); p.stop_days_raw=d; p.stop_bonus=Math.min(Math.floor(d/30)*3,45); p.stop_duration=String(d+p.stop_bonus); }
 function _stopPrevTxt(p,fmt){ fmt=fmt||fmtDate; return (p&&p.stop_prev||[]).map(function(x){ return fmt(x.from)+" ← "+fmt(x.to)+" ("+ar(x.days)+" يوم) · تم الاستئناف"; }).join(" · "); }
 function _stopNote(p){ return p&&p._stopOvr&&p.stop_bonus?(ar(p.stop_days_raw)+" يوم + "+ar(p.stop_bonus)+" يوم (3 أيام عن كل 30 يوماً)"):""; }
 function _resTxt(p,fmt){ fmt=fmt||fmtDate; return calParts(p.resume_date)?fmt(p.resume_date):"لم يُستأنف"; }
@@ -13777,8 +13783,8 @@ function _pfParse(file){ return loadXLSX().then(function(){ return file.arrayBuf
   if(!d.length) throw new Error("قُرئت العناوين لكن لا توجد صفوف مشاريع (يلزم عمودا «الكود» و«مسمى المشروع»).");
   var cs=[]; try{ cs=_pfCancelledFrom(wb); }catch(e){}
   var cb=null; try{ cb=_pfBudgetFrom(wb); }catch(e){}
-  var hoN=_pfHandoverMark(best,head,d); try{ _pfWithdrawMark(best,head,d); }catch(e){}
-  return {name:file.name, sheet:best.sheet, headerRow:best.hr+1, fields:fields, data:d, cols:head.length, cancelSheet:cs, headRow:head, hoN:hoN, capBudget:cb, rowWarn:rw}; }); }
+  var hoN=_pfHandoverMark(best,head,d); try{ _pfWithdrawMark(best,head,d); }catch(e){} var stN=_pfStopMark(best,head,d);
+  return {name:file.name, sheet:best.sheet, headerRow:best.hr+1, fields:fields, data:d, cols:head.length, cancelSheet:cs, headRow:head, hoN:hoN, capBudget:cb, rowWarn:rw, stopNew:stN}; }); }
 /* المشاريع الجاري تسليمها وإغلاقها: خلية الرقم/الكود ملوّنة بالأخضر الداكن #548235 (Green Accent 6, Darker 25%) */
 function _pfIsHoCell(c){ var s=c&&c.s, f=s&&(s.fgColor||(s.fill&&s.fill.fgColor)); if(!f) return false;
   if(f.rgb&&/548235$/i.test(String(f.rgb))) return true; return f.theme===9&&f.tint!=null&&f.tint<-0.2&&f.tint>-0.3; }
@@ -13788,6 +13794,17 @@ function _pfHandoverMark(best,head,d){ try{ var ci=-1; head.forEach(function(h,i
       for(var cc=0;cc<Math.min(best.grid[r].length,8);cc++){ if(_pfIsHoCell(best.ws[XLSX.utils.encode_cell({r:r+best.ref.s.r,c:cc+best.ref.s.c})])){ G[code]=1; break; } } }
     var n=Object.keys(G).length; if(!n) return 0;
     d.forEach(function(p){ p.handover=G[norm(p.code)]?"1":""; }); return n; }catch(e){ return 0; } }
+/* الإيقاف الحالي من معادلة «مدة التمديد الإضافية»: DATE(سنة،شهر،يوم) داخل المعادلة، وإن لم يوجد يُحسب عكسياً من ناتجها (أيام الإيقاف + 3 أيام عن كل 30 يوماً بحد أقصى 45) */
+function _pfStopMark(best,head,d){ try{ var ci=-1, xi=-1, fi=-1, kx=hkey("مدة التمديد الإضافية"), kf=hkey("من تاريخ"); head.forEach(function(h,i){ var k=hkey(h); if(ci<0&&HMAP[k]==="code") ci=i; if(xi<0&&k===kx) xi=i; if(fi<0&&k===kf) fi=i; });
+    if(ci<0||xi<0||fi<0||!best.ws) return []; var ws=best.ws, G={}, today="", norm=function(x){ return String(x==null?"":x).trim().toUpperCase(); }, at=function(r,c){ return ws[XLSX.utils.encode_cell({r:r+best.ref.s.r,c:c+best.ref.s.c})]; };
+    var iso=function(y,m,dd){ var t=new Date(Date.UTC(+y,+m-1,+dd)); return isNaN(t)?"":t.toISOString().slice(0,10); };
+    Object.keys(ws).some(function(a){ var c=ws[a]; if(a[0]!=="!"&&c&&/^\s*TODAY\(\)\s*$/i.test(String(c.f||""))&&/^\d{4}-\d\d-\d\d$/.test(String(c.w||""))){ today=c.w; return true; } return false; });
+    for(var r=best.hr+1;r<best.grid.length;r++){ var code=norm(best.grid[r][ci]), x=at(r,xi), f=String((x&&x.f)||""), v=x&&typeof x.v==="number"?Math.round(x.v):null; if(!code||G[code]||!x||!calParts(best.grid[r][fi])) continue;
+      var m=f.match(/\bDATE\(\s*(\d{4})\s*[,;]\s*(\d{1,2})\s*[,;]\s*(\d{1,2})\s*\)/i); if(m){ G[code]={d:iso(m[1],m[2],m[3]),s:"f"}; continue; }
+      if(v>0&&today) for(var n=0;n<=v;n++) if(n+Math.min(Math.floor(n/30)*3,45)===v){ var t=today.split("-"); G[code]={d:iso(t[0],t[1],+t[2]-n),s:f?"v":"n"}; break; } }
+    var out=[]; d.forEach(function(p){ var g=G[norm(p.code)]; p.stop_new=g?g.d:""; if(!g) return; var q=Object.assign({},p); _stopCalc(q); if(q._stopOvr) out.push({code:p.code,name:p.alias||p.name,d:g.d,s:g.s,days:q.stop_duration}); }); return out; }catch(e){ return []; } }
+function _pfStopPanel(R){ var L=R.stopNew||[]; if(!L.length) return "";
+  return '<div class="pf-msg '+(L.some(function(x){ return x.s==="n"; })?"warn":"ok")+'">إيقاف حالي محسوب من معادلة «مدة التمديد الإضافية» ('+ar(L.length)+'):<ul style="margin:6px 0 0;padding-inline-start:20px">'+L.map(function(x){ return '<li><b dir="ltr">'+_lcEsc(x.code)+'</b> '+_lcEsc(String(x.name||"").trim().slice(0,70))+' — متوقف منذ <b>'+_lcEsc(fmtDateTxt(x.d))+'</b> · المدة '+ar(x.days)+' يوم'+(x.s==="n"?' <b>(الخانة رقم مكتوب وليست معادلة — التاريخ تقديري، راجعه)</b>':'')+'</li>'; }).join("")+'</ul></div>'; }
 /* المشاريع في إجراءات السحب: خلية اسم المشروع مظلّلة بالرمادي #595959 */
 function _pfIsWdCell(c){ var s=c&&c.s, f=s&&(s.fgColor||(s.fill&&s.fill.fgColor)); return !!(f&&f.rgb&&/595959$/i.test(String(f.rgb))); }
 function _pfWithdrawMark(best,head,d){ try{ var ci=-1, ni=-1; head.forEach(function(h,i){ var f=HMAP[hkey(h)]; if(ci<0&&f==="code") ci=i; if(ni<0&&f==="name") ni=i; }); if(ci<0||ni<0||!best.ws) return 0;
@@ -13813,7 +13830,7 @@ function _pfCancelledFrom(wb){ var sn=(wb.SheetNames||[]).filter(function(s){ re
 /* مقارنة بالبيانات الحالية */
 function _pfDiff(nd){ nd=capPlannedData(nd.map(function(x){ return Object.assign({},x); })); var cur={}, nw={}; DATA.forEach(function(p){ cur[p.code]=p; }); nd.forEach(function(p){ nw[p.code]=p; });
   var added=nd.filter(function(p){ return !cur[p.code]; }), removed=DATA.filter(function(p){ return !nw[p.code]; }), changed=[];
-  var keys=["actual","planned","value","contract_after","disbursed","under_proc","status","end_after_ext","end_date","contractor"];
+  var keys=["actual","planned","value","contract_after","disbursed","under_proc","status","stop_date","end_after_ext","end_date","contractor"];
   nd.forEach(function(p){ var o=cur[p.code]; if(!o) return; var ch=[];
     keys.forEach(function(k){ var a=o[k], b=p[k], diff;
       if(k==="actual"||k==="planned"){ var pa=pct(a), pb=pct(b); diff=(pa==null||pb==null)?((pa==null)!==(pb==null)):Math.abs(pa-pb)>=0.005; }
@@ -13822,7 +13839,7 @@ function _pfDiff(nd){ nd=capPlannedData(nd.map(function(x){ return Object.assign
       if(diff) ch.push(k); });
     if(ch.length) changed.push({p:p,o:o,keys:ch}); });
   return {added:added,removed:removed,changed:changed}; }
-var PF_KLBL={actual:"الإنجاز الفعلي",planned:"الإنجاز المخطط",value:"القيمة",contract_after:"القيمة بعد التعديل",disbursed:"المنصرف",under_proc:"تحت الإجراء",status:"الحالة",end_after_ext:"النهاية بعد التمديد",end_date:"تاريخ النهاية",contractor:"المقاول"};
+var PF_KLBL={actual:"الإنجاز الفعلي",planned:"الإنجاز المخطط",value:"القيمة",contract_after:"القيمة بعد التعديل",disbursed:"المنصرف",under_proc:"تحت الإجراء",status:"الحالة",stop_date:"تاريخ الإيقاف",end_after_ext:"النهاية بعد التمديد",end_date:"تاريخ النهاية",contractor:"المقاول"};
 function _pfVal(k,v){ if(k==="actual"||k==="planned"){ var x=pct(v); return x==null?"—":ar(Math.round(x*100))+"%"; }
   if(/value|contract|disbursed|under_proc/.test(k)){ var n=toNum(v); return n==null?"—":_dxM(n); } return (v==null||v==="")?"—":String(v); }
 function pfOpen(){ try{setNavActive("pfdata");}catch(e){} try{ _initDashGroup(); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
@@ -13850,7 +13867,7 @@ function _pfRender(){ var o=document.getElementById("pfOut"), R=PF_PENDING; if(!
   o.innerHTML='<div class="pf-res">'
     +'<div class="pf-kpis"><div><b>'+ar(R.data.length)+'</b><span>مشروع في الملف</span></div><div><b>'+ar(D.changed.length)+'</b><span>مشروع تغيّرت بياناته</span></div><div class="ok"><b>'+ar(D.added.length)+'</b><span>مشروع جديد</span></div><div class="'+(D.removed.length?"bad":"")+'"><b>'+ar(D.removed.length)+'</b><span>غير موجود في الملف</span></div><div><b>'+ar(extra)+'</b><span>عمود مطابق</span></div></div>'
     +'<div class="pf-meta">الورقة: <b>'+_lcEsc(R.sheet)+'</b> · صف العناوين: <b>'+R.headerRow+'</b> · <bdi dir="ltr">'+_lcEsc(R.name)+'</bdi></div>'
-    +_pfRowWarn(R)+_pfHoPanel(R)
+    +_pfRowWarn(R)+_pfStopPanel(R)+_pfHoPanel(R)
     +(miss.length?'<div class="pf-msg bad">⚠ أعمدة أساسية غير موجودة: '+miss.map(function(k){ return _lcEsc(PF_FIELDS[k]); }).join("، ")+' — ستظهر فارغة في المنصة.</div>':'')
     +(D.removed.length?'<div class="pf-msg warn">مشاريع موجودة حالياً وغير موجودة في الملف ('+ar(D.removed.length)+') — ستنتقل إلى «سجل المشاريع الملغاة»: '+D.removed.slice(0,12).map(function(p){ return _lcEsc(p.alias||p.name); }).join("، ")+(D.removed.length>12?"…":"")+'</div>':'')
     +_pfMapPanel(R)+'<div class="pf-grid"><div class="pf-box"><h4>مطابقة الأعمدة الأساسية</h4><table class="pf-t">'+cols+'</table></div>'
@@ -17217,11 +17234,13 @@ function projDash(code){ try{setNavActive("pdash");}catch(e){} try{ _initDashGro
       +'<div class="pd-tll"><span class="pd-left'+(t.left<0&&!r.done&&!t.ho?' over':'')+'">'+(r.done?'انتهت المدة':t.ho?'<b>جاري التسليم والإغلاق</b>':(t.left>=0?'المدة المتبقية <b>'+ar(t.left)+' يوم</b>':'متجاوز المدة بـ <b>'+ar(-t.left)+' يوم</b>'))+'</span><span><i class="el"></i>الزمن المنقضي '+_dxPct(t.frac)+'</span></div></div>'; }
   else tl='<div class="dx-empty">تواريخ البداية/النهاية غير مكتملة في الشيت</div>';
   var dur=(toNum(p.duration)!=null)?(ar(toNum(p.duration))+" شهر"):_dxTxt(p.duration);
-  var stp=calParts(p.stop_date)?(fmtDate(p.stop_date)+" ← "+(calParts(p.resume_date)?fmtDate(p.resume_date):"لم يُستأنف")+(p.stop_prev?'<small class="pd-stp2">الإيقاف الحالي'+(_stopNote(p)?" · المدة "+_stopNote(p):"")+'<br>إيقاف سابق: '+_stopPrevTxt(p)+'</small>':"")):"لا يوجد";
+  var stp=calParts(p.stop_date)?(fmtDate(p.stop_date)+" ← "+(calParts(p.resume_date)?fmtDate(p.resume_date):"لم يُستأنف")):"لا يوجد";
+  var stRow=p.stop_prev&&p.stop_prev.length?'<div class="pd-r pd-stop2"><span>متوقف منذ</span><b title="'+esc(_stopNote(p))+'">'+fmtDate(p.stop_date)+' · '+ar(toNum(p.stop_duration)||0)+' يوم</b></div><div class="pd-r pd-stop2"><span>إيقاف سابق</span><b>'+p.stop_prev.map(function(x){ return fmtDate(x.from)+' ← '+fmtDate(x.to); }).join('<br>')+'</b></div>'
+    :'<div class="pd-r pd-stop"><span>الإيقاف ← الاستئناف</span><b>'+stp+'</b></div>';
   var tlBody=tl+'<div class="pd-rows two">'
     +_pdRow("النهاية التعاقدية",fmtDate(p.end_contractual),true)+_pdRow("النهاية بعد التمديد",fmtDate(p.end_after_ext||p.end_date),true)
     +_pdRow("تاريخ الترسية",_dxTxt(p.award_alt)?'<span style="direction:ltr;unicode-bidi:isolate;display:inline-block">'+esc(_dxTxt(p.award_alt))+'</span>'+(/14\d\d/.test(String(p.award_alt))?'<span style="margin-inline-start:4px">هـ</span>':""):fmtDate(p.award_date),true)
-    +'<div class="pd-r pd-stop"><span>الإيقاف ← الاستئناف</span><b>'+stp+'</b></div></div>';
+    +stRow+'</div>';
   /* --- المالية --- */
   var fSegs=[{l:"المنصرف",v:dis,c:DX.g},{l:"تحت الإجراء",v:under,c:DX.blue},{l:"المتبقي",v:remain,c:"#D8D0BE"}];
   var finBody='<div class="dx-health sm">'+_dxDonut(fSegs,_dxPct(spend),"مصروف",150,18)+_dxLeg(fSegs,function(v){ return String(_dxM(v)).replace(/\s*(مليار|مليون|ألف)$/,' <small class="pd-u">$1 '+RYL+'</small>'); })+'</div>'
