@@ -3332,7 +3332,7 @@ body[data-theme="dark"] .msel-a button{background:rgba(255,255,255,.05);border-c
 .hb-kt.main{background:linear-gradient(135deg,#0B3D27,#1E5B3A);border-color:#0B3D27}.hb-kt.main span,.hb-kt.main em{color:#CFE3D6}.hb-kt.main b{color:#fff}.hb-kt.main b small{color:#CFE3D6}
 .hb-stchips.solo{padding:0!important;border:0!important;background:none!important}
 .cpf-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin:12px 0 14px;padding:14px 18px 14px 16px;border-radius:18px;background:linear-gradient(100deg,#FFFFFF,#F7F3E8);border:1px solid #E6DCC3;box-shadow:0 12px 26px -22px rgba(14,59,39,.6)}
-.cpf-card.cpk{width:min(100%,1280px);margin-inline:auto;box-sizing:border-box}
+.cpf-card.cpk{width:100%;box-sizing:border-box}.cpk a.cpf-btn{text-decoration:none}.cpk .cpf-btn[disabled]{opacity:.75;cursor:progress}.cpk.bad .cpf-tx em{color:#B3261E}
 tr.wdx>td,.mgr .mg-tb tbody tr.wdx>td,.ptable tbody tr.wdx>td{background:#FBE9E7!important;color:#B3261E!important;border-bottom-color:#EFC5C0!important}
 tr.wdx>td b,tr.wdx>td small{color:#B3261E!important}tr.wdx>td.nm,tr.wdx>td.nm b,tr.wdx>td.vv,tr.wdx>td.ct{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#B3261E}
 .wdx-p,.mgr .gx-s.wdx-p,.pill.wdx-p{background:#B3261E!important;color:#fff!important;border-color:#B3261E!important}
@@ -12170,15 +12170,23 @@ function _cpfGet(btn){ var k=_shKey(), local=null; return (typeof _pfFileLoad===
     return k&&location.protocol!=="file:"?_shareApi({action:"pf_orig_meta",key:k}).then(function(j){ return j&&j.ok?j.meta:null; }).catch(function(){ return null; }):null; })
   .then(function(meta){ var lt=local?Date.parse(local.at)||0:0, st=meta?(+meta.at||0):0;
     if(local&&lt>=st) return {buf:local.buf,name:local.name};
-    if(meta){ if(btn) btn.textContent="جارٍ التحميل…"; return _pfxDownload(meta).then(function(buf){ return {buf:buf,name:meta.name}; }); }
+    if(meta){ if(btn) btn.textContent="جارٍ التحميل…"; return _pfxDownload(meta,function(p){ if(btn) btn.textContent="جارٍ التحميل… "+ar(p)+"%"; }).then(function(buf){ return {buf:buf,name:meta.name}; }); }
     throw new Error("لم يُرفع ملف المحفظة بعد — ارفعه من «تحديث المحفظة (Excel)»."); }); }
 /* كارت تقرير مدير الإدارة: آخر محفظة ببياناتها ومعادلاتها وأعمدة أضيق — لحساب المنصة فقط، لا يظهر في روابط العرض */
+/* حالة التجهيز محفوظة خارج الزر، فتبقى ظاهرة لو أعيد رسم الصفحة أثناء العمل. وبعد التجهيز يبقى زر حفظ مباشر لأن المتصفح قد يمنع التنزيل التلقائي */
+var CPK={st:"",msg:"",u:"",nm:"",at:""};
+function _cpkAt(){ try{ return String((PF&&PF.at)||""); }catch(e){ return ""; } }
 function _cpkCard(){ if(CONS||document.documentElement.classList.contains("ro")) return "";
-  return '<div class="cpf-card cpk noprint"><i class="cpf-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM8.2 11l2.1 3.2-2.2 3.3h1.8l1.3-2.1 1.3 2.1h1.8l-2.2-3.3 2.1-3.2h-1.8l-1.2 2-1.2-2z"/></svg></i><div class="cpf-tx"><b>آخر نسخة من المحفظة</b><span>نفس ملف المحفظة ببياناته ومعادلاته، بأعمدة أضيق وخط أصغر وبدون فلتر</span><em>حسب آخر تحديث للبيانات: '+esc(_cpfWhen())+'</em></div><button class="cpf-btn" onclick="cpfCompact(this)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16 6.3 10.3l1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg>تنزيل المحفظة المضغوطة</button></div>'; }
-function cpfCompact(btn){ var old=btn?btn.innerHTML:"", done=function(){ if(btn){ btn.disabled=false; btn.innerHTML=old; } }; if(btn){ btn.disabled=true; btn.textContent="جارٍ التجهيز…"; }
-  _cpfGet(btn).then(function(o){ if(btn) btn.textContent="جارٍ ضغط الأعمدة…"; return new Promise(function(z){ setTimeout(z,40); }).then(function(){ return _cpkBuild(o.buf); }).then(function(b){ var nm=(String(o.name||"").trim()||"محفظة المشاريع.xlsx"), x=(nm.match(/\.xls[xm]$/i)||[".xlsx"])[0]; _cpkSave(b,nm.replace(/\.xls[xmb]?$/i,"")+" - أعمدة مضغوطة"+x); done(); }); })
-  .catch(function(e){ done(); try{ console.error(e); }catch(_){} alert((e&&e.message)||"تعذّر تجهيز المحفظة المضغوطة"); }); }
-function _cpkSave(b,nm){ var u=URL.createObjectURL(b), a=document.createElement("a"); a.href=u; a.download=nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },8000); }
+  if(CPK.st==="ok"&&CPK.at!==_cpkAt()){ try{ URL.revokeObjectURL(CPK.u); }catch(e){} CPK.st=""; CPK.u=""; }
+  var ic='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16 6.3 10.3l1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg>', st=CPK.st,
+    b=st==="busy"?'<button class="cpf-btn" disabled>'+esc(CPK.msg)+'</button>':st==="ok"?'<a class="cpf-btn" href="'+CPK.u+'" download="'+esc(CPK.nm).replace(/"/g,"&quot;")+'">'+ic+'حفظ الملف</a>':'<button class="cpf-btn" onclick="cpfCompact()">'+ic+(st==="err"?'إعادة المحاولة':'تنزيل المحفظة المضغوطة')+'</button>',
+    m=st==="busy"?'يستغرق التجهيز عدة ثوانٍ، أبقِ الصفحة مفتوحة':st==="ok"?'الملف جاهز. إذا لم يبدأ التنزيل تلقائياً اضغط «حفظ الملف»':st==="err"?'تعذّر التجهيز: '+esc(CPK.msg):'حسب آخر تحديث للبيانات: '+esc(_cpfWhen());
+  return '<div class="cpf-card cpk noprint'+(st==="err"?' bad':'')+'"><i class="cpf-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM8.2 11l2.1 3.2-2.2 3.3h1.8l1.3-2.1 1.3 2.1h1.8l-2.2-3.3 2.1-3.2h-1.8l-1.2 2-1.2-2z"/></svg></i><div class="cpf-tx"><b>آخر نسخة من المحفظة</b><span>نفس ملف المحفظة ببياناته ومعادلاته، بأعمدة أضيق وخط أصغر وبدون فلتر</span><em role="status">'+m+'</em></div>'+b+'</div>'; }
+function _cpkSet(st,msg){ CPK.st=st; CPK.msg=msg||""; var c=document.querySelector(".cpk"); if(!c) return; var t=document.createElement("div"); t.innerHTML=_cpkCard(); if(t.firstChild) c.replaceWith(t.firstChild); }
+function cpfCompact(){ if(CPK.st==="busy") return; var at=_cpkAt(), L={set textContent(t){ _cpkSet("busy",t); }}; _cpkSet("busy","جارٍ التجهيز…");
+  _cpfGet(L).then(function(o){ _cpkSet("busy","جارٍ ضغط الأعمدة…"); return new Promise(function(z){ setTimeout(z,60); }).then(function(){ return _cpkBuild(o.buf); }).then(function(b){ var nm=(String(o.name||"").trim()||"محفظة المشاريع.xlsx"), x=(nm.match(/\.xls[xm]$/i)||[".xlsx"])[0]; if(CPK.u) try{ URL.revokeObjectURL(CPK.u); }catch(e){}
+      CPK.u=URL.createObjectURL(b); CPK.at=at; CPK.nm=nm.replace(/\.xls[xmb]?$/i,"")+" - أعمدة مضغوطة"+x; _cpkSet("ok"); var a=document.createElement("a"); a.href=CPK.u; a.download=CPK.nm; document.body.appendChild(a); a.click(); a.remove(); }); })
+  .catch(function(e){ try{ console.error(e); }catch(_){} _cpkSet("err",(e&&e.message)||"خطأ غير متوقع في قراءة الملف"); }); }
 /* يُعدَّل عرض الأعمدة داخل ملف Excel نفسه، فتبقى المعادلات والتنسيقات والفلاتر كما هي. أوراق اللوحات والرسوم لا تُلمس */
 function _cpkBuild(buf){ return Promise.all([loadXLSX(),_tdrZip()]).then(function(L){ return L[1].loadAsync(buf); }).then(function(z){ var rd=function(n){ return z.file(n)?z.file(n).async("string"):Promise.resolve(""); };
   return Promise.all([rd("xl/workbook.xml"),rd("xl/_rels/workbook.xml.rels"),rd("xl/styles.xml")]).then(function(a){ if(!a[0]) throw new Error("صيغة ملف المحفظة لا تدعم ضغط الأعمدة — ارفعه بصيغة xlsx");
@@ -12201,7 +12209,7 @@ function _cpkStyles(st){ var part=function(n){ return st.match(new RegExp("<"+n+
 function _cpkNoFilt(t){ var act=false; t=t.replace(/<autoFilter\b([^>]*?)(\/>|>([\s\S]*?)<\/autoFilter>)/,function(m,at,e,inn){ if(/<(filters|customFilters|dynamicFilter|top10|colorFilter|iconFilter|extLst)\b/.test(inn||"")) act=true; var rf=(at.match(/\bref="([^"]+)"/)||[])[1]; if(!rf) return m; var g=XLSX.utils.decode_range(rf), o="", ss=((inn||"").match(/<sortState[\s\S]*?<\/sortState>|<sortState[^>]*\/>/)||[""])[0]; for(var i=0;i<=g.e.c-g.s.c;i++) o+='<filterColumn colId="'+i+'" hiddenButton="1"/>'; return "<autoFilter"+at+">"+o+ss+"</autoFilter>"; });
   return {t:t,act:act,ref:(t.match(/<autoFilter\b[^>]*?\bref="([^"]+)"/)||[])[1]}; }
 function _cpkShow(xml,ref){ var g=XLSX.utils.decode_range(ref); return xml.replace(/ filterMode="(1|true)"/,"").replace(/<row [^>]*>/g,function(t){ var n=+(_pfxAttr(t,"r")||0)-1; return n>g.s.r&&n<=g.e.r?t.replace(/ hidden="(1|true)"/,""):t; }); }
-function _cpkSheet(xml,ws,xf,base,sty){ if(!ws||!ws["!ref"]) return null; var rg=XLSX.utils.decode_range(ws["!ref"]), cm=xml.match(/<cols>([\s\S]*?)<\/cols>/); if(!cm) return null; var C={}, tail="", last=Math.min(rg.e.c,400);
+function _cpkSheet(xml,ws,xf,base,sty){ if(!ws||!ws["!ref"]) return null; var rg=XLSX.utils.decode_range(ws["!ref"]); rg.e.r=Math.min(rg.e.r,rg.s.r+8000); var cm=xml.match(/<cols>([\s\S]*?)<\/cols>/); if(!cm) return null; var C={}, tail="", last=Math.min(rg.e.c,400);
   (cm[1].match(/<col [^>]*>/g)||[]).forEach(function(t){ var a=+_pfxAttr(t,"min"), b=+_pfxAttr(t,"max"); for(var i=a;i<=Math.min(b,last+1);i++) C[i-1]={t:t,w:+(_pfxAttr(t,"width")||9),h:/hidden="(1|true)"/.test(t)}; if(b>last+1) tail+=t.replace(/min="\d+"/,'min="'+Math.max(a,last+2)+'"'); });
   var ST={}, cre=/<c r="([A-Z]+\d+)"([^>]*)>/g, m; while((m=cre.exec(xml))){ var si=_pfxAttr(m[2],"s"); if(si!=null) ST[m[1]]=xf[+si]||base; }
   var MG={}; (ws["!merges"]||[]).forEach(function(g){ if(g.e.c>g.s.c) for(var r=g.s.r;r<=Math.min(g.e.r,g.s.r+400);r++) for(var c=g.s.c;c<=g.e.c;c++) MG[r+"_"+c]=1; });
@@ -27906,8 +27914,11 @@ var PFX_CH=3000000;
 function _pfxUpload(buf,name,at){ var k=_shKey(); if(!k) return Promise.resolve(false); var b64=_pfxB64(buf), n=Math.ceil(b64.length/PFX_CH), id=String(at||Date.now()), i=0;
   var next=function(){ if(i>=n) return Promise.resolve(true); var part=b64.slice(i*PFX_CH,(i+1)*PFX_CH), ii=i++; return _shareApi({action:"pf_orig_put",key:k,i:ii,n:n,id:id,name:name,at:at,sz:buf.byteLength,data:part}).then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"تعذّر رفع الملف"); return next(); }); };
   return next(); }
-function _pfxDownload(meta){ var k=_shKey(), parts=[], i=0; var next=function(){ if(i>=meta.n) return Promise.resolve(); var ii=i++; return _shareApi({action:"pf_orig_get",key:k,i:ii}).then(function(j){ if(!j||!j.ok||typeof j.data!=="string") throw new Error((j&&j.error)||"تعذّر تحميل الملف"); parts[ii]=j.data; _pfxMsg("● جارٍ تحميل ملف المحفظة… "+ar(Math.round(i/meta.n*100))+"%"); return next(); }); };
-  return next().then(function(){ return _pfxUnB64(parts.join("")).buffer; }); }
+function _pfxDownload(meta,prog){ var k=_shKey(), parts=[], i=0, dn=0;
+  /* كل جزء له مهلة ومحاولتان إضافيتان حتى لا يتوقف التحميل بصمت */
+  var get=function(ii,tr){ var to; return Promise.race([_shareApi({action:"pf_orig_get",key:k,i:ii}),new Promise(function(_,rj){ to=setTimeout(function(){ rj(new Error("انقطع تحميل ملف المحفظة من الخادم، تحقق من الإنترنت")); },45000); })]).then(function(j){ clearTimeout(to); if(!j||!j.ok||typeof j.data!=="string") throw new Error((j&&j.error)||"تعذّر تحميل الملف"); return j.data; }).catch(function(e){ clearTimeout(to); if(tr<2) return new Promise(function(z){ setTimeout(z,800*(tr+1)); }).then(function(){ return get(ii,tr+1); }); throw /fetch|network|load failed/i.test(String(e&&e.message))?new Error("انقطع الاتصال أثناء تحميل ملف المحفظة، تحقق من الإنترنت"):e; }); };
+  var next=function(){ if(i>=meta.n) return Promise.resolve(); var ii=i++; return get(ii,0).then(function(d){ parts[ii]=d; dn++; var pc=Math.round(dn/meta.n*100); _pfxMsg("● جارٍ تحميل ملف المحفظة… "+ar(pc)+"%"); if(prog) prog(pc); return next(); }); };
+  return Promise.all([next(),next(),next()]).then(function(){ return _pfxUnB64(parts.join("")).buffer; }); }
 function _pfxMsg(t){ var e=document.getElementById("pfxMsg"); if(e) e.textContent=t; }
 function pfxOpen(){ try{ if(!document.getElementById("pfxRubik")){ var l=document.createElement("link"); l.id="pfxRubik"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap"; document.head.appendChild(l); } }catch(e){} try{ setNavActive("pfx"); }catch(e){} RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false;
   if(PFX.wb){ _pfxRender(); return; }
