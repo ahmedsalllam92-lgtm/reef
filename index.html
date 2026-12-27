@@ -10409,6 +10409,7 @@ function paginateReportPages(){
       window.addEventListener("afterprint",function(){ window._reefPrint=false; paginateReportPages(); });
     }
     try{ root.classList.toggle("pr-nozoom",!!window._reefPrint); }catch(e){} /* الطباعة: القياس بلا تصغير الموبايل */
+    if(root._rawHTML==null && !root.querySelector(".rpage.tablepage")) return; /* لا جداول للتقسيم: لا نستعيد نسخة قديمة فوق ما كتبه المستخدم */
     if(root._rawHTML==null || window._reefReportEdited){ root._rawHTML=root.innerHTML; window._reefReportEdited=false; } else { root.innerHTML=root._rawHTML; }
     const tps=Array.prototype.slice.call(root.querySelectorAll(".rpage.tablepage"));
     if(!tps.length) return;
@@ -15857,7 +15858,7 @@ function _mgfShow(r){ var S=r.querySelectorAll(".mgs"); MGF.i=Math.max(0,Math.mi
 function _mgfNav(r){ if(r.querySelector(".mgf-nav")) return; var n=document.createElement("div"); n.className="mgf-nav noprint"; n.innerHTML='<button onclick="mgfGo(-1)" title="السابق">→</button><span class="mgf-c"></span><button onclick="mgfGo(1)" title="التالي">←</button>'; r.appendChild(n); }
 function mgfGo(d){ var r=document.querySelector(".mgr.mg-fs"); if(!r) return; MGF.i+=d; _mgfShow(r); }
 try{ window.mgfGo=mgfGo; }catch(e){}
-document.addEventListener("keydown",function(e){ var r=document.querySelector(".mgr.mg-fs"); if(!r) return; var d=(e.key==="ArrowDown"||e.key==="PageDown"||e.key===" "||e.key==="ArrowLeft"||e.key==="Enter")?1:((e.key==="ArrowUp"||e.key==="PageUp"||e.key==="ArrowRight"||e.key==="Backspace")?-1:(e.key==="Home"?-99:(e.key==="End"?99:0))); if(!d) return; e.preventDefault(); mgfGo(d); });
+document.addEventListener("keydown",function(e){ var r=document.querySelector(".mgr.mg-fs"); if(!r) return; if(e.target&&(e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return; var d=(e.key==="ArrowDown"||e.key==="PageDown"||e.key===" "||e.key==="ArrowLeft"||e.key==="Enter")?1:((e.key==="ArrowUp"||e.key==="PageUp"||e.key==="ArrowRight"||e.key==="Backspace")?-1:(e.key==="Home"?-99:(e.key==="End"?99:0))); if(!d) return; e.preventDefault(); mgfGo(d); });
 
 /* ===================== تقرير مدير الإدارة v5 — شبكة ثابتة ومكوّنات موحّدة ===================== */
 var M5_CC={ok:"#3E7A5C",watch:"#C9A54E",late:"#DD8A2E",stumb:"#B96A5B",ns:"#A7B0AA"};
@@ -29336,12 +29337,13 @@ try{ window._pc4Card=_pc4Card; }catch(e){}
 .rsd-tr .c6{border-inline-start:1px solid #E5E0D7;padding:2px 6px;color:#0B3D2E;font-weight:700;font-size:10.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;outline:0;border-radius:4px;cursor:text}
 .rsd-th .c6{border-inline-start:0;font-size:15px!important;display:flex;-webkit-line-clamp:unset}
 .rsd-tr .c6:hover{background:#FBF7EC}.rsd-tr .c6:focus{background:#FFF8E2;box-shadow:0 0 0 1px #E2C46B;-webkit-line-clamp:unset;display:block}
-.rsd-ph{font-style:normal;color:#B5AFA4;font-weight:500}
+.rsd-tr .c6[data-ph]:empty:before{content:attr(data-ph);color:#B5AFA4;font-weight:500}
+.rsd-sv{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:99999;padding:9px 18px;border-radius:12px;font-size:13px;font-weight:700;background:#1E5B3A;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18);direction:rtl}.rsd-sv.bad{background:#9C3B28}
 .rsd-empty{padding:60px;text-align:center;font-size:18px;color:#1E6B45;font-weight:800}
 .rsd-ft{margin-top:auto;position:relative;display:flex;align-items:center;justify-content:space-between;padding:8px 0 10px;border-top:6px solid #D4D0C9;font-size:12px;color:#7A7A72}
 .rsd-ft img{position:absolute;left:50%;transform:translateX(-50%);top:4px;height:36px}
 .rsd-ft b{color:#0B3D2E;font-size:13px}
-@media print{ body.mgr-print .rsd-tr .c6{background:none!important;box-shadow:none!important}.rsd-ph{visibility:hidden} }
+@media print{ body.mgr-print .rsd-tr .c6{background:none!important;box-shadow:none!important}.rsd-tr .c6[data-ph]:empty:before{content:""}.rsd-sv{display:none!important} }
 .rsd-tr .c6:not(:focus){max-height:2.7em}
 /* مرونة: لا يخرج شيء عن حدود الشريحة مهما كان مقاس الشاشة، والجدول يملأ الارتفاع المتاح */
 .mgs.rsd{overflow:hidden}
@@ -29463,15 +29465,17 @@ function E(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ retur
 function cloudOK(){ try{ return location.protocol!=="file:"&&!!_shKey(); }catch(e){ return false; } }
 function viewTok(){ try{ return (typeof SHARE!=="undefined"&&SHARE&&SHARE.token)?SHARE.token:""; }catch(e){ return ""; } }
 function canEdit(){ return cloudOK()&&!viewTok(); }
-function loadRS(){ if(RSN.map!==null||location.protocol==="file:") return; var q=cloudOK()?{action:"rs_get",key:_shKey()}:(viewTok()?{action:"rs_pub",token:viewTok()}:null); if(!q) return; RSN.map={}; _shareApi(q).then(function(j){ if(j&&j.map){ RSN.map=j.map; rsdRefresh(); } }).catch(function(){}); }
+function loadRS(){ if(RSN.map!==null||location.protocol==="file:") return; var q=cloudOK()?{action:"rs_get",key:_shKey()}:(viewTok()?{action:"rs_pub",token:viewTok()}:null); if(!q) return; RSN.map={}; _shareApi(q).then(function(j){ if(j&&j.map){ RSN.map=j.map; rsdRefresh(); if(canEdit()) Object.keys(RSN.local).forEach(function(k){ push(k,1); }); } else RSN.map=null; }).catch(function(){ RSN.map=null; }); }
 function cnt(n){ return n===0?"لا يوجد":(n===1?"مشروع واحد":(n===2?"مشروعان":(n<=10?n+" مشاريع":n+" مشروعاً"))); }
 function money(v){ return (+v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function cntN(n){ return n===1?"مشروع واحد":(n===2?"مشروعان":(n<=10?n+" مشاريع":n+" مشروعاً")); }
 function pc(x){ return Math.round((+x||0)*100)+"%"; }
-function baseOf(p){ return String((p&&(p.last_note||p.exec_summary||p.stop_reason))||"").replace(/\s+/g," ").trim(); }
+/* نفس تنظيف الخادم (mtT) حتى تتطابق المقارنة بعد الحفظ */
+function nb(x){ return String(x==null?"":x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g," ").replace(/\s+/g," ").trim().slice(0,2000).trim(); }
+function baseOf(p){ return nb((p&&(p.last_note||p.exec_summary||p.stop_reason))||""); }
 /* سبب التأخر: من ملف المحفظة تلقائياً · التعديل اليدوي يبقى فقط ما دام نص المحفظة لم يتغيّر */
-function reasonOf(p){ var k=String(p.code), b=baseOf(p), o=RSN.local[k]!=null?RSN.local[k]:(RSN.map?RSN.map[k]:null); if(o!=null&&typeof o!=="object") o={t:String(o),b:null};
-  if(o&&(o.b===b||(!b&&o.b==null))) return o.t; if(b) return b; return o?o.t:""; }
+function reasonOf(p){ var k=String(p.code), b=baseOf(p), C=[RSN.local[k],RSN.map?RSN.map[k]:null].map(function(o){ return o==null?null:(typeof o==="object"?o:{t:String(o),b:null}); }).filter(Boolean);
+  for(var i=0;i<C.length;i++) if(C[i].b==null?!b:nb(C[i].b)===b) return C[i].t; if(b) return b; return C.length?C[0].t:""; }
 var SAR='<span class="rsd-sar">\u20C1</span>';
 
 function slides(L,ttl){ var X=_mgrData(L), B=X.bad.filter(function(x){ return !_isStopped(x.p); }), st=X.c.stumb, lt=X.c.late;
@@ -29491,7 +29495,7 @@ function slides(L,ttl){ var X=_mgrData(L), B=X.bad.filter(function(x){ return !_
   var th='<div class="rsd-tr rsd-th"><span class="c1">المشروع</span><span class="c2">القطاع</span><span class="c3">الإنجاز<small>الفعلي / المخطط</small></span><span class="c4">الحيود</span><span class="c5">التصنيف</span><span class="c6">سبب التأخر / المعالجة</span></div>';
   var row=function(x){ var k=x.cat==="stumb", rs=reasonOf(x.p);
     return '<div class="rsd-tr"><span class="c1"><b>'+E(x.p.name||x.p.alias||"")+'</b></span><span class="c2">'+E(x.p.sector||"—")+'</span><span class="c3"><b dir="ltr">'+pc(x.pl||0)+' / '+pc(x.a)+'</b></span><span class="c4 '+(k?"r":"g")+'">'+(x.dev!=null?Math.round(x.dev*100)+'%':'—')+'</span><span class="c5"><i class="rsd-pill '+(k?"r":"g")+'">'+(k?"متعثر":"متأخر")+'</i></span>'
-      +(canEdit()?'<span class="c6" contenteditable="true" spellcheck="false" data-code="'+E(x.p.code)+'" onblur="rsdReason(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" title="اضغط لتعديل سبب التأخر">'+(rs?E(rs):'<em class="rsd-ph">اكتب سبب التأخر…</em>')+'</span>':'<span class="c6 rdo">'+(rs?E(rs):'—')+'</span>')+'</div>'; };
+      +(canEdit()?'<span class="c6" contenteditable="true" spellcheck="false" data-code="'+E(x.p.code)+'" data-ph="اكتب سبب التأخر…" oninput="rsdType(this)" onblur="rsdReason(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" title="اضغط لتعديل سبب التأخر">'+E(rs)+'</span>':'<span class="c6 rdo">'+(rs?E(rs):'—')+'</span>')+'</div>'; };
   var foot=function(no){ return '<div class="rsd-ft"><span>متابعة المشاريع</span><img src="'+(typeof LOGO!=="undefined"?LOGO:"")+'" alt="ريف"><b>'+no+'</b></div>'; };
   var units=function(x){ var r=String(reasonOf(x.p)||"").length, m=String(x.p.name||x.p.alias||"").length; return Math.max(1,Math.ceil(r/120),Math.ceil(m/70)); };
   var PER1=7, PER=11, pages=[], i=0, no=0;
@@ -29501,10 +29505,19 @@ function slides(L,ttl){ var X=_mgrData(L), B=X.bad.filter(function(x){ return !_
   var cover='<section class="mgs rsd rsd-cv"><s class="cc"></s><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><div class="rsd-cvm"><span>المشاريع المتعثرة والمتأخرة</span><h1>إدارة المشاريع</h1><b>'+E(mon)+'</b>'+(ttl&&ttl!=="كل المشاريع"?'<em>'+E(ttl)+'</em>':'')+'</div><img src="'+(typeof LOGO_W!=="undefined"?LOGO_W:"")+'" alt="ريف"></section>';
   return cover+pages.map(function(h,j){ return '<section class="mgs rsd">'+h+foot(2+j)+'</section>'; }).join(""); }
 
-window.rsdReason=function(el){ var code=el.getAttribute("data-code"), t=el.innerText.replace(/\s+/g," ").trim(); if(el.querySelector(".rsd-ph")&&!t) return;
-  if(t==="اكتب سبب التأخر…") t=""; var P=(DATA||[]).find(function(x){ return String(x.code)===code; }), b=baseOf(P); if(t===b){ delete RSN.local[code]; if(RSN.map) delete RSN.map[code]; } var o={t:t,b:b}; if(t!==b) RSN.local[code]=o; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){}
-  if(RSN.map&&t!==b) RSN.map[code]=o; if(!t&&!b) el.innerHTML='<em class="rsd-ph">اكتب سبب التأخر…</em>';
-  if(cloudOK()) _shareApi({action:"rs_put",key:_shKey(),code:code,text:t===b?"":t,base:b,keepEmpty:!t&&!!b}).then(function(j){ if(j&&j.ok){ delete RSN.local[code]; try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){} } }).catch(function(){}); };
+function lsv(){ try{ localStorage.setItem("reef_rsn",JSON.stringify(RSN.local)); }catch(e){} }
+function note(t,bad){ var d=document.querySelector(".rsd-sv"); if(d) d.remove(); d=document.createElement("div"); d.className="rsd-sv noprint"+(bad?" bad":""); d.setAttribute("role","status"); d.textContent=t; (document.fullscreenElement||document.body).appendChild(d); clearTimeout(note.t); note.t=setTimeout(function(){ d.remove(); },bad?6000:1800); }
+/* الحفظ: على الجهاز فوراً، ثم على الخادم بالترتيب (طلب واحد في المرة حتى لا يمسح تعديلٌ تعديلاً آخر)، ومع الفشل يُعاد الإرسال */
+var Q=Promise.resolve(), TM={}, RT=0;
+function push(code,quiet){ clearTimeout(TM[code]); delete TM[code]; if(!cloudOK()) return; Q=Q.then(function(){ var o=RSN.local[code]; if(o==null) return; if(typeof o!=="object") o=RSN.local[code]={t:String(o),b:""}; var same=o.t===nb(o.b);
+    return _shareApi({action:"rs_put",key:_shKey(),code:code,text:same?"":o.t,base:o.b||"",keepEmpty:!o.t&&!!o.b}).then(function(j){ if(!j||!j.ok) throw 0; if(!RSN.map) RSN.map={}; if(same) delete RSN.map[code]; else RSN.map[code]=o; if(RSN.local[code]===o){ delete RSN.local[code]; lsv(); } if(!quiet) note("✓ تم حفظ سبب التأخر"); })
+      .catch(function(){ if(!quiet) note("لم يصل الحفظ إلى الخادم — النص محفوظ على هذا الجهاز وسيُعاد إرساله تلقائياً",1); clearTimeout(RT); RT=setTimeout(retry,20000); }); }); }
+function retry(){ Object.keys(RSN.local).forEach(function(k){ if(!TM[k]) push(k,1); }); }
+window.addEventListener("online",retry);
+function take(el){ var code=el.getAttribute("data-code"), t=nb(el.innerText).slice(0,600).trim(), P=(DATA||[]).find(function(x){ return String(x.code)===code; }); if(!P) return null;
+  if(t===nb(reasonOf(P))) return {code:code,t:t,ch:RSN.local[code]!=null}; RSN.local[code]={t:t,b:baseOf(P)}; lsv(); return {code:code,t:t,ch:true}; }
+window.rsdType=function(el){ el._ty=1; var o=take(el); if(!o||!o.ch) return; clearTimeout(TM[o.code]); TM[o.code]=setTimeout(function(){ push(o.code,1); },1200); };
+window.rsdReason=function(el){ var o=take(el); if(!o) return; if(el.textContent!==o.t||el.children.length) el.textContent=o.t; if(o.ch) push(o.code); else if(el._sv!==o.t&&el._ty) note("✓ تم حفظ سبب التأخر"); el._ty=0; el._sv=o.t; };
 
 /* تحديث في المكان (يحافظ على ملء الشاشة والشريحة الحالية) — يُستدعى مع كل تحديث لبيانات المحفظة */
 window.rsdRefresh=function(){ var w=document.querySelector(".rsd-wrap"); if(!w) return; if(w.querySelector("[contenteditable]:focus")){ setTimeout(rsdRefresh,1500); return; }
