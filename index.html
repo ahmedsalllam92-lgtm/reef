@@ -9780,6 +9780,12 @@ function _stopSum(p){ return p&&p._stopOvr&&p.stop_prev&&p.stop_prev.length?p.st
 function _stopSumH(p){ var t=_stopSum(p); return t?'<small class="stp-sum">'+t+'</small>':""; }
 /* محفظة رُفعت قبل قراءة المعادلة: «مدة التمديد الإضافية» = النهاية بعد التمديد − (النهاية المتوقعة + أيام الإيقاف شاملة التجهيز)، ومنها يُحسب تاريخ الإيقاف الحالي.
    يوم حساب الملف = «تاريخ الاستئناف» للمشاريع الموقوفة (معادلته TODAY) */
+/* «تاريخ الاستئناف» = تاريخ اليوم (معادلة TODAY في المحفظة) يعني لا يوجد استئناف: يُفرَّغ من المصدر فلا يظهر في أي شاشة أو تقرير.
+   يوم حساب الملف = أحدث تاريخ استئناف عند المشاريع التي لا إيقاف لها أو ما زالت موقوفة (استئنافها غير حقيقي) إن تكرر */
+function _resumeClean(arr){ var L=(arr||[]).filter(function(p){ return p&&_dxDt(p.resume_date); }), n=new Date(), td=+new Date(n.getFullYear(),n.getMonth(),n.getDate()), cnt={}, T=null;
+  L.forEach(function(p){ var k=+_dxDt(p.resume_date); cnt[k]=(cnt[k]||0)+1; });
+  L.forEach(function(p){ var k=+_dxDt(p.resume_date); if((!_dxDt(p.stop_date)||_isStopped(p))&&cnt[k]>1&&(T==null||k>T)) T=k; });
+  L.forEach(function(p){ var k=+_dxDt(p.resume_date); if(p.resume_auto==="1"||k===td||k===T||!_dxDt(p.stop_date)) p.resume_date=""; }); }
 function _stopInfer(arr){ var S=(arr||[]).filter(function(p){ return p&&!p._stopOvr&&_isStopped(p)&&_dxDt(p.stop_date)&&_dxDt(p.resume_date); }), cnt={}, T=null, day=864e5;
   S.forEach(function(p){ var k=+_dxDt(p.resume_date); cnt[k]=(cnt[k]||0)+1; }); Object.keys(cnt).forEach(function(k){ if(cnt[k]>1&&(T==null||+k>T)) T=+k; }); if(T==null) return;
   S.forEach(function(p){ if(p.stop_new||+_dxDt(p.resume_date)>=T) return; var e=_dxDt(p.end_after_ext), c=_dxDt(p.end_date), m=String(p.extension||"").match(/(\d+)\s*يوم/); if(!e||!c||!m) return;
@@ -9802,7 +9808,7 @@ if(!window._shDlBound){ window._shDlBound=true; document.addEventListener("mouse
 function capPlannedData(arr){ /* نسبة الإنجاز في كل المنصة = عمود «الجاهزية للتسليم» (الفعلية الأصلية محفوظة في actual_raw) */
   try{ (arr||[]).forEach(function(p){ if(!p) return; if(p.actual_raw==null) p.actual_raw=p.actual; var rv=pct(p.ready); if(rv!=null&&!isNaN(rv)) p.actual=p.ready; }); }catch(e){}
   try{ var _cc=_cancelCodeSet(); if(Object.keys(_cc).length) arr=(arr||[]).filter(function(p){ return !(p&&_cc[p.code]); }); }catch(e){}
-  try{ _stopInfer(arr); }catch(e){}
+  try{ _stopInfer(arr); }catch(e){} try{ _resumeClean(arr); }catch(e){}
   try{ (arr||[]).forEach(p=>{ if(!p) return;
     /* نسبة الإنجاز المخططة تؤخذ من عمود «نسبة الإنجاز المخططة» في المحفظة */
     { const _pa=p.planned_adj; if(_pa!=null&&String(_pa).trim()!==""&&!isNaN(parseFloat(String(_pa).replace(/[%٪]/g,"")))){ if(p.planned_calc==null) p.planned_calc=p.planned; p.planned=_pa; } }
@@ -13796,7 +13802,7 @@ function _pfParse(file){ return loadXLSX().then(function(){ return file.arrayBuf
   if(!d.length) throw new Error("قُرئت العناوين لكن لا توجد صفوف مشاريع (يلزم عمودا «الكود» و«مسمى المشروع»).");
   var cs=[]; try{ cs=_pfCancelledFrom(wb); }catch(e){}
   var cb=null; try{ cb=_pfBudgetFrom(wb); }catch(e){}
-  var hoN=_pfHandoverMark(best,head,d); try{ _pfWithdrawMark(best,head,d); }catch(e){} var stN=_pfStopMark(best,head,d);
+  var hoN=_pfHandoverMark(best,head,d); try{ _pfWithdrawMark(best,head,d); }catch(e){} var stN=_pfStopMark(best,head,d); try{ _pfResumeMark(best,head,d); }catch(e){}
   return {name:file.name, sheet:best.sheet, headerRow:best.hr+1, fields:fields, data:d, cols:head.length, cancelSheet:cs, headRow:head, hoN:hoN, capBudget:cb, rowWarn:rw, stopNew:stN}; }); }
 /* المشاريع الجاري تسليمها وإغلاقها: خلية الرقم/الكود ملوّنة بالأخضر الداكن #548235 (Green Accent 6, Darker 25%) */
 function _pfIsHoCell(c){ var s=c&&c.s, f=s&&(s.fgColor||(s.fill&&s.fill.fgColor)); if(!f) return false;
@@ -13816,6 +13822,10 @@ function _pfStopMark(best,head,d){ try{ var ci=-1, xi=-1, fi=-1, kx=hkey("مدة
       var m=f.match(/\bDATE\(\s*(\d{4})\s*[,;]\s*(\d{1,2})\s*[,;]\s*(\d{1,2})\s*\)/i); if(m){ G[code]={d:iso(m[1],m[2],m[3]),s:"f"}; continue; }
       if(v>0&&today) for(var n=0;n<=v;n++) if(n+Math.min(Math.floor(n/30)*3,45)===v){ var t=today.split("-"); G[code]={d:iso(t[0],t[1],+t[2]-n),s:f?"v":"n"}; break; } }
     var out=[]; d.forEach(function(p){ var g=G[norm(p.code)]; p.stop_new=g?g.d:""; if(!g) return; var q=Object.assign({},p); _stopCalc(q); if(q._stopOvr) out.push({code:p.code,name:p.alias||p.name,d:g.d,s:g.s,days:q.stop_cur,tot:q.stop_duration}); }); return out; }catch(e){ return []; } }
+/* خلية «تاريخ الاستئناف» معادلتها TODAY() ⇒ لا يوجد استئناف */
+function _pfResumeMark(best,head,d){ var ci=-1, ri=-1, G={}, norm=function(x){ return String(x==null?"":x).trim().toUpperCase(); }; head.forEach(function(h,i){ var f=HMAP[hkey(h)]; if(ci<0&&f==="code") ci=i; if(ri<0&&f==="resume_date") ri=i; }); if(ci<0||ri<0||!best.ws) return;
+  for(var r=best.hr+1;r<best.grid.length;r++){ var c=best.ws[XLSX.utils.encode_cell({r:r+best.ref.s.r,c:ri+best.ref.s.c})]; if(c&&/\bTODAY\(\)/i.test(String(c.f||""))) G[norm(best.grid[r][ci])]=1; }
+  d.forEach(function(p){ p.resume_auto=G[norm(p.code)]?"1":""; }); }
 function _pfStopPanel(R){ var L=R.stopNew||[]; if(!L.length) return "";
   return '<div class="pf-msg '+(L.some(function(x){ return x.s==="n"; })?"warn":"ok")+'">إيقاف حالي محسوب من معادلة «مدة التمديد الإضافية» ('+ar(L.length)+'):<ul style="margin:6px 0 0;padding-inline-start:20px">'+L.map(function(x){ return '<li><b dir="ltr">'+_lcEsc(x.code)+'</b> '+_lcEsc(String(x.name||"").trim().slice(0,70))+' — متوقف منذ <b>'+_lcEsc(fmtDateTxt(x.d))+'</b> · المدة '+ar(x.days)+' يوم · الإجمالي مع السابق '+ar(x.tot)+' يوم'+(x.s==="n"?' <b>(الخانة رقم مكتوب وليست معادلة — التاريخ تقديري، راجعه)</b>':'')+'</li>'; }).join("")+'</ul></div>'; }
 /* المشاريع في إجراءات السحب: خلية اسم المشروع مظلّلة بالرمادي #595959 */
