@@ -8767,6 +8767,7 @@ body[data-theme="dark"] .fvst-n{background:#3A2226;border-color:#5C3138;color:#F
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" media="print" onload="this.media='all'"/>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style id="stopSum">.stp-sum{display:block;font-size:.78em;font-weight:500;color:#8A948D;line-height:1.35;white-space:nowrap}body[data-theme="dark"] .stp-sum{color:#9DB0B8}</style>
 <style id="mgrDark">
 /* تقرير مدير الإدارة — الوضع الداكن (الشاشة وملء الشاشة فقط؛ الطباعة تبقى فاتحة) */
 @media screen{
@@ -9772,7 +9773,17 @@ function _stopCalc(p){ if(!p) return; var iso=function(v){ var c=calParts(v); re
     else if(!n&&o&&(cur===o.old||cur===o.date)){ p.stop_prev=o.prev; p.stop_date=o.date; }
     else return;
     p._stopOvr=1; p.resume_date=""; }
-  var d=Math.max(0,Math.floor((new Date()-new Date(iso(p.stop_date)+"T00:00:00"))/864e5)); p.stop_days_raw=d; p.stop_bonus=Math.min(Math.floor(d/30)*3,45); p.stop_duration=String(d+p.stop_bonus); }
+  var d=Math.max(0,Math.floor((new Date()-new Date(iso(p.stop_date)+"T00:00:00"))/864e5)); p.stop_days_raw=d; p.stop_bonus=Math.min(Math.floor(d/30)*3,45); p.stop_cur=d+p.stop_bonus;
+  /* مدة التوقف = الإيقاف السابق + الإيقاف الحالي */
+  p.stop_duration=String(p.stop_cur+(p.stop_prev||[]).reduce(function(a,x){ return a+(+x.days||0); },0)); }
+function _stopSum(p){ return p&&p._stopOvr&&p.stop_prev&&p.stop_prev.length?p.stop_prev.map(function(x){ return ar(x.days); }).join(" + ")+" سابق + "+ar(p.stop_cur)+" حالي":""; }
+function _stopSumH(p){ var t=_stopSum(p); return t?'<small class="stp-sum">'+t+'</small>':""; }
+/* محفظة رُفعت قبل قراءة المعادلة: «مدة التمديد الإضافية» = النهاية بعد التمديد − (النهاية المتوقعة + أيام الإيقاف شاملة التجهيز)، ومنها يُحسب تاريخ الإيقاف الحالي.
+   يوم حساب الملف = «تاريخ الاستئناف» للمشاريع الموقوفة (معادلته TODAY) */
+function _stopInfer(arr){ var S=(arr||[]).filter(function(p){ return p&&!p._stopOvr&&_isStopped(p)&&_dxDt(p.stop_date)&&_dxDt(p.resume_date); }), cnt={}, T=null, day=864e5;
+  S.forEach(function(p){ var k=+_dxDt(p.resume_date); cnt[k]=(cnt[k]||0)+1; }); Object.keys(cnt).forEach(function(k){ if(cnt[k]>1&&(T==null||+k>T)) T=+k; }); if(T==null) return;
+  S.forEach(function(p){ if(p.stop_new||+_dxDt(p.resume_date)>=T) return; var e=_dxDt(p.end_after_ext), c=_dxDt(p.end_date), m=String(p.extension||"").match(/(\d+)\s*يوم/); if(!e||!c||!m) return;
+    var v=Math.round((e-c)/day)-(+m[1]); if(v<=0) return; for(var n=0;n<=v;n++) if(n+Math.min(Math.floor(n/30)*3,45)===v){ var d=new Date(T); d.setDate(d.getDate()-n); if(d>=_dxDt(p.resume_date)) p.stop_new=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); break; } }); }
 function _stopPrevTxt(p,fmt){ fmt=fmt||fmtDate; return (p&&p.stop_prev||[]).map(function(x){ return fmt(x.from)+" ← "+fmt(x.to)+" ("+ar(x.days)+" يوم) · تم الاستئناف"; }).join(" · "); }
 function _stopNote(p){ return p&&p._stopOvr&&p.stop_bonus?(ar(p.stop_days_raw)+" يوم + "+ar(p.stop_bonus)+" يوم (3 أيام عن كل 30 يوماً)"):""; }
 function _resTxt(p,fmt){ fmt=fmt||fmtDate; return calParts(p.resume_date)?fmt(p.resume_date):"لم يُستأنف"; }
@@ -9791,6 +9802,7 @@ if(!window._shDlBound){ window._shDlBound=true; document.addEventListener("mouse
 function capPlannedData(arr){ /* نسبة الإنجاز في كل المنصة = عمود «الجاهزية للتسليم» (الفعلية الأصلية محفوظة في actual_raw) */
   try{ (arr||[]).forEach(function(p){ if(!p) return; if(p.actual_raw==null) p.actual_raw=p.actual; var rv=pct(p.ready); if(rv!=null&&!isNaN(rv)) p.actual=p.ready; }); }catch(e){}
   try{ var _cc=_cancelCodeSet(); if(Object.keys(_cc).length) arr=(arr||[]).filter(function(p){ return !(p&&_cc[p.code]); }); }catch(e){}
+  try{ _stopInfer(arr); }catch(e){}
   try{ (arr||[]).forEach(p=>{ if(!p) return;
     /* نسبة الإنجاز المخططة تؤخذ من عمود «نسبة الإنجاز المخططة» في المحفظة */
     { const _pa=p.planned_adj; if(_pa!=null&&String(_pa).trim()!==""&&!isNaN(parseFloat(String(_pa).replace(/[%٪]/g,"")))){ if(p.planned_calc==null) p.planned_calc=p.planned; p.planned=_pa; } }
@@ -11867,7 +11879,7 @@ function _drPages(p,per,X){ var V=_drV(p), t=V.t, R=V.R, col=DR_COL[V.cat]||"#00
   var ext=clean(p.extension), hasExt=ext&&ext!=="لا يوجد";
   if(!hasExt){ var _e1=_dxDt(p.end_contractual||p.end_date), _e2=_dxDt(p.end_after_ext); if(_e1&&_e2&&_e2>_e1){ ext=ar(_dxDays(_e1,_e2))+" يوم"; hasExt=true; } }
   var info='<div class="dr-card"><div class="dr-ct">بيانات المشروع</div><table class="dr-tb">'+row("كود المشروع",esc(p.code||""))+row("القطاع",esc(p.sector||"—"))+row("المنطقة",esc(p.region||"—"))+row("نوع المشروع",esc(p.ptype||"—"))+row("المقاول",esc(clean(p.contractor)))+row("الاستشاري",esc(clean(p.consultant)))+row("مدة التنفيذ",X.dur)+row("الالتزام البيئي",esc(clean(p.env)))+'</table></div>';
-  var dates='<div class="dr-card"><div class="dr-ct">التواريخ الرئيسية</div><table class="dr-tb">'+row("تاريخ الترسية",_drDate(p.award_date))+row("تاريخ البداية",_drDate(p.start_date))+row("النهاية التعاقدية",_drDate(p.end_contractual||p.end_date))+row("النهاية بعد التمديد",p.end_after_ext?_drDate(p.end_after_ext):"لا يوجد")+row("مدة التمديد",hasExt?esc(ext):"لا يوجد")+row(p.stop_prev?"الإيقاف الحالي":"الإيقاف / الاستئناف",calParts(p.stop_date)?_drDate(p.stop_date)+" ← "+_resTxt(p,_drDate)+(p._stopOvr?" · "+ar(toNum(p.stop_duration))+" يوم":""):"لا يوجد")+(p.stop_prev?row("إيقاف سابق",_stopPrevTxt(p,_drDate)):"")+row("حالة المشروع",esc(p.status||"—"))+'</table></div>';
+  var dates='<div class="dr-card"><div class="dr-ct">التواريخ الرئيسية</div><table class="dr-tb">'+row("تاريخ الترسية",_drDate(p.award_date))+row("تاريخ البداية",_drDate(p.start_date))+row("النهاية التعاقدية",_drDate(p.end_contractual||p.end_date))+row("النهاية بعد التمديد",p.end_after_ext?_drDate(p.end_after_ext):"لا يوجد")+row("مدة التمديد",hasExt?esc(ext):"لا يوجد")+row(p.stop_prev?"الإيقاف الحالي":"الإيقاف / الاستئناف",calParts(p.stop_date)?_drDate(p.stop_date)+" ← "+_resTxt(p,_drDate)+(p._stopOvr?" · "+ar(p.stop_cur)+" يوم":""):"لا يوجد")+(p.stop_prev?row("إيقاف سابق",_stopPrevTxt(p,_drDate))+row("إجمالي مدة الإيقاف",ar(toNum(p.stop_duration)||0)+" يوم"):"")+row("حالة المشروع",esc(p.status||"—"))+'</table></div>';
   var tl='<div class="dr-card dr-tlc"><div class="dr-ct">المسار الزمني للمشروع<span>'+(t.ok?(V.done?"منتهٍ ✓":t.ho?"جاري التسليم والإغلاق":(t.left<0?"متجاوز النهاية بـ "+ar(-t.left)+" يوم":"منقضٍ "+_dxPct(t.frac)+" · متبقٍ "+ar(t.left)+" يوم")):"")+'</span></div>'+_drTimeline(p,V)+'</div>';
   var tks='<div class="dr-kps k4">'+_drKpi("المدة الكلية",t.ok?ar(t.total)+" يوم":"—",X.dur)+_drKpi("المنقضي",t.ok?ar(Math.max(0,Math.min(t.elapsed,t.total)))+" يوم":"—",t.ok?_dxPct(t.frac)+" من المدة":"","g")+_drKpi(t.ho?"الموقف الزمني":t.ok&&t.left<0&&!V.done?"تجاوز النهاية":"المتبقي",t.ho?"جاري التسليم":t.ok&&!V.done?ar(Math.abs(t.left))+" يوم":"—",_drDate(endDateOf(p)),t.ok&&t.left<0&&!V.done&&!t.ho?"r":"")+_drKpi("التمديد",hasExt?esc(ext):"لا يوجد",p.end_after_ext?"حتى "+_drDate(p.end_after_ext):"")+'</div>';
   var p2=sec("البيانات الأساسية والجدول الزمني",tl+tks+'<div class="dr-g2">'+info+dates+'</div>');
@@ -13802,9 +13814,9 @@ function _pfStopMark(best,head,d){ try{ var ci=-1, xi=-1, fi=-1, kx=hkey("مدة
     for(var r=best.hr+1;r<best.grid.length;r++){ var code=norm(best.grid[r][ci]), x=at(r,xi), f=String((x&&x.f)||""), v=x&&typeof x.v==="number"?Math.round(x.v):null; if(!code||G[code]||!x||!calParts(best.grid[r][fi])) continue;
       var m=f.match(/\bDATE\(\s*(\d{4})\s*[,;]\s*(\d{1,2})\s*[,;]\s*(\d{1,2})\s*\)/i); if(m){ G[code]={d:iso(m[1],m[2],m[3]),s:"f"}; continue; }
       if(v>0&&today) for(var n=0;n<=v;n++) if(n+Math.min(Math.floor(n/30)*3,45)===v){ var t=today.split("-"); G[code]={d:iso(t[0],t[1],+t[2]-n),s:f?"v":"n"}; break; } }
-    var out=[]; d.forEach(function(p){ var g=G[norm(p.code)]; p.stop_new=g?g.d:""; if(!g) return; var q=Object.assign({},p); _stopCalc(q); if(q._stopOvr) out.push({code:p.code,name:p.alias||p.name,d:g.d,s:g.s,days:q.stop_duration}); }); return out; }catch(e){ return []; } }
+    var out=[]; d.forEach(function(p){ var g=G[norm(p.code)]; p.stop_new=g?g.d:""; if(!g) return; var q=Object.assign({},p); _stopCalc(q); if(q._stopOvr) out.push({code:p.code,name:p.alias||p.name,d:g.d,s:g.s,days:q.stop_cur,tot:q.stop_duration}); }); return out; }catch(e){ return []; } }
 function _pfStopPanel(R){ var L=R.stopNew||[]; if(!L.length) return "";
-  return '<div class="pf-msg '+(L.some(function(x){ return x.s==="n"; })?"warn":"ok")+'">إيقاف حالي محسوب من معادلة «مدة التمديد الإضافية» ('+ar(L.length)+'):<ul style="margin:6px 0 0;padding-inline-start:20px">'+L.map(function(x){ return '<li><b dir="ltr">'+_lcEsc(x.code)+'</b> '+_lcEsc(String(x.name||"").trim().slice(0,70))+' — متوقف منذ <b>'+_lcEsc(fmtDateTxt(x.d))+'</b> · المدة '+ar(x.days)+' يوم'+(x.s==="n"?' <b>(الخانة رقم مكتوب وليست معادلة — التاريخ تقديري، راجعه)</b>':'')+'</li>'; }).join("")+'</ul></div>'; }
+  return '<div class="pf-msg '+(L.some(function(x){ return x.s==="n"; })?"warn":"ok")+'">إيقاف حالي محسوب من معادلة «مدة التمديد الإضافية» ('+ar(L.length)+'):<ul style="margin:6px 0 0;padding-inline-start:20px">'+L.map(function(x){ return '<li><b dir="ltr">'+_lcEsc(x.code)+'</b> '+_lcEsc(String(x.name||"").trim().slice(0,70))+' — متوقف منذ <b>'+_lcEsc(fmtDateTxt(x.d))+'</b> · المدة '+ar(x.days)+' يوم · الإجمالي مع السابق '+ar(x.tot)+' يوم'+(x.s==="n"?' <b>(الخانة رقم مكتوب وليست معادلة — التاريخ تقديري، راجعه)</b>':'')+'</li>'; }).join("")+'</ul></div>'; }
 /* المشاريع في إجراءات السحب: خلية اسم المشروع مظلّلة بالرمادي #595959 */
 function _pfIsWdCell(c){ var s=c&&c.s, f=s&&(s.fgColor||(s.fill&&s.fill.fgColor)); return !!(f&&f.rgb&&/595959$/i.test(String(f.rgb))); }
 function _pfWithdrawMark(best,head,d){ try{ var ci=-1, ni=-1; head.forEach(function(h,i){ var f=HMAP[hkey(h)]; if(ci<0&&f==="code") ci=i; if(ni<0&&f==="name") ni=i; }); if(ci<0||ni<0||!best.ws) return 0;
@@ -15741,7 +15753,7 @@ function _mgrSlides(){ var X=_mgrData(), out=[], M=_dxM;
   var band4='<div class="mg-band b4"><div class="mg-bk"><span class="ic">'+_mgrIc("stop")+'</span><em>المشاريع المتوقفة</em><b>'+ar(SP.length)+'<small>مشروع</small></b><i>'+_mgrPct(SP.length,X.g.run.n)+' من المشاريع قيد التنفيذ</i></div><div class="mg-bk"><span class="ic">'+_mgrIc("val")+'</span><em>قيمة المشاريع المتوقفة</em><b>'+M(sv)+'</b><i>'+_mgrPct(sv,X.val)+' من قيمة المحفظة</i></div><div class="mg-bk"><span class="ic">'+_mgrIc("rem")+'</span><em>متوسط مدة التوقف</em><b>'+(avg!=null?ar(avg)+'<small>يوم</small>':'—')+'</b><i>'+(avg!=null?'≈ '+ar(Math.round(avg/30.4))+' شهر':'')+'</i></div><div class="mg-bk"><span class="ic">'+_mgrIc("late")+'</span><em>أطول مدة توقف</em><b>'+(dd.length?ar(Math.max.apply(null,dd))+'<small>يوم</small>':'—')+'</b><i>'+(SP[0]?esc(SP[0].p.code):'')+'</i></div></div>';
   var mxd=Math.max.apply(null,dd.concat([1]));
   var cards4=SP.length?'<div class="mg-sp">'+SP.map(function(x){ return '<div class="mg-spc"><div class="hd"><em>'+esc(x.p.code)+'</em><span>'+esc([x.p.sector,x.p.region].filter(Boolean).join(" · "))+'</span></div><b class="nm">'+esc(x.p.name||"")+'</b>'
-      +'<div class="kv"><div><span>متوقف منذ</span><b>'+(x.sd?esc(fmtDateTxt(x.p.stop_date)):'—')+'</b></div><div><span>مدة التوقف</span><b class="d">'+_mgrDays(x.days)+'</b></div><div><span>الإنجاز الفعلي</span><b>'+_dxPct(x.a)+'</b></div><div><span>القيمة</span><b>'+M(x.v)+'</b></div></div>'
+      +'<div class="kv"><div><span>متوقف منذ</span><b>'+(x.sd?esc(fmtDateTxt(x.p.stop_date)):'—')+'</b></div><div><span>مدة التوقف</span><b class="d">'+_mgrDays(x.days)+_stopSumH(x.p)+'</b></div><div><span>الإنجاز الفعلي</span><b>'+_dxPct(x.a)+'</b></div><div><span>القيمة</span><b>'+M(x.v)+'</b></div></div>'
       +'<div class="dur"><i style="width:'+((x.days||0)/mxd*100).toFixed(0)+'%"></i></div><div class="ct">المقاول: '+esc(clean(x.p.contractor))+'</div></div>'; }).join("")+'</div>':'<div class="mg-empty">لا توجد مشاريع متوقفة حالياً ✓</div>';
   pages.push(["المشاريع المتوقفة","المشاريع التي حالتها «إيقاف المشروع» وتاريخ ومدة التوقف حتى اليوم",band4+cards4]);
   /* 5) المشاريع في إجراءات السحب */
@@ -15826,7 +15838,7 @@ function _mgrSlides(){ var X=_mgrData(), M=_dxM, pages=[];
   /* 4) المتوقفة */
   var SP=X.stop, sv=SP.reduce(function(a,x){ return a+x.v; },0), dd=SP.filter(function(x){ return x.days!=null; }).map(function(x){ return x.days; }), avg=dd.length?Math.round(dd.reduce(function(a,b){ return a+b; },0)/dd.length):null;
   var k4=_m4Kpi([["عدد المشاريع المتوقفة",ar(SP.length),""],["قيمتها",M(sv),_mgrPct(sv,X.val)+" من قيمة المحفظة"],["متوسط مدة التوقف",avg!=null?_durMDh(avg):"—",avg!=null?"= "+ar(avg)+" يوم":""]]);
-  var r4=SP.map(function(x,i){ return '<tr><td class="n">'+ar(i+1)+'</td><td class="nm">'+esc(x.p.name||"")+'</td><td>'+esc(x.p.sector||"—")+'</td><td>'+(x.sd?esc(fmtDateTxt(x.p.stop_date)):'—')+'</td><td class="dv">'+(x.days!=null?_mgrDays(x.days):'—')+'</td><td>'+_dxPct(x.a)+'</td></tr>'; });
+  var r4=SP.map(function(x,i){ return '<tr><td class="n">'+ar(i+1)+'</td><td class="nm">'+esc(x.p.name||"")+'</td><td>'+esc(x.p.sector||"—")+'</td><td>'+(x.sd?esc(fmtDateTxt(x.p.stop_date)):'—')+'</td><td class="dv">'+(x.days!=null?_mgrDays(x.days)+_stopSumH(x.p):'—')+'</td><td>'+_dxPct(x.a)+'</td></tr>'; });
   pages.push(["المشاريع المتوقفة","",k4+(SP.length?_m4Tbl(["#","المشروع","القطاع","متوقف منذ","مدة التوقف","الإنجاز"],r4.slice(0,10)):'<div class="mg-empty">لا توجد مشاريع متوقفة ✓</div>')]);
   /* 5) السحب */
   var W=X.wd, wv=W.reduce(function(a,x){ return a+x.v; },0), wdis=W.reduce(function(a,x){ return a+x.d; },0);
@@ -15895,7 +15907,7 @@ function _mgrSlides(){ var X=_mgrData(), M=_dxM, pages=[];
   var SP=X.stop, sv=SP.reduce(function(a,x){ return a+x.v; },0), dd=SP.filter(function(x){ return x.days!=null; }).map(function(x){ return x.days; }), avg=dd.length?Math.round(dd.reduce(function(a,b){ return a+b; },0)/dd.length):null;
   var k4=_m5Kpis([["المشاريع المتوقفة",ar(SP.length),_mgrPct(SP.length,X.g.run.n)+" من المشاريع قيد التنفيذ"],["قيمتها",M(sv),_mgrPct(sv,X.val)+" من قيمة المحفظة"],["متوسط مدة التوقف",avg!=null?_durMDh(avg):"—",dd.length?(function(){ var mx=Math.max.apply(null,dd); return "أطولها "+(mx>=60?ar(Math.round(mx/30.4))+" شهر":ar(mx)+" يوم"); })():""]]);
   var _rs=function(t){ t=String(t||'').replace(/\s+/g,' ').trim(); return t?esc(t):'<span class="m5-na">—</span>'; };
-  var r4=SP.map(function(x,i){ return '<tr><td class="i">'+ar(i+1)+'</td><td class="nm">'+esc(x.p.name||"")+'</td><td>'+esc(x.p.sector||"—")+'</td><td>'+(x.sd?esc(fmtDateTxt(x.p.stop_date)):'—')+'</td><td class="sp"><i class="m5-dot" style="background:#8A8F8C"></i>'+(x.days!=null?_mgrDays(x.days):'—')+'</td><td class="rs">'+_rs(x.p.stop_reason)+'</td><td class="n">'+_dxPct(x.a)+'</td></tr>'; });
+  var r4=SP.map(function(x,i){ return '<tr><td class="i">'+ar(i+1)+'</td><td class="nm">'+esc(x.p.name||"")+'</td><td>'+esc(x.p.sector||"—")+'</td><td>'+(x.sd?esc(fmtDateTxt(x.p.stop_date)):'—')+'</td><td class="sp"><i class="m5-dot" style="background:#8A8F8C"></i>'+(x.days!=null?_mgrDays(x.days)+_stopSumH(x.p):'—')+'</td><td class="rs">'+_rs(x.p.stop_reason)+'</td><td class="n">'+_dxPct(x.a)+'</td></tr>'; });
   pages.push(["المشاريع المتوقفة",k4+_m5Card("قائمة المشاريع","مرتبة حسب مدة التوقف",SP.length?_m5Rows(["#","المشروع","القطاع","متوقف منذ","مدة التوقف","سبب الإيقاف","الإنجاز"],r4.slice(0,8),"sp"):'<div class="m5-empty">لا توجد مشاريع متوقفة ✓</div>',"f")]);
   /* 5) السحب: نصف للمشاريع في إجراءات السحب (من لون الخلية في المحفظة) ونصف للمسحوبة فعلاً (من تاب المشاريع الملغاة: السبب يذكر السحب) */
   var W=X.wd, wv=W.reduce(function(a,x){ return a+x.v; },0), wdis=W.reduce(function(a,x){ return a+x.d; },0);
@@ -17235,7 +17247,7 @@ function projDash(code){ try{setNavActive("pdash");}catch(e){} try{ _initDashGro
   else tl='<div class="dx-empty">تواريخ البداية/النهاية غير مكتملة في الشيت</div>';
   var dur=(toNum(p.duration)!=null)?(ar(toNum(p.duration))+" شهر"):_dxTxt(p.duration);
   var stp=calParts(p.stop_date)?(fmtDate(p.stop_date)+" ← "+(calParts(p.resume_date)?fmtDate(p.resume_date):"لم يُستأنف")):"لا يوجد";
-  var stRow=p.stop_prev&&p.stop_prev.length?'<div class="pd-r pd-stop2"><span>متوقف منذ</span><b title="'+esc(_stopNote(p))+'">'+fmtDate(p.stop_date)+' · '+ar(toNum(p.stop_duration)||0)+' يوم</b></div><div class="pd-r pd-stop2"><span>إيقاف سابق</span><b>'+p.stop_prev.map(function(x){ return fmtDate(x.from)+' ← '+fmtDate(x.to); }).join('<br>')+'</b></div>'
+  var stRow=p.stop_prev&&p.stop_prev.length?'<div class="pd-r pd-stop2"><span>متوقف منذ</span><b title="'+esc(_stopNote(p))+'">'+fmtDate(p.stop_date)+' · '+ar(p.stop_cur)+' يوم</b></div><div class="pd-r pd-stop2"><span>إيقاف سابق</span><b>'+p.stop_prev.map(function(x){ return fmtDate(x.from)+' ← '+fmtDate(x.to)+' · '+ar(x.days)+' يوم'; }).join('<br>')+'</b></div>'
     :'<div class="pd-r pd-stop"><span>الإيقاف ← الاستئناف</span><b>'+stp+'</b></div>';
   var tlBody=tl+'<div class="pd-rows two">'
     +_pdRow("النهاية التعاقدية",fmtDate(p.end_contractual),true)+_pdRow("النهاية بعد التمديد",fmtDate(p.end_after_ext||p.end_date),true)
@@ -24265,7 +24277,7 @@ function _stpVal(p){ var v=toNum(p.contract); return v>0?v:0; }
 function _stpData(){ var cs={}; STP_CANCEL.forEach(function(c){ cs[c]=1; });
   var G={stop:[],cancel:[],wd:[]}, now=new Date();
   (DATA||[]).forEach(function(p){ var k=null; if(cs[p.code]) k="cancel"; else if(_mgrWD(p)) k="wd"; else if(_isStopped(p)) k="stop"; if(!k) return;
-    var a=pct(p.actual), sd=_dxDt(p.stop_date), days=k==="stop"&&sd?Math.max(0,Math.round((now-sd)/864e5)):null, e=endDateOf(p)||"";
+    var a=pct(p.actual), sd=_dxDt(p.stop_date), days=k==="stop"&&sd?_stopDaysOf(p):null, e=endDateOf(p)||"";
     G[k].push({p:p,v:_stpVal(p),a:a==null?0:a,d:_dxN(p.disbursed),sd:sd,days:days,end:e}); });
   G.stop.sort(function(a,b){ return (b.days||0)-(a.days||0); }); G.cancel.sort(function(a,b){ return STP_CANCEL.indexOf(a.p.code)-STP_CANCEL.indexOf(b.p.code); }); G.wd.sort(function(a,b){ return b.v-a.v; });
   return G; }
@@ -24291,7 +24303,7 @@ function _stpSlides(){ var G=_stpData(), M=_dxM, S=function(L,f){ return L.reduc
   var c0=STP_CAT[0], L0=G.stop, dd=L0.filter(function(x){ return x.days!=null; }).map(function(x){ return x.days; }), avgD=dd.length?Math.round(dd.reduce(function(a,b){ return a+b; },0)/dd.length):null;
   var hasSR=L0.some(function(x){ return String(x.p.stop_reason||"").trim(); });
   P.push([c0.t,_stpKp(c0,[["عدد المشاريع",ar(L0.length),pc(S(L0))+" من قيمة المشاريع الـ "+ar(ALL.length)],["القيمة التعاقدية",M(S(L0)),""],["متوسط مدة التوقف",avgD!=null?_durMDh(avgD):"—",dd.length?"أطولها "+_durMD(Math.max.apply(null,dd)):""],["متوسط الإنجاز",_dxPct(L0.length?S(L0,function(x){ return x.a; })/L0.length:0),"المنصرف "+M(S(L0,function(x){ return x.d; }))]])
-    +_stpTb(c0,["#","المشروع","القطاع","القيمة التعاقدية","الإنجاز","متوقف منذ","مدة التوقف","الانتهاء المتوقع"].concat(hasSR?["سبب الإيقاف"]:[]),L0.map(function(x,i){ return '<tr><td class="i">'+ar(i+1)+'</td>'+_stpNm(x)+'<td>'+esc(x.p.sector||"—")+'</td><td class="v">'+_stpNum(x.v)+'</td><td class="c"><span class="stp-pg"><u><i style="width:'+Math.round(x.a*100)+'%"></i></u>'+_dxPct(x.a)+'</span></td><td class="c">'+(x.sd?esc(fmtDateTxt(x.p.stop_date)):'—')+'</td><td class="c"><b class="stp-d">'+(x.days!=null?_durMD(x.days):'—')+'</b></td><td class="c">'+_stpEnd(x.end)+'</td>'+(hasSR?'<td class="rs">'+(String(x.p.stop_reason||"").trim()?esc(x.p.stop_reason):'<span class="stp-z">—</span>')+'</td>':'')+'</tr>'; }))]);
+    +_stpTb(c0,["#","المشروع","القطاع","القيمة التعاقدية","الإنجاز","متوقف منذ","مدة التوقف","الانتهاء المتوقع"].concat(hasSR?["سبب الإيقاف"]:[]),L0.map(function(x,i){ return '<tr><td class="i">'+ar(i+1)+'</td>'+_stpNm(x)+'<td>'+esc(x.p.sector||"—")+'</td><td class="v">'+_stpNum(x.v)+'</td><td class="c"><span class="stp-pg"><u><i style="width:'+Math.round(x.a*100)+'%"></i></u>'+_dxPct(x.a)+'</span></td><td class="c">'+(x.sd?esc(fmtDateTxt(x.p.stop_date)):'—')+'</td><td class="c"><b class="stp-d">'+(x.days!=null?_durMD(x.days):'—')+'</b>'+_stopSumH(x.p)+'</td><td class="c">'+_stpEnd(x.end)+'</td>'+(hasSR?'<td class="rs">'+(String(x.p.stop_reason||"").trim()?esc(x.p.stop_reason):'<span class="stp-z">—</span>')+'</td>':'')+'</tr>'; }))]);
   /* في إجراءات الإلغاء */
   var c1=STP_CAT[1], L1=G.cancel, stc={}; L1.forEach(function(x){ var s=String(x.p.status||"—").trim(); stc[s]=(stc[s]||0)+1; }); var stk=Object.keys(stc).sort(function(a,b){ return stc[b]-stc[a]; });
   P.push([c1.t,_stpKp(c1,[["عدد المشاريع",ar(L1.length),pc(S(L1))+" من قيمة المشاريع الـ "+ar(ALL.length)],["القيمة التعاقدية",M(S(L1)),L1.filter(function(x){ return !x.v; }).length?ar(L1.filter(function(x){ return !x.v; }).length)+" دون قيمة تعاقدية":""]].concat(stk.slice(0,2).map(function(s){ return ["في "+s,ar(stc[s]),pc(S(L1.filter(function(x){ return String(x.p.status||"").trim()===s; })))+" من القيمة"]; })))
@@ -24511,7 +24523,7 @@ var AIP_COL={
   end:["تاريخ الانتهاء","c",function(x){ return esc(fmtDateTxt(x.e)||"—"); }],
   left:["الموقف الزمني","c",function(x){ var d=_dxDt(x.e); if(!d||x.st==="done") return '—'; var n=Math.round((d-new Date())/864e5); return _hoOver(x.p)?'جاري التسليم':n<0?'<b class="aip-bad">متجاوز '+ar(-n)+' يوم</b>':'متبقٍ '+ar(n)+' يوم'; }],
   stop_date:["متوقف منذ","c",function(x){ return x.sd?esc(fmtDateTxt(x.p.stop_date)):'—'; }],
-  stop_days:["مدة التوقف","c",function(x){ return x.days!=null?'<b class="stp-d">'+_durMD(x.days)+'</b>':'—'; }],
+  stop_days:["مدة التوقف","c",function(x){ return x.days!=null?'<b class="stp-d">'+_durMD(x.days)+'</b>'+_stopSumH(x.p):'—'; }],
   stop_reason:["سبب الإيقاف","rs",function(x){ var t=String(x.p.stop_reason||"").trim(); return t?esc(t):'<span class="stp-z">—</span>'; }],
   withdraw_reason:["سبب السحب","rs",function(x){ var t=String(x.p.withdraw_reason||"").trim(); return t?esc(t):'<span class="stp-z">—</span>'; }],
   variations:["المغايرات","c",function(x){ var t=String(x.p.variations||"").trim(); return t&&t!=="لا يوجد"?esc(t.slice(0,30)):'—'; }],
