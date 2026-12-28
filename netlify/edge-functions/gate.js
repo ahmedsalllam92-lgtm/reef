@@ -106,6 +106,23 @@ fetch("/.netlify/functions/share",{method:"POST",headers:{"content-type":"applic
 .catch(function(){e.textContent="تعذّر الاتصال بالخادم";b.disabled=false})}})();</script></body></html>`;
 }
 const HTML_H = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "x-frame-options": "SAMEORIGIN", "referrer-policy": "same-origin" };
+/* الصفحة كبيرة: يحتفظ متصفح المستخدم بنسخته ويسأل الخادم في كل مرة (no-cache)؛ بعد التحقق من الدخول أو الرابط تُعاد 304 إن لم يتغير شيء.
+   TAG_V يُرفع عند تغيير strip() لأن الناتج يتغير دون تغير الملف الأصلي */
+const TAG_V = "1";
+const tagOf = (et, cls) => { const c = String(et || "").replace(/^W\//, "").replace(/"/g, "").replace(/-(ssl|df|gzip|br|zstd)\b/g, ""); return /^[A-Za-z0-9]{8,}$/.test(c) ? "r" + TAG_V + cls + c : ""; };
+const plain = (request) => { const h = new Headers(request.headers); h.delete("if-none-match"); h.delete("if-modified-since"); return new Request(request.url, { method: request.method, headers: h }); };
+async function page(request, context, cls, cook) {
+  const r = await context.next(plain(request)), h = new Headers(r.headers), tag = r.status === 200 ? tagOf(r.headers.get("etag"), cls) : "";
+  h.set("x-robots-tag", "noindex, nofollow"); h.delete("content-length"); h.delete("etag"); h.delete("last-modified"); h.delete("age"); h.delete("expires");
+  h.set("cache-control", tag ? "private, no-cache" : "no-store"); h.set("netlify-cdn-cache-control", "no-store");
+  if (tag) h.set("etag", 'W/"' + tag + '"');
+  if (cook) h.append("set-cookie", cook);
+  if (tag && String(request.headers.get("if-none-match") || "").includes(tag)) {
+    try { if (r.body) await r.body.cancel(); } catch (e) {}
+    h.delete("content-type"); h.delete("content-encoding"); return new Response(null, { status: 304, headers: h });
+  }
+  return new Response(cls === "l" ? strip(await r.text()) : r.body, { status: r.status, headers: h });
+}
 export default async (request, context) => {
   const url = new URL(request.url), path = url.pathname;
   if (PUB.test(path)) return context.next();
@@ -120,17 +137,12 @@ export default async (request, context) => {
   for (const k of ["s", "att", "fv", "tk"]) if (q.get(k)) { pk = k; tok = q.get(k); break; }
   if (!pk) {
     if (!admin) return new Response(loginPage(""), { status: 200, headers: HTML_H });
-    const r = await context.next(), h = new Headers(r.headers); h.set("cache-control", "no-store"); h.set("x-robots-tag", "noindex, nofollow");
-    return new Response(r.body, { status: r.status, headers: h });
+    return page(request, context, "f", "");
   }
   let g = null;
   if (/^[A-Za-z0-9_-]{16,64}$/.test(tok)) { try { const r = await fetch(new URL("/.netlify/functions/share", url), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "gate", p: pk, token: tok }) }); g = await r.json(); } catch (e) { g = null; } }
   if (!g || !g.ok) return new Response(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>رابط غير صالح</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f3f6f4;color:#1d2a23;text-align:center;padding:16px}.c{background:#fff;border:1px solid #dfe7e2;border-radius:16px;padding:28px 24px;max-width:360px}a{color:#1E5B3A}</style></head><body><div class="c"><h3>الرابط غير صالح أو انتهت صلاحيته</h3><p style="color:#6b7a72;font-size:14px">اطلب رابطاً جديداً من مسؤول المنصة.</p></div></body></html>`, { status: 404, headers: HTML_H });
-  const r = await context.next(), h = new Headers(r.headers);
-  h.set("cache-control", "no-store"); h.set("x-robots-tag", "noindex, nofollow"); h.delete("content-length"); h.delete("etag");
   const v = await sign("v", 12 * 36e5, { t: tok, p: pk, f: g.full ? 1 : 0 });
-  if (v) h.append("set-cookie", "reef_v=" + v + "; Path=/; Max-Age=43200; HttpOnly; Secure; SameSite=Lax");
-  if (admin || pk === "s" || pk === "fv") return new Response(r.body, { status: r.status, headers: h });
-  return new Response(strip(await r.text()), { status: r.status, headers: h });
+  return page(request, context, admin || pk === "s" || pk === "fv" ? "f" : "l", v ? "reef_v=" + v + "; Path=/; Max-Age=43200; HttpOnly; Secure; SameSite=Lax" : "");
 };
 export const config = { path: "/*", excludedPath: ["/.netlify/*"] };

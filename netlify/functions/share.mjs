@@ -174,7 +174,7 @@ export default async (req) => {
       await L.delete(fk).catch(() => {}); const days = d.remember === false ? 1 : 30, key = AUTH.sign("a", days * 864e5, { u: U });
       return new Response(JSON.stringify({ ok: true, key, days }), { status: 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "set-cookie": CK("reef_s", key, days * 86400) } });
     }
-    if (d.action === "logout") { const h = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); h.append("set-cookie", CK("reef_s", "", 0)); h.append("set-cookie", CK("reef_v", "", 0)); return new Response(JSON.stringify({ ok: true }), { status: 200, headers: h }); }
+    if (d.action === "logout") { const h = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); h.set("clear-site-data", "\"cache\""); /* يمسح نسخة الصفحة المحفوظة عند الخروج */ h.append("set-cookie", CK("reef_s", "", 0)); h.append("set-cookie", CK("reef_v", "", 0)); return new Response(JSON.stringify({ ok: true }), { status: 200, headers: h }); }
     if (d.action === "sess") return J(200, { ok: true, admin: ADM });
     // ===== بوابة الصفحة (تستدعيها دالة الحافة): هل رمز الرابط صالح؟ =====
     if (d.action === "gate") {
