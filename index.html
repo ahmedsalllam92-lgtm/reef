@@ -9598,7 +9598,7 @@ html.rs-enter .topbar,html.rs-enter #topbar{animation:rsDown .7s cubic-bezier(.1
 <script>function _onReady(fn){ var done=false, go=function(){ if(done) return; done=true; try{ fn(); }catch(e){} }; if(document.readyState!=="loading") setTimeout(go,0); else document.addEventListener("DOMContentLoaded",go); window.addEventListener("load",go); }
 </script>
 <script>(function(){var t0=Date.now(),d=0,box=document.getElementById("rsDots"),sp=document.getElementById("rsplash");if(!sp)return;
-var full=true;try{full=!sessionStorage.getItem("reef_intro")&&!/[?&](fv|tk|att)=/.test(location.search);sessionStorage.setItem("reef_intro","1");}catch(e){}
+var full=true;try{full=!sessionStorage.getItem("reef_intro")&&!/[?&](fv|tk|att)=/.test(location.search)&&!/^#(go|project|card)=/.test(location.hash);sessionStorage.setItem("reef_intro","1");}catch(e){}
 var MIN=full?3300:900;if(!full)sp.classList.add("quick");
 if(box){var h="";for(var k=0;k<34;k++){var z=(Math.random()*3+1.5).toFixed(1);h+='<b style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(Math.random()*5+5).toFixed(1)+'s;animation-delay:'+(Math.random()*3).toFixed(1)+'s;--dx:'+((Math.random()-.5)*120).toFixed(0)+'px"></b>';}box.innerHTML=h;}
 function calc(){var D=(typeof DATA!=="undefined"&&DATA&&DATA.length)?DATA:(typeof SNAPSHOT!=="undefined"?SNAPSHOT:[]);if(!D.length)return null;var R={},v=0;D.forEach(function(p){if(p.region)R[p.region]=1;var x=0;try{x=typeof _dxBase==="function"?+_dxBase(p):0;}catch(e){}if(!(x>0))x=+(p.contract_after||p.contract||p.est_value||0);if(x>0)v+=x;});
@@ -13811,6 +13811,7 @@ function dxCopyLink(){ var u=location.href; var done=function(){ var b=document.
 function _dxRoute(){ try{ var h=decodeURIComponent((location.hash||"").replace(/^#/,"")); if(!h) return false;
   var m=h.match(/^project=(.+)$/); if(m){ var p=DATA.find(function(x){ return String(x.code)===m[1]; }); if(p){ projDash(p.code); return true; } }
   var mc=h.match(/^card=(.+)$/); if(mc){ var pc=DATA.find(function(x){ return String(x.code)===mc[1]; }); if(pc){ projCard(pc.code); return true; } }
+  var mg=h.match(/^go=([a-z0-9]+)$/i); if(mg){ var gb=document.querySelector('.side-nav .navitem[data-nav="'+mg[1]+'"]'); if(gb&&getComputedStyle(gb).display!=="none"){ window._goRt=1; try{ gb.click(); }finally{ window._goRt=0; } _dxSetHash(h); var gg=gb.closest(".side-group"); if(gg&&!document.body.classList.contains("sb-mini")) navGrp(gg.id,true); return true; } }
   if(h==="dashboard"){ execDashboard(); return true; }
   if(h==="live"){ liveWallOpen(); return true; }
   if(h==="payments"){ payRegOpen(); return true; } if(h==="finance"){ finDashOpen(); return true; } }catch(e){} return false; }
@@ -13824,6 +13825,10 @@ function _pjLnkify(root){ try{ (root||document).querySelectorAll('[onclick^="pro
     host.appendChild(a); }); }catch(e){} }
 (function(){ var t=null, go=function(){ clearTimeout(t); t=setTimeout(function(){ _pjLnkify(document.getElementById("answer")); },60); };
   _onReady(function(){ var A=document.getElementById("answer"); if(A&&window.MutationObserver) new MutationObserver(go).observe(A,{childList:true,subtree:true}); go(); }); })();
+/* عناصر القائمة الجانبية روابط حقيقية أيضاً: كليك يمين «فتح في علامة تبويب جديدة» (#go=المفتاح) */
+function _navLnkify(){ try{ document.querySelectorAll(".side-nav .navitem[data-nav]").forEach(function(b){ if(b.querySelector(":scope>a.nav-lnk")) return; var a=document.createElement("a"); a.className="nav-lnk"; a.href=location.pathname+location.search+"#go="+b.getAttribute("data-nav"); a.tabIndex=-1; a.draggable=false; a.setAttribute("aria-hidden","true");
+    a.onclick=function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey){ e.stopPropagation(); return; } e.preventDefault(); }; b.appendChild(a); }); }catch(e){} }
+_onReady(function(){ _navLnkify(); var n=document.querySelector(".side-nav"); if(n&&window.MutationObserver) new MutationObserver(_navLnkify).observe(n,{childList:true,subtree:true}); });
 if(!window._dxRouteBound){ window._dxRouteBound=true;
   _onReady(function(){ setTimeout(_dxRoute,120); });
   window.addEventListener("hashchange",function(){ _dxRoute(); }); }
@@ -17919,7 +17924,7 @@ const sgbox=document.getElementById("sgbox");
   function ask(text){ qEl.value=text; run(); }
   try{ window.ask=ask; window.run=run; }catch(e){}
 function _setHero(on){ try{ var pane=document.getElementById("mainpane")||document; var h=pane.querySelector("header"); var ask=pane.querySelector(".ask"); var sg=document.getElementById("sgbox"); [h,ask,sg].forEach(function(e){ if(e) e.style.display=on?"":"none"; }); }catch(e){} }
-function navPick(el){ try{ _askOff(); }catch(e){} RERENDER=null; window._reefUserEdit=false; try{ if(MREC.on){ meetStop(); } else { _meetStopTracks(); } }catch(e){}
+function navPick(el){ try{ if(!window._goRt&&/^#go=/.test(location.hash)) _dxSetHash(""); }catch(e){} try{ _askOff(); }catch(e){} RERENDER=null; window._reefUserEdit=false; try{ if(MREC.on){ meetStop(); } else { _meetStopTracks(); } }catch(e){}
   try{ _setHero(false); }catch(e){}
   try{ if(typeof UPLOAD_MODE!=="undefined"&&UPLOAD_MODE){ if(LIVE_BAK!=null){DATA=LIVE_BAK;LIVE_BAK=null;} UPLOAD_MODE=false; UPLOAD_PAYLOAD=null; try{ window.UPLOAD_PAYLOAD=null; window.UPLOAD_MODE=false; }catch(e){} if(AR_BAK!=null){AUTO_REFRESH=AR_BAK;AR_BAK=null;} } }catch(e){}
   try{ Array.prototype.forEach.call(document.querySelectorAll(".navitem"),function(b){b.classList.remove("active");}); if(el)el.classList.add("active"); navMarkGroups(); }catch(e){} var sb=document.getElementById("sidebar"); if(sb&&sb.classList.contains("open")) navToggle(); }
@@ -32575,6 +32580,7 @@ function reefLogout(){ if(!confirm("تسجيل الخروج من المنصة ع
   #gmRoot .gm-side{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:42%}
 }
 </style>
+<style id="navLnkCss">.navitem>a.nav-lnk{position:absolute!important;inset:0;z-index:3;border-radius:inherit;display:block!important;margin:0!important;padding:0!important;background:none!important;-webkit-touch-callout:default}@media print{.nav-lnk{display:none!important}}</style>
 <style id="authCss">html.ro .rtb-out,html.ro #rtbOut{display:none!important}.rtb-out:hover{color:#b0433a}</style>
 <style id="pxiOvCss">html body #pxiOv{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;visibility:visible!important;width:100vw!important;height:100vh!important;place-items:center;background:rgba(10,30,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:"Expo Arabic",Tahoma,sans-serif;direction:rtl}
 #pxiOv .pxo-c{width:min(360px,calc(100vw - 32px));background:#fff;border-radius:20px;padding:24px 22px 20px;text-align:center;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:8px}
