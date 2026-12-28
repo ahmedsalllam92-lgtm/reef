@@ -6,6 +6,7 @@ import AUTH from "../lib/auth.cjs";
 import { getStore } from "@netlify/blobs";
 import zlib from "node:zlib";
 import core from "./ask-ai.js";
+import * as KB from "../lib/kb.mjs";
 const store = () => getStore({ name: "reef-ai", consistency: "strong" });
 const TN = { con: "المشاريع الإنشائية", sup: "التوريد", svc: "أعمال الخدمات", cns: "الخدمات الاستشارية", dir: "الاتفاق المباشر" };
 let LIB = null, LIB_AT = 0;
@@ -62,6 +63,9 @@ export default async (req) => {
   const id = String(d.id || ""); if (!/^[A-Za-z0-9]{16,40}$/.test(id)) return;
   const S = store();
   try { await S.setJSON(id, { state: "running", at: Date.now() }); } catch (e) {}
+  if (d.mode === "kb") { /* سؤال قاعدة المعرفة — للمسؤول ورابط المنصة كاملة */
+    let body; try { body = AUTH.canEdit(req.headers) ? await KB.ask(d) : { error: "غير مصرح" }; } catch (e) { body = { error: "تعذّر الاتصال بخدمة الذكاء الاصطناعي" }; }
+    try { await S.setJSON(id, { state: "done", at: Date.now(), status: 200, body }); } catch (e) {} return; }
   let used = null;
   if (d.mode === "tdr" && !d.refs) {
     try { const L = await lib(); if (L.length) { const R = pick(L, d.brief || {}, Array.isArray(d.refIds) ? d.refIds.slice(0, 3) : []); if (R.length) { d.refs = R.map((r, i) => refText(r, i === 0)).join("\n\n---\n\n"); used = R.map(r => ({ id: r.id, project: r.project, sector: r.sector, type: r.type })); } } } catch (e) {}
