@@ -30,7 +30,7 @@ button.l3i:hover{border-color:#0E5A3A;background:#F4F9F6}
 .l3n{padding:26px;text-align:center;color:#5B6F64;font-size:14px}
 .l3v{display:grid;grid-template-columns:minmax(0,1fr) 350px;border:1px solid #DDE6E0;border-radius:22px;overflow:hidden;background:#fff;color:#16271E;height:max(560px,calc(100vh - 120px))}
 .l3st{position:relative;scroll-margin-top:90px;min-width:0;min-height:0;background:linear-gradient(#EEF1EC,#D3DBD2);overflow:hidden;user-select:none;-webkit-user-select:none}
-.l3cv{position:absolute;inset:0}.l3ld{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:14.5px;font-weight:700;color:#3C5247;padding:24px;pointer-events:none}
+.l3cv{position:absolute;inset:0}.l3ld{position:absolute;inset:0;background:#E4E9E2 center/cover no-repeat;transition:opacity .3s;display:grid;place-items:center;text-align:center;font-size:14.5px;font-weight:700;color:#3C5247;padding:24px;pointer-events:none}
 .l3lb{position:absolute;inset:0;pointer-events:none;direction:ltr;overflow:hidden}
 .l3lb i{position:absolute;left:0;top:0;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;border:2px solid #0E5A3A}
 .l3lb u{position:absolute;left:0;top:0;width:1.5px;margin-left:-.75px;background:#0E5A3A;transform-origin:0 0}
@@ -64,3 +64,16 @@ body[data-theme="dark"] .l3it{background:#352C14;color:#F0DFB0}body[data-theme="
 .l3b em{font-style:normal}
 @media(prefers-reduced-motion:reduce){.l3c{transition:none}.l3c:hover{transform:none}}
 @media print{.l3ct,.l3tp{display:none}}
+
+.l3ld span{background:rgba(255,255,255,.92);color:#16271E;border-radius:12px;padding:9px 18px;box-shadow:0 8px 22px -10px rgba(0,0,0,.4)}.l3ld.of{opacity:0}
+.l3lb b.x{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.l3lb b.x svg{color:#E9D29A;font-size:14px}.l3lb b.x:hover{background:#0E5A3A}
+.l3tt{position:absolute;left:0;top:0;pointer-events:none;direction:rtl;white-space:nowrap;background:#E9D29A;color:#2A210A;border-radius:9px;padding:5px 11px;font-size:12.5px;font-weight:800;z-index:3;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}.l3tt[hidden],.l3xh[hidden]{display:none}
+.l3xh{position:absolute;top:14px;inset-inline:120px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;pointer-events:none}.l3xh b{font-size:19px;font-weight:900;color:#14241B}.l3xh span{font-size:12.5px;font-weight:700;color:#4A5F54}
+.l3v.xp .l3ct,.l3v.xp .l3tp>*{visibility:hidden}.l3v.xp .l3st{background:radial-gradient(circle at 50% 45%,#EEF2EC,#C3CFC4);cursor:pointer}
+.l3lb.xx i{width:7px;height:7px;margin:-3.5px;border-color:#B98A1E}.l3lb.xx u{background:#B98A1E;opacity:.75}
+.l3lb.xx b{background:#fff;color:#16271E;display:inline-flex;align-items:center;gap:7px;padding:4px 5px 4px 11px;font-size:13px;font-weight:800;box-shadow:0 5px 16px -8px rgba(0,0,0,.45)}.l3lb.xx b em{font-style:normal}
+.l3lb.xx b s{text-decoration:none;order:-1;min-width:21px;height:21px;border-radius:50%;background:#0E5A3A;color:#fff;display:grid;place-items:center;font-size:11.5px;margin-inline-start:-6px}
+.l3pl{margin:0 0 14px;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:10px}.l3pi .l3pl li{display:block;counter-increment:p;position:relative;padding-inline-start:36px;font-size:13px;line-height:1.7;color:#4A5F54}.l3pl li b{display:block;font-size:14.5px;font-weight:800;color:#16271E}.l3pl li:before{content:counter(p);position:absolute;inset-inline-start:0;top:2px;width:25px;height:25px;border-radius:50%;background:#EAF3EE;color:#0E5A3A;display:grid;place-items:center;font-size:12.5px;font-weight:900}
+.l3bk{border:0;border-radius:12px;background:#0E5A3A;color:#fff;padding:11px 20px;font-size:14px;font-weight:800;width:100%}.l3xc button{display:inline-flex;align-items:center;gap:6px;background:#F6F0DF;color:#5A4511}.l3xc button:hover{background:#EFE3C2}
+body[data-theme="dark"] .l3pl li{color:#B4C5BB}body[data-theme="dark"] .l3pl li b{color:#EAF2ED}body[data-theme="dark"] .l3pl li:before{background:#1C3329;color:#A9DDC1}body[data-theme="dark"] .l3xc button{background:#3A3017;color:#F0DDA6}
+@media(max-width:620px){.l3xh{inset-inline:14px}.l3xh b{font-size:16px}.l3lb.xx b em{display:none}.l3lb.xx b{padding:0;background:none;box-shadow:none}.l3lb.xx b s{margin:0;box-shadow:0 3px 8px -3px rgba(0,0,0,.6)}}
