@@ -25,6 +25,19 @@ async function tkRange(F, from, n, sid) { const days = new Set(); const b = Date
   const { blobs } = await F.list({ prefix: sid ? "d_" + sid + "_" : "d_" });
   const ks = (blobs || []).map(x => x.key).filter(k => { const m = k.match(/_(\d{4})(\d{2})(\d{2})$/); return m && days.has(m[1] + "-" + m[2] + "-" + m[3]); });
   return (await Promise.all(ks.map(k => F.get(k, { type: "json" }).catch(() => null)))).filter(Boolean); }
+/* ===== قائمة المتابعة: نقاط ثابتة يومية/أسبوعية/شهرية لكل مشروع + نقاط يضيفها الموظف =====
+   c_<sid>       إعداد الموظف { prj:[{c,ad}], pts:[{id,t,f,p,ad,del}] }
+   m_<sid>_<YYYYMM> علامات الشهر { "<مشروع>|<نقطة>|<فترة>": { s:1 تم | 0 لم يتم, n: ملاحظة, at } }
+   الفترة: اليوم نفسه، أو أول يوم في الأسبوع (الأحد)، أو YYYY-MM · المعرّفات مطابقة لـ TKC_PTS في الصفحة */
+const TKC_F = { v1: "d", v2: "d", v3: "d", v4: "d", v5: "d", w1: "w", w2: "w", w3: "w", m1: "m", m2: "m", m3: "m", m4: "m", m5: "m", m6: "m", m7: "m", n1: "n" };
+const tkcWk = (day) => new Date(Date.parse(day) - new Date(Date.parse(day)).getUTCDay() * 864e5).toISOString().slice(0, 10);
+const tkcCfg = async (F, sid) => { const c = (await F.get("c_" + sid, { type: "json" }).catch(() => null)) || {}; return { prj: Array.isArray(c.prj) ? c.prj : [], pts: Array.isArray(c.pts) ? c.pts : [] }; };
+/* هل الفترة صالحة للتسجيل اليوم؟ لا مستقبل، ولا أقدم من أسبوعين على نهايتها */
+function tkcPer(f, per, today) { const old = (d) => (Date.parse(today) - Date.parse(d)) / 864e5 > 14;
+  if (f === "m") { if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(per) || per > today.slice(0, 7)) return false; const e = new Date(Date.UTC(+per.slice(0, 4), +per.slice(5), 0)).toISOString().slice(0, 10); return !old(e); }
+  if (!tkDOk(per) || per > today) return false; if (f === "d") return !old(per);
+  return tkcWk(per) === per && !old(new Date(Date.parse(per) + 6 * 864e5).toISOString().slice(0, 10)); }
+const tkcMonths = (A) => [...new Set((Array.isArray(A) ? A : []).map(String).filter(x => /^\d{6}$/.test(x)))].slice(0, 4);
 const _url = (u) => { u = String(u || "").trim(); return /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/image\/upload\/[^\s"'<>]{1,400}$/.test(u) ? u : ""; };
 function dkHash(k) { k = String(k || ""); return /^[A-Za-z0-9]{24,64}$/.test(k) ? crypto.createHash("sha256").update("fvdk:" + k).digest("hex") : ""; }
 function cleanVisit(v, prev) { v = v && typeof v === "object" ? v : {}; const L = (x, n) => clean(x, n).replace(/\s+/g, " "), T = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, " ").trim().slice(0, n);
@@ -240,11 +253,42 @@ export default async (req) => {
         const e = { sid: me.id, n: me.n, day, items: tkItems(d.items), note: clean(d.note, 1000), at: prev ? prev.at : Date.now(), upd: Date.now() };
         if (!e.items.length && !e.note) { if (prev) await F.delete(k); return J(200, { ok: true, entry: null }); }
         await F.setJSON(k, e); return J(200, { ok: true, entry: e }); }
+      if (/^tk_c(me|set|cfg)$/.test(d.action)) {
+        const me = (staff || []).find(x => x.t && safeEq(x.t, tok) && x.on !== false); if (!me) return J(200, { ok: false, why: "invalid", error: "الرابط غير صالح أو تم إيقافه" });
+        const cfg = await tkcCfg(F, me.id), today = tkDay(), all = ((await F.get("prj", { type: "json" }).catch(() => null)) || {}).list || [];
+        /* الموظف يرى أسماء المشاريع للاختيار، وبيانات البطاقة لمشاريعه فقط */
+        const view = () => { const mine = new Set(cfg.prj.map(x => x.c)); return { cfg, cards: all.filter(x => mine.has(x.c)) }; };
+        if (d.action === "tk_cme") { const M = {}; for (const m of tkcMonths(d.months)) M[m] = (await F.get("m_" + me.id + "_" + m, { type: "json" }).catch(() => null)) || {};
+          return J(200, { ok: true, today, ...view(), list: all.map(x => ({ c: x.c, n: x.n, rg: x.rg, st: x.st, run: x.run })), marks: M }); }
+        if (d.action === "tk_ccfg") {
+          if (Array.isArray(d.prj)) { const ok = new Set(all.map(x => x.c)), was = new Map(cfg.prj.map(x => [x.c, x])); const C = [...new Set(d.prj.map(String))].filter(c => ok.has(c) || was.has(c)); if (C.length > 40) return J(400, { error: "الحد الأقصى 40 مشروعاً" }); cfg.prj = C.map(c => was.get(c) || { c, ad: today }); }
+          if (d.add) { const x = clean(d.add.t, 200).replace(/\s+/g, " "), fq = String(d.add.f || ""), p = String(d.add.p || ""); if (x.length < 3) return J(400, { error: "اكتب نص النقطة" }); if (!["d", "w", "m"].includes(fq)) return J(400, { error: "اختر التكرار" });
+            if (p && !cfg.prj.some(y => y.c === p)) return J(400, { error: "المشروع غير موجود في قائمتك" }); if (cfg.pts.filter(y => !y.del).length >= 40) return J(400, { error: "الحد الأقصى 40 نقطة" });
+            cfg.pts.push({ id: "x" + crypto.randomBytes(4).toString("hex"), t: x, f: fq, p, ad: today }); }
+          if (d.del) { const x = cfg.pts.find(y => y.id === d.del); if (x) x.del = today; }
+          await F.setJSON("c_" + me.id, cfg); return J(200, { ok: true, ...view() }); }
+        /* تسجيل علامة أو أكثر: دمج مع المحفوظ حتى لا تضيع علامات جهاز آخر */
+        const by = {}; for (const o of (Array.isArray(d.ops) ? d.ops : []).slice(0, 300)) { const [c, pt, per] = String(o && o.k || "").split("|"), cu = cfg.pts.find(x => x.id === pt && !x.del), fq = (Object.hasOwn(TKC_F, pt) && TKC_F[pt]) || (cu && cu.f);
+          if (!fq || !cfg.prj.some(x => x.c === c) || (cu && cu.p && cu.p !== c)) return J(400, { error: "نقطة غير معروفة" }); if (!tkcPer(fq, String(per || ""), today)) return J(403, { error: "لا يمكن التسجيل في هذه الفترة (آخر أسبوعين فقط)" });
+          (by[per.slice(0, 7).replace("-", "")] = by[per.slice(0, 7).replace("-", "")] || []).push([[c, pt, per].join("|"), o]); }
+        const M = {}; for (const m of Object.keys(by)) { const k = "m_" + me.id + "_" + m, v = (await F.get(k, { type: "json" }).catch(() => null)) || {};
+          for (const [id, o] of by[m]) { const nt = clean(o.n, 300), s = o.s === 1 ? 1 : o.s === 0 ? 0 : null; if (s == null && !nt) delete v[id]; else v[id] = { s, ...(nt ? { n: nt } : {}), at: Date.now() }; }
+          await F.setJSON(k, v); M[m] = v; }
+        return J(200, { ok: true, marks: M }); }
       let viewer = admin;
       if (!viewer && /^[A-Za-z0-9_-]{16,64}$/.test(tok)) { const r = await S.get(tok, { type: "json" }); if (r && !r.revoked && r.exp >= Date.now() && (!r.scope || r.scope.v === "dash" || r.scope.v === "live")) viewer = true; }
       if (!viewer) return J(403, { ok: false, error: "غير مصرح" });
       if (d.action === "tk_week") { const from = tkDOk(d.from) ? d.from : tkDay(Date.now() - 6 * 864e5);
         return J(200, { ok: true, today: tkDay(), staff: (staff || []).map(pub), entries: await tkRange(F, from, Math.max(1, Math.min(31, +d.days || 7))) }); }
+      if (d.action === "tk_call") { const ms = tkcMonths(d.months), all = ((await F.get("prj", { type: "json" }).catch(() => null)) || {}).list || [], used = new Set();
+        const S = await Promise.all((staff || []).map(async x => { const cfg = await tkcCfg(F, x.id), M = {}; if (cfg.prj.length) await Promise.all(ms.map(async m => { M[m] = (await F.get("m_" + x.id + "_" + m, { type: "json" }).catch(() => null)) || {}; })); cfg.prj.forEach(y => used.add(y.c)); return { ...pub(x), cfg, marks: M }; }));
+        return J(200, { ok: true, today: tkDay(), staff: S, cards: all.filter(x => used.has(x.c)) }); }
+      if (!admin) return J(403, { ok: false, error: "هذا الإجراء للمسؤول فقط" });
+      /* بطاقات المشاريع لقائمة المتابعة: تصل من المنصة عند فتح المهام ومع كل رفع للمحفظة (بدون مبالغ مالية) */
+      if (d.action === "tk_prj_put") { const at = isNaN(Date.parse(d.at)) ? 0 : Date.parse(d.at), was = (await F.get("prj", { type: "json" }).catch(() => null)) || {}; if (was.at && at < was.at) return J(200, { ok: true, kept: true });
+        const N = (x) => { x = Math.round(+x); return x >= 0 && x <= 999 ? x : null; };
+        const list = (Array.isArray(d.list) ? d.list : []).slice(0, 1000).map(x => ({ c: clean(x && x.c, 40).replace(/\|/g, ""), n: clean(x && x.n, 200), rg: clean(x && x.rg, 60), ct: clean(x && x.ct, 120), st: clean(x && x.st, 40), cc: /^#[0-9A-Fa-f]{6}$/.test(String(x && x.cc)) ? x.cc : "", run: x && x.run ? 1 : 0, end: tkDOk(x && x.end) ? x.end : "", pl: x && x.pl != null ? N(x.pl) : null, ac: x && x.ac != null ? N(x.ac) : null, cl: N(x && x.cl) || 0, vo: x && x.vo ? 1 : 0, ni: x && x.ni ? 1 : 0 })).filter(x => x.c && x.n);
+        if (!list.length) return J(400, { error: "لا توجد مشاريع" }); await F.setJSON("prj", { at, list }); return J(200, { ok: true, n: list.length }); }
       if (!admin) return J(403, { ok: false, error: "هذا الإجراء للمسؤول فقط" });
       if (d.action === "tk_staff") {
         if (!staff) { staff = (Array.isArray(d.seed) ? d.seed : []).slice(0, 200).map(n => clean(n, 80)).filter(n => n.length >= 3).map(n => ({ id: crypto.randomBytes(5).toString("hex"), n, r: "", t: crypto.randomBytes(18).toString("base64url"), on: true, at: Date.now() })); if (staff.length) await saveStaff(); }
