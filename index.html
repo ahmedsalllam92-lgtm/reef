@@ -31391,11 +31391,6 @@ html.tk-mode #tkRoot{background:#F3F0E8}
 .tkx-hm .c span{font-size:13px;font-weight:800}.tkx-hm .c em{font-style:normal;font-size:11px;font-weight:700;align-self:flex-end;color:#1E5B3A}
 .tkx-hm .c.has{background:color-mix(in srgb,#1E5B3A calc(var(--p)*85% + 10%),#F4F1E8);border-color:transparent}.tkx-hm .c.dk span,.tkx-hm .c.dk em{color:#fff}.tkx-hm .c.f{opacity:.35}
 .tkx-lg.hm i{--p:0;background:color-mix(in srgb,#1E5B3A calc(var(--p)*85% + 10%),#F4F1E8)}.tkx-lg.hm span:first-child i{background:#FAF9F5;border:1px solid #E6E2D8}
-.tkx-hl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.tkx-hl>div{position:relative;overflow:hidden;background:#fff;border:1px solid #E6E2D8;border-radius:16px;padding:14px 16px 13px;display:flex;flex-direction:column;gap:3px}
-.tkx-hl>div:after{content:"";position:absolute;inset-inline-start:16px;top:0;width:36px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#C9A96E,#E3C98E)}
-.tkx-hl i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#EAF3EE;color:#1E5B3A;margin-bottom:6px}.tkx-hl i svg{width:18px;height:18px}.tkx-hl .w i{background:#FBF1DE;color:#9A7428}
-.tkx-hl span{font-size:12px;color:#7D877F;font-weight:600}.tkx-hl b{font-size:19px;font-weight:800;color:#14241B}.tkx-hl b small{font-size:12px;color:#7D877F;font-weight:600}.tkx-hl>div>small{font-size:11.5px;color:#7D877F}
 .tkx-tl{position:relative;padding-inline-start:92px}
 .tkx-tl:before{content:"";position:absolute;inset-inline-start:52px;top:8px;bottom:8px;width:2px;background:linear-gradient(#C9A96E,#E6E2D8)}
 .tkx-ev{position:relative;margin-bottom:14px;break-inside:avoid}.tkx-ev:last-child{margin-bottom:0}
@@ -31420,18 +31415,17 @@ html.tk-mode #tkRoot{background:#F3F0E8}
 .tkx-ft{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 26px 20px;margin-top:6px;border-top:1px solid #EEEAE0;background:linear-gradient(0deg,#F6F2E7,transparent)}
 .tkx-ft .tkx-sg{display:flex;flex-direction:row;gap:26px}.tkx-ft .tkx-sg>div{min-width:160px;margin-top:30px;padding-top:6px;border-top:1px dashed #B89968;font-size:11.5px;font-weight:700;color:#56685D;text-align:center}
 .tkx-ft p{margin:0;font-size:11.5px;line-height:1.7;color:#7D877F;text-align:end}
-@media (max-width:1000px){.tkx-an{grid-template-columns:1fr}.tkx-hl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){.tkx-an{grid-template-columns:1fr}}
 @media (max-width:600px){.tkx-cv{padding:12px 13px 15px}.tkx-brand img{height:28px}.tkx-mid{gap:10px}.tkx-who h2{font-size:19px}.tkx-gr>div span{display:none}
  .tkx-kpi{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.tkx-kpi>div:last-child:nth-child(odd){grid-column:1/-1}.tkx-kpi b{font-size:16px}.tkx-kpi span{font-size:11px}
  .tkx-bd{padding:14px 12px 6px;gap:14px}.tkx-cd{padding:14px 12px}.tkx-dn{flex-direction:column;align-items:stretch}.tkx-dn .d{margin:0 auto}.tkx-h small{display:none}
  .tkx-bars{gap:5px;height:170px}.tkx-ax{gap:5px}.tkx-ax span{font-size:9px}.tkx-ax span b{font-size:10.5px}.tkx-bars .b em{font-size:9.5px;padding:1px 4px}
  .tkx-hm{gap:3px}.tkx-hm .wd{font-size:8.5px}.tkx-hm .c{min-height:40px;padding:4px;border-radius:8px}.tkx-hm .c span{font-size:11px}.tkx-hm .c em{font-size:8.5px}
- .tkx-hl{gap:8px}.tkx-hl>div{padding:12px}.tkx-hl b{font-size:16px}
  .tkx-tl{padding-inline-start:0}.tkx-tl:before{display:none}.tkx-dt{position:static;width:auto;flex-direction:row;gap:8px;margin-bottom:8px}.tkx-dt b{width:38px;height:38px;font-size:16px;box-shadow:0 0 0 2px #C9A96E}.tkx-dt span{margin:0}
  .tkx-ec .tks{padding:2px 10px 4px}.tkx-ec .tk{grid-template-columns:26px minmax(0,1fr);row-gap:6px}.tkx-ec .tk>b.n{display:none}.tkx-ec .tk em{grid-column:2;justify-self:start;min-width:0;padding:3px 10px}.tkx-ft{flex-direction:column-reverse;align-items:stretch;padding:16px 14px}.tkx-ft p{text-align:center}.tkx-ft .tkx-sg{justify-content:space-between;gap:14px}.tkx-ft .tkx-sg>div{min-width:0;flex:1}}
 @media print{html.tkr-print .tkr-sheet.tkx{border-radius:0!important;box-shadow:none!important;padding:0!important;background:#fff!important}
- html.tkr-print .tkx-an{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}html.tkr-print .tkx-hl{grid-template-columns:repeat(4,minmax(0,1fr))!important}
- html.tkr-print .tkx-cv,html.tkr-print .tkx-cd,html.tkr-print .tkx-hl,html.tkr-print .tkx-ev,html.tkr-print .tkx-ft{break-inside:avoid}html.tkr-print .tkx-sec,html.tkr-print .tkx-tl{break-inside:auto!important}
+ html.tkr-print .tkx-an{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}
+ html.tkr-print .tkx-cv,html.tkr-print .tkx-cd,html.tkr-print .tkx-ev,html.tkr-print .tkx-ft{break-inside:avoid}html.tkr-print .tkx-sec,html.tkr-print .tkx-tl{break-inside:auto!important}
  html.tkr-print .tkx-cv{border-radius:14px}html.tkr-print .tkx-bd{padding:14px 0 0}html.tkr-print .tkx-ft{padding:14px 0 0}html.tkr-print .tkx-ec .tk{padding:8px 2px}html.tkr-print .tkx-dn .d{width:112px;height:112px}html.tkr-print .tkx-dn{gap:12px}html.tkr-print .tkx-dn .d b{font-size:26px}html.tkr-print .tkx-lgr .l{font-size:11.5px;white-space:nowrap}html.tkr-print .tkx-kpi{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;gap:8px}html.tkr-print .tkx-kpi>div{padding:4px 9px}html.tkr-print .tkx-kpi b{font-size:16px}html.tkr-print .tkx-kpi span{font-size:10.5px}html.tkr-print .tkx-sec>.tkx-h{break-after:avoid}html.tkr-print .tkx-who h2{font-size:22px}}
 @media (max-width:600px){html.tk-mode .fva-h{padding:9px 14px;gap:10px}html.tk-mode .fva-h img{height:28px}html.tk-mode .fva-h b{font-size:14.5px}html.tk-mode .fva-h span{font-size:10.5px;display:block}
  #tkRoot .fva-b{padding:12px 10px 40px}.tkm{gap:10px}.tkm-hi{padding:14px;border-radius:16px}.tkm-hi h2{font-size:16.5px}.tkm-hi p{font-size:11.5px}.tkm-ring{width:72px;height:72px}.tkm-ring b{font-size:15px}.tkm-ring:before{inset:6px}
@@ -31700,7 +31694,7 @@ function _tkxHeat(mf){ var n=_tkrMLen(mf), off=new Date(Date.parse(mf)).getUTCDa
     H+='<div class="c'+(d>td?' f':'')+(c.t?' has':'')+(c.t&&p>=.55?' dk':'')+'" style="--p:'+p.toFixed(2)+'" title="'+_tkE(_tkDL(d))+(c.t?' · '+_tkmCntTxt(c):'')+'"><span>'+ar(i+1)+'</span>'+(c.t?'<em>'+ar(c.done)+'/'+ar(c.t)+'</em>':'')+'</div>'; }
   return '<div class="tkx-hm">'+H+'</div><div class="tkx-lg hm"><span><i style="--p:0"></i>لا توجد مهام</span><span><i style="--p:.3"></i>إنجاز محدود</span><span><i style="--p:.65"></i>إنجاز جيد</span><span><i style="--p:1"></i>إنجاز كامل</span></div>'; }
 function _tkrSheet(){ var R=_tkrRange(), days=[], md=TKR.mode; for(var i=0;i<R[1];i++){ var d=_tkAdd(R[0],i); if(d<=TKM.today) days.push(d); }
-  var T={t:0,done:0,doing:0,todo:0}, act=0, best=null, bestN=-1; days.forEach(function(d){ var c=_tkCnt(TKM.E[d]); T.t+=c.t; T.done+=c.done; T.doing+=c.doing; T.todo+=c.todo; if(c.t){ act++; if(c.done>bestN||(c.done===bestN&&c.t>_tkCnt(TKM.E[best]).t)){ bestN=c.done; best=d; } } });
+  var T={t:0,done:0,doing:0,todo:0}, act=0; days.forEach(function(d){ var c=_tkCnt(TKM.E[d]); T.t+=c.t; T.done+=c.done; T.doing+=c.doing; T.todo+=c.todo; if(c.t) act++; });
   var pc=T.t?Math.round(T.done/T.t*100):0, me=TKM.me, L=md==="day"?"تقرير الأداء اليومي":md==="week"?"تقرير الأداء الأسبوعي":"تقرير الأداء الشهري";
   var d0=new Date(Date.parse(R[0])), per0=md==="day"?_tkDL(R[0])+" "+d0.getUTCFullYear():md==="week"?"الأسبوع "+_tkWkL(R[0]):"شهر "+TK_MO[d0.getUTCMonth()]+" "+d0.getUTCFullYear();
   var CS=TKR.st===undefined?TKC.me:TKR.st, CR=CS&&CS.cfg.prj.length?_tkcRng(CS,md,R,TKM.today):null;
@@ -31723,21 +31717,13 @@ function _tkrSheet(){ var R=_tkrRange(), days=[], md=TKR.mode; for(var i=0;i<R[1
   /* المهام المفتوحة (آخر حالة لكل مهمة) */
   var last={}, ord=[]; days.forEach(function(d){ ((TKM.E[d]||{}).items||[]).forEach(function(x){ var k=String(x.t||"").trim(); if(!k) return; if(!last[k]) ord.push(k); last[k]={x:x,d:d}; }); });
   var open=ord.filter(function(k){ return last[k].x.st!=="done"; }).map(function(k){ return last[k]; });
-  /* أبرز المؤشرات */
-  var hl='';
-  if(md!=="day"&&T.t){ var avg=Math.round(T.t/Math.max(1,act)*10)/10, bc=_tkCnt(TKM.E[best]);
-    hl='<div class="tkx-hl">'
-      +'<div><i>'+_tkxI("star")+'</i><span>أكثر الأيام إنجازاً</span><b>'+_tkE(_tkDL(best))+'</b><small>'+ar(bc.done)+' منجزة من '+ar(bc.t)+' مهام</small></div>'
-      +'<div><i>'+_tkxI("avg")+'</i><span>متوسط المهام اليومية</span><b>'+ar(avg)+' <small>مهمة / يوم</small></b><small>محسوب على أيام التسجيل الفعلية</small></div>'
-      +'<div><i>'+_tkxI("clk")+'</i><span>انتظام التسجيل</span><b>'+ar(Math.round(act/Math.max(1,days.length)*100))+'%</b><small>'+ar(act)+' من '+ar(days.length)+' أيام</small></div>'
-      +'<div class="w"><i>'+_tkxI("flag")+'</i><span>مهام لم تكتمل بعد</span><b>'+ar(open.length)+' <small>مهمة</small></b><small>'+(open.length?'تحتاج إلى متابعة واستكمال':'جميع المهام مكتملة')+'</small></div></div>'; }
   /* السجل الزمني */
   var det=days.filter(function(d){ return _tkCnt(TKM.E[d]).t||(TKM.E[d]&&TKM.E[d].note); }).map(function(d){ var e=TKM.E[d]||{}, c=_tkCnt(e), dd=new Date(Date.parse(d)), p=c.t?Math.round(c.done/c.t*100):0;
     return '<div class="tkx-ev"><div class="tkx-dt"><b>'+ar(dd.getUTCDate())+'</b><span>'+TK_DN[dd.getUTCDay()]+'</span><small>'+TK_MO[dd.getUTCMonth()]+'</small></div><div class="tkx-ec"><div class="eh"><b>'+_tkE(_tkDL(d))+'</b><div class="pb">'+(c.done?'<i class="dn" style="flex:'+c.done+'"></i>':'')+(c.doing?'<i class="dg" style="flex:'+c.doing+'"></i>':'')+(c.todo?'<i class="td" style="flex:'+c.todo+'"></i>':'')+'</div><em>'+ar(p)+'%</em><span>'+ar(c.done)+' / '+ar(c.t)+' منجزة</span></div>'
       +'<div class="tks">'+(e.items||[]).map(function(x,xi){ return '<div class="tk '+x.st+'"><b class="n">'+(xi<9?'0':'')+ar(xi+1)+'</b><i>'+(x.st==="done"?'✓':'')+'</i><div><p>'+_tkE(x.t)+'</p>'+(x.nt?'<small>'+_tkE(x.nt)+'</small>':'')+'</div><em>'+TK_ST[x.st][0]+'</em></div>'; }).join("")+'</div>'
       +(e.note?'<div class="nt"><b>ملاحظات اليوم</b>'+_tkE(e.note)+'</div>':'')+'</div></div>'; }).join("");
   var opn=(md!=="day"&&open.length)?'<div class="tkx-cd tkx-op"><h4 class="tkx-h"><i>'+_tkxI("flag")+'</i>مهام تحتاج إلى استكمال<small>آخر حالة مسجّلة لكل مهمة</small></h4><div class="ol">'+open.map(function(o){ return '<div class="'+o.x.st+'"><i></i><p>'+_tkE(o.x.t)+'</p><em>'+TK_ST[o.x.st][0]+' · '+_tkE(_tkDL(o.d,1))+'</em></div>'; }).join("")+'</div></div>':'';
-  return '<div class="tkr-sheet tkx" id="tkrSheet">'+cover+'<div class="tkx-bd"><div class="tkx-an">'+donut+chart+'</div>'+hl
+  return '<div class="tkr-sheet tkx" id="tkrSheet">'+cover+'<div class="tkx-bd"><div class="tkx-an">'+donut+chart+'</div>'
     +'<div class="tkx-sec"><h4 class="tkx-h"><i>'+_tkxI("list")+'</i>السجل التفصيلي للمهام<small>'+ar(act)+' '+(act===1?'يوم مسجّل':'أيام مسجّلة')+'</small></h4>'+(det?'<div class="tkx-tl">'+det+'</div>':'<div class="tkr-none">لا توجد مهام مسجّلة في هذه الفترة.</div>')+'</div>'+opn+_tkcRepH(CS,md,R,TKM.today)+'</div>'
     +'<div class="tkx-ft"><div class="tkx-sg"><div>توقيع الموظف</div><div>اعتماد المدير المباشر</div></div><p>أُعدّ هذا التقرير آلياً من منصة ريف لإدارة المشاريع<br>بتاريخ '+_tkE(_tkDL(TKM.today))+' '+new Date(Date.parse(TKM.today)).getUTCFullYear()+'</p></div></div>'; }
 function _tkrRender(){ var m=document.getElementById("tkrM"); if(!m) return;
