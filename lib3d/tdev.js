@@ -38,5 +38,6 @@ var D={
 var TIP={elec:"2",moist:"2",temp:"1",ndt:"puck",coat:"puck",light:"dome",air:"fan",gas:"1",fiber:"1",vac:"1"};
 /* قراءة مثال مناسبة لاسم الاختبار، وإلا علامة نجاح */
 function read(ty,n){ var R=[[/عزل/,{v:250,u:"MΩ",p:"> "}],[/مقاومة الأرضي|أرضي المولد/,{v:3.2,u:"Ω",d:1,s:18}],[/التسرب الأرضي/,{v:24,u:"ms"}],[/التصوير|تصوير حراري/,{v:41,u:"°C",s:20}]]; if(ty==="elec"||n.indexOf("حراري تحت")>0) for(var i=0;i<R.length;i++) if(R[i][0].test(n)) return R[i][1]; if(ty==="vac") return {v:420,u:"micron",s:5000}; if(ty==="light") return {v:520,u:"lux"}; if(/حرارة الأسفلت/.test(n)) return {v:148,u:"°C",s:25}; if(/وزن اللحام|زمن اللحام/.test(n)) return {v:260,u:"°C",s:25}; if(/الهبوط ودرجة/.test(n)) return {v:28,u:"°C"}; return null; }
+E.TD={face:face,txt:txt,ok:tick,screen:screen,lathe:lathe,lay:lay,gauge:gauge,meter:meter,D:D};
 E.tdev=function(ty,n){ var o=D[ty]?D[ty](n,read(ty,n)):meter(read(ty,n),TIP[ty]||"none"), q=g(o); o.traverse(function(x){ if(x.isMesh){ x.castShadow=!x.material.transparent; x.receiveShadow=true; } }); o.tick(0); q.tick=o.tick; q.flip=o.flip; q.std=/soil|conc|leak|water|scale|look|load|press/.test(ty); return q; };
 })();
