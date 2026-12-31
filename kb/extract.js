@@ -3,7 +3,14 @@
 var AR=/[\u0621-\u064A]/;
 function clean(s){ return String(s||"").replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00AD]/g,"").normalize("NFKC").replace(/\u0640+/g,"").replace(/[\uE000-\uF8FF]/g,"•").replace(/[\u0660-\u0669]/g,function(d){ return d.charCodeAt(0)-1632; }).replace(/[\u0000-\u0008\u000B-\u001F]/g," "); }
 /* أسطر الصفحة بترتيب الملف مع استعادة المسافات من مواضع الكلمات */
-function lines(items){ var out=[], cur="", p=null; function push(){ var t=clean(cur).replace(/[ \t]+/g," ").replace(/ ([،؛:.,)\]])/g,"$1").trim(); if(t) out.push(t); cur=""; }
+/* الأسطر العربية تُرتَّب حسب موضع الكلمات في الصفحة لا حسب ترتيب الحفظ (بعض الملفات تحفظ أجزاء السطر مبعثرة) */
+function order(items){ var G=[], cur=null, ar=0, la=0; items.forEach(function(i){ if(!i.str) return; ar+=(i.str.match(/[\u0621-\u064A\uFB50-\uFDFF\uFE70-\uFEFC]/g)||[]).length; la+=(i.str.match(/[A-Za-z]/g)||[]).length; }); if(ar<40||ar<la) return items;
+  items.forEach(function(i){ if(!i.str||!i.str.trim()) return; var T=i.transform||[1,0,0,1,0,0]; if(Math.abs(T[1])>.01*Math.abs(T[0]||1)){ G.push(cur={y:null,L:[i]}); cur=null; return; } var h=i.height||Math.abs(T[3])||8; if(!cur||Math.abs(cur.y-T[5])>Math.max(1.5,Math.min(cur.h,h)*.38)) G.push(cur={y:T[5],h:h,L:[]}); cur.L.push(i); if(h>cur.h){ cur.h=h; cur.y=T[5]; } });
+  var out=[]; G.forEach(function(g){ var L=g.L; if(L.length>1&&L.some(function(i){ return /[\u0621-\u064A\uFB50-\uFDFF\uFE70-\uFEFC]/.test(i.str); })){ L=L.map(function(i,k){ return {i:i,k:k,r:i.transform[4]+(i.width||0)}; }).sort(function(a,b){ return b.r-a.r||a.k-b.k; });
+      for(var a=0;a<L.length;a++){ var b=a; while(b<L.length&&!/[\u0621-\u064A\uFB50-\uFDFF\uFE70-\uFEFC]/.test(L[b].i.str)) b++; if(b-a>1){ var q=L.slice(a,b), ks=q.map(function(x){ return x.k; }), seq=Math.max.apply(null,ks)-Math.min.apply(null,ks)===ks.length-1; /* أجزاء الرقم المتتالية في الملف تبقى بترتيبها (15-3-2) */ q=seq?q.sort(function(x,y){ return x.k-y.k; }):q.reverse(); L=L.slice(0,a).concat(q,L.slice(b)); } a=Math.max(a,b-1); }
+      L=L.map(function(x){ return x.i; }); }
+    L.forEach(function(i,k){ out.push({str:i.str,transform:i.transform,width:i.width,height:i.height,hasEOL:k===L.length-1}); }); }); return out; }
+function lines(items){ items=order(items); var out=[], cur="", p=null; function push(){ var t=clean(cur).replace(/[ \t]+/g," ").replace(/ ([،؛:.,)\]])/g,"$1").trim(); if(t) out.push(t); cur=""; }
   items.forEach(function(i){ if(!i.str&&!i.hasEOL) return; var T=i.transform||[1,0,0,1,0,0], h=i.height||Math.abs(T[3])||8, o={x:T[4],y:T[5],w:i.width||0,h:h};
     if(i.str){ if(p&&cur){ if(Math.abs(p.y-o.y)>Math.max(2,Math.min(p.h,o.h)*.7)) push(); else { var g=Math.max(o.x-(p.x+p.w),p.x-(o.x+o.w)), a=cur.slice(-1), b=i.str.charAt(0), mix=AR.test(a)!==AR.test(b)&&/[\w\u0621-\u064A%٪]/.test(a)&&/[\w\u0621-\u064A(]/.test(b); if((g>h*.13||mix)&&a!==" "&&b!==" ") cur+=" "; } } cur+=i.str; p=o; }
     if(i.hasEOL){ push(); p=null; } });
@@ -26,7 +33,7 @@ var ROOT=/(إغالق|نزالق|ستالم|إتالف|عالقات|ختالف|�
 function repair(t){ return t.replace(/[\u0621-\u0652]+/g,unswapW); }
 function lm(t){ return t.replace(/(^|[^\u0621-\u064A])([وفبك]?)امل(?=[\u0621-\u064A]{2,})/g,"$1$2الم"); }
 /* عنوان بند: 2-7-2 المواد · 10.6.1 Minimum · SECTION 505 */
-function head(l){ if(l.length>150||/\.{4,}/.test(l)) return null; var m=l.match(/^((?:[A-Z]{1,2})?\d{1,4}(?:[-.]\d{1,3}){1,5})[.:)]?\s*[-–:]?\s*(\S.*)$/); if(m&&/^[A-Za-z\u0621-\u064A(]/.test(m[2])&&!/^(مم|سم|م|كم|كجم|mm|cm|m|kg|kN|MPa|psi|ft|in|to|or|and|إلى|أو|و)\b/.test(m[2])&&!/^(مم|سم|م|كم|كجم|إلى|أو|درجة|متر|كيلو|رطل|بوصة|قدم)(\s|\/|$)/.test(m[2])) return {n:m[1],t:m[2].replace(/[:.]\s*$/,"").slice(0,110)};
+function head(l){ if(l.length>150||/\.{4,}/.test(l)) return null; var m=l.match(/^((?:[A-Z]{1,2})?\d{1,4}(?:[-.]\d{1,3}){1,5})[.:)]?\s*[-–:]?\s*(\S.*)$/); if(m&&/^[A-Za-z\u0621-\u064A(]/.test(m[2])&&!/^(مم|سم|م|كم|كجم|mm|cm|m|kg|kN|MPa|psi|ft|in|to|or|and|إلى|أو|و)\b/.test(m[2])&&!/^(مم|ملم|سم|م|م2|م3|كم|جم|كجم|كغم|إلى|الى|أو|درجة|متر|مترا|مترًا|أمتار|كيلو|كيلومتر|رطل|بوصة|قدم|يوم|يوما|يومًا|أيام|ساعة|ساعات|دقيقة|ثانية|سنة|سنوات|شهر|طن|لتر|لكس|فولت|أمبير|وات|ميجا|ميجاباسكال|نيوتن|ريال|مرة|مرات|المستخدمة|المذكورة|من|في|على|عن|بين|ص|هـ|ه)(\s|\/|:|$)/.test(m[2])) return {n:m[1],t:m[2].replace(/[:.]\s*$/,"").slice(0,110)};
   m=l.match(/^(?:SECTION|CHAPTER|Section|Chapter|APPENDIX|الفصل|الباب)\s+([\dA-Z]{1,5})\b[\s:–-]*(.*)$/); return m?{n:m[1],t:(m[2]||l).slice(0,110)}:null; }
 /* pages: [ [سطر…], … ] ← مقاطع [صفحة، رقم البند، عنوانه، النص] */
 function chunk(pages){ var all=pages.map(function(p){ return p.join("\n"); }).join("\n"), bad=broken(all), isLm=(all.match(/(^|\s)امل/g)||[]).length>8, seen={}, n=pages.length, out=[], sec={n:"",t:""};
@@ -38,7 +45,7 @@ function chunk(pages){ var all=pages.map(function(p){ return p.join("\n"); }).jo
     var buf=[], len=0; function flush(){ var t=buf.join("\n").trim(); if(t.length>25) out.push([i+1,sec.n,sec.t,t]); buf=[]; len=0; }
     L.forEach(function(l){ var h=head(l); if(h){ if(len>300) flush(); if(!len) sec=h; else if(!sec.n||h.n.indexOf(sec.n)!==0){ flush(); sec=h; } } else if(len>1150) flush(); buf.push(l); len+=l.length+1; }); flush(); });
   return {ch:out,fixed:bad}; }
-async function fromPdf(lib,data,onP){ var d=await lib.getDocument({data:data,verbosity:0}).promise, pages=[], chars=0; for(var i=1;i<=d.numPages;i++){ var pg=await d.getPage(i), c=await pg.getTextContent(), L=lines(c.items||[]); pages.push(L); chars+=L.join("").length; try{ pg.cleanup(); }catch(e){} if(onP) onP(i,d.numPages); }
+async function fromPdf(lib,data,onP){ var d=await lib.getDocument({data:data,verbosity:0}).promise, pages=[], chars=0; for(var i=1;i<=d.numPages;i++){ var pg=await d.getPage(i), c=await pg.getTextContent({disableNormalization:true}), L=lines(c.items||[]); pages.push(L); chars+=L.join("").length; try{ pg.cleanup(); }catch(e){} if(onP) onP(i,d.numPages); }
   var r=chunk(pages); try{ d.destroy(); }catch(e){} return {pages:d.numPages||pages.length,np:pages.length,chars:chars,ch:r.ch,fixed:r.fixed,first:pages.slice(0,6).map(function(p){ return p.join("\n"); }).join("\n").slice(0,6000)}; }
-G.KBX={fromPdf:fromPdf,chunk:chunk,lines:lines,repair:repair};
+G.KBX={clean:clean,fromPdf:fromPdf,chunk:chunk,lines:lines,repair:repair};
 })(typeof window!=="undefined"?window:globalThis);

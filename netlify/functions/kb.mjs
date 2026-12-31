@@ -12,6 +12,8 @@ export default async (req) => {
     if (d.action === "search") { const q = String(d.q || "").slice(0, 600); if (q.trim().length < 2) return J(400, { error: "اكتب كلمة البحث" }); const r = await KB.search(q, { ids: Array.isArray(d.ids) ? d.ids.map(String).slice(0, 60) : [], n: 12 }); return J(200, { ok: true, hits: r.hits }); }
     if (d.action === "read") return J(200, await KB.read(String(d.id || ""), d.i));
     if (d.action === "ask") return J(200, await KB.ask(d));
+    if (d.action === "questions") return J(200, { ok: true, q: await KB.questions() });
+    if (d.action === "warm") return J(200, await KB.warm()); /* تجهيز البحث في الذاكرة عند فتح التبويب */
     if (!admin) return J(403, { error: "الرفع والحذف للمسؤول فقط" });
     if (d.action === "put") { const r = await KB.put(d); return J(r.error ? 400 : 200, r); }
     if (d.action === "del") return J(200, await KB.del(String(d.id || "")));
