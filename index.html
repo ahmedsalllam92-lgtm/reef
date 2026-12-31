@@ -10404,7 +10404,7 @@ function coverTitle(secs,regs,st,pt,kd){ const STMAP={"إيقاف المشروع
 
 /* ---------- render ---------- */
 const A=document.getElementById("answer");
-const MONTHLBL=MO_AR[new Date().getMonth()]+" "+new Date().getFullYear();
+let MONTHLBL=MO_AR[new Date().getMonth()]+" "+new Date().getFullYear(); /* وضع المحاكاة يضع فيه شهر المحفظة المرفوعة ثم يعيده */
 const RCORNERS='<div class="rg-corner tl"></div><div class="rg-corner tr"></div><div class="rg-corner bl"></div><div class="rg-corner br"></div>';
 let REPORT_TITLE="محفظة مشاريع برنامج ريف", REPORT_LOGO=null, REPORT_DATE="", _REPORT_KEY=null, _REPORT_DEFTITLE="", _REPORT_DEFDATE="", _REPORT_EDITED=false;
 const DEFAULT_REPORT_TITLE="محفظة مشاريع برنامج ريف";
@@ -10964,7 +10964,7 @@ function ctxFromProjects(projects,title,opts){ opts=opts||{};
   const g={}; projects.forEach(p=>{const k=p[dim]||"غير محدد"; g[k]=(g[k]||0)+1;});
   const secRows=Object.entries(g).sort((a,b)=>b[1]-a[1]);
   const top=projects.map(p=>({p,v:pct(p.actual)||0})).sort((a,b)=>b.v-a.v).slice(0,3);
-  const monthLbl=MO_AR[new Date().getMonth()]+" "+new Date().getFullYear();
+  const monthLbl=MONTHLBL;
   return {title,cols,projects,dim,dn,monthLbl,total,stopped,running,secRows,top,tv,kind:opts.kind,name:opts.name,isCustom:!!opts.isCustom,detailed:!!opts.detailed,componentsMode:!!opts.componentsMode};
 }
 let REPORT_EDITING=false, SHOW_REPORT_KPIS=true;
@@ -10996,7 +10996,7 @@ function renderReportFrom(projects,title,opts){ opts=opts||{}; REPORT_EDITING=fa
   const g={}; projects.forEach(p=>{const k=p[dim]||"غير محدد"; g[k]=(g[k]||0)+1;});
   const secRows=Object.entries(g).sort((a,b)=>b[1]-a[1]); const maxSec=Math.max(...secRows.map(r=>r[1]),1);
   const top=projects.map(p=>({p,v:pct(p.actual)||0})).sort((a,b)=>b.v-a.v).slice(0,3);
-  const monthLbl=MO_AR[new Date().getMonth()]+" "+new Date().getFullYear();
+  const monthLbl=MONTHLBL;
   const corners='<div class="rg-corner tl"></div><div class="rg-corner tr"></div><div class="rg-corner bl"></div><div class="rg-corner br"></div>';
   let pages=[];
   const _RX=_rxData(projects);
@@ -11417,7 +11417,7 @@ function constructionImagePages(monthLbl){
 function programReport(){ RERENDER=()=>programReport(); WEEKLY_MODE=false; CUR_PROJECT=null;
   const all=DATA, total=all.length;
   const tv=sumF('value'), ds=sumF('disbursed'), up=sumF('under_proc'), actV=_actV(DATA), rem=Math.max(0,actV-ds-up);
-  const autoMonth=MO_AR[new Date().getMonth()]+" "+new Date().getFullYear();
+  const autoMonth=MONTHLBL;
   initReportSettings("program","تقرير مشاريع برنامج ريف",autoMonth);
   const monthLbl=REPORT_DATE;
   const aggBy=f=>{ const a={}; all.forEach(p=>{ const k=p[f]||"غير محدد"; (a[k]=a[k]||{n:0,v:0}); a[k].n++; a[k].v+=toNum(p.value)||0; }); return Object.entries(a).sort((x,y)=>y[1].n-x[1].n); };
@@ -11790,7 +11790,7 @@ try{ window.cardsBuilder=cardsBuilder; window.cardsReport=cardsReport; window.pc
 
 /* ---------- weekly detailed report (3 pages / project) ---------- */
 const WKAR=["","الأول","الثاني","الثالث","الرابع","الخامس","السادس"];
-function weekPeriod(){ const n=new Date(); return {month:MO_AR[n.getMonth()]+" "+n.getFullYear(), week:"الأسبوع "+(WKAR[Math.ceil(n.getDate()/7)]||""), full:MO_AR[n.getMonth()]+" "+n.getFullYear()}; }
+function weekPeriod(){ const n=new Date(); if(typeof SIM!=="undefined"&&SIM.on) return {month:MONTHLBL,week:"",full:MONTHLBL}; return {month:MO_AR[n.getMonth()]+" "+n.getFullYear(), week:"الأسبوع "+(WKAR[Math.ceil(n.getDate()/7)]||""), full:MO_AR[n.getMonth()]+" "+n.getFullYear()}; }
 function weeklyBuilder(){ RERENDER=null; ANSWER_TITLE=""; PRINT_NAME=""; IS_REPORT=false; WEEKLY_MODE=false;
   const per=weekPeriod();
   const byReg={}; DATA.forEach(p=>{const r=p.region||"أخرى";(byReg[r]=byReg[r]||[]).push(p);});
@@ -13860,7 +13860,7 @@ var PF_REQ=["code","name","sector","actual","value","disbursed"];
 function _pfLoad(){ try{ var s=localStorage.getItem(PF_KEY); if(!s) return null; var o=JSON.parse(s); return (o&&o.data&&o.data.length)?o:null; }catch(e){ return null; } }
 function _pfInit(){ var o=_pfLoad(); if(!o) return; PF=o; DATA=capPlannedData(o.data.map(function(x){ return Object.assign({},x); })); }
 function _pfSrcName(){ return (typeof SHEET_CSV_URL!=="undefined"&&SHEET_CSV_URL)?"Google Sheets (المصدر المباشر)":"محفظة Excel المدمجة في الملف"; }
-function _pfWhen(iso){ try{ var d=new Date(iso); return d.toLocaleDateString("ar-SA-u-ca-gregory",{day:"numeric",month:"long",year:"numeric"})+" · "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return iso||""; } }
+function _pfWhen(iso){ try{ if(typeof PF!=="undefined"&&PF&&PF._sim&&iso===PF.at) return MONTHLBL; var d=new Date(iso); return d.toLocaleDateString("ar-SA-u-ca-gregory",{day:"numeric",month:"long",year:"numeric"})+" · "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return iso||""; } }
 /* قراءة الملف: أفضل ورقة = أكثر ورقة تطابق عناوين المحفظة */
 function _pfParse(file){ return loadXLSX().then(function(){ return file.arrayBuffer(); }).then(function(buf){
   var wb=XLSX.read(new Uint8Array(buf),{type:"array",cellDates:true,cellStyles:true}), best=null; try{ window._STG_PENDING=_stgFromWB(wb); }catch(e){} try{ window._PAY_PENDING=_payFromWB(wb); }catch(e){}
@@ -23143,6 +23143,7 @@ body[data-theme="dark"] .sh-sy{background:#182A33;border-color:rgba(205,228,217,
 .sim-kp{display:flex;flex-wrap:wrap;gap:0;margin:16px 0 0;border:1px solid #E3E9E4;border-radius:12px;background:#fff}
 .sim-kp div{flex:1;min-width:110px;display:flex;flex-direction:column;gap:2px;padding:12px 18px}.sim-kp div+div{border-inline-start:1px solid #EEF1EE}
 .sim-kp b{font-size:22px;font-weight:800;color:#0E3B27}.sim-kp span{font-size:12px;font-weight:700;color:#7D8A82}
+.sim-dt{margin:14px 0 0;font-size:13.5px;color:#5C6B63}.sim-dt b{color:#0E3B27}.sim-dt button{font:inherit;font-weight:800;color:#0E5A3A;background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 10px}
 .sim-lbl{margin:22px 0 10px;font-size:14px;font-weight:800;color:#0E3B27}
 .sim-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .sim-types button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;padding:14px 16px 14px 36px;border:1px solid #E1E8E3;border-radius:12px;background:#fff;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
@@ -23160,6 +23161,7 @@ body[data-theme="dark"] .sh-sy{background:#182A33;border-color:rgba(205,228,217,
 @media (max-width:700px){ #simBar{left:16px;right:16px;transform:none;border-radius:16px;flex-wrap:wrap} #simBar span{flex:1 1 100%;white-space:normal} }
 body[data-theme="dark"] .sim-up{background:#14222A;border-color:rgba(205,228,217,.18)}body[data-theme="dark"] .sim-up.has,body[data-theme="dark"] .sim-kp,body[data-theme="dark"] .sim-types button{background:#14222A;border-color:rgba(205,228,217,.1)}
 body[data-theme="dark"] .sim-ut b,body[data-theme="dark"] .sim-kp b,body[data-theme="dark"] .sim-types b,body[data-theme="dark"] .sim-lbl{color:#E4ECE7}
+body[data-theme="dark"] .sim-dt{color:#A3B5AC}body[data-theme="dark"] .sim-dt b{color:#E4ECE7}body[data-theme="dark"] .sim-dt button{color:#8ED2AE}
 body[data-theme="dark"] .sim-ic,body[data-theme="dark"] .sim-ch{background:#182A33;color:#8ED2AE;border-color:rgba(205,228,217,.12)}
 body[data-theme="dark"] .sim-kp div+div{border-color:rgba(205,228,217,.08)}
 body[data-theme="dark"] .sim-safe{background:#182A33;border-color:rgba(205,228,217,.1);color:#A3B5AC}body[data-theme="dark"] .sim-safe b{color:#8ED2AE}
@@ -23193,7 +23195,7 @@ function simOpen(){ try{ setNavActive("sim"); }catch(e){} RERENDER=null; ANSWER_
     +(R?'<span class="sim-ut"><b>'+_simEsc(R.name)+'</b><em>'+_simEsc(R.sheet||"")+' · '+_arPrj(R.data.length)+' · '+M(R.data.reduce(function(a,p){ return a+_dxBase(p); },0))+'</em></span><span class="sim-ch">تغيير الملف</span>'
        :'<span class="sim-ut"><b>اسحب ملف المحفظة هنا أو اضغط للاختيار</b><em>نفس صيغة ملف «تحديث المحفظة» · ‎.xlsx ‎.xlsm</em></span>')+'</label><div id="simMsg" class="sim-msg"></div>';
   var safe='<div class="sim-safe"><b>آمنة تماماً</b><span>البيانات المرفوعة تبقى في هذه الصفحة فقط: لا تُحفظ على الجهاز، ولا تُرفع لروابط العرض، ولا تُعدَّل بها المحفظة الحالية. اضغط «إنهاء المحاكاة» أو أعد تحميل الصفحة لتعود البيانات كما كانت.</span></div>';
-  var types=R?'<div class="sim-lbl">اختر نوع التقرير</div><div class="sim-types">'+SIM_TYPES.map(function(t){ return '<button onclick="simGo(\''+t[0]+'\')"><b>'+t[1]+'</b><em>'+t[2]+'</em><i>←</i></button>'; }).join("")+'</div>'
+  var types=R?(R.m?'<div class="sim-dt">تاريخ المحفظة: <b>'+_c3My(R.m)+'</b><button onclick="simAsk()">تعديل التاريخ</button></div>':'')+'<div class="sim-lbl">اختر نوع التقرير</div><div class="sim-types">'+SIM_TYPES.map(function(t){ return '<button onclick="simGo(\''+t[0]+'\')"><b>'+t[1]+'</b><em>'+t[2]+'</em><i>←</i></button>'; }).join("")+'</div>'
     +(SIM.on?'<button class="sim-end" onclick="simEnd()">✕ إنهاء المحاكاة والعودة لبيانات المنصة</button>':''):'';
   var info=R?_simInfo(R):'';
   if(SIM.mode==="cmp"){ show('<div class="hb-page sim">'+head+_simTabs()+_cmpUI()+safe+'</div>'); return; }
@@ -23206,26 +23208,35 @@ function simFile(f){ if(!f) return; var m=document.getElementById("simMsg"); if(
   var oS=window._STG_PENDING, oP=window._PAY_PENDING;
   _pfParse(f).then(function(r){ r=_pfSuggest(r); if(!r||!r.data||!r.data.length) throw new Error("لم أجد مشاريع في الملف");
     SIM.stg=window._STG_PENDING||null; SIM.pay=window._PAY_PENDING||null; window._STG_PENDING=oS; window._PAY_PENDING=oP;
-    SIM.rec=r; if(SIM.on) _simApply(); simOpen(); })
+    if(SIM.on) simEnd(); SIM.rec=r; simOpen(); })
   .catch(function(e){ window._STG_PENDING=oS; window._PAY_PENDING=oP; if(m) m.innerHTML='<span class="sim-bad">⚠ '+_simEsc((e&&e.message)||"تعذّر قراءة الملف")+'</span>'; }); }
 function _simApply(){ var R=SIM.rec; if(!R) return;
   if(!SIM.on){ SIM.real={DATA:DATA,PF:(typeof PF!=="undefined"?PF:null),stg:STG.data,stgSrc:STG.src,pay:PAY.data,paySrc:PAY.src}; SIM.on=true; _simGuard(true); }
-  PF={name:R.name,sheet:R.sheet,at:new Date().toISOString(),data:R.data,cancelled:(R.cancelSheet||[]).slice(),capBudget:R.capBudget||(SIM.real.PF&&SIM.real.PF.capBudget)||null,_sim:1};
+  if(!SIM.real.lbl) SIM.real.lbl={m:MONTHLBL,k:_REPORT_KEY,t:REPORT_TITLE,l:REPORT_LOGO,d:REPORT_DATE,dt:_REPORT_DEFTITLE,dd:_REPORT_DEFDATE,e:_REPORT_EDITED};
+  if(R.m&&MONTHLBL!==_c3My(R.m)){ MONTHLBL=_c3My(R.m); _REPORT_KEY=null; }
+  PF={name:R.name,sheet:R.sheet,at:_simAt(R.m),data:R.data,cancelled:(R.cancelSheet||[]).slice(),capBudget:R.capBudget||(SIM.real.PF&&SIM.real.PF.capBudget)||null,_sim:1};
   DATA=capPlannedData(R.data.map(function(x){ return Object.assign({},x); }));
   if(SIM.stg){ STG.data=SIM.stg; STG.src="excel"; } if(SIM.pay){ PAY.data=SIM.pay; PAY.src="excel"; }
-  _simBar(); }
-function simGo(t){ if(!SIM.rec) return; _simApply(); var T=SIM_TYPES.filter(function(x){ return x[0]===t; })[0]; if(!T) return;
+  _simBar(); try{ _dataStamp(); }catch(e){} }
+/* تاريخ المحفظة الواحدة: يُسأل عنه مرة لكل ملف قبل أول تقرير، ويظهر في التقارير بدل شهر اليوم */
+function _simAt(m){ var n=new Date(); if(!m) return n.toISOString(); var e=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0,12)); return (e<n?e:n).toISOString(); }
+function simAsk(t){ var R=SIM.rec; if(!R) return; _cdaOpen("تأكيد تاريخ المحفظة","يظهر الشهر والسنة في التقارير. راجعهما وعدّل ما يلزم.",_cdaRow("a",R,"المحفظة","","_simChk()"),t?"تأكيد وفتح التقرير":"حفظ التاريخ","simAskGo('"+(t||"")+"')"); _simChk(); }
+function _simChk(){ var a=_cdaV("a"); document.getElementById("cdaMsg").textContent=a?"":"اختر الشهر والسنة."; document.getElementById("cdaGo").disabled=!a; }
+function simAskGo(t){ var a=_cdaV("a"); if(!a||!SIM.rec) return; SIM.rec.m=a; cmpAskX(); if(t) return simGo(t); if(SIM.on) _simApply(); simOpen(); }
+function simGo(t){ if(!SIM.rec) return; if(!SIM.rec.m) return simAsk(t); _simApply(); var T=SIM_TYPES.filter(function(x){ return x[0]===t; })[0]; if(!T) return;
   try{ if(T[3]==="rp"){ RP2.scope="all"; RP.f={}; RP2.type=t; reportPrepOpen(true); }
     else if(T[3]==="more"){ RP2.type=""; reportPrepOpen(false); }
     else { try{ RP3.on=false; RP3.until=0; }catch(e){} }
     if(t==="mgr") mgrReportOpen(); else if(t==="dash"){ DASH_FILTER={region:"",sector:"",ptype:"",cat:""}; execDashboard(); } else if(t==="fin") finDashOpen(); }catch(e){ console.error(e); }
   try{ window.scrollTo(0,0); }catch(e){} }
 function simEnd(){ if(!SIM.on){ simOpen(); return; } var r=SIM.real; DATA=r.DATA; PF=r.PF; STG.data=r.stg; STG.src=r.stgSrc; PAY.data=r.pay; PAY.src=r.paySrc;
+  var l=r.lbl; if(l){ MONTHLBL=l.m; _REPORT_KEY=l.k; REPORT_TITLE=l.t; REPORT_LOGO=l.l; REPORT_DATE=l.d; _REPORT_DEFTITLE=l.dt; _REPORT_DEFDATE=l.dd; _REPORT_EDITED=l.e; }
   SIM.on=false; SIM.real=null; _simGuard(false); var b=document.getElementById("simBar"); if(b) b.remove(); document.documentElement.classList.remove("sim-on");
+  try{ _dataStamp(); }catch(e){}
   try{ navHome(); }catch(e){} }
 function _simBar(){ var b=document.getElementById("simBar"); if(!b){ b=document.createElement("div"); b.id="simBar"; b.className="noprint"; document.body.appendChild(b); }
   document.documentElement.classList.add("sim-on");
-  b.innerHTML='<i class="sim-dot"></i><span><b>وضع المحاكاة</b> · '+_simEsc(SIM.rec.name)+' · '+_arPrj(SIM.rec.data.length)+' — لا يُحفظ أي تغيير</span><button onclick="simOpen()">تقرير آخر</button><button class="x" onclick="simEnd()">إنهاء المحاكاة</button>'; }
+  b.innerHTML='<i class="sim-dot"></i><span><b>وضع المحاكاة</b> · '+_simEsc(SIM.rec.name)+' · '+(SIM.rec.m?_c3My(SIM.rec.m)+' · ':'')+_arPrj(SIM.rec.data.length)+' — لا يُحفظ أي تغيير</span><button onclick="simOpen()">تقرير آخر</button><button class="x" onclick="simEnd()">إنهاء المحاكاة</button>'; }
 /* حماية: منع أي حفظ أو رفع أو تعديل طوال المحاكاة */
 var _SIMG={};
 function _simGuard(on){
@@ -23347,11 +23358,11 @@ var C3L={a:"",b:""}, C3M=["يناير","فبراير","مارس","أبريل","�
 function _c3D(R){ try{ var ds=R.data.map(function(p){ return _cDate(p.last_update); }).filter(function(d){ return /^\d{4}-\d{2}-\d{2}/.test(d); }).sort(); return ds.length?ds[ds.length-1]:""; }catch(e){ return ""; } }
 /* تأكيد تاريخ كل محفظة (شهر وسنة) قبل إنشاء التقرير — المقترح من الملف والمستخدم يعدّله؛ يُحفظ في R.m بصيغة 2026-10 */
 function _c3My(m){ return C3M[+m.slice(5,7)-1]+" "+m.slice(0,4); }
-function cmpAsk(){ if(!CMP.a||!CMP.b) return simOpen(); cmpAskX(); var now=new Date().getFullYear();
-  function row(k){ var R=CMP[k], d=""; try{ d=R.m||String(_c3D(R)||"").slice(0,7); }catch(e){} if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(d)) d=""; var y=d?+d.slice(0,4):0, m=d?+d.slice(5,7):0, Y=[], i; for(i=now+1;i>=2020;i--) Y.push(i); if(y&&Y.indexOf(y)<0) Y.push(y);
-    return '<div class="cda-r"><div class="cda-t"><span class="cmp-bd '+k+'">'+(k==="a"?"أ":"ب")+'</span><div><b>'+(k==="a"?"المحفظة الأولى":"المحفظة الثانية")+'</b><em>'+_simEsc(R.name)+'</em></div></div><div class="cda-s"><label>الشهر<select id="cda_'+k+'m" onchange="_cdaChk()"><option value="">اختر</option>'+C3M.map(function(n,j){ return '<option value="'+(j+1)+'"'+(m===j+1?' selected':'')+'>'+n+'</option>'; }).join("")+'</select></label><label>السنة<select id="cda_'+k+'y" onchange="_cdaChk()"><option value="">اختر</option>'+Y.map(function(n){ return '<option'+(y===n?' selected':'')+'>'+n+'</option>'; }).join("")+'</select></label></div>'+(d?'':'<small>لم أجد تاريخاً في الملف — اختره بنفسك</small>')+'</div>'; }
-  var o=document.createElement("div"); o.id="cdaOv"; o.className="cda-ov noprint"; o.dir="rtl"; o.innerHTML='<div class="cda" role="dialog" aria-modal="true" aria-labelledby="cdaH"><h3 id="cdaH">تأكيد تاريخ كل محفظة</h3><p>يظهر الشهر والسنة في كل صفحات التقرير. راجعهما وعدّل ما يلزم.</p>'+row("a")+row("b")+'<div id="cdaMsg" role="status"></div><div class="cda-f"><button class="cmp-swap" onclick="cmpAskX()">إلغاء</button><button class="cmp-go" id="cdaGo" onclick="cmpAskGo()">تأكيد وإنشاء التقرير</button></div></div>';
-  o.onclick=function(e){ if(e.target===o) cmpAskX(); }; o.onkeydown=function(e){ if(e.key==="Escape") cmpAskX(); }; document.body.appendChild(o); _cdaChk(); var f=document.getElementById("cda_am"); if(f) f.focus(); }
+function _cdaRow(k,R,ttl,bd,chk){ var now=new Date().getFullYear(), d=""; try{ d=R.m||String(_c3D(R)||"").slice(0,7); }catch(e){} if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(d)) d=""; var y=d?+d.slice(0,4):0, m=d?+d.slice(5,7):0, Y=[], i; for(i=now+1;i>=2020;i--) Y.push(i); if(y&&Y.indexOf(y)<0) Y.push(y);
+  return '<div class="cda-r"><div class="cda-t">'+(bd?'<span class="cmp-bd '+k+'">'+bd+'</span>':'')+'<div><b>'+ttl+'</b><em>'+_simEsc(R.name)+'</em></div></div><div class="cda-s"><label>الشهر<select id="cda_'+k+'m" onchange="'+chk+'"><option value="">اختر</option>'+C3M.map(function(n,j){ return '<option value="'+(j+1)+'"'+(m===j+1?' selected':'')+'>'+n+'</option>'; }).join("")+'</select></label><label>السنة<select id="cda_'+k+'y" onchange="'+chk+'"><option value="">اختر</option>'+Y.map(function(n){ return '<option'+(y===n?' selected':'')+'>'+n+'</option>'; }).join("")+'</select></label></div>'+(d?'':'<small>لم أجد تاريخاً في الملف — اختره بنفسك</small>')+'</div>'; }
+function _cdaOpen(ttl,sub,rows,btn,go){ cmpAskX(); var o=document.createElement("div"); o.id="cdaOv"; o.className="cda-ov noprint"; o.dir="rtl"; o.innerHTML='<div class="cda" role="dialog" aria-modal="true" aria-labelledby="cdaH"><h3 id="cdaH">'+ttl+'</h3><p>'+sub+'</p>'+rows+'<div id="cdaMsg" role="status"></div><div class="cda-f"><button class="cmp-swap" onclick="cmpAskX()">إلغاء</button><button class="cmp-go" id="cdaGo" onclick="'+go+'">'+btn+'</button></div></div>';
+  o.onclick=function(e){ if(e.target===o) cmpAskX(); }; o.onkeydown=function(e){ if(e.key==="Escape") cmpAskX(); }; document.body.appendChild(o); var f=document.getElementById("cda_am"); if(f) f.focus(); }
+function cmpAsk(){ if(!CMP.a||!CMP.b) return simOpen(); _cdaOpen("تأكيد تاريخ كل محفظة","يظهر الشهر والسنة في كل صفحات التقرير. راجعهما وعدّل ما يلزم.",_cdaRow("a",CMP.a,"المحفظة الأولى","أ","_cdaChk()")+_cdaRow("b",CMP.b,"المحفظة الثانية","ب","_cdaChk()"),"تأكيد وإنشاء التقرير","cmpAskGo()"); _cdaChk(); }
 function cmpAskX(){ var o=document.getElementById("cdaOv"); if(o) o.remove(); }
 function _cdaV(k){ var m=document.getElementById("cda_"+k+"m").value, y=document.getElementById("cda_"+k+"y").value; return m&&y?y+"-"+("0"+m).slice(-2):""; }
 function _cdaChk(){ var a=_cdaV("a"), b=_cdaV("b"), t=""; if(!a||!b) t="اختر الشهر والسنة لكل محفظة."; else if(a===b) t="المحفظتان بنفس الشهر — ستظهران في التقرير باسم «"+_c3My(a)+" (الأولى)» و«(الثانية)»."; else if(a>b) t='المحفظة الأولى أحدث من الثانية، فستظهر التغيّرات معكوسة. <button onclick="cmpAskSwap()">تبديل الترتيب</button>';
