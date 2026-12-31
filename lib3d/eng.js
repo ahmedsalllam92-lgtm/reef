@@ -123,7 +123,7 @@ function flame(){ var g=new T.Group(), a=[[0.07,0.5,0x4AA3FF,0.5],[0.12,0.8,0xFF
 function sign(tx,w,h,bg,fg,fs){ var c=document.createElement("canvas"), k=256; c.width=Math.round(w*k); c.height=Math.round(h*k); var x=c.getContext("2d"); x.fillStyle=bg||"#fff"; x.fillRect(0,0,c.width,c.height); x.fillStyle=fg||"#111"; x.font="800 "+Math.round(h*k*(fs||0.42))+"px "+(E.font||"Tahoma,sans-serif"); x.textAlign="center"; x.textBaseline="middle"; x.direction=/[\u0600-\u06FF]/.test(tx)?"rtl":"ltr"; x.fillText(tx,c.width/2,c.height/2,c.width*0.94); var t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.anisotropy=8; return sh(new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t,roughness:0.5})),false); }
 /* ---------- الخط الزمني ---------- */
 /* العمال يظهرون فقط في الخطوات التي ينفَّذ عملها يدوياً، وفي غيرها تظهر العدة وحدها */
-var MEN={structure:["fpour","roof"],roof:["memb"],cables:["pull"],line:["pck"]};
+var MEN={structure:["fpour","roof"],roof:["memb"],cables:["pull"],line:["pck"],fruit:["hnd"]};
 function Sys(def){ var S=this; S.men=function(i){ return (MEN[def.id]||[]).indexOf(def.steps[i].id)>-1; }; S.def=def; S.g=new T.Group(); S.an=def.steps.map(function(){ return []; }); S.lb=def.steps.map(function(){ return []; }); S.cs=-1; S.ct=0;
   var cur=0; S.step=function(i){ cur=i; return S; }; S.cur=function(){ return cur; }; S.add=function(){ for(var i=0;i<arguments.length;i++) if(arguments[i]) S.g.add(arguments[i]); return arguments[0]; };
   S.a=function(t0,t1,fn,ez){ S.an[cur].push({a:t0,b:t1,f:fn,e:EZ[ez||"s"]}); return S; };
